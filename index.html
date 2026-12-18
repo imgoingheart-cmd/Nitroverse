@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Nitroverse — Stage 11 Toy City</title>
+<title>Nitroverse — Stage 12 Scale Fix</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;height:100%;overflow:hidden;background:#070a18;color:#fff}
@@ -170,7 +170,7 @@ body{background:#7ec8f7}
 .adminStat{background:#fff;border-color:#bae6fd}.adminSide button{background:#e0f2fe;color:#123a5c;border-color:#bae6fd}
 .adminSide button.on{background:linear-gradient(120deg,#38bdf8,#2563eb);color:#fff}
 </style></head><body>
-<div id="loader"><div class="logo">NITROVERSE</div><div class="sub2">STAGE 11 · TOY CITY</div>
+<div id="loader"><div class="logo">NITROVERSE</div><div class="sub2">STAGE 12 · SCALE FIX</div>
 <canvas id="loadCar" width="1120" height="380"></canvas>
 <div id="loadBarWrap"><div id="loadBar"></div></div>
 <div id="loadTip">Building Toy City…</div><div class="spinRing"></div></div>
@@ -183,7 +183,7 @@ body{background:#7ec8f7}
 <div class="hud" id="speed"><b id="speedVal">0</b> <span>MPH</span></div>
 <button class="hud btn" id="ability">⚡ ABILITY [E]</button>
 <div class="hud" id="help">WASD / Arrows drive · SPACE drift · SHIFT nitro · E ability · G garage</div>
-<div id="title"><h1>NITROVERSE</h1><p>STAGE 11 · TOY CITY — bright toy city · chunky low-poly cars · chase camera · 104 cars, equal speed</p><button class="btn" id="playBtn">▶ DRIVE</button></div>
+<div id="title"><h1>NITROVERSE</h1><p>STAGE 12 · SCALE FIX — smaller clean cars · correct road/building scale · wider chase camera · 104 cars, equal speed</p><button class="btn" id="playBtn">▶ DRIVE</button></div>
 <div class="touch" id="touchL"><button data-k="left">◀</button><button data-k="right">▶</button></div>
 <div class="touch" id="touchR"><button data-k="up">▲</button><button data-k="down">▼</button></div>
 <div class="panel" id="mpPanel"><div class="card" style="width:min(640px,96vw)">
@@ -272,7 +272,7 @@ const CARS=[
 let save;try{save=JSON.parse(localStorage.getItem('nitroverse1'))||{}}catch(e){save={}}
 save.cash=Number.isFinite(save.cash)?save.cash:10830;save.score=Number.isFinite(save.score)?save.score:0;save.owned=save.owned||[0];save.car=save.car??0;save.score=save.score||0;save.name=save.name||"CHEZZ";save.stats=save.stats||{pickups:0,crashes:0,shocks:0};save.quests=save.quests||[];save.owned=[...new Set(save.owned.filter(i=>i<CARS.length))];if(!save.owned.length)save.owned=[0];save.car=clamp(save.car,0,CARS.length-1);
 const persist=()=>{try{localStorage.setItem('nitroverse1',JSON.stringify(save))}catch(e){}};
-const P={x:0,y:0,a:-Math.PI/2,vx:0,vy:0,av:0,steer:0,abilityCd:0,nitro:100,hl:72,hw:38,mass:1.15,damage:0,squash:0,stuckT:0,kind:'player'};
+const P={x:0,y:0,a:-Math.PI/2,vx:0,vy:0,av:0,steer:0,abilityCd:0,nitro:100,hl:50,hw:26,mass:1.15,damage:0,squash:0,stuckT:0,kind:'player'};
 let playing=false,wanted=0,score=save.score,bust=0,shake=0,time=0,last=performance.now(),driftCharge=0,driftBoost=0;
 const keys={},traffic=[],police=[],pickups=[],particles=[],skids=[];let camSX=0,camSY=0,camZoom=1.05;
 const ROAD=640,RW=190; // road spacing / width
@@ -566,7 +566,7 @@ function isLayoutRoad(x,y){
 function ensurePhys(o,kind){
  if(o.vx===undefined){let sp=o.speed||0;o.vx=Math.cos(o.a)*sp;o.vy=Math.sin(o.a)*sp}
  if(o.av===undefined)o.av=0;
- if(o.hl===undefined){let sc=kind==='player'?1.42:kind==='police'?1.3:1.18;
+ if(o.hl===undefined){let sc=kind==='player'?.96:kind==='police'?.94:.92;
   let L=(o.car&&o.car.body==='suv')?96:104,Wd=(o.car&&o.car.body==='f1')?46:(o.car&&o.car.body==='suv')?58:54;
   o.hl=L*sc/2-3;o.hw=Wd*sc/2-2;o.mass=kind==='player'?1.15:kind==='police'?1.25:1}
  if(o.damage===undefined)o.damage=0;if(o.squash===undefined)o.squash=0;
@@ -1385,7 +1385,7 @@ function wheel(cx,cy,cz,r,wd,fx,trim){
       i%2?rgb('#ffffff'):trim,.9)}}
 function car3D(x,y,a,car,sc,pol,steer){
  // chunky toy proportions: short, wide, tall, big wheels, bright flat colors
- const T={suv:[104,80,44,34],f1:[126,82,20,12],wedge:[122,78,24,14],lux:[128,76,30,20],super:[120,80,26,16],gt:[118,78,30,20]}[car.body]||[118,78,30,20];
+ const T={suv:[112,62,34,26],f1:[132,64,16,10],wedge:[128,62,19,12],lux:[132,60,23,16],super:[126,62,20,13],gt:[124,60,23,16]}[car.body]||[124,60,23,16];
  const L=T[0]*sc,W=T[1]*sc,bh=T[2]*sc;
  const fx=[x,Math.cos(a),Math.sin(a),y];
  const c1=rgb(car.c1),c2=rgb(car.c2),trim=rgb(car.trim),glass=[.62,.87,1],white=[.98,.99,1];
@@ -1421,12 +1421,12 @@ function car3D(x,y,a,car,sc,pol,steer){
   lbox(-L*.05,cabY+cabH/2+13*sc,W*.2,28*sc,11*sc,W*.36,fx,0,ph?[1,.12,.18]:[.5,.1,.14],1.5);
   lbox(-L*.05,cabY+cabH/2+13*sc,-W*.2,28*sc,11*sc,W*.36,fx,0,ph?[.15,.35,1]:[.1,.16,.5],1.5);
   lbox(0,by+bh*.1,0,L*.72,bh*.55,W*1.01,fx,0,white,1)}
- const wr=(car.body==='suv'?23:21)*sc,wx=L*.33,wz=W*.53;
- wheel(wx,wr,wz,wr,18*sc,fx,trim);wheel(wx,wr,-wz,wr,18*sc,fx,trim);
- wheel(-wx,wr,wz,wr,18*sc,fx,trim);wheel(-wx,wr,-wz,wr,18*sc,fx,trim)}
+ const wr=(car.body==='suv'?17:15)*sc,wx=L*.33,wz=W*.53;
+ wheel(wx,wr,wz,wr,13*sc,fx,trim);wheel(wx,wr,-wz,wr,13*sc,fx,trim);
+ wheel(-wx,wr,wz,wr,13*sc,fx,trim);wheel(-wx,wr,-wz,wr,13*sc,fx,trim)}
 const PAL=[[.98,.85,.62],[.99,.72,.62],[.68,.9,.78],[.62,.83,.99],[.99,.75,.85],[.82,.78,.99],[.99,.92,.6],[.6,.92,.9],[.98,.98,.94],[.75,.88,.62]];
 function tower(bx,by,b){
- const cx=b.x+b.w/2,cz=b.y+b.h/2,h=b.ht*.72;
+ const cx=b.x+b.w/2,cz=b.y+b.h/2,h=b.ht*.92;
  const col=PAL[Math.floor(hash(bx*3,by*7)*PAL.length)];
  const col2=PAL[Math.floor(hash(bx*11,by*5)*PAL.length)];
  // podium + main tower + setback crown + annex (genuinely varied silhouettes)
@@ -1459,7 +1459,7 @@ function tree(x,z,s){box(x,z,9*s,9*s,0,36*s,[.55,.36,.22]);
 function lamp(x,z){box(x,z,5,5,0,86,[.45,.52,.6]);box(x,z,17,17,86,9,[1,.98,.85],[1,1,.92])}
 let camA=-Math.PI/2;
 function mat4(eye,look,aspect){
- const fov=.94,f=1/Math.tan(fov/2),near=8,far=7000;
+ const fov=.82,f=1/Math.tan(fov/2),near=8,far=7000;
  let zx=eye[0]-look[0],zy=eye[1]-look[1],zz=eye[2]-look[2];
  let zl=Math.hypot(zx,zy,zz);zx/=zl;zy/=zl;zz/=zl;
  let xx=zz,xy=0,xz=-zx;let xl=Math.hypot(xx,xy,xz)||1;xx/=xl;xz/=xl; // up=(0,1,0) x z
@@ -1524,22 +1524,22 @@ render=function(){
   lamp(i*ROAD+RW/2+26,j*ROAD-RW/2-26);lamp(i*ROAD-RW/2-26,j*ROAD+RW/2+26)}
  // pickups: spinning cash crates
  for(const p of pickups){let bob=26+Math.sin(time*4+p.bob)*7;
-  box(p.x,p.y,42,42,bob,26,[.1,.75,.35],[.5,1,.65])}
+  box(p.x,p.y,30,30,bob,20,[.1,.75,.35],[.5,1,.65])}
  // vehicles
- for(const t of traffic)car3D(t.x,t.y,t.a,t.car,1.05,false,t.av||0);
- for(const c of police)car3D(c.x,c.y,c.a,c.car||CARS[0],1.12,true,0);
- for(const rp of MP.peers.values())car3D(rp.rx,rp.ry,rp.ra,CARS[rp.car]||CARS[0],1.18,false,rp.steer||0);
- car3D(P.x,P.y,P.a,CARS[save.car],1.22,false,P.steer);
+ for(const t of traffic)car3D(t.x,t.y,t.a,t.car,.82,false,t.av||0);
+ for(const c of police)car3D(c.x,c.y,c.a,c.car||CARS[0],.86,true,0);
+ for(const rp of MP.peers.values())car3D(rp.rx,rp.ry,rp.ra,CARS[rp.car]||CARS[0],.86,false,rp.steer||0);
+ car3D(P.x,P.y,P.a,CARS[save.car],.88,false,P.steer);
  for(const p of particles)box(p.x,p.y,9,9,20,9,[1,.6,.25],[1,.8,.4]);
  // camera: menu orbit / chase cam with smoothed heading + shake
  let eye,look;
  if(!playing){let a=time*.22;
-  eye=[P.x+Math.cos(a)*520,470,P.y+Math.sin(a)*520];look=[P.x,30,P.y]}
+  eye=[P.x+Math.cos(a)*780,690,P.y+Math.sin(a)*780];look=[P.x,24,P.y]}
  else{let da=((P.a-camA+Math.PI*3)%(Math.PI*2))-Math.PI;camA+=da*.055;
-  let sp=Math.hypot(P.vx,P.vy),back=430+sp*.45,up=395+sp*.13;
+  let sp=Math.hypot(P.vx,P.vy),back=545+sp*.42,up=505+sp*.14;
   eye=[P.x-Math.cos(camA)*back+(Math.random()-.5)*shake*2,up,
        P.y-Math.sin(camA)*back+(Math.random()-.5)*shake*2];
-  look=[P.x+Math.cos(camA)*190,20,P.y+Math.sin(camA)*190]}
+  look=[P.x+Math.cos(camA)*270,16,P.y+Math.sin(camA)*270]}
  gl.uniformMatrix4fv(uM,false,mat4(eye,look,gc.width/gc.height));
  gl.bindBuffer(gl.ARRAY_BUFFER,buf);
  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(V),gl.DYNAMIC_DRAW);
@@ -1550,7 +1550,7 @@ render=function(){
  if(P.damage>38&&Math.random()<.3)particles.push({x:P.x,y:P.y,vx:0,vy:0,life:.7,col:'#f97316'});
  if((render._f=(render._f||0)+1)%2===0)drawMinimap();
 };
-window.__stage11={gl:true,verts:()=>V.length/6};
+window.__stage12={gl:true,verts:()=>V.length/6,carScale:.88,roadWidth:RW,carWidth:60*.88,carLength:124*.88};
 // admin dashboard tabs + live stats
 document.getElementById('adminBtn').addEventListener('click',()=>setTimeout(()=>document.querySelector('[data-atab=ov]').click(),30));
 document.querySelectorAll('[data-atab]').forEach(b=>b.onclick=()=>{
