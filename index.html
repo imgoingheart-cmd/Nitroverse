@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Nitroverse — Stage 30 · Bigger Map</title>
+<title>Nitroverse — Stage 33 · Performance + 17 Abilities</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;height:100%;overflow:hidden;background:#070a18;color:#fff}
@@ -205,6 +205,8 @@ body{background:#7ec8f7}
 .acctCard h1{font-size:42px;font-style:italic}.acctCard input{width:100%;padding:15px;margin:8px 0;border:2px solid #bae6fd;border-radius:14px;font-size:17px;font-weight:750}
 .acctCard .btn{width:100%;margin:7px 0}.acctCard .alt{background:linear-gradient(120deg,#64748b,#334155)}#acctMsg{font-weight:900;min-height:24px;color:#dc2626}
 .adminRow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.adminRow input,.adminRow select{padding:12px;border:2px solid #bae6fd;border-radius:12px;font-weight:800;min-width:130px}
+/* Stage32 perf: no backdrop blur over the WebGL canvas (Chromebook compositor cost) */
+*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 </style></head><body>
 <div id="acct"><div class="acctCard"><h1>NITROVERSE</h1><p class="sub">Login or sign up to play. Your cars, Custom Cash, quests, abilities and progress save to your account on this device.</p>
 <input id="acctUser" maxlength="24" placeholder="Username" autocomplete="username">
@@ -212,7 +214,7 @@ body{background:#7ec8f7}
 <div id="acctMsg"></div><button class="btn" id="acctLogin">▶ LOGIN</button>
 <button class="btn alt" id="acctSignup">✨ SIGN UP — NEW ACCOUNT</button>
 <p class="sub">First account imports your existing Stage 15 progress. Later accounts start fresh and stay separate.</p></div></div>
-<div id="loader"><div class="logo">NITROVERSE</div><div class="sub2">STAGE 30 · BIGGER MAP</div>
+<div id="loader"><div class="logo">NITROVERSE</div><div class="sub2">STAGE 33 · PERFORMANCE + 17 ABILITIES</div>
 <canvas id="loadCar" width="1120" height="380"></canvas>
 <div id="loadBarWrap"><div id="loadBar"></div></div>
 <div id="loadTip">Building the new city…</div><div class="spinRing"></div></div>
@@ -239,7 +241,7 @@ body{background:#7ec8f7}
 <div id="camHint">C switch view · scroll / pinch zoom · drag screen to orbit · R/F height · , . angle · − / = zoom · 0 reset. Saved automatically.</div>
 </div>
 <div class="hud" id="help">WASD drive · SPACE drift · SHIFT nitro · E ability · G garage · C camera · scroll zoom · drag orbit</div>
-<div id="title"><h1>NITROVERSE</h1><p>STAGE 30 · BIGGER MAP — outer districts · ring highway · diagonal avenues · harbor coast · 130 cars · C camera</p><button class="btn" id="playBtn">▶ DRIVE</button></div>
+<div id="title"><h1>NITROVERSE</h1><p>STAGE 33 · PERFORMANCE + 17 ABILITIES — smooth FPS · 17 abilities · 130 cars · C camera</p><button class="btn" id="playBtn">▶ DRIVE</button></div>
 <div class="touch" id="touchL"><button data-k="left">◀</button><button data-k="right">▶</button></div>
 <div class="touch" id="touchR"><button data-k="up">▲</button><button data-k="down">▼</button></div>
 <div class="panel" id="mpPanel"><div class="card" style="width:min(640px,96vw)">
@@ -757,7 +759,7 @@ function collidePair(A,B,dt,report){
   burst(cx,cy,(A.kind==='tree'||B.kind==='tree')?'#4ade80':'#fbbf24',Math.round(3+hard*7)); // sparks / leaves on tree hit
   if(A===P||B===P){shake=Math.min(6,1.2+hard*4.8);
    let other=A===P?B:A;
-   if(other.kind==='traffic'&&closing>95&&!(other.hitCd>0)&&!(P.shieldT>0)){
+   if(other.kind==='traffic'&&closing>95&&!(other.hitCd>0)&&!(P.shieldT>0)&&!(P.shadowT>0)){
     other.hitCd=2.5;save.stats.crashes++;wanted=clamp(wanted+1,0,5);
     toast('💥 Crash! Wanted ★'+wanted);updateHud()}}}
  return pen}
@@ -769,6 +771,7 @@ function solveVehicleCollisions(dt){
   for(let i=0;i<bodies.length;i++)for(let j=i+1;j<bodies.length;j++){
    let A=bodies[i],B=bodies[j];
    if(Math.abs(A.x-B.x)>260||Math.abs(A.y-B.y)>260)continue;
+   if(P.phaseT>0&&(A===P||B===P))continue; // Phase Shift
    collidePair(A,B,dt,iter===0)}
  for(const o of bodies){ // caps: no launching to orbit, spin settles
   let sp=Math.hypot(o.vx,o.vy);if(sp>620){o.vx*=620/sp;o.vy*=620/sp}
@@ -822,19 +825,19 @@ function stepGame(dt){
  const up=keys.up||keys.w,down=keys.down||keys.s,left=keys.left||keys.a,right=keys.right||keys.d;
  let fx=Math.cos(P.a),fy=Math.sin(P.a),rx=-fy,ry=fx;
  let fSpeed=P.vx*fx+P.vy*fy,rSpeed=P.vx*rx+P.vy*ry;
- const maxV=368,acc=292; // Stage16 a bit faster, identical every car // identical for every car; accel curve eases near top speed
- if(playing&&up)fSpeed+=acc*dt*(1-Math.max(0,fSpeed)/maxV*.72)*(keys.shift&&P.nitro>0?1.35:1);
- if(keys.shift&&up&&P.nitro>0){P.nitro=Math.max(0,P.nitro-32*dt);burst(P.x-fx*52,P.y-fy*52,'#22d3ee',2)}
+ const maxV=P.overdriveT>0?540:368,acc=292; // Omega Overdrive temporary top speed // Stage16 a bit faster, identical every car // identical for every car; accel curve eases near top speed
+ if(playing&&up)fSpeed+=acc*dt*(1-Math.max(0,fSpeed)/maxV*.72)*(P.overdriveT>0?1.6:(keys.shift&&P.nitro>0?1.35:1));
+ if(keys.shift&&up&&P.nitro>0&&!(P.overdriveT>0)){P.nitro=Math.max(0,P.nitro-32*dt);burst(P.x-fx*52,P.y-fy*52,'#22d3ee',2)}
  else P.nitro=Math.min(100,P.nitro+9*dt);
  if(playing&&down)fSpeed-= (fSpeed>12?470:185)*dt;
  fSpeed-=fSpeed*(up?0.12:0.55)*dt;fSpeed=clamp(fSpeed,-120,maxV);if(!isRoad(P.x,P.y)&&!isLayoutRoad(P.x,P.y))fSpeed-=fSpeed*.38*dt; // sidewalk/off-road drag
  let steerIn=(left?-1:0)+(right?1:0);P.steer=lerp(P.steer,steerIn,dt*8.5);
  // yaw rate: quick turn-in, less twitch at top speed, handbrake = sharper rotation
- let yawMax=(keys[' ']?2.15:1.48)*clamp(Math.abs(fSpeed)/150,0,1)/(1+Math.max(0,Math.abs(fSpeed)-240)/420);
+ let yawMax=(keys[' ']?2.15:1.48)*(P.driftT>0?1.4:1)*clamp(Math.abs(fSpeed)/150,0,1)/(1+Math.max(0,Math.abs(fSpeed)-240)/420);
  let yawTarget=playing?P.steer*yawMax*Math.sign(fSpeed||1):0;
  P.av=lerp(P.av,yawTarget,1-Math.exp(-(keys[' ']?7:10)*dt));
  P.a+=P.av*dt;
- let grip=keys[' ']?1.35:8.6;rSpeed*=Math.exp(-grip*dt); // Stage 7 identical handling
+ let grip=keys[' ']?1.35:(P.driftT>0?2.4:8.6); // Drift Master sliderSpeed*=Math.exp(-grip*dt); // Stage 7 identical handling
  fx=Math.cos(P.a);fy=Math.sin(P.a);rx=-fy;ry=fx;
  P.vx=fx*fSpeed+rx*rSpeed;P.vy=fy*fSpeed+ry*rSpeed;
  P.x+=P.vx*dt;P.y+=P.vy*dt;P.wheel=(P.wheel||0)+fSpeed*dt/16;
@@ -843,13 +846,13 @@ function stepGame(dt){
    particles.push({x:P.x-fx*34,y:P.y-fy*34,vx:-P.vx*.12+(Math.random()-.5)*60,vy:-P.vy*.12+(Math.random()-.5)*60,life:.55,col:'rgba(226,232,240,.8)'})}}
  else if(!keys[' '])driftCharge=Math.max(0,driftCharge-dt*1.4);
  if(driftBoost>0){driftBoost-=dt;P.vx+=fx*290*dt;P.vy+=fy*290*dt;burst(P.x-fx*54,P.y-fy*54,'#f97316',2)}
- collideBuildings(P,44);collideTrees(P);
+ if(!(P.phaseT>0)){collideBuildings(P,44);collideTrees(P)} // Phase Shift ghost
  if(playing&&(up||down)&&Math.hypot(P.vx,P.vy)<26){P.stuckT=(P.stuckT||0)+dt;
   if(P.stuckT>.9){P.stuckT=0;P.av+=(P.steer|| (Math.random()<.5?-1:1))*1.5;
    P.vx-=Math.cos(P.a)*70;P.vy-=Math.sin(P.a)*70;toast('🛞 Wedged! Rocking free…')}}
  else P.stuckT=0;
  score+=Math.abs(fSpeed)*dt*.012;save.score=Math.floor(score);if(!P._saveT||time-P._saveT>4){P._saveT=time;persist()}
- P.abilityCd=Math.max(0,P.abilityCd-dt);P.shieldT=Math.max(0,(P.shieldT||0)-dt);P.freezeT=Math.max(0,(P.freezeT||0)-dt);
+ P.abilityCd=Math.max(0,P.abilityCd-dt);P.shieldT=Math.max(0,(P.shieldT||0)-dt);P.freezeT=Math.max(0,(P.freezeT||0)-dt);P.driftT=Math.max(0,(P.driftT||0)-dt);P.phaseT=Math.max(0,(P.phaseT||0)-dt);P.shadowT=Math.max(0,(P.shadowT||0)-dt);P.overdriveT=Math.max(0,(P.overdriveT||0)-dt);
  // traffic AI: lane driving with real dynamics (brake for cars ahead, recover if stuck)
  for(const t of traffic){ensurePhys(t,'traffic');t.turnCd-=dt;t.hitCd=Math.max(0,(t.hitCd||0)-dt);
   let nearX=roadDist(t.x)<20,nearY=roadDist(t.y)<20;
@@ -900,7 +903,7 @@ function stepGame(dt){
   let want=Math.atan2(P.y-c.y,P.x-c.x),diff=((want-c.a+Math.PI*3)%(Math.PI*2))-Math.PI;
   c.a+=clamp(diff,-1.85*dt,1.85*dt);
   let distP=Math.hypot(P.x-c.x,P.y-c.y);
-  let desired=(distP<125?Math.max(0,(distP-92)*2.2):218+wanted*15)*(P.freezeT>0?.15:1); // Stage19: police top ~293 < player 368, escapable
+  let desired=(distP<125?Math.max(0,(distP-92)*2.2):218+wanted*15)*(P.freezeT>0?.15:1)*(P.shadowT>0?0:1); // Shadow Mode: police stop // Stage19: police top ~293 < player 368, escapable
   if(Math.hypot(c.vx,c.vy)<14&&distP>170)c.stuckT=(c.stuckT||0)+dt;else c.stuckT=0;
   if(c.stuckT>1){c.recoverT=.7;c.stuckT=0}
   if(c.recoverT>0){c.recoverT-=dt;desired=-110;c.a-=.8*dt}
@@ -908,11 +911,11 @@ function stepGame(dt){
   collideBuildings(c,44);collideTrees(c)}
  // all vehicle-vs-vehicle collisions (player/traffic/police, incl. pileups)
  solveVehicleCollisions(dt);
- if(!(P.shieldT>0)&&police.some(c=>Math.hypot(c.x-P.x,c.y-P.y)<160)&&Math.abs(fSpeed)<55){bust+=dt;if(bust>3){toast('🚔 Busted! -$250');addCash(-250,'bust fine');wanted=0;police.length=0;bust=0;P.x=0;P.y=0;P.vx=P.vy=0;updateHud()}}
+ if(!(P.shieldT>0)&&!(P.shadowT>0)&&police.some(c=>Math.hypot(c.x-P.x,c.y-P.y)<160)&&Math.abs(fSpeed)<55){bust+=dt;if(bust>3){toast('🚔 Busted! -$250');addCash(-250,'bust fine');wanted=0;police.length=0;bust=0;P.x=0;P.y=0;P.vx=P.vy=0;updateHud()}}
  else bust=Math.max(0,bust-dt);
  // Stage19 escapable police: break away (>620 from nearest) and wanted
  // stars drop one by one; progress decays slowly instead of resetting.
- if(wanted>0){let nearest=police.length?Math.min(...police.map(c=>Math.hypot(c.x-P.x,c.y-P.y))):9999;
+ if(wanted>0){let nearest=P.shadowT>0?9999:(police.length?Math.min(...police.map(c=>Math.hypot(c.x-P.x,c.y-P.y))):9999); // Shadow Mode escape
   for(let i=police.length-1;i>=0;i--)if(Math.hypot(police[i].x-P.x,police[i].y-P.y)>1500)police.splice(i,1);
   if(nearest>620){if(escapeT===0)toast('🏃 Escaping… keep your distance!');
    escapeT+=dt*(nearest>900?1.5:1);
@@ -934,17 +937,19 @@ function panelOpen(){return document.querySelector('.panel.open')||
  [...document.querySelectorAll('.panel')].some(el=>el.style.display==='flex')||
  garage.classList.contains('open')||mpPanel.classList.contains('open')}
 function useAbility(){if(P.abilityCd>0||!playing||panelOpen())return false;
- const KNOWN=['Shockwave','Turbo Boost','Quick Repair','Bubble Shield','Cash Magnet',
-  'Time Freeze','Ground Pound','Void Explosion','Reality Break'];
+ const KNOWN=['Shockwave','Turbo Boost','Quick Repair','Drift Master','Bubble Shield',
+  'Cash Magnet','Lightning Storm','Phase Shift','Gravity Pull','Meteor Strike',
+  'Time Freeze','Ground Pound','Divine Judgement','Void Explosion','Shadow Mode',
+  'Omega Overdrive','Reality Break']; // Stage33: 17 abilities
  if(!Array.isArray(save.abilities))save.abilities=['Shockwave'];
  save.abilities=[...new Set(save.abilities.filter(a=>KNOWN.includes(a)))];
  if(!save.abilities.includes('Shockwave'))save.abilities.unshift('Shockwave');
  let ab=save.ability;
  if(!KNOWN.includes(ab)||!save.abilities.includes(ab)){ab='Shockwave';save.ability=ab;persist()}
  const fx=Math.cos(P.a),fy=Math.sin(P.a);
- const blast=(radius,power)=>{let hits=0;
+ const blast=(radius,power,cx,cy)=>{let hits=0;cx=cx===undefined?P.x:cx;cy=cy===undefined?P.y:cy;
   for(const t of[...traffic,...police]){ensurePhys(t,t.kind||'traffic');
-   let dx=t.x-P.x,dy=t.y-P.y,d=Math.hypot(dx,dy);
+   let dx=t.x-cx,dy=t.y-cy,d=Math.hypot(dx,dy);
    if(d<radius){hits++;let ux=d>1?dx/d:fx,uy=d>1?dy/d:fy;
     let f=(1-Math.max(d,40)/radius)*power;
     t.vx+=ux*f;t.vy+=uy*f;t.av+=clamp((ux*fy-uy*fx)*1.4,-1.6,1.6);t.squash=.7}}
@@ -969,7 +974,8 @@ function useAbility(){if(P.abilityCd>0||!playing||panelOpen())return false;
  else if(ab==='Void Explosion'){P.abilityCd=22;shake=8;blastFx=true;
   let hits=blast(560,820);toast('🕳️ Void Explosion!'+(hits?' Hit '+hits:''))}
  else if(ab==='Reality Break'){let dest=null;
-  for(let d=300;d>=120;d-=45){let nx=P.x+fx*d,ny=P.y+fy*d;
+  for(let d=300;d>=120&&!dest;d-=45)for(const off of[0,95,-95,190,-190]){
+   let nx=P.x+fx*d-fy*off,ny=P.y+fy*d+fx*off; // forward or side-step clear spot
    let clear=[...traffic,...police].every(t=>Math.hypot(t.x-nx,t.y-ny)>120);
    let bx=Math.floor(nx/ROAD),by=Math.floor(ny/ROAD),wall=false;
    for(let i=bx-1;i<=bx+1&&!wall;i++)for(let j=by-1;j<=by+1;j++){
@@ -978,6 +984,42 @@ function useAbility(){if(P.abilityCd>0||!playing||panelOpen())return false;
   if(!dest){toast('👑 Reality Break blocked');return false}
   P.abilityCd=24;P.x=dest[0];P.y=dest[1];
   if(wanted>0){wanted--;updateHud()}shake=5;toast('👑 Reality Break!')}
+ else if(ab==='Drift Master'){if(P.driftT>0){toast('🌀 Drift Master already active');return false}
+  P.abilityCd=12;P.driftT=5;driftCharge=1;P.nitro=100;toast('🌀 Drift Master 5s — slide!')}
+ else if(ab==='Lightning Storm'){let targets=[...traffic,...police]
+   .filter(t=>Math.hypot(t.x-P.x,t.y-P.y)<720)
+   .sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y)).slice(0,5);
+  if(!targets.length){toast('⚡ No cars in range');return false}
+  P.abilityCd=16;blastFx=true;
+  targets.forEach((t,i)=>{ensurePhys(t,t.kind||'traffic');t.vx*=.2;t.vy*=.2;
+   t.av+=(i%2?2.2:-2.2);t.squash=.8;burst(t.x,t.y,'#facc15',16)});
+  shake=3;toast('🌩️ Lightning Storm hit '+targets.length+'!')}
+ else if(ab==='Phase Shift'){if(P.phaseT>0){toast('👻 Already phasing');return false}
+  P.abilityCd=18;P.phaseT=3;toast('👻 Phase Shift 3s — ghost through everything')}
+ else if(ab==='Gravity Pull'){let cars=[...traffic,...police]
+   .filter(t=>Math.hypot(t.x-P.x,t.y-P.y)<680);
+  let near=pickups.filter(q=>Math.hypot(q.x-P.x,q.y-P.y)<680);
+  if(!cars.length&&!near.length){toast('🌌 Nothing in range');return false}
+  P.abilityCd=16;blastFx=true;
+  for(const t of cars){ensurePhys(t,t.kind||'traffic');
+   let dx=P.x-t.x,dy=P.y-t.y,d=Math.hypot(dx,dy)||1,f=180+520*(1-d/680);
+   t.vx+=dx/d*f;t.vy+=dy/d*f;t.squash=.6}
+  let got=0;for(const q of near){got+=q.v;save.stats.pickups++;pickups.splice(pickups.indexOf(q),1)}
+  if(got){addCash(got,'Gravity Pull');spawnPickups()}
+  toast('🌌 Gravity Pull!'+(cars.length?' Pulled '+cars.length:'')+(got?' +$'+got:''))}
+ else if(ab==='Meteor Strike'){P.abilityCd=18;shake=8;blastFx=true;
+  let mx=P.x+fx*430,my=P.y+fy*430,hits=blast(400,920,mx,my);
+  burst(mx,my,'#f97316',60);addCash(50,'Meteor Strike');
+  toast('☄️ Meteor Strike +$50'+(hits?' · hit '+hits:''))}
+ else if(ab==='Divine Judgement'){P.abilityCd=26;wanted=0;police.length=0;bust=0;
+  P.shieldT=Math.max(P.shieldT||0,5);P.damage=0;P.squash=0;addCash(50,'Divine Judgement');
+  updateHud();toast('☀️ Divine Judgement — wanted cleared, shield+repair +$50')}
+ else if(ab==='Shadow Mode'){if(P.shadowT>0){toast('🌑 Already in shadow');return false}
+  P.abilityCd=20;P.shadowT=6;bust=0;toast('🌑 Shadow Mode 6s — police lost you')}
+ else if(ab==='Omega Overdrive'){if(P.overdriveT>0){toast('Ω Overdrive already active');return false}
+  P.abilityCd=24;P.overdriveT=5;P.nitro=100;P.shieldT=Math.max(P.shieldT||0,3);
+  let fwd=P.vx*fx+P.vy*fy,add=clamp(560-fwd,0,300);P.vx+=fx*add;P.vy+=fy*add;
+  shake=3;toast('Ω Omega Overdrive 5s — max speed up!')}
  else{P.abilityCd=9;shake=4.5;blastFx=true;
   let hits=blast(340,430);toast('⚡ Shockwave!'+(hits?' Hit '+hits:''))}
  if(used){save.stats.shocks++;persist();
@@ -1257,7 +1299,7 @@ function render(){
  if(driftCharge>0.02){ctx.fillStyle='rgba(2,6,23,.75)';roundRect(ctx,W/2-110,H-86,220,16,8);ctx.fill();
   ctx.fillStyle=driftCharge>.35?'#f97316':'#38bdf8';roundRect(ctx,W/2-106,H-82,212*driftCharge,8,4);ctx.fill();
   ctx.fillStyle='#fff';ctx.font='900 12px Arial';ctx.textAlign='center';ctx.fillText('DRIFT BOOST',W/2,H-92)}
- if((render._f=(render._f||0)+1)%2===0)drawMinimap();
+ if((render._f=(render._f||0)+1)%3===0)drawMinimap();
 }
 
 function drawMinimap(){const m=document.getElementById('minimap'),c=m.getContext('2d');
@@ -1480,7 +1522,7 @@ document.getElementById('mpCopy').onclick=async()=>{
   :'Open Nitroverse-Multiplayer.html and join code '+room;
  try{await navigator.clipboard.writeText(link);toast('🔗 Invite copied: '+link)}
  catch(e){prompt('Copy your invite:',link)}};
-window.__nitro={P,save,MP,mpJoin,mpLeave,peers:()=>[...MP.peers.values()],CARS,FLAGSHIP,drawDetail,renderDetail,buildGarage,isLayoutRoad,zoneAt,MAP_R,OUTER_RING,traffic,police,keys,update,stepGame,solveVehicleCollisions,obbHit,ensurePhys,buildingAt,collideBuildings,collideTrees,get wanted(){return wanted},set wanted(v){wanted=v},get detailIdx(){return detailIdx},set detailIdx(v){detailIdx=v}};
+window.__nitro={P,save,MP,useAbility,pickups,mpJoin,mpLeave,peers:()=>[...MP.peers.values()],CARS,FLAGSHIP,drawDetail,renderDetail,buildGarage,isLayoutRoad,zoneAt,MAP_R,OUTER_RING,traffic,police,keys,update,stepGame,solveVehicleCollisions,obbHit,ensurePhys,buildingAt,collideBuildings,collideTrees,get wanted(){return wanted},set wanted(v){wanted=v},get detailIdx(){return detailIdx},set detailIdx(v){detailIdx=v}};
 
 /* demo / screenshot modes */
 const q=new URLSearchParams(location.search);
@@ -1583,14 +1625,22 @@ window.__owner={isOwner:()=>!!save.owner,redeem:redeemCode,
 const ACH=[['drive','First Drive',100,()=>score>100],['pick25','Cash Hunter 25',250,()=>save.stats.pickups>=25],['shock10','Shock Master',500,()=>save.stats.shocks>=10],['cars10','Collector 10',1000,()=>save.owned.length>=10],['score10k','Legend 10,000',1000,()=>score>=10000]];
 function renderAch(){achList.innerHTML='';ACH.forEach(([id,label,amt,done])=>{let d=document.createElement('div');d.className='car';let claimed=save.ach.includes(id);d.innerHTML=`<h3>${label}</h3><p>Reward $${amt} Custom Cash</p>`;let b=document.createElement('button');b.className='btn';b.textContent=claimed?'CLAIMED':done()?'CLAIM $'+amt:'LOCKED';b.disabled=claimed||!done();b.onclick=()=>{save.ach.push(id);addCash(amt,'achievement');renderAch()};d.appendChild(b);achList.appendChild(d)})}
 function renderBp(){let xp=score+save.stats.pickups*50+save.quests.length*200;bpList.innerHTML=`<p class="sub">XP ${xp}</p>`;for(let lv=1;lv<=50;lv++){let need=lv*300,claimed=save.bp.includes(lv);let d=document.createElement('div');d.className='car';d.innerHTML=`<h3>Level ${lv}</h3><p>${need} XP · reward $${100+lv*10}</p>`;let b=document.createElement('button');b.className='btn';b.textContent=claimed?'CLAIMED':xp>=need?'CLAIM':'LOCKED';b.disabled=claimed||xp<need;b.onclick=()=>{save.bp.push(lv);addCash(100+lv*10,'Battle Pass');renderBp()};d.appendChild(b);bpList.appendChild(d)}}
-const ABIL=[["Shockwave","COMMON",22],["Turbo Boost","COMMON",20],["Quick Repair","COMMON",18],["Bubble Shield","RARE",14],["Cash Magnet","EPIC",10],["Time Freeze","MYTHIC",7],["Ground Pound","GODLY",5],["Void Explosion","VOID",2.5],["Reality Break","SECRET",1.5]];
+const ABIL=[["Shockwave","COMMON",17],["Turbo Boost","COMMON",15],["Quick Repair","COMMON",14],
+["Drift Master","RARE",9],["Bubble Shield","RARE",8],
+["Cash Magnet","EPIC",6],["Lightning Storm","EPIC",5],["Phase Shift","EPIC",4],
+["Gravity Pull","LEGENDARY",4],["Meteor Strike","LEGENDARY",4],
+["Time Freeze","MYTHIC",4],["Ground Pound","GODLY",3],["Divine Judgement","GODLY",2],
+["Void Explosion","VOID",2],["Shadow Mode","VOID",1.5],
+["Omega Overdrive","OMEGA",1],["Reality Break","SECRET",0.5]]; // Stage33: 17 abilities, weights=100
+window.__abilities=()=>ABIL.map(a=>a[0]);
 function sanitizeAbilities(){const known=ABIL.map(a=>a[0]);save.abilities=Array.isArray(save.abilities)?[...new Set(save.abilities.filter(a=>known.includes(a)))]:[];if(!save.abilities.includes("Shockwave"))save.abilities.unshift("Shockwave");if(!save.abilities.includes(save.ability))save.ability="Shockwave";return save.abilities}
 sanitizeAbilities();persist();
 function renderPack(){sanitizeAbilities();
  backpack.innerHTML='<h3>🎒 Ability Backpack ('+save.abilities.length+'/'+ABIL.length+') — equipped: '+save.ability+'</h3>'
- +save.abilities.map(a=>{let r=(ABIL.find(x=>x[0]===a)||[])[1]||'';
-  return `<button class="btn" style="margin:4px" onclick="window.__equipAb('${a}')">${a} · ${r}${a===save.ability?' ✓':''}</button>`}).join('')
- +'<p class="sub">Wheel odds: Common 60% · Rare 14% · Epic 10% · Mythic 7% · Godly 5% · Void 2.5% · Secret 1.5%</p>';
+ +ABIL.map(([a,r])=>save.abilities.includes(a)
+  ?`<button class="btn" style="margin:4px" onclick="window.__equipAb('${a}')">${a} · ${r}${a===save.ability?' ✓':''}</button>`
+  :`<button class="btn" style="margin:4px;opacity:.45" disabled>🔒 ${a} · ${r}</button>`).join('')
+ +'<p class="sub">Wheel odds: '+[...new Set(ABIL.map(a=>a[1]))].map(r=>r+' '+ABIL.filter(a=>a[1]===r).reduce((t,a)=>t+a[2],0)+'%').join(' · ')+'</p>';
  abilityBtn.textContent=P.abilityCd>0?'⚡ '+P.abilityCd.toFixed(0)+'s':'⚡ '+save.ability+' [E]'}
 window.__equipAb=a=>{sanitizeAbilities();
  if(!save.abilities.includes(a)){toast('🔒 Ability not owned');renderPack();return}
@@ -1661,10 +1711,10 @@ const FS='#extension GL_OES_standard_derivatives : enable\n'+
 'float shadowFactor(vec3 n,vec3 sun){if(shadowOn<0.5)return 1.0;'+
 ' vec4 sp=sm*vec4(wp+n*6.0,1.0);vec3 sc=sp.xyz/sp.w*0.5+0.5;'+
 ' if(sc.x<0.0||sc.x>1.0||sc.y<0.0||sc.y>1.0||sc.z>1.0)return 1.0;'+
-' float bias=0.0012+0.0035*(1.0-max(dot(n,sun),0.0));float acc=0.0;float tx=1.0/2048.0;'+
-' for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){'+
-'  float sd=unpackDepth(texture2D(texShadow,sc.xy+vec2(float(i),float(j))*tx));'+
-'  acc+=(sc.z-bias<=sd)?1.0:0.0;}return acc/9.0;}'+
+' float bias=0.0018+0.004*(1.0-max(dot(n,sun),0.0));float acc=0.0;float tx=1.0/1024.0;'+
+' for(int i=0;i<2;i++)for(int j=0;j<2;j++){'+
+'  float sd=unpackDepth(texture2D(texShadow,sc.xy+(vec2(float(i),float(j))-0.5)*tx*1.6));'+
+'  acc+=(sd<0.001||sc.z-bias<=sd)?1.0:0.0;}return mix(0.38,1.0,acc/4.0);}'+
 'float hash21(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5453);}'+
 'float vnoise(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.0-2.0*f);'+
 ' return mix(mix(hash21(i),hash21(i+vec2(1,0)),f.x),'+
@@ -1687,7 +1737,7 @@ const FS='#extension GL_OES_standard_derivatives : enable\n'+
 ' float sd=max(dot(dir,sunD),0.0);'+
 ' sky+=vec3(1.0,0.9,0.7)*pow(sd,350.0)*3.0+vec3(1.0,0.85,0.6)*pow(sd,10.0)*0.22;'+
 ' if(dir.y>0.015){vec2 cuv=dir.xz/(dir.y+0.18)*1.6+vec2(tm*0.006,tm*0.002);'+
-'  float cl=vnoise(cuv)*0.55+vnoise(cuv*2.3)*0.3+vnoise(cuv*5.1)*0.15;'+
+'  float cl=vnoise(cuv)*0.65+vnoise(cuv*2.3)*0.35;'+
 '  float cover=smoothstep(0.52,0.78,cl)*smoothstep(0.015,0.16,dir.y);'+
 '  vec3 cloudCol=mix(vec3(0.86,0.9,0.97),vec3(1.05,1.02,0.98),cl);'+
 '  sky=mix(sky,cloudCol,cover*0.85);}'+
@@ -1697,7 +1747,7 @@ const FS='#extension GL_OES_standard_derivatives : enable\n'+
 ' if(m>2.5&&m<3.5)puv+=vec2(tm*14.0,tm*5.0);'+ /* water drift */
 ' vec2 tuv=fract(puv*mscale(m));'+
 ' vec3 tx;'+
-' if(m>3.5&&m<4.5)tx=texture2D(texRoad,tuv,-1.5).rgb;'+ /* dedicated 1024 road tex, repeat wrap, sharp mip bias */
+' if(m>3.5&&m<4.5)tx=texture2D(texRoad,tuv,-0.75).rgb;'+ /* dedicated 1024 road tex, repeat wrap, sharp mip bias */
 ' else{vec2 tile=vec2(mod(m,4.0),floor(m/4.0));'+
 '  tx=texture2D(tex,(tile+0.02+tuv*0.96)/4.0,-0.45).rgb;}'+
 ' base*=mix(vec3(1.0),tx*1.55,mstrength(m));}'+
@@ -1826,7 +1876,7 @@ function makeAtlas(){
  gl.generateMipmap(gl.TEXTURE_2D);
  try{const aniso=gl.getExtension('EXT_texture_filter_anisotropic')||
    gl.getExtension('WEBKIT_EXT_texture_filter_anisotropic');
-  if(aniso){const mx=Math.min(16,gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)||1);
+  if(aniso){const mx=Math.min(8,gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)||1);
    gl.texParameteri(gl.TEXTURE_2D,aniso.TEXTURE_MAX_ANISOTROPY_EXT,mx);
    window.__aniso=mx}}catch(e){window.__aniso=0}
  return tx}
@@ -1880,7 +1930,7 @@ function makeRoadTex(){
  gl.generateMipmap(gl.TEXTURE_2D);
  try{const aniso=gl.getExtension('EXT_texture_filter_anisotropic')||
    gl.getExtension('WEBKIT_EXT_texture_filter_anisotropic');
-  if(aniso){const mx=Math.min(16,gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)||1);
+  if(aniso){const mx=Math.min(8,gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)||1);
    gl.texParameteri(gl.TEXTURE_2D,aniso.TEXTURE_MAX_ANISOTROPY_EXT,mx);
    window.__anisoRoad=mx}}catch(e){window.__anisoRoad=0}
  window.__roadTex=1024;return tx}
@@ -1896,7 +1946,7 @@ const aP=gl.getAttribLocation(pr,'p'),aC=gl.getAttribLocation(pr,'c'),
  uTexShadow=gl.getUniformLocation(pr,'texShadow');
 /* Stage29 shadow map: packed-depth RGBA (no extension needed), 2048px,
    PCF 3x3 in the main shader, texel-snapped ortho frustum on the player. */
-const SHADOW_SIZE=2048;
+const SHADOW_SIZE=1024; // Stage32: was 2048 (4x depth fill)
 const shPr=gl.createProgram();
 gl.attachShader(shPr,sh(gl.VERTEX_SHADER,
  'attribute vec3 p;uniform mat4 m;varying float z;'+
@@ -1952,19 +2002,21 @@ gl.activeTexture(gl.TEXTURE0);
    6 roof 7 glass 8 fabric 9 leaves 10 bark 11 paint 12 carbon 13 tire
    14 chrome 15 emissive */
 let MAT=0;const setMat=m=>{MAT=m};
-const buf=gl.createBuffer();gl.enable(gl.DEPTH_TEST);
+const buf=gl.createBuffer(),sbuf=gl.createBuffer();let staticCache=null;gl.enable(gl.DEPTH_TEST); // Stage32 static city buffer
 const hexCache={};
 function rgb(h){if(hexCache[h])return hexCache[h];let n=parseInt(h.slice(1),16);
  return hexCache[h]=[(n>>16&255)/255,(n>>8&255)/255,(n&255)/255]}
-let V=[];
+let V=new Float32Array(1<<21),VN=0; // Stage32: direct writes, no push/GC
 function triN(a,b,c,col,shade,na,nb,nc){let r=col[0]*shade,g=col[1]*shade,bl=col[2]*shade;
  let m=MAT;const lum=col[0]*.3+col[1]*.59+col[2]*.11;
  if(m===11&&lum<.15)m=12;                       // car dark parts -> carbon weave
  if(m===11&&shade>=1.45)m=15;                   // car lights/trim glow -> lens grid
  if(m===5&&col[2]>col[0]+.12&&lum>.35)m=7;      // facade blue quads -> glass
- V.push(a[0],a[1],a[2],r,g,bl,m,na[0],na[1],na[2],
-        b[0],b[1],b[2],r,g,bl,m,nb[0],nb[1],nb[2],
-        c[0],c[1],c[2],r,g,bl,m,nc[0],nc[1],nc[2])}
+ if(VN+30>V.length){const nv=new Float32Array(V.length*2);nv.set(V);V=nv}
+ let o=VN;VN+=30;
+ V[o]=a[0];V[o+1]=a[1];V[o+2]=a[2];V[o+3]=r;V[o+4]=g;V[o+5]=bl;V[o+6]=m;V[o+7]=na[0];V[o+8]=na[1];V[o+9]=na[2];
+ V[o+10]=b[0];V[o+11]=b[1];V[o+12]=b[2];V[o+13]=r;V[o+14]=g;V[o+15]=bl;V[o+16]=m;V[o+17]=nb[0];V[o+18]=nb[1];V[o+19]=nb[2];
+ V[o+20]=c[0];V[o+21]=c[1];V[o+22]=c[2];V[o+23]=r;V[o+24]=g;V[o+25]=bl;V[o+26]=m;V[o+27]=nc[0];V[o+28]=nc[1];V[o+29]=nc[2]}
 function tri(a,b,c,col,shade){ // flat face normal from winding
  const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];
  let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;
@@ -2560,39 +2612,32 @@ render=function(){
  /* Stage24 smooth AA: supersample above CSS pixels (browser downscales =
     SSAA on top of WebGL MSAA), adaptive so Chromebooks stay smooth.
     Stage25: starts 1.75x on DPR-1 screens, scales 1.25-2.0 by frame time. */
- if(window.__aaScale==null)window.__aaScale=2.0;
+ /* Stage32 perf: dynamic resolution. Was SSAA starting at 2.0x = 4x the
+    pixels of the screen (+MSAA+shadows) on a Chromebook GPU, adapting down
+    only .15 every 45 frames. Now start at native 1.0x, drop fast when frames
+    are slow (floor .8x), rise slowly only with real headroom (cap 1.3x). */
+ if(window.__aaScale==null)window.__aaScale=1.0;
  {const nowP=performance.now();
-  if(window.__aaLast){window.__aaAcc=(window.__aaAcc||0)+(nowP-window.__aaLast);
-   if(++window.__aaN>=45){const avg=window.__aaAcc/window.__aaN;
-    if(avg>26&&window.__aaScale>1.25)window.__aaScale=Math.max(1.25,window.__aaScale-.15);
-    else if(avg<15&&window.__aaScale<2.25)window.__aaScale=Math.min(2.25,window.__aaScale+.1);
-    window.__aaAcc=0;window.__aaN=0}}
+  if(window.__aaLast){const fdt=nowP-window.__aaLast;
+   if(fdt<250){window.__aaAcc=(window.__aaAcc||0)+fdt;
+    if(++window.__aaN>=24){const avg=window.__aaAcc/window.__aaN;
+     if(avg>21)window.__aaScale=Math.max(.8,window.__aaScale-.12);
+     else if(avg>18)window.__aaScale=Math.max(.8,window.__aaScale-.06);
+     else if(avg<12.5)window.__aaScale=Math.min(1.3,window.__aaScale+.04);
+     window.__aaAcc=0;window.__aaN=0}}}
   window.__aaLast=nowP}
- const dpr=Math.min(Math.max(devicePixelRatio||1,1)*window.__aaScale,3.25);
+ const dpr=Math.min(Math.max(devicePixelRatio||1,1)*window.__aaScale,1.6);
  const tw=Math.max(1,Math.floor(innerWidth*dpr)),th=Math.max(1,Math.floor(innerHeight*dpr));
  if(gc.width!==tw||gc.height!==th){gc.width=tw;gc.height=th;
   gc.style.width=innerWidth+'px';gc.style.height=innerHeight+'px'}
  gl.viewport(0,0,gc.width,gc.height);
  gl.clearColor(.35,.68,1,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
- V=[];
  const R=2100; // wider draw radius: ultrawide screens see buildings to the edges
- // Stage29 sky dome: gradient + sun disc + drifting procedural clouds
- setMat(16);let skyVerts=0;
- {const SR=4300,SEG=28,RINGS=10;skyVerts=SEG*RINGS*6;
-  for(let j=0;j<RINGS;j++){let ph1=j/RINGS*Math.PI,ph2=(j+1)/RINGS*Math.PI;
-   for(let i=0;i<SEG;i++){let a1=i/SEG*6.283,a2=(i+1)/SEG*6.283;
-    const SP=(ph,a)=>[P.x+Math.sin(ph)*Math.cos(a)*SR,Math.cos(ph)*SR*.62,P.y+Math.sin(ph)*Math.sin(a)*SR];
-    quad(SP(ph1,a1),SP(ph2,a1),SP(ph2,a2),SP(ph1,a2),[1,1,1],1)}}}
- setMat(0);
- // ground: sunset grass + plaza disc + harbor water east
- setMat(1);flat(P.x,P.y,R*6,R*6,-2,zoneAt(P.x,P.y).grass,1); // Stage30 district grass tint
- setMat(2);flat(0,0,900,900,0,[.88,.86,.8],1);
- setMat(3);
- if(P.x>9000){setMat(2);flat(11200,P.y,760,R*2.2,.4,[.93,.85,.62],1); // harbor beach
-  setMat(3);flat(13200,P.y,3400,R*2.2,0,[.22,.72,.98],1.02)} // Stage30 east harbor coast
- if(Math.hypot(P.x+3600,P.y-1800)<2600)flat(-3600,1800,1100,1100,0,[.3,.8,.98],1.02);
- setMat(0);
- // roads: narrower two-lane streets, curbs, edge lines, crosswalks
+ /* Stage32 perf: the city is deterministic/static, so build+upload it once
+    and reuse until the player moves 520 units (built with +620 margin).
+    Was: ~216k verts rebuilt in JS and re-uploaded every single frame. */
+ if(!staticCache||Math.hypot(P.x-staticCache.x,P.y-staticCache.y)>520){
+  VN=0;const R=2720;let staticShadowStart=0;
  const gx0=Math.floor((P.x-R)/ROAD),gx1=Math.ceil((P.x+R)/ROAD);
  const gy0=Math.floor((P.y-R)/ROAD),gy1=Math.ceil((P.y+R)/ROAD);
  /* Stage24 road quality: neutral asphalt tone, worn wheel tracks, gutter
@@ -2676,6 +2721,7 @@ render=function(){
   if((t/310)%2===0)ribbon([[t,sg*t],[t+310,sg*(t+310)]],14,[1,1,1],5.1)}
  setMat(0);
 
+ staticShadowStart=VN/10; // Stage32: flat ground/roads/markings never cast
  // blocks: sidewalk slabs, varied buildings, parks, street props
  for(let bx=gx0;bx<=gx1;bx++)for(let by=gy0;by<=gy1;by++){
   let b=buildingAt(bx,by),cx=bx*ROAD+ROAD/2,cz=by*ROAD+ROAD/2;
@@ -2704,13 +2750,35 @@ render=function(){
   if(Math.hypot(i*ROAD-P.x,j*ROAD-P.y)>R*.87)continue;
   lamp(i*ROAD+RW/2+22,j*ROAD-RW/2-22);lamp(i*ROAD-RW/2-22,j*ROAD+RW/2+22);
   trafficLight(i*ROAD+RW/2+24,j*ROAD+RW/2+24)}
+  staticCache={x:P.x,y:P.y,verts:VN/10,shadowStart:staticShadowStart};
+  gl.bindBuffer(gl.ARRAY_BUFFER,sbuf);
+  gl.bufferData(gl.ARRAY_BUFFER,V.subarray(0,VN),gl.STATIC_DRAW)}
+ VN=0;
+ // Stage29 sky dome: gradient + sun disc + drifting procedural clouds
+ setMat(16);let skyVerts=0;
+ {const SR=4300,SEG=28,RINGS=10;skyVerts=SEG*RINGS*6;
+  for(let j=0;j<RINGS;j++){let ph1=j/RINGS*Math.PI,ph2=(j+1)/RINGS*Math.PI;
+   for(let i=0;i<SEG;i++){let a1=i/SEG*6.283,a2=(i+1)/SEG*6.283;
+    const SP=(ph,a)=>[P.x+Math.sin(ph)*Math.cos(a)*SR,Math.cos(ph)*SR*.62,P.y+Math.sin(ph)*Math.sin(a)*SR];
+    quad(SP(ph1,a1),SP(ph2,a1),SP(ph2,a2),SP(ph1,a2),[1,1,1],1)}}}
+ setMat(0);
+ // ground: sunset grass + plaza disc + harbor water east
+ setMat(1);flat(P.x,P.y,R*6,R*6,-2,zoneAt(P.x,P.y).grass,1); // Stage30 district grass tint
+ setMat(2);flat(0,0,900,900,0,[.88,.86,.8],1);
+ setMat(3);
+ if(P.x>9000){setMat(2);flat(11200,P.y,760,R*2.2,.4,[.93,.85,.62],1); // harbor beach
+  setMat(3);flat(13200,P.y,3400,R*2.2,0,[.22,.72,.98],1.02)} // Stage30 east harbor coast
+ if(Math.hypot(P.x+3600,P.y-1800)<2600)flat(-3600,1800,1100,1100,0,[.3,.8,.98],1.02);
+ setMat(0);
+ // roads: narrower two-lane streets, curbs, edge lines, crosswalks
+ const dynShadowStart=VN/10; // pickups+vehicles cast shadows
  // pickups: spinning cash crates
  for(const p of pickups){let bob=26+Math.sin(time*4+p.bob)*7;
   box(p.x,p.y,30,30,bob,20,[.1,.75,.35],[.5,1,.65])}
  // vehicles
  for(const t of traffic)car3D(t.x,t.y,t.a,t.car,TRAFFIC_SCALE,false,t.av||0,0);
- for(const c of police)car3D(c.x,c.y,c.a,c.car||CARS[0],CAR_SCALE,true,0);
- for(const rp of MP.peers.values())car3D(rp.rx,rp.ry,rp.ra,CARS[rp.car]||CARS[0],CAR_SCALE,false,rp.steer||0);
+ for(const c of police)car3D(c.x,c.y,c.a,c.car||CARS[0],CAR_SCALE,true,0,Math.hypot(c.x-P.x,c.y-P.y)<750?1:0);
+ for(const rp of MP.peers.values())car3D(rp.rx,rp.ry,rp.ra,CARS[rp.car]||CARS[0],CAR_SCALE,false,rp.steer||0,Math.hypot(rp.rx-P.x,rp.ry-P.y)<750?1:0);
  car3D(P.x,P.y,P.a,CARS[save.car],CAR_SCALE,false,P.steer);
  for(const p of particles)box(p.x,p.y,9,9,20,9,[1,.6,.25],[1,.8,.4]);
  // camera: menu orbit / adjustable views, smooth transitions + shake
@@ -2747,9 +2815,12 @@ render=function(){
  window.__cameraState={view:camSet.view,eye:eye.slice(),look:look.slice(),
   fov:camFov,settings:{...camSet},current:{...camCur}};
  gl.bindBuffer(gl.ARRAY_BUFFER,buf);
- gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(V),gl.DYNAMIC_DRAW);
+ gl.bufferData(gl.ARRAY_BUFFER,V.subarray(0,VN),gl.DYNAMIC_DRAW);
+ window.__totalVerts=staticCache.verts+VN/10;
  const sm=sunMat(P.x,P.y);
- if(shadowOK){ // depth pass from the sun
+ if(shadowOK){ // depth pass from the sun (unbind shTex first: sampling a
+  // texture while rendering into it is a feedback loop -> black/blue scene)
+  gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,null);
   gl.bindFramebuffer(gl.FRAMEBUFFER,shFbo);
   gl.viewport(0,0,SHADOW_SIZE,SHADOW_SIZE);
   gl.clearColor(1,1,1,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
@@ -2757,9 +2828,15 @@ render=function(){
   gl.disableVertexAttribArray(aC);gl.disableVertexAttribArray(aMt);
   gl.disableVertexAttribArray(aN);
   gl.enableVertexAttribArray(shAP);
+  gl.bindBuffer(gl.ARRAY_BUFFER,sbuf);
   gl.vertexAttribPointer(shAP,3,gl.FLOAT,false,40,0);
-  gl.drawArrays(gl.TRIANGLES,skyVerts,V.length/10-skyVerts); // sky never casts
+  gl.drawArrays(gl.TRIANGLES,staticCache.shadowStart,staticCache.verts-staticCache.shadowStart);
+  gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+  gl.vertexAttribPointer(shAP,3,gl.FLOAT,false,40,0);
+  gl.drawArrays(gl.TRIANGLES,dynShadowStart,VN/10-dynShadowStart);
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+  gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,shTex);
+  gl.activeTexture(gl.TEXTURE0);
   gl.viewport(0,0,gc.width,gc.height);
   gl.useProgram(pr)}
  gl.uniformMatrix4fv(uM,false,mat4(eye,look,gc.width/gc.height,camFov));
@@ -2768,28 +2845,33 @@ render=function(){
  gl.uniform3f(uEye,eye[0],eye[1],eye[2]);gl.uniform1f(uTm,time);
  gl.enableVertexAttribArray(aP);gl.enableVertexAttribArray(aC);
  gl.enableVertexAttribArray(aMt);gl.enableVertexAttribArray(aN);
- gl.vertexAttribPointer(aP,3,gl.FLOAT,false,40,0);
- gl.vertexAttribPointer(aC,3,gl.FLOAT,false,40,12);
- gl.vertexAttribPointer(aMt,1,gl.FLOAT,false,40,24);
- gl.vertexAttribPointer(aN,3,gl.FLOAT,false,40,28);
- gl.drawArrays(gl.TRIANGLES,0,V.length/10);
+ const setAttribs=()=>{gl.vertexAttribPointer(aP,3,gl.FLOAT,false,40,0);
+  gl.vertexAttribPointer(aC,3,gl.FLOAT,false,40,12);
+  gl.vertexAttribPointer(aMt,1,gl.FLOAT,false,40,24);
+  gl.vertexAttribPointer(aN,3,gl.FLOAT,false,40,28)};
+ gl.bindBuffer(gl.ARRAY_BUFFER,sbuf);setAttribs();
+ gl.drawArrays(gl.TRIANGLES,0,staticCache.verts);
+ gl.bindBuffer(gl.ARRAY_BUFFER,buf);setAttribs();
+ gl.drawArrays(gl.TRIANGLES,0,VN/10);
  if(P.damage>38&&Math.random()<.3)particles.push({x:P.x,y:P.y,vx:0,vy:0,life:.7,col:'#f97316'});
  if((render._f=(render._f||0)+1)%2===0)drawMinimap();
 };
-window.__stage13={gl:true,verts:()=>V.length/6,carScale:CAR_SCALE,roadWidth:RW,block:ROAD,carWidth:60*CAR_SCALE,carLength:142*CAR_SCALE,maxV:368};
+window.__stage13={gl:true,verts:()=>window.__totalVerts||0,carScale:CAR_SCALE,roadWidth:RW,block:ROAD,carWidth:60*CAR_SCALE,carLength:142*CAR_SCALE,maxV:368};
 window.__stage18={carScale:CAR_SCALE,trafficScale:TRAFFIC_SCALE,roadWidth:RW,laneWidth:RW/2,carWidth:60*CAR_SCALE,carLength:142*CAR_SCALE};
 window.__stage19={roadWidth:RW,block:ROAD,laneWidth:RW/2,carScale:CAR_SCALE,policeTop:218+5*15,playerTop:368,escapeDist:620};
 window.__stage14={camera:true,views:CAMORDER};
 window.__stage20={lighting:'sun+hemi+spec+grade',cars:'underglow/stripes/aero/wheels/tier-fx',dprCap:2.6};
 window.__stage24={road:'2048-atlas/asphalt-HQ/aniso/wheel-wear/gutters/curbs/arrows/stop-lines/drains/cracks/oil',aa:'adaptive-SSAA+MSAA',aaScale:()=>window.__aaScale,aniso:()=>window.__aniso||0,atlas:2048};
 window.__stage26={road:'smooth-gray/clean-surface/crisp-white-edge/crisp-double-yellow/no-clutter',aa:'SSAA-2.0-start/1.25-2.25/cap3.25',roadTex:()=>window.__roadTex||0};
-window.__stage29={lighting:'smooth-normals/shadowmap-2048-PCF/sky-dome-sun-clouds/ACES-filmic',stride:10,shadowOK:()=>shadowOK,verts:()=>V.length/10};
+window.__stage29={lighting:'smooth-normals/shadowmap-2048-PCF/sky-dome-sun-clouds/ACES-filmic',stride:10,shadowOK:()=>shadowOK,verts:()=>window.__totalVerts||0};
+window.__stage31={fix:'shadow-feedback-loop-unbind/black-map-guard/shadow-floor-0.38'};
+window.__stage33={abilities:17,perf:'dynres-1.0-start/0.8-1.3-cap1.6/shadow-1024-PCF4/static-city-cache/typed-verts/no-backdrop-blur/aniso8',aaScale:()=>window.__aaScale,shadowSize:SHADOW_SIZE};
 window.__stage30={map:'outer-districts-8/ring-7600/diagonal-avenues-11200/harbor-coast/zone-height-palette-parks',mapR:MAP_R,outerRing:OUTER_RING,zoneAt,cars:130};
 window.__stage28={police:'smooth-sedan/black-white/smooth-vector-POLICE/no-pixel-letters/red-blue-lightbar',loft:'catmull-sections+48pt-profile+40seg-wheels',cars:130};
 window.__stage27={road:'darker-asphalt/tex-646b76/vertex-47-50-55/crisp-lines-kept',police:'segmented-lightbar/POLICE-door-letters/white-doors-navy-stripe/push-bumper/chevrons/spotlight',cars:130,roadTex:()=>window.__roadTex||0};
 window.__stage25={road:'dedicated-1024-asphalt/repeat/aniso16/mip-bias-1/highp/finer-grain/darker-asphalt/crisp-flat-markings',aa:'SSAA-1.75-start/1.25-2.0/cap3',roadTex:()=>window.__roadTex||0,anisoRoad:()=>window.__anisoRoad||0,aaScale:()=>window.__aaScale,treeCollision:'trunk-obb-exact-render-positions'};
 window.__stage23={cars:'lofted-body+glasshouse/env-reflection/28seg-wheels/brake-disc',grade:'natural'};
-window.__stage22={textures:'procedural-atlas-16',materials:16,verts:()=>V.length/10,
+window.__stage22={textures:'procedural-atlas-16',materials:16,verts:()=>window.__totalVerts||0,
  cars:'carbon-roof/pinstripe/arch-arcs/canards/tow-hook/plate-bars/steering-wheel',
  city:'brick-facade/mullions/AC/water-tower/solar/manholes/patches/hedges/hydrants/signs'};
 // admin dashboard tabs + live stats
