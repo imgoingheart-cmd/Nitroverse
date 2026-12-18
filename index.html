@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Nitroverse — Stage 27 · Dark Road + Police</title>
+<title>Nitroverse — Stage 28 · Smooth Police</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;height:100%;overflow:hidden;background:#070a18;color:#fff}
@@ -212,7 +212,7 @@ body{background:#7ec8f7}
 <div id="acctMsg"></div><button class="btn" id="acctLogin">▶ LOGIN</button>
 <button class="btn alt" id="acctSignup">✨ SIGN UP — NEW ACCOUNT</button>
 <p class="sub">First account imports your existing Stage 15 progress. Later accounts start fresh and stay separate.</p></div></div>
-<div id="loader"><div class="logo">NITROVERSE</div><div class="sub2">STAGE 27 · DARK ROAD + POLICE</div>
+<div id="loader"><div class="logo">NITROVERSE</div><div class="sub2">STAGE 28 · SMOOTH POLICE</div>
 <canvas id="loadCar" width="1120" height="380"></canvas>
 <div id="loadBarWrap"><div id="loadBar"></div></div>
 <div id="loadTip">Building the new city…</div><div class="spinRing"></div></div>
@@ -239,7 +239,7 @@ body{background:#7ec8f7}
 <div id="camHint">C switch view · scroll / pinch zoom · drag screen to orbit · R/F height · , . angle · − / = zoom · 0 reset. Saved automatically.</div>
 </div>
 <div class="hud" id="help">WASD drive · SPACE drift · SHIFT nitro · E ability · G garage · C camera · scroll zoom · drag orbit</div>
-<div id="title"><h1>NITROVERSE</h1><p>STAGE 27 · DARK ROAD + POLICE — darker asphalt · detailed police · 130 cars · C camera</p><button class="btn" id="playBtn">▶ DRIVE</button></div>
+<div id="title"><h1>NITROVERSE</h1><p>STAGE 28 · SMOOTH POLICE — smooth black-and-white police sedan · no pixel letters · 130 cars · C camera</p><button class="btn" id="playBtn">▶ DRIVE</button></div>
 <div class="touch" id="touchL"><button data-k="left">◀</button><button data-k="right">▶</button></div>
 <div class="touch" id="touchR"><button data-k="up">▲</button><button data-k="down">▼</button></div>
 <div class="panel" id="mpPanel"><div class="card" style="width:min(640px,96vw)">
@@ -856,7 +856,7 @@ function stepGame(dt){
    if(!clear||!isRoad(gx,gy))continue;
    let a=Math.atan2(P.y-gy,P.x-gx);
    police.push({x:gx,y:gy,a,vx:Math.cos(a)*180,vy:Math.sin(a)*180,wheel:0,
-    car:{body:'suv',c1:'#111827',c2:'#f8fafc',trim:'#3b82f6'},kind:'police',av:0,damage:0,squash:0,stuckT:0,recoverT:0});
+    car:{body:'lux',c1:'#0b0d12',c2:'#f8fafc',trim:'#2563eb'},kind:'police',av:0,damage:0,squash:0,stuckT:0,recoverT:0});
    spawned=true}}
  if(wanted===0&&police.length)police.length=0;
  for(const c of police){ensurePhys(c,'police');
@@ -1446,7 +1446,7 @@ if(q.has('drive')){playing=true;document.getElementById('title').style.display='
  save.car=+(q.get('car')||3);P.x=38;P.y=300;P.a=-Math.PI/2.25;P.vx=180;P.vy=-430;
  traffic.length=0;for(let i=0;i<7;i++)traffic.push({x:38+(i%2)*0,y:P.y-260-i*210,a:-Math.PI/2,speed:120,wheel:i,
   car:{body:['super','suv','gt'][i%3],c1:['#0ea5e9','#eab308','#dc2626'][i%3],c2:'#1e293b',trim:'#e2e8f0'}});
- police.push({x:P.x-260,y:P.y+330,a:-1.1,vx:0,vy:0,wheel:0,car:{body:'suv',c1:'#111827',c2:'#f8fafc',trim:'#3b82f6'}});
+ police.push({x:P.x-260,y:P.y+330,a:-1.1,vx:0,vy:0,wheel:0,car:{body:'lux',c1:'#0b0d12',c2:'#f8fafc',trim:'#2563eb'}});
  wanted=2;keys.up=true;setTimeout(()=>keys.right=true,900)}
 if(q.has('crash')){playing=true;document.getElementById('title').style.display='none';
  save.car=+(q.get('car')||23);P.x=-520;P.y=38;P.a=0;P.vx=330;P.vy=0;P.av=0;
@@ -1860,7 +1860,7 @@ function tbox(cx,cy,cz,lx,ly,wF,wR,topShift,topInset,fx,col,shade){
  quad(t[0],t[1],t[2],t[3],col,shade*1.12);
  for(let i=0;i<4;i++){let j=(i+1)%4;quad(b[i],b[j],t[j],t[i],col,shade*(i===0?.96:i===2?.74:i===3?.9:.82))}}
 function wheel(cx,cy,cz,r,wd,fx,trim,detail){const keepM=MAT;MAT=13;
- const SEG=detail?28:14; // Stage23 rounder tires
+ const SEG=detail?40:18; // Stage28 hyper-smooth tires
  let ring=[],inner=[];
  for(let i=0;i<SEG;i++){let a=i/SEG*Math.PI*2;
   ring.push([cx+Math.cos(a)*r,cy+Math.sin(a)*r]);
@@ -1911,25 +1911,43 @@ function wheel(cx,cy,cz,r,wd,fx,trim,detail){const keepM=MAT;MAT=13;
    tail). Original procedural geometry; flat facets are small enough to
    read as smooth curves under the env-reflection shader. */
 function loft(sections,fx,col,shade,round){
- // profile: [zNorm,yNorm] around the section, top-centre -> bottom-centre
- const prof=[[0,1],[.5,.985],[.8,.9],[.96,.68],[1,.42],[.97,.18],[.82,.04],[.45,0],
-             [-.45,0],[-.82,.04],[-.97,.18],[-1,.42],[-.96,.68],[-.8,.9],[-.5,.985]];
+ // Stage28 smooth: Catmull-Rom section interpolation + 48-point rounded
+ // profile so body/glass silhouettes curve instead of faceting/pixel steps.
+ const sm=(a,b,c,d,t)=>{let t2=t*t,t3=t2*t;
+  return .5*((2*b)+(-a+c)*t+(2*a-5*b+4*c-d)*t2+(-a+3*b-3*c+d)*t3)};
+ const secs=[];
+ for(let i=0;i<sections.length-1;i++){
+  const p0=sections[Math.max(0,i-1)],p1=sections[i],p2=sections[i+1],
+        p3=sections[Math.min(sections.length-1,i+2)];
+  const steps=5; // Stage28 hyper-smooth
+  for(let k=0;k<steps;k++){let t=k/steps;
+   secs.push([p1[0]+(p2[0]-p1[0])*t,
+    Math.max(.01,sm(p0[1],p1[1],p2[1],p3[1],t)),
+    p1[2]+(p2[2]-p1[2])*t,
+    sm(p0[3],p1[3],p2[3],p3[3],t)])}}
+ secs.push(sections[sections.length-1]);
+ // smooth superellipse-ish profile, top-centre -> side -> bottom-centre
+ const prof=[],NP=48; // Stage28 hyper-smooth profile
+ for(let j=0;j<NP;j++){let a=j/NP*Math.PI*2;
+  let pz=Math.sin(a),py=(Math.cos(a)+1)/2;
+  pz=Math.sign(pz)*Math.pow(Math.abs(pz),round);
+  py=Math.pow(py,.82);
+  prof.push([pz,py])}
  const P=(lx,ly,lz)=>[fx[0]+lx*fx[1]-lz*fx[2],ly,fx[3]+lx*fx[2]+lz*fx[1]];
- const rings=sections.map(([sx,hw,yb,yt])=>prof.map(([pz,py])=>{
-  let zz=Math.sign(pz)*Math.pow(Math.abs(pz),round)*hw;
-  return P(sx,yb+(yt-yb)*py,zz)}));
- for(let i=0;i<rings.length-1;i++)for(let j=0;j<prof.length;j++){
-  let k=(j+1)%prof.length;
+ const rings=secs.map(([sx,hw,yb,yt])=>prof.map(([pz,py])=>P(sx,yb+(yt-yb)*py,pz*hw)));
+ for(let i=0;i<rings.length-1;i++)for(let j=0;j<NP;j++){
+  let k=(j+1)%NP;
   let top=prof[j][1]>.85,side=Math.abs(prof[j][0])>.9;
   quad(rings[i][j],rings[i+1][j],rings[i+1][k],rings[i][k],col,
        shade*(top?1.1:side?.94:1.0))}
- // end caps (fan to section centre)
  for(const [ri,flip] of [[0,1],[rings.length-1,0]]){
-  const [sx,hw,yb,yt]=sections[ri],ctr=P(sx,(yb+yt)/2,0);
-  for(let j=0;j<prof.length;j++){let k=(j+1)%prof.length;
+  const [sx,hw,yb,yt]=secs[ri],ctr=P(sx,(yb+yt)/2,0);
+  for(let j=0;j<NP;j++){let k=(j+1)%NP;
    if(flip)tri(ctr,rings[ri][k],rings[ri][j],col,shade*.92);
    else tri(ctr,rings[ri][j],rings[ri][k],col,shade*.88)}}}
-function car3D(x,y,a,car,sc,pol,steer,detail){detail=detail===undefined?1:detail;setMat(11);
+function car3D(x,y,a,car,sc,pol,steer,detail){detail=detail===undefined?1:detail;
+ const wheelDetail=detail;if(pol)detail=0; // Stage28 clean police, no sporty clutter
+ setMat(11);
  // Stage13: longer, lower, tapered stylized proportions (original model)
  const T={suv:[132,60,30,24],f1:[150,62,14,9],wedge:[146,60,17,11],lux:[146,58,21,15],super:[142,60,18,12],gt:[140,58,21,15]}[car.body]||[140,58,21,15];
  const L=T[0]*sc,W=T[1]*sc,bh=T[2]*sc;
@@ -2080,60 +2098,78 @@ function car3D(x,y,a,car,sc,pol,steer,detail){detail=detail===undefined?1:detail
   lbox(-L*.545,by+bh*.38,0,3*sc,8*sc,W*.3,fx,0,trim,1.5);
   lbox(-L*.54,by-bh*.28,0,3*sc,12*sc,24*sc,fx,0,dark,1);
   lbox(-L*.535,by-bh*.12,0,3*sc,4*sc,W*.7,fx,0,[1,.3,.35],1.45)}
- if(pol){/* Stage27 detailed police interceptor (original) */
-  const ph=Math.floor(time*6)%2,navy=[.05,.1,.28],gold=[1,.78,.25];
-  // white roof + black hood/trunk contrast panels
+ if(pol){/* Stage28 smooth police sedan (original, reference-style):
+    black hood/trunk/fenders, white doors+roof, smooth vector POLICE
+    lettering (curved strokes, no pixel blocks), red/blue light bar. */
+  const ph=Math.floor(time*6)%2,navy=[.04,.09,.3],blue=[.1,.32,.95],red=[.95,.12,.16];
+  const P3=(lx,ly,lz)=>[fx[0]+lx*fx[1]-lz*fx[2],ly,fx[3]+lx*fx[2]+lz*fx[1]];
+  // white roof + black hood/trunk
   lbox(-L*.07,cabY+cabH/2+5.6*sc,0,cabL*.86,3*sc,W*.68,fx,0,white,1.08);
-  lbox(L*.36,by+bh*.5,0,L*.3,2.5*sc,W*.72,fx,0,[.06,.07,.1],1);
-  lbox(-L*.42,by+bh*.5,0,L*.2,2.5*sc,W*.74,fx,0,[.06,.07,.1],1);
-  // white door panels + navy stripe + gold pinstripe, both sides
+  lbox(L*.36,by+bh*.5,0,L*.3,2.5*sc,W*.72,fx,0,[.05,.06,.08],1);
+  lbox(-L*.42,by+bh*.5,0,L*.2,2.5*sc,W*.74,fx,0,[.05,.06,.08],1);
+  // smooth stroke helper in the door plane (round joints, curved arcs)
+  const stroke=(pts,wd,sd,col,sh)=>{
+   const z=sd*(W*.545+2.2*sc); // outside door panel surface
+   for(let i=0;i<pts.length-1;i++){
+    let [x1,y1]=pts[i],[x2,y2]=pts[i+1];
+    let dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy)||1,nx=-dy/len*wd/2,ny=dx/len*wd/2;
+    quad(P3(x1+nx,y1+ny,z),P3(x2+nx,y2+ny,z),P3(x2-nx,y2-ny,z),P3(x1-nx,y1-ny,z),col,sh)}
+   for(const [cx,cy] of pts){ // round joint discs (12-gon)
+    for(let i=0;i<24;i++){let a1=i/24*6.283,a2=(i+1)/24*6.283;
+     tri(P3(cx,cy,z),P3(cx+Math.cos(a1)*wd/2,cy+Math.sin(a1)*wd/2,z),
+         P3(cx+Math.cos(a2)*wd/2,cy+Math.sin(a2)*wd/2,z),col,sh)}}};
+  const arc=(cx,cy,r,a0,a1,n)=>{let pts=[];
+   for(let i=0;i<=n;i++){let a=a0+(a1-a0)*i/n;pts.push([cx+Math.cos(a)*r,cy+Math.sin(a)*r])}return pts};
+  // POLICE as smooth letter strokes in unit space (x right, y up), per letter
+  const LET={
+   P:[[[0,0],[0,1]],arc(.24,.76,.24,Math.PI/2,-Math.PI/2,24).map(([x,y])=>[x,y])],
+   O:[arc(.26,.5,.26,0,6.283,40).map(([x,y])=>[x,.5+(y-.5)*1.9])],
+   L:[[[0,1],[0,0],[.48,0]]],
+   I:[[[.24,0],[.24,1]],[[.02,1],[.46,1]],[[.02,0],[.46,0]]],
+   C:[arc(.28,.5,.27,Math.PI*.32,Math.PI*1.68,36).map(([x,y])=>[x,.5+(y-.5)*1.85])],
+   E:[[[.48,1],[0,1],[0,0],[.48,0]],[[0,.52],[.38,.52]]]};
+  // fix P bowl endpoints onto the stem
+  LET.P[1]=[[0,1],...arc(.24,.76,.24,Math.PI/2,-Math.PI/2,24),[0,.52]];
   for(const sd of[1,-1]){
-   lbox(-L*.03,by+bh*.1,sd*W*.522,L*.56,bh*.62,3*sc,fx,0,white,1.06);
-   lbox(-L*.03,by-bh*.16,sd*W*.532,L*.58,5*sc,3*sc,fx,0,navy,1.25);
-   lbox(-L*.03,by-bh*.02,sd*W*.532,L*.58,2*sc,3*sc,fx,0,gold,1.4);
-   lbox(L*.3,by+bh*.12,sd*W*.522,L*.14,bh*.5,3*sc,fx,0,navy,1.1);      // front fender flash
-   // POLICE pixel letters on the door (3x5 font, mirrored per side)
-   const GL={P:['111','101','111','100','100'],O:['111','101','101','101','111'],
-    L:['100','100','100','100','111'],I:['111','010','010','010','111'],
-    C:['111','100','100','100','111'],E:['111','100','111','100','111']};
-   const word='POLICE',px=2.6*sc;
-   for(let li=0;li<6;li++){const g=GL[word[li]];
-    for(let r=0;r<5;r++){let cc=0;while(cc<3){if(g[r][cc]!=='1'){cc++;continue}
-     let run=1;while(cc+run<3&&g[r][cc+run]==='1')run++;          // run-length merged strokes
-     const lx=(li*4+cc+(run-1)/2-11.5)*px*(sd>0?1:-1);
-     lbox(-L*.03+lx,by+bh*.34-r*px,sd*W*.54,px*(run-.08),px*.92,2.4*sc,fx,0,navy,1.3);
-     cc+=run}}}
-   // gold door badge + black door handles over white panel
-   lbox(L*.2,by+bh*.3,sd*W*.545,7*sc,7*sc,2.4*sc,fx,0,gold,1.55);
-   lbox(L*.08,by+bh*.28,sd*W*.545,13*sc,3*sc,2.4*sc,fx,0,dark,1);
-   lbox(-L*.2,by+bh*.28,sd*W*.545,13*sc,3*sc,2.4*sc,fx,0,dark,1);
-   // A-pillar spotlight
+   // white door panel + thin blue stripe (smooth, clean like reference)
+   lbox(-L*.02,by+bh*.08,sd*W*.522,L*.66,bh*.66,3*sc,fx,0,white,1.06);
+   lbox(-L*.03,by-bh*.36,sd*W*.532,L*.6,3*sc,3*sc,fx,0,blue,1.25);
+   // smooth POLICE lettering across both doors
+   const word='POLICE',lh=bh*.52,lw=lh*.55,gap=lh*.18,total=6*lw+5*gap;
+   const x0=-L*.03-total/2,y0=by-bh*.2,wd=3.4*sc;
+   for(let li=0;li<6;li++){
+    for(const path of LET[word[li]]){
+     let pts=path.map(([ux,uy])=>{
+      let lx=x0+li*(lw+gap)+ux/0.52*lw*.52/0.62*0.62; // unit -> letter width
+      lx=x0+li*(lw+gap)+(ux/0.52)*lw;
+      if(sd<0)lx=-L*.06-lx; // mirror so text reads correctly on far side
+      return [lx,y0+uy*lh]});
+     stroke(pts,wd,sd,navy,1.3)}}
+   // small round badge + black handles
+   stroke(arc(L*.24,by+bh*.3,4.5*sc,0,6.283,14),2.2*sc,sd,blue,1.4);
+   lbox(L*.08,by+bh*.3,sd*W*.545,13*sc,3*sc,2.4*sc,fx,0,dark,1);
+   lbox(-L*.2,by+bh*.3,sd*W*.545,13*sc,3*sc,2.4*sc,fx,0,dark,1);
+   // A-pillar spotlight (smooth round lamp)
    lbox(L*.17,cabY+4*sc,sd*W*.5,5*sc,5*sc,7*sc,fx,0,dark,1);
    lbox(L*.19,cabY+4*sc,sd*W*.54,7*sc,7*sc,7*sc,fx,0,[1,.97,.85],1.6)}
-  // segmented light bar: dark housing, 3 red + 3 blue pods, clear centre
+  // light bar: smooth red half / blue half with rounded pod segments
   const barY=cabY+cabH/2+11*sc;
-  lbox(-L*.06,barY-5*sc,0,20*sc,4*sc,W*.86,fx,0,[.08,.09,.12],1);      // housing base
-  for(const sd of[1,-1])lbox(-L*.06,barY-8*sc,sd*W*.3,10*sc,5*sc,6*sc,fx,0,dark,1); // mounts
-  for(let i=0;i<3;i++){
-   lbox(-L*.06,barY,W*(.13+i*.13),17*sc,8*sc,W*.115,fx,0,ph?[1,.1,.16]:[.42,.08,.12],ph?1.85:1.15);
-   lbox(-L*.06,barY,-W*(.13+i*.13),17*sc,8*sc,W*.115,fx,0,ph?[.08,.14,.5]:[.16,.4,1],ph?1.15:1.85)}
-  lbox(-L*.06,barY,0,17*sc,8*sc,W*.12,fx,0,[.92,.96,1],1.5);           // takedown centre
-  // flashing light spill on roof sides
+  lbox(-L*.06,barY-5*sc,0,20*sc,4*sc,W*.84,fx,0,[.08,.09,.12],1);
+  for(const sd of[1,-1])lbox(-L*.06,barY-8*sc,sd*W*.3,10*sc,5*sc,6*sc,fx,0,dark,1);
+  for(let i=0;i<4;i++){
+   lbox(-L*.06,barY,W*(.1+i*.105),17*sc,8*sc,W*.1,fx,0,ph?red:[.45,.08,.12],ph?1.85:1.15);
+   lbox(-L*.06,barY,-W*(.1+i*.105),17*sc,8*sc,W*.1,fx,0,ph?[.08,.14,.5]:blue,ph?1.15:1.85)}
+  lbox(-L*.06,barY,0,17*sc,8*sc,W*.1,fx,0,[.92,.96,1],1.5);
   for(const sd of[1,-1])lbox(-L*.06,cabY+cabH/2+7.4*sc,sd*W*.42,30*sc,1.6*sc,W*.16,fx,0,
    (sd>0)===(ph===1)?[1,.25,.3]:[.3,.5,1],1.6);
-  // front push bumper: uprights + cross bars + wrap ends
+  // black front push bumper + rear strip (no pixel chevrons)
   for(const sd of[1,-1]){
-   lbox(L*.56,by-bh*.18,sd*W*.26,6*sc,bh*.85,6*sc,fx,0,[.12,.13,.17],1.1);
-   lbox(L*.53,by-bh*.18,sd*W*.5,16*sc,bh*.7,5*sc,fx,0,[.12,.13,.17],1.05)}
-  lbox(L*.57,by+bh*.12,0,5*sc,6*sc,W*.62,fx,0,[.16,.17,.22],1.15);
-  lbox(L*.57,by-bh*.42,0,5*sc,6*sc,W*.62,fx,0,[.16,.17,.22],1.15);
-  // rear chevron panel (red/yellow diagonal blocks) + rear light strip
-  for(let i=-3;i<=3;i++)lbox(-L*.535,by-bh*.3,i*W*.12,3*sc,13*sc,W*.1,fx,0,
-   i%2?[1,.75,.12]:[.92,.14,.18],1.35);
-  lbox(-L*.535,by+bh*.36,0,3*sc,4*sc,W*.6,fx,0,ph?[.2,.45,1]:[1,.2,.25],1.7);
-  // roof antenna + trunk radio fin
-  lbox(-L*.3,cabY+cabH/2+13*sc,W*.24,2.5*sc,16*sc,2.5*sc,fx,0,dark,1);
-  lbox(-L*.3,cabY+cabH/2+21.5*sc,W*.24,4*sc,3*sc,4*sc,fx,0,[1,.2,.25],1.6)}
+   lbox(L*.56,by-bh*.18,sd*W*.26,6*sc,bh*.85,6*sc,fx,0,[.1,.11,.14],1.1);
+   lbox(L*.53,by-bh*.18,sd*W*.5,16*sc,bh*.7,5*sc,fx,0,[.1,.11,.14],1.05)}
+  lbox(L*.57,by+bh*.12,0,5*sc,6*sc,W*.62,fx,0,[.14,.15,.2],1.15);
+  lbox(L*.57,by-bh*.42,0,5*sc,6*sc,W*.62,fx,0,[.14,.15,.2],1.15);
+  lbox(-L*.535,by+bh*.36,0,3*sc,4*sc,W*.6,fx,0,ph?blue:red,1.7);
+  lbox(-L*.3,cabY+cabH/2+13*sc,W*.24,2.5*sc,16*sc,2.5*sc,fx,0,dark,1)}
  if(detail){ /* Stage22 texture/geometry detail pass */
   // carbon roof panel + paint pinstripe + chrome window surround
   lbox(-L*.09,cabY+cabH/2+6.2*sc,0,cabL*.72,2.2*sc,W*.6,fx,0,[.08,.09,.11],1);
@@ -2162,8 +2198,9 @@ function car3D(x,y,a,car,sc,pol,steer,detail){detail=detail===undefined?1:detail
   for(const sd of[1,-1])for(let i=0;i<3;i++)
    lbox(-L*.12,cabY-cabH*.3+i*cabH*.22,sd*W*.18,L*.14,1.8*sc,W*.16,fx,0,trim,1.25)}
  const wr=(car.body==='suv'?16:14.5)*sc,wx=L*.34,wz=W*.52;
- wheel(wx,wr,wz,wr,12*sc,fx,trim,detail);wheel(wx,wr,-wz,wr,12*sc,fx,trim,detail);
- wheel(-wx,wr,wz,wr,12*sc,fx,trim,detail);wheel(-wx,wr,-wz,wr,12*sc,fx,trim,detail)}
+ const wtrim=pol?[.78,.82,.88]:trim; // Stage28 police silver hubs
+ wheel(wx,wr,wz,wr,12*sc,fx,wtrim,wheelDetail);wheel(wx,wr,-wz,wr,12*sc,fx,wtrim,wheelDetail);
+ wheel(-wx,wr,wz,wr,12*sc,fx,wtrim,wheelDetail);wheel(-wx,wr,-wz,wr,12*sc,fx,wtrim,wheelDetail)}
 const PAL=[[.98,.55,.35],[1,.78,.42],[.3,.82,.74],[.32,.6,1],[.97,.42,.58],[.55,.48,1],[1,.7,.22],[.4,.88,.52],[.97,.92,.8],[.85,.42,.34],[.2,.74,.95],[.94,.58,.8],[.25,.85,.6],[.98,.62,.85]];
 function tower(bx,by,b){setMat(5);
  const cx=b.x+b.w/2,cz=b.y+b.h/2,h=b.ht,kind=hash(bx*13,by*7);
@@ -2548,6 +2585,7 @@ window.__stage14={camera:true,views:CAMORDER};
 window.__stage20={lighting:'sun+hemi+spec+grade',cars:'underglow/stripes/aero/wheels/tier-fx',dprCap:2.6};
 window.__stage24={road:'2048-atlas/asphalt-HQ/aniso/wheel-wear/gutters/curbs/arrows/stop-lines/drains/cracks/oil',aa:'adaptive-SSAA+MSAA',aaScale:()=>window.__aaScale,aniso:()=>window.__aniso||0,atlas:2048};
 window.__stage26={road:'smooth-gray/clean-surface/crisp-white-edge/crisp-double-yellow/no-clutter',aa:'SSAA-2.0-start/1.25-2.25/cap3.25',roadTex:()=>window.__roadTex||0};
+window.__stage28={police:'smooth-sedan/black-white/smooth-vector-POLICE/no-pixel-letters/red-blue-lightbar',loft:'catmull-sections+48pt-profile+40seg-wheels',cars:130};
 window.__stage27={road:'darker-asphalt/tex-646b76/vertex-47-50-55/crisp-lines-kept',police:'segmented-lightbar/POLICE-door-letters/white-doors-navy-stripe/push-bumper/chevrons/spotlight',cars:130,roadTex:()=>window.__roadTex||0};
 window.__stage25={road:'dedicated-1024-asphalt/repeat/aniso16/mip-bias-1/highp/finer-grain/darker-asphalt/crisp-flat-markings',aa:'SSAA-1.75-start/1.25-2.0/cap3',roadTex:()=>window.__roadTex||0,anisoRoad:()=>window.__anisoRoad||0,aaScale:()=>window.__aaScale,treeCollision:'trunk-obb-exact-render-positions'};
 window.__stage23={cars:'lofted-body+glasshouse/env-reflection/28seg-wheels/brake-disc',grade:'natural'};
