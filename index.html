@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Nitroverse — Stage 22 · Texture Quality</title>
+<title>Nitroverse — Stage 23 · Realistic Cars</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;height:100%;overflow:hidden;background:#070a18;color:#fff}
@@ -212,7 +212,7 @@ body{background:#7ec8f7}
 <div id="acctMsg"></div><button class="btn" id="acctLogin">▶ LOGIN</button>
 <button class="btn alt" id="acctSignup">✨ SIGN UP — NEW ACCOUNT</button>
 <p class="sub">First account imports your existing Stage 15 progress. Later accounts start fresh and stay separate.</p></div></div>
-<div id="loader"><div class="logo">NITROVERSE</div><div class="sub2">STAGE 22 · TEXTURE QUALITY</div>
+<div id="loader"><div class="logo">NITROVERSE</div><div class="sub2">STAGE 23 · REALISTIC CARS</div>
 <canvas id="loadCar" width="1120" height="380"></canvas>
 <div id="loadBarWrap"><div id="loadBar"></div></div>
 <div id="loadTip">Building the new city…</div><div class="spinRing"></div></div>
@@ -239,7 +239,7 @@ body{background:#7ec8f7}
 <div id="camHint">C switch view · scroll / pinch zoom · drag screen to orbit · R/F height · , . angle · − / = zoom · 0 reset. Saved automatically.</div>
 </div>
 <div class="hud" id="help">WASD drive · SPACE drift · SHIFT nitro · E ability · G garage · C camera · scroll zoom · drag orbit</div>
-<div id="title"><h1>NITROVERSE</h1><p>STAGE 22 · TEXTURE QUALITY — textured cars + city · 130 cars · wide roads · C camera</p><button class="btn" id="playBtn">▶ DRIVE</button></div>
+<div id="title"><h1>NITROVERSE</h1><p>STAGE 23 · REALISTIC CARS — lofted bodies · env-reflection paint · 130 cars · C camera</p><button class="btn" id="playBtn">▶ DRIVE</button></div>
 <div class="touch" id="touchL"><button data-k="left">◀</button><button data-k="right">▶</button></div>
 <div class="touch" id="touchR"><button data-k="up">▲</button><button data-k="down">▼</button></div>
 <div class="panel" id="mpPanel"><div class="card" style="width:min(640px,96vw)">
@@ -469,9 +469,9 @@ function wheelDetail(c,x,y,r,car){
  c.fillStyle='#111827';c.beginPath();c.arc(0,0,r*.17,0,7);c.fill();
  c.fillStyle=car.trim;c.beginPath();c.arc(0,0,r*.08,0,7);c.fill();c.restore()}
 function paintGrad(c,car,x0,y0,x1,y1){let g=c.createLinearGradient(x0,y0,x1,y1);
- g.addColorStop(0,car.c2);g.addColorStop(.42,car.c1);g.addColorStop(.52,'#ffffff');g.addColorStop(.58,car.c1);g.addColorStop(1,car.c2);return g}
+ g.addColorStop(0,car.c2);g.addColorStop(.4,car.c1);g.addColorStop(.5,'rgba(255,255,255,.75)');g.addColorStop(.56,car.c1);g.addColorStop(1,car.c2);return g}
 function glassGrad(c,x0,y0,x1,y1){let g=c.createLinearGradient(x0,y0,x1,y1);
- g.addColorStop(0,'#e0f2fe');g.addColorStop(.35,'#38bdf8');g.addColorStop(.7,'#164e63');g.addColorStop(1,'#020617');return g}
+ g.addColorStop(0,'#dbeafe');g.addColorStop(.3,'#7dd3fc');g.addColorStop(.62,'#1e3a4c');g.addColorStop(1,'#0b1520');return g}
 function paintTexture(c,cx,gy,L,bodyH,car){ // Stage22: flake + gloss + carbon skirt
  c.save();c.beginPath();c.rect(cx-L/2,gy-bodyH,L,bodyH);c.clip();
  for(let i=0;i<260;i++){let x=cx-L/2+hash(i,31)*L,y=gy-bodyH+hash(17,i)*bodyH;
@@ -1579,7 +1579,8 @@ const VS='attribute vec3 p;attribute vec3 c;attribute float mt;uniform mat4 m;va
 /* Stage20 lighting: per-face sun + hemisphere ambient + specular sheen from
    screen-space derivatives, then saturation/contrast/vibrance grade,
    warm horizon fog and a soft vignette. Original shader code. */
-/* Stage22 texture quality: procedural texture atlas (asphalt, grass,
+/* Stage23 realistic cars: env-reflection paint/glass/chrome, sun glint,
+   natural color grade. Stage22 texture quality: procedural texture atlas (asphalt, grass,
    concrete, brick/panel facade, roof gravel, glass, carbon weave, paint
    flake, tire tread, leaves, bark, water, fabric, chrome, emissive) sampled
    with world-space planar UVs per material, plus fresnel clearcoat/glass,
@@ -1611,14 +1612,18 @@ const FS='#extension GL_OES_standard_derivatives : enable\n'+
 'vec3 vd=normalize(eye-wp);vec3 hv=normalize(vd+sun);'+
 'float fres=pow(1.0-max(dot(n,vd),0.0),3.0);'+
 'float gloss=(m>10.5&&m<11.5)?1.0:(m>6.5&&m<7.5)?0.9:(m>13.5&&m<14.5)?0.8:0.25;'+
-'col+=pow(max(dot(n,hv),0.0),42.0)*gloss*vec3(0.85,0.9,1.0);'+
-'if(m>10.5&&m<11.5)col+=fres*vec3(0.32,0.42,0.55);'+      /* paint clearcoat sky reflection */
-'if(m>6.5&&m<7.5)col+=fres*vec3(0.45,0.6,0.75)+vec3(0.05,0.1,0.16);'+ /* glass reflection */
+'col+=pow(max(dot(n,hv),0.0),90.0)*gloss*vec3(1.0,0.97,0.9);'+ /* tight sun glint */
+'vec3 rv=reflect(-vd,n);'+
+'vec3 env=mix(vec3(0.32,0.36,0.3),vec3(0.55,0.75,0.98),clamp(rv.y*1.6+0.45,0.0,1.0));'+
+'env+=pow(max(dot(rv,sun),0.0),24.0)*vec3(0.9,0.75,0.5);'+  /* sun disc in reflection */
+'if(m>10.5&&m<11.5)col+=env*(0.16+fres*0.75);'+             /* paint: sky/ground env reflection */
+'if(m>6.5&&m<7.5)col=mix(col,env*1.15,0.35+fres*0.55);'+    /* glass: real sky reflection */
+'if(m>13.5&&m<14.5)col+=env*(0.25+fres*0.6);'+              /* chrome */
 'if(m>14.5)col+=base*0.55;'+                              /* emissive lights/signs */
 'float ao=mix(0.72,1.0,clamp(wp.y/90.0,0.0,1.0));'+
 'if(abs(n.y)<0.55)col*=ao;'+                              /* contact AO at wall/car bases */
 'float lum=dot(col,vec3(0.299,0.587,0.114));'+
-'col=mix(vec3(lum),col,1.26);col=(col-0.5)*1.09+0.5;'+
+'col=mix(vec3(lum),col,1.13);col=(col-0.5)*1.05+0.5;'+ /* Stage23 natural grade */
 'col*=vec3(1.05,1.02,0.98);col=pow(max(col,0.0),vec3(0.94));'+
 'float f=clamp((d-2100.0)/4600.0,0.0,0.6);'+
 'vec3 sky=mix(vec3(0.86,0.94,1.0),vec3(0.18,0.55,0.98),clamp(sy*1.5+0.28,0.0,1.0));'+
@@ -1749,7 +1754,8 @@ function tbox(cx,cy,cz,lx,ly,wF,wR,topShift,topInset,fx,col,shade){
  quad(t[0],t[1],t[2],t[3],col,shade*1.12);
  for(let i=0;i<4;i++){let j=(i+1)%4;quad(b[i],b[j],t[j],t[i],col,shade*(i===0?.96:i===2?.74:i===3?.9:.82))}}
 function wheel(cx,cy,cz,r,wd,fx,trim,detail){const keepM=MAT;MAT=13;
- const SEG=detail?18:10;let ring=[],inner=[];
+ const SEG=detail?28:14; // Stage23 rounder tires
+ let ring=[],inner=[];
  for(let i=0;i<SEG;i++){let a=i/SEG*Math.PI*2;
   ring.push([cx+Math.cos(a)*r,cy+Math.sin(a)*r]);
   inner.push([cx+Math.cos(a)*r*.62,cy+Math.sin(a)*r*.62])}
@@ -1765,7 +1771,7 @@ function wheel(cx,cy,cz,r,wd,fx,trim,detail){const keepM=MAT;MAT=13;
         P(cx+Math.cos((j)/SEG*6.283)*r*.5,cy+Math.sin((j)/SEG*6.283)*r*.5,zo+sd*.5),
         P(cx+Math.cos((i)/SEG*6.283)*r*.5,cy+Math.sin((i)/SEG*6.283)*r*.5,zo+sd*.5),
         i%2?[.82,.86,.92]:[.55,.6,.68],1.15)}                            // polished rim lip
-  if(detail&&i%3===0)for(const sd of[1,-1]){let zo=cz+sd*(wd/2+1.4),a=i/SEG*6.283;
+  if(detail&&i%5===0)for(const sd of[1,-1])for(const sp of[-.09,.09]){let zo=cz+sd*(wd/2+1.4),a=i/SEG*6.283+sp;
    quad(P(cx,cy,zo),P(cx+Math.cos(a+.16)*r*.6,cy+Math.sin(a+.16)*r*.6,zo),
         P(cx+Math.cos(a)*r*.62,cy+Math.sin(a)*r*.62,zo),
         P(cx+Math.cos(a-.16)*r*.6,cy+Math.sin(a-.16)*r*.6,zo),trim,1.25)}} // 6 trim spokes
@@ -1774,7 +1780,17 @@ function wheel(cx,cy,cz,r,wd,fx,trim,detail){const keepM=MAT;MAT=13;
    tri(P(cx,cy,zo),P(cx+Math.cos(a1)*r*.24,cy+Math.sin(a1)*r*.24,zo),
        P(cx+Math.cos(a2)*r*.24,cy+Math.sin(a2)*r*.24,zo),[.16,.18,.22],1.1)}
   quad(P(cx+r*.3,cy-r*.22,zo),P(cx+r*.52,cy-r*.22,zo),P(cx+r*.52,cy+r*.22,zo),
-       P(cx+r*.3,cy+r*.22,zo),[.92,.16,.2],1.3)}
+       P(cx+r*.3,cy+r*.22,zo),[.92,.16,.2],1.3);
+  for(let i=0;i<16;i++){let a1=i/16*6.283,a2=(i+1)/16*6.283;   // drilled brake disc
+   quad(P(cx+Math.cos(a1)*r*.3,cy+Math.sin(a1)*r*.3,zo-sd*.6),
+        P(cx+Math.cos(a2)*r*.3,cy+Math.sin(a2)*r*.3,zo-sd*.6),
+        P(cx+Math.cos(a2)*r*.55,cy+Math.sin(a2)*r*.55,zo-sd*.6),
+        P(cx+Math.cos(a1)*r*.55,cy+Math.sin(a1)*r*.55,zo-sd*.6),[.62,.66,.72],1.05)}
+  for(let i=0;i<5;i++){let a=i/5*6.283+.4;                       // lug nuts
+   quad(P(cx+Math.cos(a)*r*.15-1.6,cy+Math.sin(a)*r*.15-1.6,zo+sd*.8),
+        P(cx+Math.cos(a)*r*.15+1.6,cy+Math.sin(a)*r*.15-1.6,zo+sd*.8),
+        P(cx+Math.cos(a)*r*.15+1.6,cy+Math.sin(a)*r*.15+1.6,zo+sd*.8),
+        P(cx+Math.cos(a)*r*.15-1.6,cy+Math.sin(a)*r*.15+1.6,zo+sd*.8),[.85,.88,.94],1.3)}}
  // raised tire lettering dots + rim lip highlight ring
  if(detail)for(const sd of[1,-1]){let zo=cz+sd*(wd/2+1.1);
   for(let i=0;i<12;i++){let a=i/12*6.283;
@@ -1783,6 +1799,30 @@ function wheel(cx,cy,cz,r,wd,fx,trim,detail){const keepM=MAT;MAT=13;
         P(cx+Math.cos(a+.14)*r*.9,cy+Math.sin(a+.14)*r*.9,zo),
         P(cx+Math.cos(a)*r*.9,cy+Math.sin(a)*r*.9,zo),[.62,.66,.72],1.2)}}
  MAT=keepM}
+
+/* Stage23 realistic lofted body: rounded cross-sections swept along the
+   car, per body type (nose taper, hood slope, wide rear haunches, fastback
+   tail). Original procedural geometry; flat facets are small enough to
+   read as smooth curves under the env-reflection shader. */
+function loft(sections,fx,col,shade,round){
+ // profile: [zNorm,yNorm] around the section, top-centre -> bottom-centre
+ const prof=[[0,1],[.5,.985],[.8,.9],[.96,.68],[1,.42],[.97,.18],[.82,.04],[.45,0],
+             [-.45,0],[-.82,.04],[-.97,.18],[-1,.42],[-.96,.68],[-.8,.9],[-.5,.985]];
+ const P=(lx,ly,lz)=>[fx[0]+lx*fx[1]-lz*fx[2],ly,fx[3]+lx*fx[2]+lz*fx[1]];
+ const rings=sections.map(([sx,hw,yb,yt])=>prof.map(([pz,py])=>{
+  let zz=Math.sign(pz)*Math.pow(Math.abs(pz),round)*hw;
+  return P(sx,yb+(yt-yb)*py,zz)}));
+ for(let i=0;i<rings.length-1;i++)for(let j=0;j<prof.length;j++){
+  let k=(j+1)%prof.length;
+  let top=prof[j][1]>.85,side=Math.abs(prof[j][0])>.9;
+  quad(rings[i][j],rings[i+1][j],rings[i+1][k],rings[i][k],col,
+       shade*(top?1.1:side?.94:1.0))}
+ // end caps (fan to section centre)
+ for(const [ri,flip] of [[0,1],[rings.length-1,0]]){
+  const [sx,hw,yb,yt]=sections[ri],ctr=P(sx,(yb+yt)/2,0);
+  for(let j=0;j<prof.length;j++){let k=(j+1)%prof.length;
+   if(flip)tri(ctr,rings[ri][k],rings[ri][j],col,shade*.92);
+   else tri(ctr,rings[ri][j],rings[ri][k],col,shade*.88)}}}
 function car3D(x,y,a,car,sc,pol,steer,detail){detail=detail===undefined?1:detail;setMat(11);
  // Stage13: longer, lower, tapered stylized proportions (original model)
  const T={suv:[132,60,30,24],f1:[150,62,14,9],wedge:[146,60,17,11],lux:[146,58,21,15],super:[142,60,18,12],gt:[140,58,21,15]}[car.body]||[140,58,21,15];
@@ -1791,32 +1831,51 @@ function car3D(x,y,a,car,sc,pol,steer,detail){detail=detail===undefined?1:detail
  const c1=rgb(car.c1),c2=rgb(car.c2),trim=rgb(car.trim),glass=[.16,.32,.48],white=[.97,.98,1],dark=[.1,.12,.16];
  lbox(7*sc,1,6*sc,L*.96,2,W*1.02,fx,0,[.2,.36,.28],1);               // offset soft shadow
  if(detail){const hi=['GODLY','CELESTIAL','VOID','OMEGA','SECRET','GLITCH','EXE','ADMIN ONLY'].includes(car.tier);
-  for(const sd of[1,-1])lbox(0,2.4,sd*W*.56,L*.92,1.8,7*sc,fx,0,trim,hi?1.55:1); // neon underglow strips
-  lbox(L*.5,2.4,0,7*sc,1.8,W*.95,fx,0,trim,hi?1.4:.9);
-  lbox(-L*.5,2.4,0,7*sc,1.8,W*.95,fx,0,c2,hi?1.3:.85)}
+  if(hi){for(const sd of[1,-1])lbox(0,2.4,sd*W*.56,L*.92,1.8,7*sc,fx,0,trim,1.35); // underglow: high tiers only (Stage23 realism)
+  lbox(L*.5,2.4,0,7*sc,1.8,W*.95,fx,0,trim,1.25);
+  lbox(-L*.5,2.4,0,7*sc,1.8,W*.95,fx,0,c2,1.15)}}
  const by=15*sc+bh/2;
- tbox(0,by,0,L,bh,W*.9,W,4*sc,13*sc,fx,c1,1);                          // tapered main body
- tbox(L*.33,by-bh*.22,0,L*.36,bh*.62,W*.82,W*.94,2*sc,10*sc,fx,c1,1.04); // sloped hood
- tbox(-L*.4,by+bh*.02,0,L*.22,bh*.8,W*.96,W*.9,0,6*sc,fx,c1,.98);        // rear deck
+ /* Stage23 lofted realistic body per type: [x, halfWidth, yBot, yTop] */
+ const bt=car.body,top=by+bh/2,bot=9*sc;
+ const SEC={
+  super:[[.52,.4,.62],[.47,.47,.8],[.36,.5,.9],[.18,.485,.97],[-.05,.49,1],[-.3,.52,1.02],[-.46,.515,.96],[-.52,.46,.8]],
+  gt:[[.52,.38,.6],[.46,.46,.82],[.34,.49,.94],[.14,.48,1],[-.12,.49,1.01],[-.34,.51,.99],[-.47,.49,.9],[-.52,.43,.74]],
+  lux:[[.52,.4,.72],[.46,.47,.9],[.32,.49,1],[.1,.485,1.02],[-.16,.49,1.02],[-.36,.5,1],[-.48,.48,.92],[-.52,.44,.78]],
+  suv:[[.52,.44,.86],[.47,.5,.97],[.3,.51,1],[0,.51,1.01],[-.3,.515,1.01],[-.47,.51,.98],[-.52,.47,.88]],
+  wedge:[[.54,.3,.42],[.46,.44,.58],[.3,.49,.76],[.08,.5,.9],[-.18,.515,.99],[-.4,.52,1],[-.52,.48,.86]],
+  f1:[[.56,.16,.4],[.46,.3,.5],[.32,.42,.62],[.12,.48,.78],[-.12,.5,.88],[-.36,.52,.92],[-.52,.5,.8]]}[bt]
+  ||[[.52,.4,.66],[.46,.47,.86],[.32,.49,.96],[.1,.485,1],[-.16,.49,1.01],[-.36,.51,.98],[-.48,.48,.9],[-.52,.44,.76]];
+ loft(SEC.map(([sx,hw,yt])=>[sx*L,hw*W,bot,bot+(top-bot)*yt]),fx,c1,1,bt==='suv'?.72:.9);
+ // sculpted hood power-dome + rear haunch crease highlights
+ if(detail){lbox(L*.3,top-bh*.06,0,L*.3,3*sc,W*.3,fx,0,c1,1.12);
+  for(const sd of[1,-1])lbox(-L*.3,by+bh*.3,sd*W*.515,L*.34,3.5*sc,2.5*sc,fx,0,c2,1.22)}
  lbox(0,by-bh*.52,0,L*.94,7*sc,W*1.02,fx,0,dark,1);                     // lower skirt
  if(detail){
-  lbox(-L*.02,by-bh*.3,0,L*.9,bh*.34,W*1.005,fx,0,c2,.92);               // two-tone lower body band
-  for(const sd of[1,-1]){                                                // racing stripes nose->roof->tail
-   lbox(L*.34,by+bh*.34,sd*W*.13,L*.34,3*sc,7*sc,fx,0,trim,1.3);
-   lbox(-L*.08,by+bh/2+T[3]*sc+4*sc,sd*W*.12,L*.36,2.5*sc,7*sc,fx,0,trim,1.3);
-   lbox(-L*.42,by+bh*.46,sd*W*.13,L*.2,3*sc,7*sc,fx,0,trim,1.3)}
+  lbox(-L*.02,by-bh*.42,0,L*.9,bh*.16,W*.995,fx,0,c2,.92);               // subtle lower body band
+  if(['super','gt','f1','wedge'].includes(car.body))
+  for(const sd of[1,-1]){                                                // racing stripes: sporty bodies only
+   lbox(L*.34,by+bh*.34,sd*W*.11,L*.34,2.5*sc,5*sc,fx,0,trim,1.15);
+   lbox(-L*.08,by+bh/2+T[3]*sc+4*sc,sd*W*.1,L*.36,2*sc,5*sc,fx,0,trim,1.15);
+   lbox(-L*.42,by+bh*.46,sd*W*.11,L*.2,2.5*sc,5*sc,fx,0,trim,1.15)}
   lbox(L*.53,by-bh*.58,0,16*sc,4*sc,W*1.04,fx,0,[.07,.08,.1],1);         // carbon front splitter
   for(let i=-2;i<=2;i++)lbox(-L*.55,by-bh*.52,i*W*.17,12*sc,13*sc,3*sc,fx,0,[.07,.08,.1],1); // diffuser fins
-  lbox(L*.3,by+bh*.42,0,L*.2,6*sc,W*.34,fx,0,dark,1);                    // hood scoop
-  lbox(L*.3,by+bh*.5,0,L*.14,3*sc,W*.24,fx,0,trim,1.25);
+  if(['gt','super'].includes(car.body)){lbox(L*.3,by+bh*.42,0,L*.16,5*sc,W*.26,fx,0,dark,1); // hood scoop
+  lbox(L*.3,by+bh*.49,0,L*.11,2.5*sc,W*.18,fx,0,trim,1.15)}
   for(const sd of[1,-1]){                                                // fender flares + side blades
-   lbox(L*.34,by-bh*.12,sd*W*.53,42*sc,10*sc,5*sc,fx,0,c2,1.05);
-   lbox(-L*.34,by-bh*.12,sd*W*.53,42*sc,10*sc,5*sc,fx,0,c2,1.05);
-   lbox(-L*.08,by+bh*.02,sd*W*.52,L*.34,bh*.42,3*sc,fx,0,dark,.95);
+   lbox(L*.34,by-bh*.12,sd*W*.53,42*sc,10*sc,5*sc,fx,0,c1,1.02);
+   lbox(-L*.34,by-bh*.12,sd*W*.53,42*sc,10*sc,5*sc,fx,0,c1,1.02);
+   lbox(-L*.18,by+bh*.02,sd*W*.515,L*.16,bh*.3,2.5*sc,fx,0,dark,.95); // side intake
    lbox(-L*.08,by+bh*.24,sd*W*.535,L*.3,3*sc,2.5*sc,fx,0,trim,1.3)}}
  // glasshouse: raked windshield, narrower roof, B-pillar split
  const cabL=L*(car.body==='suv'?.62:.48),cabH=T[3]*sc,cabY=by+bh/2+cabH/2-2*sc;
- setMat(7);tbox(-L*.06,cabY,0,cabL,cabH,W*.72,W*.78,-9*sc,12*sc,fx,glass,1.08);setMat(11);
+ /* Stage23 lofted glasshouse: raked windshield, curved roofline, fastback */
+ const cabBot=by+bh/2-3*sc,cabTop=cabY+cabH/2;
+ const CAB=car.body==='suv'
+  ?[[.3,.34,.25],[.22,.4,.85],[.05,.42,1],[-.2,.42,1],[-.36,.41,.92],[-.44,.38,.4]]
+  :car.body==='f1'
+  ?[[.16,.2,.3],[.06,.3,.9],[-.08,.33,1],[-.2,.3,.75],[-.28,.22,.3]]
+  :[[.24,.3,.18],[.15,.385,.78],[.02,.41,1],[-.14,.405,.97],[-.28,.38,.68],[-.38,.3,.22]];
+ setMat(7);loft(CAB.map(([sx,hw,yt])=>[sx*L,hw*W,cabBot,cabBot+(cabTop-cabBot)*yt]),fx,glass,1.08,.95);setMat(11);
  tbox(-L*.09,cabY+cabH/2+2.5*sc,0,cabL*.78,6*sc,W*.66,W*.7,-2*sc,5*sc,fx,c1,1.1);
  lbox(-L*.06,cabY,W*.4,5*sc,cabH*.86,3*sc,fx,0,c1,1);
  lbox(-L*.06,cabY,-W*.4,5*sc,cabH*.86,3*sc,fx,0,c1,1);
@@ -1862,7 +1921,7 @@ function car3D(x,y,a,car,sc,pol,steer,detail){detail=detail===undefined?1:detail
   /* tier identity effects (original) */
   const t=car.tier,tt=typeof time==='number'?time:0;
   if(t==='ADMIN ONLY'){for(let i=-2;i<=2;i++)                            // floating crown spikes
-    lbox(-L*.06+(i%2)*4*sc,cabY+cabH/2+(22-Math.abs(i)*4)*sc,i*W*.15,6*sc,12*sc,6*sc,fx,0,[1,.84,.2],1.6)}
+    lbox(-L*.06+(i%2)*4*sc,cabY+cabH/2+(17-Math.abs(i)*3)*sc,i*W*.13,4.5*sc,9*sc,4.5*sc,fx,0,[1,.84,.2],1.45)}
   if(t==='GLITCH')for(let i=0;i<7;i++){let ph=Math.sin(tt*7+i*2.4)*7*sc;
     lbox(-L*.45+i*L*.15,by+bh+ph,(i%2?1:-1)*W*.58,11*sc,11*sc,11*sc,fx,0,i%2?[0,1,.85]:[1,.1,.65],1.6)}
   if(t==='EXE')for(const sd of[1,-1])                                    // demon horns
@@ -2304,6 +2363,7 @@ window.__stage18={carScale:CAR_SCALE,trafficScale:TRAFFIC_SCALE,roadWidth:RW,lan
 window.__stage19={roadWidth:RW,block:ROAD,laneWidth:RW/2,carScale:CAR_SCALE,policeTop:218+5*15,playerTop:368,escapeDist:620};
 window.__stage14={camera:true,views:CAMORDER};
 window.__stage20={lighting:'sun+hemi+spec+grade',cars:'underglow/stripes/aero/wheels/tier-fx',dprCap:1.75};
+window.__stage23={cars:'lofted-body+glasshouse/env-reflection/28seg-wheels/brake-disc',grade:'natural'};
 window.__stage22={textures:'procedural-atlas-16',materials:16,verts:()=>V.length/7,
  cars:'carbon-roof/pinstripe/arch-arcs/canards/tow-hook/plate-bars/steering-wheel',
  city:'brick-facade/mullions/AC/water-tower/solar/manholes/patches/hedges/hydrants/signs'};
