@@ -164,7 +164,7 @@ load();setInterval(load,8000);
 const RNG_TABLE = [["CASH",55],["COMMON",22],["RARE",11],["EPIC",6],["LEGENDARY",3],
   ["MYTHIC",1.5],["GODLY",0.8],["CELESTIAL",0.35],["VOID",0.2],["OMEGA",0.08],
   ["SECRET",0.04],["GLITCH",0.02],["EXE",0.01],["ADMIN ONLY",0]];
-const CAR_TIERS = ["GODLY", "GODLY", "GODLY", "CELESTIAL", "VOID", "CELESTIAL", "CELESTIAL", "VOID", "VOID", "OMEGA", "OMEGA", "OMEGA", "SECRET", "SECRET", "SECRET", "GLITCH", "GLITCH", "GLITCH", "EXE", "EXE", "EXE", "ADMIN ONLY", "ADMIN ONLY", "ADMIN ONLY", "COMMON", "COMMON", "COMMON", "COMMON", "COMMON", "RARE", "RARE", "RARE", "RARE", "RARE", "EPIC", "EPIC", "EPIC", "EPIC", "EPIC", "LEGENDARY", "LEGENDARY", "LEGENDARY", "LEGENDARY", "LEGENDARY", "MYTHIC", "MYTHIC", "MYTHIC", "MYTHIC", "COMMON", "COMMON", "COMMON", "COMMON", "COMMON", "RARE", "RARE", "RARE", "RARE", "EPIC", "EPIC", "EPIC", "EPIC", "EPIC", "LEGENDARY", "LEGENDARY", "LEGENDARY", "LEGENDARY", "MYTHIC", "MYTHIC", "MYTHIC", "MYTHIC", "GODLY", "GODLY", "GODLY", "GODLY", "GODLY", "CELESTIAL", "CELESTIAL", "CELESTIAL", "CELESTIAL", "VOID", "VOID", "VOID", "VOID", "VOID", "OMEGA", "OMEGA", "OMEGA", "OMEGA", "SECRET", "SECRET", "SECRET", "SECRET", "GLITCH", "GLITCH", "GLITCH", "GLITCH", "GLITCH", "EXE", "EXE", "EXE", "EXE", "ADMIN ONLY", "ADMIN ONLY", "ADMIN ONLY", "COMMON", "COMMON", "RARE", "RARE", "EPIC", "EPIC", "LEGENDARY", "LEGENDARY", "MYTHIC", "MYTHIC", "GODLY", "GODLY", "CELESTIAL", "CELESTIAL", "VOID", "VOID", "OMEGA", "OMEGA", "SECRET", "SECRET", "GLITCH", "GLITCH", "EXE", "EXE", "ADMIN ONLY", "ADMIN ONLY"];
+const CAR_TIERS = ["GODLY", "GODLY", "GODLY", "CELESTIAL", "VOID", "CELESTIAL", "CELESTIAL", "VOID", "VOID", "OMEGA", "OMEGA", "OMEGA", "SECRET", "SECRET", "SECRET", "GLITCH", "GLITCH", "GLITCH", "EXE", "EXE", "EXE", "ADMIN ONLY", "ADMIN ONLY", "ADMIN ONLY", "COMMON", "COMMON", "COMMON", "COMMON", "COMMON", "RARE", "RARE", "RARE", "RARE", "RARE", "EPIC", "EPIC", "EPIC", "EPIC", "EPIC", "LEGENDARY", "LEGENDARY", "LEGENDARY", "LEGENDARY", "LEGENDARY", "MYTHIC", "MYTHIC", "MYTHIC", "MYTHIC", "COMMON", "COMMON", "COMMON", "COMMON", "COMMON", "RARE", "RARE", "RARE", "RARE", "EPIC", "EPIC", "EPIC", "EPIC", "EPIC", "LEGENDARY", "LEGENDARY", "LEGENDARY", "LEGENDARY", "MYTHIC", "MYTHIC", "MYTHIC", "MYTHIC", "GODLY", "GODLY", "GODLY", "GODLY", "GODLY", "CELESTIAL", "CELESTIAL", "CELESTIAL", "CELESTIAL", "VOID", "VOID", "VOID", "VOID", "VOID", "OMEGA", "OMEGA", "OMEGA", "OMEGA", "SECRET", "SECRET", "SECRET", "SECRET", "GLITCH", "GLITCH", "GLITCH", "GLITCH", "GLITCH", "EXE", "EXE", "EXE", "EXE", "ADMIN ONLY", "ADMIN ONLY", "ADMIN ONLY", "COMMON", "COMMON", "RARE", "RARE", "EPIC", "EPIC", "LEGENDARY", "LEGENDARY", "MYTHIC", "MYTHIC", "GODLY", "GODLY", "CELESTIAL", "CELESTIAL", "VOID", "VOID", "OMEGA", "OMEGA", "SECRET", "SECRET", "GLITCH", "GLITCH", "EXE", "EXE", "ADMIN ONLY", "ADMIN ONLY", "ADMIN ONLY"];
 const rngResults = new Map();   // rollId -> result (idempotency, bounded)
 const rngRate = new Map();      // ip -> {n, until}
 function rngPrize() { const r = crypto.randomInt(0, 10000) / 100;
@@ -185,22 +185,48 @@ function rngRoll(owned) {
    full table below (sums to 100), crypto RNG, no pity, no boosts, no
    renormalization: a rolled tier already complete pays a cash prize.
    spinId idempotency: a retried request returns the stored result. */
-const WHEEL_TABLE = [["COMMON",40],["RARE",25],["EPIC",16],["LEGENDARY",9],
-  ["MYTHIC",5.5],["GODLY",2.8],["VOID",1.1],["OMEGA",0.4],["SECRET",0.2]];
-const ABILITIES = [["Shockwave","COMMON"],["Turbo Boost","COMMON"],["Quick Repair","COMMON"],
-  ["Drift Master","RARE"],["Bubble Shield","RARE"],
-  ["Cash Magnet","EPIC"],["Lightning Storm","EPIC"],["Phase Shift","EPIC"],
-  ["Gravity Pull","LEGENDARY"],["Meteor Strike","LEGENDARY"],
+/* Stage45: 27 abilities total. The wheel holds 24 (incl. 2 EXE event-only);
+   the 3 ADMIN ONLY OP abilities (Owner Wrath, God Mode, Admin Black Hole)
+   are NOT here and can never drop. EXE drops only during an EXE event
+   (Dec 18-31 + Oct 25-31 Los Angeles dates) at 0.1% taken from COMMON;
+   outside the event EXE is exactly 0%. */
+const WHEEL_TABLE_BASE = [["COMMON",42],["RARE",25],["EPIC",15.2],["LEGENDARY",8],
+  ["MYTHIC",5],["GODLY",2.6],["CELESTIAL",0.9],["VOID",0.8],["OMEGA",0.35],["SECRET",0.15]];
+let _exeCache = { at: 0, val: false };
+function exeEventActive(d) {
+  if (!d && Date.now() - _exeCache.at < 60000) return _exeCache.val;
+  try {
+    const parts = new Intl.DateTimeFormat("en-US",
+      { timeZone: "America/Los_Angeles", month: "numeric", day: "numeric" })
+      .formatToParts(d || new Date());
+    const mo = +parts.find((x) => x.type === "month").value;
+    const da = +parts.find((x) => x.type === "day").value;
+    const val = (mo === 12 && da >= 18) || (mo === 10 && da >= 25);
+    if (!d) _exeCache = { at: Date.now(), val };
+    return val;
+  } catch (e) { return false; }
+}
+function wheelTable() {
+  const t = WHEEL_TABLE_BASE.map((x) => x.slice());
+  if (exeEventActive()) { t[0][1] = 41.9; t.push(["EXE", 0.1]); }
+  return t;
+}
+const ABILITIES = [["Shockwave","COMMON"],["Turbo Boost","COMMON"],["Quick Repair","COMMON"],["Nitro Sip","COMMON"],
+  ["Drift Master","RARE"],["Bubble Shield","RARE"],["Oil Slick","RARE"],
+  ["Cash Magnet","EPIC"],["Lightning Storm","EPIC"],["Phase Shift","EPIC"],["EMP Pulse","EPIC"],
+  ["Gravity Pull","LEGENDARY"],["Meteor Strike","LEGENDARY"],["Rocket Ram","LEGENDARY"],
   ["Time Freeze","MYTHIC"],["Ground Pound","GODLY"],["Divine Judgement","GODLY"],
+  ["Starfall Barrage","CELESTIAL"],
   ["Void Explosion","VOID"],["Shadow Mode","VOID"],
-  ["Omega Overdrive","OMEGA"],["Reality Break","SECRET"]];
+  ["Omega Overdrive","OMEGA"],["Reality Break","SECRET"],
+  ["Cursed.exe Rampage","EXE"],["Haunted.exe Scream","EXE"]];
 const wheelResults = new Map();  // spinId -> result (idempotency, bounded)
 const wheelRate = new Map();     // ip -> {n, until}
 function wheelPrize() { const r = crypto.randomInt(0, 10000) / 100;
   return r < 50 ? 250 : r < 80 ? 500 : r < 95 ? 1000 : r < 99 ? 2000 : 5000; }
 function wheelSpin(owned) {
   let roll = crypto.randomInt(0, 1000000) / 10000, tier = "SECRET";
-  for (const [t, w] of WHEEL_TABLE) { if (roll < w) { tier = t; break; } roll -= w; }
+  for (const [t, w] of wheelTable()) { if (roll < w) { tier = t; break; } roll -= w; }
   const pool = ABILITIES.filter((a) => a[1] === tier && !owned.has(a[0]));
   if (!pool.length) return { outcome: "cash", tier, cash: wheelPrize(), converted: true };
   return { outcome: "ability", tier, ability: pool[crypto.randomInt(0, pool.length)][0] };
@@ -285,13 +311,23 @@ function sanitizeSave(s) {
   out.cash = Number.isFinite(out.cash) ? Math.max(0, Math.min(999999999, Math.round(out.cash))) : 500;
   out.score = Number.isFinite(out.score) ? Math.max(0, Math.min(1e12, Math.round(out.score))) : 0;
   out.owned = [...new Set((Array.isArray(out.owned) ? out.owned : [0])
-    .filter((i) => Number.isInteger(i) && i >= 0 && i < 130))];
+    .filter((i) => Number.isInteger(i) && i >= 0 && i < 131))];
   if (!out.owned.length) out.owned = [0];
-  out.car = Number.isInteger(out.car) && out.car >= 0 && out.car < 130 ? out.car : 0;
+  out.car = Number.isInteger(out.car) && out.car >= 0 && out.car < 131 ? out.car : 0;
   out.abilities = [...new Set((Array.isArray(out.abilities) ? out.abilities : ["Shockwave"])
-    .filter((a) => typeof a === "string" && a.length <= 32))].slice(0, 17);
+    .filter((a) => typeof a === "string" && a.length <= 32))].slice(0, 27);
   if (!out.abilities.length) out.abilities = ["Shockwave"];
   out.name = String(out.name || "PLAYER").replace(/[<>&"']/g, "").slice(0, 24);
+  // Stage46 profile decoration: whitelist-shaped ids only
+  const pf = (out.profile && typeof out.profile === "object" && !Array.isArray(out.profile))
+    ? out.profile : {};
+  const pid = (v, d) => (/^[a-z0-9-]{1,24}$/.test(String(v || "")) ? String(v) : d);
+  out.profile = { title: pid(pf.title, "rookie"), avatar: pid(pf.avatar, "racer"),
+    frame: pid(pf.frame, "classic"), banner: pid(pf.banner, "midnight"),
+    color: pid(pf.color, "white") };
+  if (out.stats && typeof out.stats === "object")
+    out.stats.smashes = Number.isFinite(out.stats.smashes)
+      ? Math.max(0, Math.min(1e9, Math.round(out.stats.smashes))) : 0;
   return out;
 }
 function handleAccount(req, res, u, ip) {
@@ -372,6 +408,19 @@ const server = http.createServer((req, res) => {
 
   if (handleAccount(req, res, u, ip)) return;
 
+  /* ----- Stage46 leaderboard: global top scores from cloud accounts ----- */
+  if (u.pathname === "/api/leaderboard" && req.method === "GET") {
+    const rows = Object.values(acctStore.users)
+      .filter((a) => a && a.save && Number.isFinite(a.save.score))
+      .map((a) => ({ name: String(a.save.name || a.user || "PLAYER")
+          .replace(/[<>&"']/g, "").slice(0, 24),
+        score: Math.max(0, Math.min(1e12, Math.round(a.save.score))),
+        profile: (a.save.profile && typeof a.save.profile === "object")
+          ? a.save.profile : {} }))
+      .sort((x, y) => y.score - x.score).slice(0, 10);
+    return json(res, 200, { ok: true, rows });
+  }
+
   /* ----- RNG rolls (server decides) ----- */
   if (u.pathname === "/api/rng/odds" && req.method === "GET")
     return json(res, 200, { ok: true, price: 500, table: RNG_TABLE,
@@ -390,7 +439,7 @@ const server = http.createServer((req, res) => {
       if (rngResults.has(rollId))
         return json(res, 200, Object.assign({ ok: true, replay: true }, rngResults.get(rollId)));
       const owned = new Set((Array.isArray(b.owned) ? b.owned : [])
-        .filter((i) => Number.isInteger(i) && i >= 0 && i < CAR_TIERS.length).slice(0, 130));
+        .filter((i) => Number.isInteger(i) && i >= 0 && i < CAR_TIERS.length).slice(0, 131));
       const result = Object.assign({ rollId, price: 500, server: true }, rngRoll(owned));
       rngResults.set(rollId, result);
       if (rngResults.size > 5000) rngResults.delete(rngResults.keys().next().value);
@@ -400,8 +449,9 @@ const server = http.createServer((req, res) => {
 
   /* ----- Ability Wheel spins (server decides) ----- */
   if (u.pathname === "/api/wheel/odds" && req.method === "GET")
-    return json(res, 200, { ok: true, price: 1788, table: WHEEL_TABLE,
-      note: "True per-spin odds. No pity, no renormalization. Completed tier pays cash." });
+    return json(res, 200, { ok: true, price: 1788, table: wheelTable(), exeEvent: exeEventActive(),
+      adminOnly: ["Owner Wrath", "God Mode", "Admin Black Hole"],
+      note: "True per-spin odds. EXE event-only (0.1% during Dec 18-31 + Oct 25-31, else 0%). ADMIN ONLY abilities never drop. No pity, no renormalization. Completed tier pays cash." });
   if (u.pathname === "/api/wheel/spin" && req.method === "POST") {
     const now = Date.now(), rate = wheelRate.get(ip);
     if (rate && rate.until > now && rate.n >= 40)
@@ -417,7 +467,7 @@ const server = http.createServer((req, res) => {
         return json(res, 200, Object.assign({ ok: true, replay: true }, wheelResults.get(spinId)));
       const known = new Set(ABILITIES.map((a) => a[0]));
       const owned = new Set((Array.isArray(b.owned) ? b.owned : [])
-        .filter((a) => known.has(a)).slice(0, 17));
+        .filter((a) => known.has(a)).slice(0, 24));
       const result = Object.assign({ spinId, price: 1788, server: true }, wheelSpin(owned));
       wheelResults.set(spinId, result);
       if (wheelResults.size > 5000) wheelResults.delete(wheelResults.keys().next().value);
@@ -550,8 +600,14 @@ const server = http.createServer((req, res) => {
       const state = {
         id, name: String(s.name || "PLAYER").replace(/[<>&"']/g, "").slice(0, 14) || "PLAYER",
         x, y, a: num(s.a, 0),
-        car: Math.max(0, Math.min(129, num(s.car, 0) | 0)),
+        car: Math.max(0, Math.min(130, num(s.car, 0) | 0)),
         wheel: num(s.wheel, 0), steer: Math.max(-1, Math.min(1, num(s.steer, 0))),
+        score: Math.max(0, Math.min(1e12, Math.round(num(s.score, 0)))),
+        title: /^[a-z0-9-]{1,24}$/.test(String(s.title || "")) ? String(s.title) : "rookie",
+        avatar: /^[a-z0-9-]{1,24}$/.test(String(s.avatar || "")) ? String(s.avatar) : "racer",
+        frame: /^[a-z0-9-]{1,24}$/.test(String(s.frame || "")) ? String(s.frame) : "classic",
+        banner: /^[a-z0-9-]{1,24}$/.test(String(s.banner || "")) ? String(s.banner) : "midnight",
+        color: /^[a-z0-9-]{1,24}$/.test(String(s.color || "")) ? String(s.color) : "white",
         ev: s.ev === "shock" ? "shock" : undefined, evT: num(s.evT, 0), t: Date.now(),
       };
       me.state = state; me.seen = Date.now(); m.set(id, me);

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Nitroverse — Stage 43 · Pass + Exit Car + Police</title>
+<title>Nitroverse — Stage 46 · Titles + Score + Leaderboard + Profile</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;height:100%;overflow:hidden;background:#070a18;color:#fff}
@@ -393,11 +393,56 @@ body{background:#2b3440}
 #menuBtns{transition:transform .35s ease,opacity .35s ease}
 #menuBtns.menuHidden{transform:translate(-140%,-50%);opacity:0;pointer-events:none}
 @media(max-width:760px){#menuBtns.menuHidden{transform:translateY(160%)}}
-#menuToggle{position:fixed;z-index:36;left:14px;top:14px;display:none;pointer-events:auto}
+#menuToggle{position:fixed;z-index:37;left:12px;top:12px;display:none;pointer-events:auto;padding:9px 16px;border-radius:999px;font-size:13px;background:linear-gradient(120deg,#7c3aed,#2563eb);box-shadow:0 8px 22px rgba(30,27,75,.5)}
+/* Stage44 menu fix: the ☰ MENU pill sat ON TOP of the dock (both top-left),
+   covering GARAGE / RNG. Dock now starts below the pill, scrolls if the
+   screen is short, and slides straight left when hidden. */
+#menuBtns{top:62px;max-height:calc(100dvh - 74px);overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
+#menuBtns .btn{padding:6.5px 10px}
+#menuBtns.menuHidden{transform:translate(-145%,0)}
+@media(max-width:760px){#menuBtns{top:auto;bottom:12px;max-height:48dvh}#menuBtns.menuHidden{transform:translateY(170%)}#menuToggle{top:10px;left:10px}}
+/* Stage44 home button while driving: pill beside ☰ MENU, above the dock */
+#homeHudBtn{position:fixed;z-index:37;left:136px;top:12px;display:none;pointer-events:auto;padding:9px 16px;border-radius:999px;font-size:13px;background:linear-gradient(120deg,#059669,#0ea5e9);box-shadow:0 8px 22px rgba(6,78,59,.5)}
+@media(max-width:760px){#homeHudBtn{left:124px;top:10px;padding:8px 12px}}
 #menuBtns .btn:nth-child(13){background:linear-gradient(120deg,#475569,#0f172a)!important}
 .setGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
 .setGrid .btn{width:100%;padding:16px 12px}
 @media(max-width:560px){.setGrid{grid-template-columns:1fr}}
+
+/* ===== STAGE46 titles + score + leaderboard + profile ===== */
+#scoreRate{top:112px;right:14px;background:rgba(255,255,255,.92);color:#7c2d12;border:2px solid #fbbf24;border-radius:999px;padding:3px 11px;font-weight:1000;font-size:12px;box-shadow:0 8px 22px rgba(180,120,0,.35)}
+#camBtn{top:142px!important}#ownerBadge{top:184px!important;max-width:230px;text-align:center}
+#leaderboard{top:220px;right:14px;width:222px;background:rgba(255,255,255,.9);color:#123a5c;border:2px solid #fff;border-radius:18px;padding:10px 12px;box-shadow:0 16px 38px rgba(20,70,130,.38);pointer-events:none}
+#leaderboard h3{font-size:13px;letter-spacing:.1em;display:flex;justify-content:space-between;align-items:center}
+#leaderboard h3 span{font-size:9.5px;color:#0284c7;letter-spacing:.06em}
+.lbRow{display:flex;align-items:center;gap:7px;padding:5px 6px;border-radius:10px;margin-top:4px;background:rgba(224,242,254,.75);font-weight:850;font-size:12.5px}
+.lbRow.me{background:linear-gradient(120deg,#fef9c3,#fde68a);outline:2px solid #f59e0b}
+.lbRank{width:20px;text-align:center;font-weight:1000;color:#b45309}
+.lbAv{width:27px;height:27px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#e0f2fe;font-size:16px;flex:0 0 auto}
+.lbWho{flex:1;min-width:0}.lbName{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lbTitle{font-size:9.5px;color:#7c3aed;font-weight:950;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lbScore{font-weight:1000;color:#b45309}
+#lbFoot{font-size:10px;color:#5b84a3;font-weight:800;margin-top:6px;line-height:1.4}
+@media(max-width:760px){#leaderboard{width:168px;top:212px;padding:8px}.lbRow{font-size:11px}#lbFoot{display:none}#ownerBadge{max-width:170px}}
+#menuBtns .btn:nth-child(14){background:linear-gradient(120deg,#f59e0b,#ec4899)!important}
+.profPreview{border-radius:22px;padding:22px 16px 16px;text-align:center;color:#fff;box-shadow:inset 0 0 0 2px #ffffff66,0 16px 38px #0005;margin-bottom:14px;overflow:hidden;position:relative}
+.profAvatar{width:92px;height:92px;margin:0 auto 8px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:52px;background:rgba(255,255,255,.92)}
+.profName{font-size:30px;font-weight:1000;text-shadow:0 2px 10px #0008}
+.profTitle{font-weight:1000;letter-spacing:.06em;text-shadow:0 2px 8px #0008}
+.profStats{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.profStats span{background:rgba(2,6,23,.55);border:1px solid #ffffff55;border-radius:999px;padding:5px 12px;font-weight:900;font-size:12.5px}
+.profSec{text-align:left;margin:16px 0}.profSec h3{margin-bottom:8px;color:#123a5c}
+.profGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px}
+.profChoice{pointer-events:auto;cursor:pointer;text-align:left;border:2px solid #bae6fd;background:#fff;color:#123a5c;border-radius:15px;padding:10px 12px;font-weight:900;box-shadow:0 4px 0 rgba(0,0,0,.12)}
+.profChoice small{display:block;color:#5b84a3;font-weight:750;margin-top:3px;line-height:1.35}
+.profChoice.on{border-color:#f59e0b;background:#fffbeb;box-shadow:0 0 0 2px #fbbf24,0 4px 0 rgba(0,0,0,.12)}
+.profChoice.locked{opacity:.55;cursor:not-allowed}
+.profSwatches{display:flex;gap:8px;flex-wrap:wrap}
+.profSw{pointer-events:auto;cursor:pointer;width:52px;height:52px;border-radius:50%;border:3px solid #fff;box-shadow:0 5px 14px #0004;font-size:25px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:1000}
+.profSw.on{outline:3px solid #f59e0b;transform:scale(1.08)}
+.profSw.locked{opacity:.45;cursor:not-allowed}
+@keyframes nvRainbow{to{filter:hue-rotate(360deg)}}
+.rainbowFx{animation:nvRainbow 3s linear infinite}
 </style></head><body>
 <div id="acct"><div class="acctCard"><h1>NITROVERSE</h1><p class="sub">☁️ Cloud account: same login + progress on every device. After login, enter the game pass to get in. Your cars, Custom Cash, quests, abilities and progress save to your account on this device.</p>
 <input id="acctUser" maxlength="24" placeholder="Username" autocomplete="username">
@@ -410,15 +455,17 @@ body{background:#2b3440}
 <input id="passInput" type="password" inputmode="numeric" maxlength="24" placeholder="GAME PASS" autocomplete="off">
 <div id="passMsg"></div><button class="btn" id="passBtn">🔓 ENTER GAME</button>
 <button class="btn alt" id="passLogout">LOGOUT</button></div></div>
-<div id="loader"><div class="logo">NITROVERSE</div><div class="sub2">STAGE 43 · PASS + EXIT CAR + POLICE</div>
+<div id="loader"><div class="logo">NITROVERSE</div><div class="sub2">STAGE 46 · TITLES + SCORE + LEADERBOARD + PROFILE</div>
 <canvas id="loadCar" width="1120" height="380"></canvas>
 <div id="loadBarWrap"><div id="loadBar"></div></div>
 <div id="loadTip">Building the new city…</div><div class="spinRing"></div></div>
 <canvas id="gl"></canvas><canvas id="game"></canvas>
-<div class="hud" id="menuBtns"><button class="btn" id="garageBtn">🏎️ GARAGE</button><button class="btn" id="rngBtn">🎲 RNG $500</button><button class="btn" id="mpBtn">🌐 MULTIPLAYER</button><button class="btn" id="dealerBtn">🏪 DEALERSHIP</button><button class="btn" id="questBtn">🎯 QUESTS</button><button class="btn" id="achBtn">🏆 ACHIEVEMENTS</button><button class="btn" id="bpBtn">🎟️ BATTLE PASS</button><button class="btn" id="wheelBtn">🎡 ABILITY WHEEL</button><button class="btn" id="packBtn">🎒 BACKPACK</button><button class="btn" id="adminBtn">🔒 ADMIN</button><button class="btn" id="giftBtn">🎁 GIFT / REDEEM</button><button class="btn" id="updatesBtn">📰 UPDATES<span class="newDot">NEW</span></button><button class="btn" id="settingsBtn">⚙️ SETTINGS</button></div><button class="btn" id="menuToggle" title="Menu (M)">☰ MENU</button>
+<div class="hud" id="menuBtns"><button class="btn" id="garageBtn">🏎️ GARAGE</button><button class="btn" id="rngBtn">🎲 RNG $500</button><button class="btn" id="mpBtn">🌐 MULTIPLAYER</button><button class="btn" id="dealerBtn">🏪 DEALERSHIP</button><button class="btn" id="questBtn">🎯 QUESTS</button><button class="btn" id="achBtn">🏆 ACHIEVEMENTS</button><button class="btn" id="bpBtn">🎟️ BATTLE PASS</button><button class="btn" id="wheelBtn">🎡 ABILITY WHEEL</button><button class="btn" id="packBtn">🎒 BACKPACK</button><button class="btn" id="adminBtn">🔒 ADMIN</button><button class="btn" id="giftBtn">🎁 GIFT / REDEEM</button><button class="btn" id="updatesBtn">📰 UPDATES<span class="newDot">NEW</span></button><button class="btn" id="settingsBtn">⚙️ SETTINGS</button><button class="btn" id="profileBtn">👤 PROFILE</button></div><button class="btn" id="menuToggle" title="Menu (M)">☰ MENU</button><button class="btn" id="homeHudBtn" title="Home (H)">🏠 HOME</button>
 <div class="hud" id="cash"><small>💵 CUSTOM CASH</small><b id="cashVal">$0</b></div>
-<div class="hud" id="crown">👑 <span id="scoreVal">0</span></div>
-<div class="hud" id="ownerBadge">👑 OWNER</div>
+<div class="hud" id="crown">⭐ SCORE <span id="scoreVal">0</span></div>
+<div class="hud" id="scoreRate">+1/sec</div>
+<div class="hud" id="ownerBadge">🏁 ROOKIE DRIVER</div>
+<div class="hud" id="leaderboard"><h3>🏆 LEADERBOARD <span id="lbSrc">YOU</span></h3><div id="lbRows"></div><div id="lbFoot">+1 score/sec · +1/sec per wanted ★ · smash cars for bonus + combo</div></div>
 <div class="hud" id="wanted"></div><div class="hud" id="policeHud"></div><div class="hud" id="enterHint"></div><button id="footBtn" title="Get out / in car">🚶</button><div class="hud" id="mpHud"></div><div class="hud" id="toast"></div>
 <canvas class="hud" id="minimap" width="300" height="300"></canvas>
 <div class="hud" id="speed"><b id="speedVal">0</b> <span>MPH</span></div>
@@ -436,16 +483,28 @@ body{background:#2b3440}
 <button id="camReset">↺ RESET ADJUSTMENTS</button>
 <div id="camHint">C switch view · scroll / pinch zoom · drag screen to orbit · R/F height · , . angle · − / = zoom · 0 reset. Saved automatically.</div>
 </div>
-<div class="hud" id="help">WASD drive/walk · SPACE tap = get out/in car · hold SPACE drift · SHIFT nitro/run · E ability · M menu · C camera</div>
-<div id="title"><h1>NITROVERSE</h1><p>STAGE 43 · PASS + EXIT CAR + POLICE — tap SPACE to get out / in · police patrols · 130 cars</p><button class="btn" id="playBtn">▶ DRIVE</button></div>
+<div class="hud" id="help">WASD drive/walk · SPACE tap = get out/in car/boat · hold SPACE drift · SHIFT nitro/run · E ability · M menu · H home · C camera</div>
+<div id="title"><h1>NITROVERSE</h1><p>STAGE 46 · TITLES + SCORE + LEADERBOARD + PROFILE — score every second · smash + wanted bonuses · decorate your profile</p><button class="btn" id="playBtn">▶ DRIVE</button></div>
 <div class="touch" id="touchL"><button data-k="left">◀</button><button data-k="right">▶</button></div>
 <div class="touch" id="touchR"><button data-k="up">▲</button><button data-k="down">▼</button></div>
+<div class="panel" id="profilePanel"><div class="card" style="width:min(860px,96vw)">
+<button class="btn close" id="closeProfile">✕</button>
+<h1>👤 MY PROFILE</h1><p class="sub">Pick a title, decorate your profile — it shows on the leaderboard and in multiplayer. 👑 OWNER title + gold frame are owner-only.</p>
+<div id="profPreview"></div>
+<div class="profSec"><h3>🏷️ TITLES <small style="color:#5b84a3">(earn them by playing — tap to equip)</small></h3><div class="profGrid" id="titleGrid"></div></div>
+<div class="profSec"><h3>😀 AVATAR</h3><div class="profSwatches" id="avatarRow"></div></div>
+<div class="profSec"><h3>🖼️ AVATAR FRAME</h3><div class="profSwatches" id="frameRow"></div></div>
+<div class="profSec"><h3>🎨 PROFILE BANNER</h3><div class="profSwatches" id="bannerRow"></div></div>
+<div class="profSec"><h3>✍️ NAME COLOR</h3><div class="profSwatches" id="colorRow"></div></div>
+<div id="profMsg" style="font-weight:900;color:#155e8a;min-height:22px"></div>
+</div></div>
 <div class="panel" id="settingsPanel"><div class="card" style="width:min(640px,96vw)">
 <button class="btn close" id="closeSettings">✕</button>
 <h1>⚙️ SETTINGS</h1><p class="sub">Home, exit and game settings. Your stuff stays saved.</p>
 <div class="setGrid">
 <button class="btn" id="homeBtn">🏠 HOME<small style="display:block;font-weight:750">back to spawn in your car</small></button>
 <button class="btn" id="exitTitleBtn" style="background:linear-gradient(120deg,#f59e0b,#ef4444)">🚪 EXIT TO TITLE<small style="display:block;font-weight:750">stop driving, home screen</small></button>
+<button class="btn" id="modeBtn" style="grid-column:1/-1;background:linear-gradient(120deg,#1d4ed8,#dc2626)">🚔 MODE: POLICE CHASE<small style="display:block;font-weight:750">tap to switch police chase / free roam</small></button>
 <button class="btn" id="setTrafficBtn">🚗 TRAFFIC</button>
 <button class="btn" id="setPoliceBtn">🚔 POLICE</button>
 <button class="btn" id="setShakeBtn">📳 SCREEN SHAKE</button>
@@ -456,7 +515,7 @@ body{background:#2b3440}
 <div id="cloudDevices" style="font-weight:750;line-height:1.7"></div>
 <button class="btn" id="revokeOthersBtn" style="margin-top:10px;background:linear-gradient(120deg,#b45309,#dc2626)">🚪 LOG OUT OTHER DEVICES</button></div>
 <button class="btn" id="settingsLogout" style="width:100%;background:linear-gradient(120deg,#64748b,#334155)">👤 LOGOUT</button>
-<p class="sub" style="margin-top:12px">Menu hides while you drive — tap ☰ MENU (or press M) to bring it back.</p>
+<p class="sub" style="margin-top:12px">Menu hides while you drive — tap ☰ MENU (or press M) to bring it back. 🕊️ FREE ROAM = police patrol but never chase/bust you. 🚔 POLICE CHASE = wanted stars, chases and busts.</p>
 </div></div>
 <div class="panel" id="mpPanel"><div class="card" style="width:min(640px,96vw)">
 <button class="btn close" id="closeMp">✕</button>
@@ -481,11 +540,11 @@ body{background:#2b3440}
 </div></div>
 <div class="panel" id="garage"><div class="card">
 <button class="btn close" id="closeGarage">✕</button>
-<h1>GARAGE — FLAGSHIP QUALITY</h1><p class="sub">13 properly finished flagship cars first (one per tier, detailed front / side / rear / top) · full 130-car collection kept below · equip instantly, no reload · Custom Cash only</p>
+<h1>GARAGE — FLAGSHIP QUALITY</h1><p class="sub">13 properly finished flagship cars first (one per tier, detailed front / side / rear / top) · full 131-car collection kept below · equip instantly, no reload · Custom Cash only</p>
 <div id="detailBox"><div><canvas id="detailCanvas" width="980" height="620"></canvas>
 <div class="viewBtns"><button class="btn on" data-view="side">SIDE</button><button class="btn" data-view="front">FRONT</button><button class="btn" data-view="rear">REAR</button><button class="btn" data-view="top">TOP</button></div></div>
 <div id="detailInfo"></div></div>
-<div class="filterBtns"><button class="btn on" id="filterFlag">⭐ FLAGSHIP 13</button><button class="btn" id="filterAll">ALL 130 CARS</button></div>
+<div class="filterBtns"><button class="btn on" id="filterFlag">⭐ FLAGSHIP 13</button><button class="btn" id="filterAll">ALL 131 CARS</button></div>
 <div id="cars"></div></div></div>
 
 
@@ -502,7 +561,7 @@ body{background:#2b3440}
 <div id="rngNameBar">CHEZZ</div>
 <div id="rngMeta"></div><div id="rngOdds"></div>
 </div></div>
-<div class="panel" id="dealer"><div class="card"><button class="btn close" id="closeDealer">✕</button><h1>🏪 DEALERSHIP</h1><p class="sub">Stock refreshes every 25 minutes · <b id="dealerTimer"></b> · bought cars stay yours forever · 🔒 GODLY+ cars are RNG only, never sold here</p><div id="dealerCars"></div></div></div>
+<div class="panel" id="dealer"><div class="card"><button class="btn close" id="closeDealer">✕</button><h1>🏪 DEALERSHIP</h1><p class="sub">Rare cars are EXPENSIVE here (RARE x4 · EPIC x6 · LEGENDARY x9 · MYTHIC x14) · stock refreshes every 25 minutes · <b id="dealerTimer"></b> · bought cars stay yours forever · 🔒 GODLY+ cars are RNG only, never sold here</p><div id="dealerCars"></div></div></div>
 <div class="panel" id="quests"><div class="card"><button class="btn close" id="closeQuests">✕</button><h1>🎯 QUESTS & REWARDS</h1><p class="sub">Every quest pays exactly $50 Custom Cash · daily login $250</p><div id="questList"></div></div></div>
 <div class="panel" id="ach"><div class="card"><button class="btn close" data-close="ach">✕</button><h1>🏆 ACHIEVEMENTS</h1><p class="sub">Rewards pay Custom Cash into your one wallet</p><div id="achList"></div></div></div>
 <div class="panel" id="bp"><div class="card"><button class="btn close" data-close="bp">✕</button><h1>🎟️ BATTLE PASS</h1><p class="sub">50 levels · XP from driving, pickups and quests · free track</p><div id="bpList"></div></div></div>
@@ -539,7 +598,7 @@ body{background:#2b3440}
 <p class="aHelp">⚡ <b>Quick buttons</b> — the stuff you use most:</p>
 <div class="aQuick">
 <button class="btn good" id="quickCash">💵 +$10,000<small>add money to me</small></button>
-<button class="btn" id="quickUnlock">🔓 UNLOCK EVERYTHING<small>all 130 cars + all abilities</small></button>
+<button class="btn" id="quickUnlock">🔓 UNLOCK EVERYTHING<small>all 131 cars + all 27 abilities</small></button>
 <button class="btn" id="quickClear">⭐ CLEAR POLICE<small>stars gone, police stop</small></button>
 </div>
 <p class="aHelp">Need something else? <b>💵 MY MONEY</b> = exact amounts · <b>🔓 UNLOCK</b> = cars/abilities · <b>👥 PLAYERS</b> = message/kick/ban/give money · <b>🎮 MY GAME</b> = teleport, stars, traffic/police on-off.</p></div>
@@ -555,7 +614,7 @@ body{background:#2b3440}
 
 <div class="adminSec" id="atab-veh"><h3>🔓 Unlock</h3>
 <div class="aStep"><h4>🏎️ All cars</h4><p class="aHelp">Every car in the game, including Admin Only. They stay unlocked forever.</p>
-<button class="btn" id="adminUnlock">🔓 UNLOCK ALL 130 CARS</button></div>
+<button class="btn" id="adminUnlock">🔓 UNLOCK ALL 131 CARS</button></div>
 <div class="aStep"><h4>🎡 All abilities</h4><p class="aHelp">Every ability for your backpack (press E in game to use the equipped one).</p>
 <button class="btn" id="adminAbilities">🎡 UNLOCK ALL ABILITIES</button></div></div>
 
@@ -636,7 +695,7 @@ let NV_USER='';try{NV_USER=sessionStorage.getItem('nitroverse_user')||''}catch(e
    migration only ADDS missing fields, never deletes or resets any. A raw
    backup snapshot is taken before the first save of each stage, every
    persist also writes a per-account backup, and progress autosaves. */
-const NV_STAGE=43;
+const NV_STAGE=46;
 function migrateSave(s){if(!s||typeof s!=='object'||Array.isArray(s))s={};
  if(!Array.isArray(s.owned)||!s.owned.length)s.owned=[0];
  if(!Array.isArray(s.quests))s.quests=[];
@@ -647,6 +706,16 @@ function migrateSave(s){if(!s||typeof s!=='object'||Array.isArray(s))s={};
  if(!Array.isArray(s.redeemed))s.redeemed=[];
  if(!s.stats||typeof s.stats!=='object')s.stats={pickups:0,crashes:0,shocks:0};
  if(!s.settings||typeof s.settings!=='object')s.settings={traffic:true,police:true,shake:true};
+ if(s.settings.mode!=='free')s.settings.mode='chase'; // Stage44 police chase / free roam
+ if(!Array.isArray(s.secretFound))s.secretFound=[]; // Stage44 secret hyper spots found
+ if(!s.profile||typeof s.profile!=='object'||Array.isArray(s.profile))s.profile={};
+ s.profile.title=typeof s.profile.title==='string'?s.profile.title:'rookie';
+ s.profile.avatar=typeof s.profile.avatar==='string'?s.profile.avatar:'racer';
+ s.profile.frame=typeof s.profile.frame==='string'?s.profile.frame:'classic';
+ s.profile.banner=typeof s.profile.banner==='string'?s.profile.banner:'midnight';
+ s.profile.color=typeof s.profile.color==='string'?s.profile.color:'white';
+ if(!Number.isFinite(s.stats.smashes))s.stats.smashes=0; // Stage46 smash score
+ if(!Array.isArray(s.titlesSeen))s.titlesSeen=null;
  s.v=NV_STAGE;return s}
 try{const _rawA=localStorage.getItem('nitroverse_accounts_v1'),_rawL=localStorage.getItem('nitroverse1');
  const _prev=JSON.parse(localStorage.getItem('nitroverse_backup_v1')||'null');
@@ -700,8 +769,25 @@ function roadDist(v){let m=((v%ROAD)+ROAD)%ROAD;return Math.min(m,ROAD-m)}
 const isRoad=(x,y)=>roadDist(x)<RW/2||roadDist(y)<RW/2;
 function toast(t){let e=document.getElementById('toast');e.textContent=t;e.style.opacity=1;clearTimeout(e._t);e._t=setTimeout(()=>e.style.opacity=0,2200)}
 function addCash(n,why){save.cash+=n;persist();updateHud();if(why)toast((n>=0?'+$':'-$')+Math.abs(n).toLocaleString()+' '+why)}
+/* STAGE46 score: +1 every second while playing, +1/sec for every wanted
+   star, and smashing/colliding pays an instant bonus plus a temporary
+   combo rate (+2/sec per smash, stacking to +10/sec for 5 seconds). */
+let scoreCombo=0,scoreComboT=0,smashCd=0;
+function scoreRate(){return 1+wanted+(scoreComboT>0?scoreCombo:0)}
+function addSmash(closing,kind){
+ if(!playing||onFoot||smashCd>0||closing<70)return 0;
+ smashCd=.45;
+ const bonus=Math.round(clamp(10+(closing-70)*.35,10,100));
+ score+=bonus;save.score=Math.floor(score);
+ save.stats.smashes=(save.stats.smashes||0)+1;
+ scoreCombo=Math.min(10,scoreCombo+2);scoreComboT=5;
+ if(bonus>=55)toast('💥 SMASH +'+bonus+' score · combo +'+scoreCombo+'/sec');
+ updateHud();return bonus}
 function updateHud(){cashVal.textContent='$'+save.cash.toLocaleString();scoreVal.textContent=Math.floor(score).toLocaleString();
-wantedEl.textContent='★'.repeat(wanted)+'☆'.repeat(Math.max(0,5-wanted));}
+ wantedEl.textContent='★'.repeat(wanted)+'☆'.repeat(Math.max(0,5-wanted));
+ const sr=document.getElementById('scoreRate');
+ if(sr){sr.textContent='+'+scoreRate()+'/sec'+(wanted?' · ★'+wanted:'')+(scoreComboT>0&&scoreCombo?' · 💥+'+scoreCombo:'');
+  sr.title='Score: +1/sec base, +1/sec per wanted star, smash combo +'+(scoreComboT>0?scoreCombo:0)+'/sec'}}
 const cashVal=document.getElementById('cashVal'),scoreVal=document.getElementById('scoreVal'),wantedEl=document.getElementById('wanted');
 /* ===== STAGE43 exit/enter car + police patrols =====
    Tap SPACE (or F / 🚶 button) to get out of your car and walk; walk up
@@ -710,10 +796,11 @@ const cashVal=document.getElementById('cashVal'),scoreVal=document.getElementByI
    or police car adds a wanted star. Police now patrol the city even with
    no stars, with a HUD direction/distance pill, pulsing minimap markers
    and a flashing beacon so you can actually see them coming. */
-let onFoot=false,driveCar=null,driveStolen=false,drivePolice=false,footWalk=0,spaceDownAt=0,patrolT=0,hudT=0;
+let onFoot=false,driveCar=null,driveStolen=false,drivePolice=false,driveBoat=false,driveSecret=null,footWalk=0,spaceDownAt=0,patrolT=0,hudT=0,trafficSpawnT=0,worldSpawnT=0;
+const isFreeRoam=()=>!!(save.settings&&save.settings.mode==='free'); // Stage44 mode toggle
 const parkedCars=[];
 function currentCar(){return driveCar||CARS[save.car]||CARS[0]}
-function setOwnCar(i){save.car=i;driveCar=null;driveStolen=false;drivePolice=false;
+function setOwnCar(i){if(CARS[i]&&CARS[i].ownerOnly&&!save.owner){toast('👑 OWNER ONLY car — owner unlock only');return}save.car=i;driveCar=null;driveStolen=false;drivePolice=false;driveBoat=false;driveSecret=null;
  if(onFoot){onFoot=false;P.hl=44;P.hw=18;P.vx=P.vy=0}persist()}
 function sirenChirp(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
  const ctx=sirenChirp._c||(sirenChirp._c=new AC());if(ctx.state==='suspended')ctx.resume();
@@ -730,9 +817,11 @@ function nearestEnterCar(){let best=null;
 function exitCar(){if(onFoot||!playing||panelOpen())return false;
  parkedCars.push({x:P.x,y:P.y,a:P.a,vx:0,vy:0,av:0,wheel:P.wheel||0,car:currentCar(),
   carIdx:driveCar?null:save.car,stolen:driveStolen,police:drivePolice,kind:'parked',
+  boat:driveBoat,secret:driveSecret,cruise:0,
   damage:P.damage||0,squash:0,turnCd:0,hitCd:0,stuckT:0,recoverT:0});
- while(parkedCars.length>14){let i=parkedCars.findIndex(o=>o.carIdx===null||o.stolen);
-  parkedCars.splice(i<0?0:i,1)}
+ driveBoat=false;driveSecret=null;
+ while(parkedCars.length>24){let i=parkedCars.findIndex(o=>!o.boat&&o.secret==null&&(o.carIdx===null||o.stolen));
+  if(i<0)break;parkedCars.splice(i,1)}
  let rx=-Math.sin(P.a),ry=Math.cos(P.a);P.x+=rx*54;P.y+=ry*54;
  P.vx=P.vy=0;P.av=0;P.hl=12;P.hw=12;onFoot=true;footWalk=0;driftCharge=0;
  toast('🚶 On foot — WASD walk · SHIFT run · SPACE near a car to get in');return true}
@@ -745,12 +834,20 @@ function enterCar(){if(!onFoot||!playing||panelOpen())return false;
  P.x=o.x;P.y=o.y;P.a=o.a;P.vx=o.vx||0;P.vy=o.vy||0;P.av=0;P.wheel=o.wheel||0;
  P.hl=44;P.hw=18;P.damage=o.damage||0;onFoot=false;
  if(hit.kind==='parked'&&o.carIdx!==null&&o.carIdx!==undefined&&!o.stolen){
-  driveCar=null;driveStolen=false;drivePolice=false;save.car=o.carIdx;persist();
+  driveCar=null;driveStolen=false;drivePolice=false;driveBoat=false;driveSecret=null;save.car=o.carIdx;persist();
   toast('🏎️ Back in your '+(CARS[save.car]?CARS[save.car].name:'car'))}
  else{driveCar=o.car;drivePolice=hit.kind==='police'||!!o.police;
+  driveBoat=!!o.boat;driveSecret=(o.secret===undefined?null:o.secret);
   driveStolen=hit.kind!=='parked'||!!o.stolen;
-  if(hit.kind!=='parked'){wanted=clamp(wanted+1,0,5);policeSpawnT=0;sirenChirp();updateHud();
-   toast(drivePolice?'🚨 You took a POLICE car! Wanted ★'+wanted:'🚨 Car taken! Wanted ★'+wanted)}
+  if(driveBoat)toast('⛵ '+(o.car.name||'Boat')+' — drive east into the ocean! SPACE to get out at the shore');
+  else if(driveSecret!==null){save.secretFound=save.secretFound||[];
+   if(!save.secretFound.includes(driveSecret)){save.secretFound.push(driveSecret);
+    addCash(1000,'secret hyper spot '+save.secretFound.length+'/6');persist();
+    toast('🤫 SECRET HYPER SPOT '+save.secretFound.length+'/6! '+(o.car.name||'Hyper car')+' +$1,000 — drive it, it is not unlocked in your garage')}
+   else toast('🤫 Secret hyper: '+(o.car.name||'hyper car')+' — drive it!')}
+  else if(hit.kind!=='parked'){if(!isFreeRoam()){wanted=clamp(wanted+1,0,5);policeSpawnT=0;sirenChirp();updateHud();
+    toast(drivePolice?'🚨 You took a POLICE car! Wanted ★'+wanted:'🚨 Car taken! Wanted ★'+wanted)}
+   else toast(drivePolice?'🚔 Police car — free roam, no chase':'🏎️ Car taken — free roam, no chase')}
   else toast('🏎️ Driving '+(o.car&&o.car.name?o.car.name:'this car'))}
  return true}
 function toggleFoot(){if(!playing)return;
@@ -759,6 +856,7 @@ function toggleFoot(){if(!playing)return;
  else toast('🛑 Slow down first, then tap SPACE to get out')}
 const policeHudEl=document.getElementById('policeHud'),enterHintEl=document.getElementById('enterHint');
 function updateContextHud(){menuToggleEl.style.display=playing?'block':'none';
+ const hb=document.getElementById('homeHudBtn');if(hb)hb.style.display=playing?'block':'none';
  if(!playing){policeHudEl.style.display='none';
   enterHintEl.style.display='none';return}
  let near=null,nd=1e12;for(const c of police){let d=Math.hypot(c.x-P.x,c.y-P.y);
@@ -768,9 +866,9 @@ function updateContextHud(){menuToggleEl.style.display=playing?'block':'none';
   policeHudEl.className='hud'+(wanted>0?' chase':'');
   if(near){let diff=((Math.atan2(near.y-P.y,near.x-P.x)-P.a+Math.PI*3)%(Math.PI*2))-Math.PI;
    const arrow=['⬆️','⬈️','➡️','⬘️','⬇️','⬙️','⬅️','⬖️'][Math.round(diff/(Math.PI/4)+8)%8];
-   policeHudEl.textContent=(wanted>0?'🚔 POLICE CHASING YOU ':'🚔 Police patrol ')+
+   policeHudEl.textContent=(wanted>0?'🚔 POLICE CHASING YOU ':isFreeRoam()?'🕊️ Free roam · police patrol ':'🚔 Police patrol ')+
     arrow+' '+Math.max(1,Math.round(nd/10))+'m'+(wanted>0?' · '+police.length+' cars':'')}
-  else policeHudEl.textContent='🚔 Police patrols are out in the city'}
+  else policeHudEl.textContent=isFreeRoam()?'🕊️ Free roam — police patrol, no chase':'🚔 Police patrols are out in the city'}
  if(onFoot){const hit=nearestEnterCar();
   enterHintEl.style.display='block';
   enterHintEl.textContent=hit?'🚗 SPACE — get in this car':'🚶 On foot — walk to a car, tap SPACE to get in'}
@@ -794,16 +892,20 @@ function settingsLabels(){const st=save.settings||{};
   if(e)e.textContent=label+(on?' ✅ ON':' ❌ OFF')};
  set('setTrafficBtn','🚗 TRAFFIC',st.traffic!==false);
  set('setPoliceBtn','🚔 POLICE',st.police!==false);
- set('setShakeBtn','📳 SCREEN SHAKE',st.shake!==false)}
+ set('setShakeBtn','📳 SCREEN SHAKE',st.shake!==false);
+ const mb=document.getElementById('modeBtn');
+ if(mb)mb.innerHTML=(st.mode==='free'?'🕊️ MODE: FREE ROAM':'🚔 MODE: POLICE CHASE')+
+  '<small style="display:block;font-weight:750">'+(st.mode==='free'?'police patrol but never chase or bust you — tap for police chase':'wanted stars, chases and busts — tap for free roam')+'</small>'}
 function openSettings(){settingsLabels();settingsPanelEl.classList.add('open')}
 document.getElementById('settingsBtn').onclick=openSettings;
 document.getElementById('closeSettings').onclick=()=>settingsPanelEl.classList.remove('open');
 settingsPanelEl.onclick=e=>{if(e.target===settingsPanelEl)settingsPanelEl.classList.remove('open')};
 function goHome(){P.x=46;P.y=0;P.a=-Math.PI/2;P.vx=P.vy=0;P.av=0;
- onFoot=false;driveCar=null;driveStolen=false;drivePolice=false;P.hl=44;P.hw=18;
+ onFoot=false;driveCar=null;driveStolen=false;drivePolice=false;driveBoat=false;driveSecret=null;P.hl=44;P.hw=18;
  playing=true;document.getElementById('title').style.display='none';
  settingsPanelEl.classList.remove('open');hideMenu();toast('🏠 Home — back at spawn')}
 document.getElementById('homeBtn').onclick=goHome;
+document.getElementById('homeHudBtn').onclick=()=>{if(playing)goHome()}; // Stage44 home while driving
 document.getElementById('exitTitleBtn').onclick=()=>{playing=false;P.vx=P.vy=0;
  settingsPanelEl.classList.remove('open');
  document.getElementById('title').style.display='flex';showMenu(false);
@@ -816,8 +918,15 @@ for(const[id,key,label]of[['setTrafficBtn','traffic','🚗 Traffic'],
   save.settings[key]=save.settings[key]===false?true:false;
   if(key==='police'&&!save.settings.police){wanted=0;police.length=0;updateHud()}
   if(key==='traffic'&&!save.settings.traffic)traffic.length=0;
+  if(key==='traffic'&&save.settings.traffic)spawnTraffic(14-traffic.length); // Stage44: turning traffic back ON actually respawns it
   persist();settingsLabels();toast(label+(save.settings[key]?' ✅ ON':' ❌ OFF'))}}
 document.getElementById('settingsCamBtn').onclick=()=>{try{camCycle(1)}catch(e){}};
+document.getElementById('modeBtn').onclick=()=>{save.settings=save.settings||{traffic:true,police:true,shake:true};
+ save.settings.mode=isFreeRoam()?'chase':'free';
+ if(isFreeRoam()){wanted=0;bust=0;escapeT=0;for(const c of police)c.patrol=true;
+  while(police.length>2)police.pop();toast('🕊️ FREE ROAM — police patrol, no chase, no busts')}
+ else{policeSpawnT=0;patrolT=0;toast('🚔 POLICE CHASE — crimes earn wanted stars')}
+ persist();settingsLabels();updateHud()};
 /* ---------- car renderer (original procedural model, top 3/4) ---------- */
 function roundRect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 function drawCar(c,car,scale,wheelRot,steerVis,policeCar,squash){
@@ -1114,17 +1223,89 @@ function renderDetail(){
   refreshGarageSelection();updateHud()}}
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{detailView=b.dataset.view;renderDetail()});
 /* ---------- world ---------- */
-function spawnTraffic(n){for(let i=0;i<n;i++){
- let vertical=Math.random()<.5,lane=(Math.random()<.5?-54:54);
- let gx=Math.round((P.x+(Math.random()-.5)*2200)/ROAD)*ROAD,gy=Math.round((P.y+(Math.random()-.5)*2200)/ROAD)*ROAD;
- let t={x:vertical?gx+lane:P.x+(Math.random()-.5)*2200,y:vertical?P.y+(Math.random()-.5)*2200:gy+lane,
-  a:vertical?(lane>0?Math.PI/2:-Math.PI/2):(lane>0?0:Math.PI),speed:96+Math.random()*62,
-  car:{body:['super','suv','gt','lux'][i%4],c1:['#64748b','#0ea5e9','#eab308','#dc2626','#f8fafc'][i%5],c2:'#1e293b',trim:'#e2e8f0'},wheel:0,turnCd:0,kind:'traffic',av:0,damage:0,squash:0,stuckT:0,recoverT:0};
- t.vx=Math.cos(t.a)*t.speed;t.vy=Math.sin(t.a)*t.speed;ensurePhys(t,'traffic');
- if(Math.hypot(t.x-P.x,t.y-P.y)>460&&traffic.every(o=>Math.hypot(o.x-t.x,o.y-t.y)>200))traffic.push(t);}}
+/* Stage44 traffic spawn fix. Bugs: (1) far respawn put cars on a VERTICAL
+   road but heading east/west, so they drove through blocks/buildings into
+   nowhere; (2) no lane keeping, so intersection turns drifted them off the
+   road for good; (3) stolen/removed traffic was never replaced and turning
+   traffic back ON spawned nothing, so streets emptied out. Now every spawn
+   is a real lane spot (road + correct lane side + matching heading, never
+   in the ocean, never on top of another car), traffic tops itself back up,
+   and drivers steer back to their lane centre. */
+function trafficSpot(minD,maxD){
+ for(let tries=0;tries<40;tries++){
+  const vertical=Math.random()<.5,lane=Math.random()<.5?-54:54;
+  const along=(Math.random()<.5?-1:1)*(minD+Math.random()*(maxD-minD));
+  const cross=(Math.random()-.5)*2*maxD;
+  let x,y,a;
+  if(vertical){x=Math.round((P.x+cross)/ROAD)*ROAD+lane;y=P.y+along;
+   a=lane>0?Math.PI/2:-Math.PI/2}
+  else{y=Math.round((P.y+cross)/ROAD)*ROAD+lane;x=P.x+along;
+   a=lane>0?0:Math.PI}
+  if(x>10600)continue; // never spawn traffic in the harbor ocean
+  const d=Math.hypot(x-P.x,y-P.y);
+  if(d<minD||d>maxD+700)continue;
+  if(!isRoad(x,y))continue;
+  if(![P,...traffic,...police,...parkedCars].every(o=>Math.hypot(o.x-x,o.y-y)>215))continue;
+  return{x,y,a}}
+ return null}
+let trafficSeq=0;
+function spawnTraffic(n){let made=0;
+ for(let i=0;i<n;i++){const spot=trafficSpot(520,1750);if(!spot)continue;
+  const k=trafficSeq++;
+  let t={x:spot.x,y:spot.y,a:spot.a,speed:96+Math.random()*62,
+   car:{body:['super','suv','gt','lux'][k%4],c1:['#64748b','#0ea5e9','#eab308','#dc2626','#f8fafc'][k%5],c2:'#1e293b',trim:'#e2e8f0'},
+   wheel:0,turnCd:0,kind:'traffic',av:0,damage:0,squash:0,stuckT:0,recoverT:0,offRoadT:0};
+  t.vx=Math.cos(t.a)*t.speed;t.vy=Math.sin(t.a)*t.speed;ensurePhys(t,'traffic');
+  traffic.push(t);made++}
+ return made}
+function respawnTraffic(t){const spot=trafficSpot(950,1850);if(!spot)return false;
+ t.x=spot.x;t.y=spot.y;t.a=spot.a;t.targetA=undefined;t.av=0;t.damage=0;
+ t.stuckT=0;t.recoverT=0;t.offRoadT=0;t.turnCd=1;
+ t.vx=Math.cos(t.a)*t.speed;t.vy=Math.sin(t.a)*t.speed;return true}
+/* Stage44 secret hyper spots: 6 hidden parked hyper cars around the map.
+   No minimap marker; a gold glow pillar shows only when you are close.
+   Get out, walk up, tap SPACE to drive it (+$1,000 first find each).
+   Driving one does NOT unlock it in the garage — RNG rarity stays true.
+   Spots refill when you are far away. Hints are district-level only. */
+const carByName=n=>CARS.find(c=>c.name===n)||CARS[0];
+const SECRET_SPOTS=[
+ {x:1326,y:4650,a:Math.PI/2,car:'Celestial Phantom',hint:'Downtown south'},
+ {x:-2394,y:-5270,a:-Math.PI/2,car:'Nebula GT',hint:'Neon District'},
+ {x:-6734,y:3410,a:Math.PI/2,car:'Abyss Cruiser',hint:'Sunset District'},
+ {x:4254,y:-7130,a:Math.PI/2,car:'Omega Prime',hint:'Summit District'},
+ {x:7526,y:4030,a:Math.PI/2,car:'Silent Runner',hint:'Void District'},
+ {x:-8594,y:8370,a:Math.PI/2,car:'Pixel Phantom',hint:'Marina District'}];
+function ensureSecretSpots(){SECRET_SPOTS.forEach((sp,i)=>{
+ if(parkedCars.some(o=>o.secret===i))return;
+ if(driveSecret===i)return;
+ if(Math.hypot(sp.x-P.x,sp.y-P.y)<1150)return; // refill only while away
+ parkedCars.push({x:sp.x,y:sp.y,a:sp.a,vx:0,vy:0,av:0,wheel:0,car:carByName(sp.car),
+  carIdx:null,stolen:false,police:false,kind:'parked',boat:false,secret:i,cruise:0,
+  damage:0,squash:0,turnCd:0,hitCd:0,stuckT:0,recoverT:0,hl:44,hw:18,mass:1})})}
+/* Stage44 ocean boats: enterable boats at the east harbor + cruisers out
+   in the ocean. Get out of your car at the shore, walk to a boat, SPACE.
+   Boats drive fast on water, crawl on land; cars crawl in deep water. */
+const BOAT_SPOTS=[
+ {x:11820,y:-4340,a:0,cruise:0,car:{name:'Harbor Speedboat',tier:'BOAT',body:'boat',c1:'#dc2626',c2:'#f8fafc',trim:'#facc15'}},
+ {x:11820,y:-1860,a:0,cruise:0,car:{name:'Sunset Sailboat',tier:'BOAT',body:'sail',c1:'#0ea5e9',c2:'#f8fafc',trim:'#f59e0b'}},
+ {x:11820,y:620,a:0,cruise:0,car:{name:'Nitro Yacht',tier:'BOAT',body:'yacht',c1:'#f8fafc',c2:'#1e3a8a',trim:'#facc15'}},
+ {x:11820,y:3100,a:0,cruise:0,car:{name:'Fishing Boat',tier:'BOAT',body:'boat',c1:'#059669',c2:'#fef3c7',trim:'#dc2626'}},
+ {x:11820,y:5580,a:0,cruise:0,car:{name:'Coral Cruiser',tier:'BOAT',body:'yacht',c1:'#ec4899',c2:'#312e81',trim:'#22d3ee'}},
+ {x:12600,y:-6200,a:Math.PI/2,cruise:118,car:{name:'Ocean Racer',tier:'BOAT',body:'boat',c1:'#7c3aed',c2:'#111827',trim:'#22d3ee'}},
+ {x:13400,y:1860,a:-Math.PI/2,cruise:104,car:{name:'Wave Runner',tier:'BOAT',body:'boat',c1:'#f59e0b',c2:'#7c2d12',trim:'#f8fafc'}},
+ {x:14200,y:6820,a:Math.PI/2,cruise:88,car:{name:'Aurora Yacht',tier:'BOAT',body:'yacht',c1:'#e0e7ff',c2:'#0f766e',trim:'#e879f9'}}];
+function ensureBoats(){BOAT_SPOTS.forEach((sp,i)=>{
+ if(parkedCars.some(o=>o.boatSpot===i))return;
+ if(driveBoat&&driveCar&&driveCar.name===sp.car.name)return;
+ if(Math.hypot(sp.x-P.x,sp.y-P.y)<1350)return;
+ parkedCars.push({x:sp.x,y:sp.y,a:sp.a,vx:Math.cos(sp.a)*sp.cruise,vy:Math.sin(sp.a)*sp.cruise,
+  av:0,wheel:0,car:sp.car,carIdx:null,stolen:false,police:false,kind:'parked',
+  boat:true,boatSpot:i,secret:null,cruise:sp.cruise,phase:Math.random()*7,
+  damage:0,squash:0,turnCd:0,hitCd:0,stuckT:0,recoverT:0,hl:58,hw:24,mass:1.4})})}
+ensureSecretSpots();ensureBoats();
 function spawnPickups(){while(pickups.length<26){let x=P.x+(Math.random()-.5)*2400,y=P.y+(Math.random()-.5)*2400;
  if(isRoad(x,y)&&Math.hypot(x-P.x,y-P.y)>260)pickups.push({x,y,v:50,gift:true,c:Math.floor(Math.random()*4),bob:Math.random()*7}) /* Stage39: road gifts, exactly $50 */}}
-spawnTraffic(16);spawnPickups();
+spawnTraffic(14);spawnPickups();
 function isHighwayBlock(cx,cy){ // Stage30 cleared corridor: ring + diagonals
  const r=Math.hypot(cx,cy);
  if(Math.abs(r-OUTER_RING)<430)return true;
@@ -1220,9 +1401,12 @@ function collidePair(A,B,dt,report){
   burst(cx,cy,(A.kind==='tree'||B.kind==='tree')?'#4ade80':'#fbbf24',Math.round(3+hard*7)); // sparks / leaves on tree hit
   if(A===P||B===P){shake=Math.min(6,1.2+hard*4.8);
    let other=A===P?B:A;
+   addSmash(closing,other.kind); // Stage46 smash/collision score + combo
    if(other.kind==='traffic'&&closing>95&&!(other.hitCd>0)&&!(P.shieldT>0)&&!(P.shadowT>0)){
-    other.hitCd=2.5;save.stats.crashes++;wanted=clamp(wanted+1,0,5);policeSpawnT=0;sirenChirp();
-    toast('💥 Crash! Wanted ★'+wanted);updateHud()}}}
+    other.hitCd=2.5;save.stats.crashes++;
+    if(!isFreeRoam()){wanted=clamp(wanted+1,0,5);policeSpawnT=0;sirenChirp();
+     toast('💥 Crash! Wanted ★'+wanted);updateHud()}
+    else toast('💥 Crash! Free roam — no wanted star')}}}
  return pen}
 function solveVehicleCollisions(dt){
  let bodies=[ensurePhys(P,'player')];
@@ -1289,26 +1473,35 @@ function stepGame(dt){
  let fSpeed=P.vx*fx+P.vy*fy,rSpeed=P.vx*rx+P.vy*ry;
  if(onFoot){let turn=(left?-1:0)+(right?1:0);
   if(playing)P.a+=turn*2.3*dt;P.steer=turn;
-  let spd=playing?((up?1:0)-(down?.55:0))*(keys.shift?245:150):0;
+  let spd=playing?((up?1:0)-(down?.55:0))*(keys.shift?245:150)*(P.x>11500?.55:1):0; // swim slow in ocean
   let tx=Math.cos(P.a)*spd,ty=Math.sin(P.a)*spd,k=1-Math.exp(-10*dt);
   P.vx=lerp(P.vx,tx,k);P.vy=lerp(P.vy,ty,k);
   P.x+=P.vx*dt;P.y+=P.vy*dt;footWalk+=Math.hypot(P.vx,P.vy)*dt*.085;
   fSpeed=Math.hypot(P.vx,P.vy);rSpeed=0;driftCharge=0;
   if(!(P.phaseT>0)){collideBuildings(P,14);collideTrees(P)}}
  else{
- const maxV=P.overdriveT>0?540:368,acc=292; // Omega Overdrive temporary top speed // Stage16 a bit faster, identical every car // identical for every car; accel curve eases near top speed
+ const inWater=P.x>11500; // Stage44 ocean east of the harbor beach
+ const maxV=driveBoat?(inWater?348:64):(P.overdriveT>0?540:368),acc=driveBoat?(inWater?205:120):292; // Omega Overdrive temporary top speed // Stage16 a bit faster, identical every car // identical for every car; accel curve eases near top speed
  if(playing&&up)fSpeed+=acc*dt*(1-Math.max(0,fSpeed)/maxV*.72)*(P.overdriveT>0?1.6:(keys.shift&&P.nitro>0?1.35:1));
  if(keys.shift&&up&&P.nitro>0&&!(P.overdriveT>0)){P.nitro=Math.max(0,P.nitro-32*dt);burst(P.x-fx*52,P.y-fy*52,'#22d3ee',2)}
  else P.nitro=Math.min(100,P.nitro+9*dt);
  if(playing&&down)fSpeed-= (fSpeed>12?470:185)*dt;
- fSpeed-=fSpeed*(up?0.12:0.55)*dt;fSpeed=clamp(fSpeed,-120,maxV);if(!isRoad(P.x,P.y)&&!isLayoutRoad(P.x,P.y))fSpeed-=fSpeed*.38*dt; // sidewalk/off-road drag
- let steerIn=(left?-1:0)+(right?1:0);P.steer=lerp(P.steer,steerIn,dt*8.5);
+ fSpeed-=fSpeed*(up?0.12:0.55)*dt;fSpeed=clamp(fSpeed,-120,maxV);
+ if(driveBoat&&!inWater)fSpeed-=fSpeed*1.15*dt; // boat beached: crawls back to water
+ else if(!driveBoat&&inWater)fSpeed-=fSpeed*1.5*dt; // car in deep water: get a boat
+ else if(!isRoad(P.x,P.y)&&!isLayoutRoad(P.x,P.y))fSpeed-=fSpeed*.38*dt; // sidewalk/off-road drag
+ let steerIn=(left?-1:0)+(right?1:0);P.steer=lerp(P.steer,steerIn,dt*10.5); // Stage44 planted turn-in
  // yaw rate: quick turn-in, less twitch at top speed, handbrake = sharper rotation
- let yawMax=(keys[' ']?2.15:1.48)*(P.driftT>0?1.4:1)*clamp(Math.abs(fSpeed)/150,0,1)/(1+Math.max(0,Math.abs(fSpeed)-240)/420);
+ let yawMax=(driveBoat?.92:(keys[' ']?2.15:1.48))*(P.driftT>0?1.4:1)*clamp(Math.abs(fSpeed)/150,0,1)/(1+Math.max(0,Math.abs(fSpeed)-240)/420);
  let yawTarget=playing?P.steer*yawMax*Math.sign(fSpeed||1):0;
  P.av=lerp(P.av,yawTarget,1-Math.exp(-(keys[' ']?7:10)*dt));
  P.a+=P.av*dt;
- let grip=keys[' ']?1.35:(P.driftT>0?2.4:8.6); // Drift Master sliderSpeed*=Math.exp(-grip*dt); // Stage 7 identical handling
+ /* Stage44 grip fix: the lateral-slide decay had been swallowed by a
+    comment ("// Drift Master sliderSpeed*=..."), so sideways velocity
+    NEVER decayed and the car slipped like ice after every turn/hit.
+    Restored + stronger normal grip; handbrake/Drift Master/boats still slide. */
+ let grip=driveBoat?2.1:(keys[' ']?1.35:(P.driftT>0?2.6:11.5));
+ rSpeed*=Math.exp(-grip*dt);
  fx=Math.cos(P.a);fy=Math.sin(P.a);rx=-fy;ry=fx;
  P.vx=fx*fSpeed+rx*rSpeed;P.vy=fy*fSpeed+ry*rSpeed;
  P.x+=P.vx*dt;P.y+=P.vy*dt;P.wheel=(P.wheel||0)+fSpeed*dt/16;
@@ -1317,14 +1510,23 @@ function stepGame(dt){
    particles.push({x:P.x-fx*34,y:P.y-fy*34,vx:-P.vx*.12+(Math.random()-.5)*60,vy:-P.vy*.12+(Math.random()-.5)*60,life:.55,col:'rgba(226,232,240,.8)'})}}
  else if(!keys[' '])driftCharge=Math.max(0,driftCharge-dt*1.4);
  if(driftBoost>0){driftBoost-=dt;P.vx+=fx*290*dt;P.vy+=fy*290*dt;burst(P.x-fx*54,P.y-fy*54,'#f97316',2)}
- if(!(P.phaseT>0)){collideBuildings(P,44);collideTrees(P)} // Phase Shift ghost
+ if(!(P.phaseT>0)&&!(driveBoat&&inWater)){collideBuildings(P,44);collideTrees(P)} // Phase Shift ghost / boat on ocean
+ if(driveBoat&&inWater&&Math.abs(fSpeed)>75&&Math.random()<.65)burst(P.x-fx*58,P.y-fy*58,'#bae6fd',2); // wake
+ if(driveBoat){P.x=Math.min(P.x,16900);P.y=clamp(P.y,-16900,16900)} // ocean edge
  if(playing&&(up||down)&&Math.hypot(P.vx,P.vy)<26){P.stuckT=(P.stuckT||0)+dt;
   if(P.stuckT>.9){P.stuckT=0;P.av+=(P.steer|| (Math.random()<.5?-1:1))*1.5;
    P.vx-=Math.cos(P.a)*70;P.vy-=Math.sin(P.a)*70;toast('🛞 Wedged! Rocking free…')}}
  else P.stuckT=0;
  }
- score+=Math.abs(fSpeed)*dt*.012;save.score=Math.floor(score);if(!P._saveT||time-P._saveT>4){P._saveT=time;persist()}
+ smashCd=Math.max(0,smashCd-dt);
+ if(scoreComboT>0){scoreComboT-=dt;if(scoreComboT<=0)scoreCombo=0}
+ if(playing)score+=scoreRate()*dt; // Stage46: 1/sec + wanted stars + smash combo
+ save.score=Math.floor(score);if(!P._saveT||time-P._saveT>4){P._saveT=time;persist()}
  P.abilityCd=Math.max(0,P.abilityCd-dt);P.shieldT=Math.max(0,(P.shieldT||0)-dt);P.freezeT=Math.max(0,(P.freezeT||0)-dt);P.driftT=Math.max(0,(P.driftT||0)-dt);P.phaseT=Math.max(0,(P.phaseT||0)-dt);P.shadowT=Math.max(0,(P.shadowT||0)-dt);P.overdriveT=Math.max(0,(P.overdriveT||0)-dt);
+ // Stage44: keep streets alive — top traffic back up near the player
+ trafficSpawnT-=dt;
+ if(playing&&save.settings&&save.settings.traffic&&traffic.length<14&&trafficSpawnT<=0){trafficSpawnT=.8;spawnTraffic(1)}
+ worldSpawnT-=dt;if(worldSpawnT<=0){worldSpawnT=2;ensureSecretSpots();ensureBoats()}
  // traffic AI: lane driving with real dynamics (brake for cars ahead, recover if stuck)
  for(const t of traffic){ensurePhys(t,'traffic');t.turnCd-=dt;t.hitCd=Math.max(0,(t.hitCd||0)-dt);
   let nearX=roadDist(t.x)<20,nearY=roadDist(t.y)<20;
@@ -1332,6 +1534,15 @@ function stepGame(dt){
    t.targetA=t.a+(Math.random()<.5?Math.PI/2:-Math.PI/2);t.turnCd=2.4}
   if(t.targetA!==undefined){let diff=((t.targetA-t.a+Math.PI*3)%(Math.PI*2))-Math.PI;
    t.a+=clamp(diff,-1.5*dt,1.5*dt);if(Math.abs(diff)<.03)t.targetA=undefined}
+  else if(!(t.recoverT>0)){ // Stage44 lane keeping: steer back to lane centre
+   const card=Math.round(t.a/(Math.PI/2))*(Math.PI/2);
+   const vert=Math.abs(Math.sin(card))>.5;
+   const laneSign=vert?(Math.sin(card)>0?54:-54):(Math.cos(card)>0?54:-54);
+   const err=vert?(Math.round(t.x/ROAD)*ROAD+laneSign)-t.x
+                  :(Math.round(t.y/ROAD)*ROAD+laneSign)-t.y;
+   const want=card+clamp(err*.004,-.42,.42)*(vert?(Math.sin(card)>0?1:-1):(Math.cos(card)>0?1:-1))*(vert?1:-1);
+   let diff=((want-t.a+Math.PI*3)%(Math.PI*2))-Math.PI;
+   t.a+=clamp(diff,-1.15*dt,1.15*dt)}
   // obstacle ahead in my corridor -> brake (player, traffic, police)
   let fx=Math.cos(t.a),fy=Math.sin(t.a),desired=t.speed*(P.freezeT>0?.15:1);
   for(const o of[P,...traffic,...police,...parkedCars]){if(o===t)continue;
@@ -1346,12 +1557,8 @@ function stepGame(dt){
   driveBody(t,dt,desired,1.5,6.5);
   collideBuildings(t,44);collideTrees(t);
   let d=Math.hypot(t.x-P.x,t.y-P.y);
-  if(d>2000){ // respawn far away, never on top of another car
-   for(let tries=0;tries<8;tries++){
-    t.x=Math.round((P.x+(Math.random()<.5?-1750:1750))/ROAD)*ROAD+(Math.random()<.5?-54:54);
-    t.y=P.y+(Math.random()-.5)*1800;t.a=t.x<P.x?0:Math.PI;
-    if(traffic.every(o=>o===t||Math.hypot(o.x-t.x,o.y-t.y)>210))break}
-   t.vx=Math.cos(t.a)*t.speed;t.vy=Math.sin(t.a)*t.speed;t.av=0;t.damage=0}}
+  if(!isRoad(t.x,t.y)&&!isLayoutRoad(t.x,t.y))t.offRoadT=(t.offRoadT||0)+dt;else t.offRoadT=0;
+  if(d>2000||(t.offRoadT>6&&d>850))respawnTraffic(t)} // Stage44: proper lane respawn, never into nowhere
  if(save.settings){if(!save.settings.shake)shake=0;
   if(!save.settings.traffic&&traffic.length)traffic.length=0;
   if(!save.settings.police){wanted=0;if(police.length)police.length=0}}
@@ -1374,8 +1581,9 @@ function stepGame(dt){
     car:{body:'lux',c1:'#0b0d12',c2:'#f8fafc',trim:'#2563eb'},kind:'police',av:0,damage:0,squash:0,stuckT:0,recoverT:0});
    return true}
   return false};
+ if(isFreeRoam()&&wanted>0){wanted=0;bust=0;escapeT=0;updateHud()} // Stage44 free roam
  if(save.settings&&save.settings.police){
-  if(wanted>0){for(const c of police)c.patrol=false;
+  if(wanted>0&&!isFreeRoam()){for(const c of police)c.patrol=false;
    if(police.length<Math.min(6,wanted+2)&&policeSpawnT<=0){
     policeSpawnT=1.5;spawnPolice(false)}}
   else{for(const c of police)c.patrol=true;
@@ -1383,13 +1591,19 @@ function stepGame(dt){
    if(police.length<2&&patrolT<=0){patrolT=1.2;spawnPolice(true)}}}
  for(const c of police){ensurePhys(c,'police');c.turnCd-=dt;
   let distP=Math.hypot(P.x-c.x,P.y-c.y),desired;
-  if(c.patrol&&wanted===0){ // patrol: lane driving like traffic, stay in the area
+  if((c.patrol&&wanted===0)||isFreeRoam()){ // patrol: lane driving like traffic, stay in the area
    if(distP>2300){c.x=P.x+99999;continue} // culled below, respawns near
    let nearX=roadDist(c.x)<20,nearY=roadDist(c.y)<20;
    if(nearX&&nearY&&c.turnCd<=0&&Math.random()<.5){
     c.targetA=c.a+(Math.random()<.5?Math.PI/2:-Math.PI/2);c.turnCd=2.4}
    if(c.targetA!==undefined){let diff=((c.targetA-c.a+Math.PI*3)%(Math.PI*2))-Math.PI;
     c.a+=clamp(diff,-1.5*dt,1.5*dt);if(Math.abs(diff)<.03)c.targetA=undefined}
+   else if(!(c.recoverT>0)){const card=Math.round(c.a/(Math.PI/2))*(Math.PI/2);
+    const vert=Math.abs(Math.sin(card))>.5;
+    const laneSign=vert?(Math.sin(card)>0?54:-54):(Math.cos(card)>0?54:-54);
+    const err=vert?(Math.round(c.x/ROAD)*ROAD+laneSign)-c.x:(Math.round(c.y/ROAD)*ROAD+laneSign)-c.y;
+    const want=card+clamp(err*.004,-.42,.42)*(vert?(Math.sin(card)>0?1:-1):(Math.cos(card)>0?1:-1))*(vert?1:-1);
+    let diff=((want-c.a+Math.PI*3)%(Math.PI*2))-Math.PI;c.a+=clamp(diff,-1.15*dt,1.15*dt)}
    let fx=Math.cos(c.a),fy=Math.sin(c.a);desired=155*(P.freezeT>0?.15:1);
    for(const o of[P,...traffic,...parkedCars]){let dx=o.x-c.x,dy=o.y-c.y,
      fwd=dx*fx+dy*fy,side=Math.abs(-dx*fy+dy*fx);
@@ -1405,12 +1619,16 @@ function stepGame(dt){
   collideBuildings(c,44);collideTrees(c)}
  for(let i=police.length-1;i>=0;i--)if(police[i].x>P.x+90000)police.splice(i,1);
  for(const t of parkedCars){ensurePhys(t,'parked');
+  if(t.boat&&t.cruise){ // Stage44 ambient ocean cruisers sail up/down the coast
+   if(t.y>9500)t.a=-Math.PI/2;if(t.y<-9500)t.a=Math.PI/2;
+   t.vx=Math.cos(t.a)*t.cruise;t.vy=Math.sin(t.a)*t.cruise;
+   t.x+=t.vx*dt;t.y+=t.vy*dt;continue}
   t.vx*=Math.exp(-3*dt);t.vy*=Math.exp(-3*dt);t.av=(t.av||0)*Math.exp(-3*dt);
   t.x+=t.vx*dt;t.y+=t.vy*dt;t.a+=(t.av||0)*dt;
   if(Math.hypot(t.vx,t.vy)>6){collideBuildings(t,44);collideTrees(t)}}
  // all vehicle-vs-vehicle collisions (player/traffic/police, incl. pileups)
  solveVehicleCollisions(dt);
- if(wanted>0&&!(P.shieldT>0)&&!(P.shadowT>0)&&police.some(c=>Math.hypot(c.x-P.x,c.y-P.y)<160)&&Math.hypot(P.vx,P.vy)<55){bust+=dt;if(bust>3){toast('🚔 Busted! -$250');addCash(-250,'bust fine');wanted=0;police.length=0;bust=0;P.x=0;P.y=0;P.vx=P.vy=0;onFoot=false;driveCar=null;driveStolen=false;drivePolice=false;P.hl=44;P.hw=18;updateHud()}}
+ if(wanted>0&&!(P.shieldT>0)&&!(P.shadowT>0)&&police.some(c=>Math.hypot(c.x-P.x,c.y-P.y)<160)&&Math.hypot(P.vx,P.vy)<55){bust+=dt;if(bust>3){toast('🚔 Busted! -$250');addCash(-250,'bust fine');wanted=0;police.length=0;bust=0;P.x=0;P.y=0;P.vx=P.vy=0;onFoot=false;driveCar=null;driveStolen=false;drivePolice=false;driveBoat=false;driveSecret=null;P.hl=44;P.hw=18;updateHud()}}
  else bust=Math.max(0,bust-dt);
  // Stage19 escapable police: break away (>620 from nearest) and wanted
  // stars drop one by one; progress decays slowly instead of resetting.
@@ -1428,7 +1646,7 @@ function stepGame(dt){
  spawnPickups();
  for(let i=particles.length-1;i>=0;i--){let p=particles[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;if(p.life<=0)particles.splice(i,1)}
  for(let i=skids.length-1;i>=0;i--){skids[i].life-=dt;if(skids[i].life<=0)skids.splice(i,1)}
- hudT-=dt;if(hudT<=0){hudT=.15;updateContextHud()}
+ hudT-=dt;if(hudT<=0){hudT=.15;updateContextHud();updateHud()}
  speedVal.textContent=Math.round(Math.abs(fSpeed)*.22);
  abilityBtn.textContent=P.abilityCd>0?'⚡ '+P.abilityCd.toFixed(0)+'s':'⚡ '+(save.ability||'Shockwave')+' [E]';
 }
@@ -1440,9 +1658,13 @@ function useAbility(){if(P.abilityCd>0||!playing||panelOpen())return false;
  const KNOWN=['Shockwave','Turbo Boost','Quick Repair','Drift Master','Bubble Shield',
   'Cash Magnet','Lightning Storm','Phase Shift','Gravity Pull','Meteor Strike',
   'Time Freeze','Ground Pound','Divine Judgement','Void Explosion','Shadow Mode',
-  'Omega Overdrive','Reality Break']; // Stage33: 17 abilities
+  'Omega Overdrive','Reality Break','Nitro Sip','Oil Slick','EMP Pulse','Rocket Ram',
+  'Starfall Barrage','Cursed.exe Rampage','Haunted.exe Scream',
+  'Owner Wrath','God Mode','Admin Black Hole']; // Stage45: 27 abilities
+ const ADMIN_ABIL=['Owner Wrath','God Mode','Admin Black Hole'];
  if(!Array.isArray(save.abilities))save.abilities=['Shockwave'];
- save.abilities=[...new Set(save.abilities.filter(a=>KNOWN.includes(a)))];
+ save.abilities=[...new Set(save.abilities.filter(a=>KNOWN.includes(a)&&
+  (save.owner||!ADMIN_ABIL.includes(a))))]; // admin OP abilities: owner only, stripped for everyone else
  if(!save.abilities.includes('Shockwave'))save.abilities.unshift('Shockwave');
  let ab=save.ability;
  if(!KNOWN.includes(ab)||!save.abilities.includes(ab)){ab='Shockwave';save.ability=ab;persist()}
@@ -1520,6 +1742,68 @@ function useAbility(){if(P.abilityCd>0||!playing||panelOpen())return false;
   P.abilityCd=24;P.overdriveT=5;P.nitro=100;P.shieldT=Math.max(P.shieldT||0,3);
   let fwd=P.vx*fx+P.vy*fy,add=clamp(560-fwd,0,300);P.vx+=fx*add;P.vy+=fy*add;
   shake=3;toast('Ω Omega Overdrive 5s — max speed up!')}
+ else if(ab==='Nitro Sip'){if(P.nitro>=99){toast('🥤 Nitro already full');return false}
+  P.abilityCd=6;P.nitro=100;let fwd=P.vx*fx+P.vy*fy,add=clamp(430-fwd,0,130);
+  P.vx+=fx*add;P.vy+=fy*add;toast('🥤 Nitro Sip — nitro full!')}
+ else if(ab==='Oil Slick'){let targets=[...traffic,...police].filter(t=>{
+   let dx=t.x-P.x,dy=t.y-P.y;return Math.hypot(dx,dy)<520&&(dx*fx+dy*fy)<40});
+  if(!targets.length){toast('🛢️ Nobody behind you');return false}
+  P.abilityCd=12;blastFx=true;
+  targets.forEach((t,i)=>{ensurePhys(t,t.kind||'traffic');t.vx*=.25;t.vy*=.25;
+   t.av+=(i%2?2.6:-2.6);t.squash=.8;burst(t.x,t.y,'#1f2937',14)});
+  toast('🛢️ Oil Slick spun '+targets.length+'!')}
+ else if(ab==='EMP Pulse'){let targets=[...traffic,...police]
+   .filter(t=>Math.hypot(t.x-P.x,t.y-P.y)<760);
+  if(!targets.length){toast('📡 No cars in range');return false}
+  P.abilityCd=18;blastFx=true;bust=0;
+  targets.forEach(t=>{ensurePhys(t,t.kind||'traffic');t.vx*=.08;t.vy*=.08;t.av*=.2;t.squash=.7;
+   burst(t.x,t.y,'#38bdf8',12)});
+  shake=3;toast('📡 EMP Pulse disabled '+targets.length+' cars!')}
+ else if(ab==='Rocket Ram'){P.abilityCd=16;shake=5;blastFx=true;
+  P.shieldT=Math.max(P.shieldT||0,2.5);
+  let fwd=P.vx*fx+P.vy*fy,add=clamp(600-fwd,0,380);P.vx+=fx*add;P.vy+=fy*add;
+  let hits=blast(360,780,P.x+fx*260,P.y+fy*260);
+  toast('🚀 Rocket Ram!'+(hits?' Smashed '+hits:''))}
+ else if(ab==='Starfall Barrage'){P.abilityCd=22;shake=7;blastFx=true;let hits=0;
+  for(let i=0;i<7;i++){let ang=i/7*Math.PI*2,rr=i?430:0;
+   let mx=P.x+Math.cos(ang)*rr,my=P.y+Math.sin(ang)*rr;
+   hits+=blast(330,760,mx,my);burst(mx,my,'#a5f3fc',34)}
+  addCash(100,'Starfall Barrage');
+  toast('🌠 Starfall Barrage +$100'+(hits?' · hit '+hits:''))}
+ else if(ab==='Cursed.exe Rampage'){P.abilityCd=20;shake=9;blastFx=true;
+  P.phaseT=Math.max(P.phaseT||0,3);P.shieldT=Math.max(P.shieldT||0,5);
+  P.overdriveT=Math.max(P.overdriveT||0,4);P.nitro=100;bust=0;
+  let fwd=P.vx*fx+P.vy*fy,add=clamp(600-fwd,0,340);P.vx+=fx*add;P.vy+=fy*add;
+  let hits=blast(720,1050);addCash(150,'Cursed.exe Rampage');
+  toast('😈 CURSED.EXE RAMPAGE +$150'+(hits?' · hit '+hits:''))}
+ else if(ab==='Haunted.exe Scream'){P.abilityCd=22;shake=8;blastFx=true;
+  P.freezeT=Math.max(P.freezeT||0,6);P.shadowT=Math.max(P.shadowT||0,6);bust=0;
+  let targets=[...traffic,...police].filter(t=>Math.hypot(t.x-P.x,t.y-P.y)<900);
+  targets.forEach((t,i)=>{ensurePhys(t,t.kind||'traffic');t.vx*=.1;t.vy*=.1;
+   t.av+=(i%2?3:-3);t.squash=.9;burst(t.x,t.y,'#f87171',18)});
+  addCash(150,'Haunted.exe Scream');
+  toast('👻 HAUNTED.EXE SCREAM +$150 · froze '+targets.length+'!')}
+ else if(ab==='Owner Wrath'){if(!save.owner){toast('👑 Admin only');return false}
+  P.abilityCd=12;shake=12;blastFx=true;wanted=0;police.length=0;bust=0;
+  P.shieldT=Math.max(P.shieldT||0,10);P.damage=0;P.squash=0;P.nitro=100;
+  let hits=blast(1500,1900);addCash(500,'Owner Wrath');updateHud();
+  toast('👑 OWNER WRATH +$500 · wanted cleared'+(hits?' · launched '+hits:''))}
+ else if(ab==='God Mode'){if(!save.owner){toast('👑 Admin only');return false}
+  P.abilityCd=20;P.shieldT=15;P.phaseT=15;P.shadowT=15;P.overdriveT=15;
+  P.freezeT=Math.max(P.freezeT||0,6);P.driftT=0;P.nitro=100;P.damage=0;P.squash=0;
+  wanted=0;bust=0;updateHud();
+  toast('👑 GOD MODE 15s — untouchable, ghost, invisible, max speed!')}
+ else if(ab==='Admin Black Hole'){if(!save.owner){toast('👑 Admin only');return false}
+  P.abilityCd=16;shake=11;blastFx=true;wanted=0;bust=0;
+  let cars=[...traffic,...police].filter(t=>Math.hypot(t.x-P.x,t.y-P.y)<1700);
+  for(const t of cars){ensurePhys(t,t.kind||'traffic');
+   let dx=P.x-t.x,dy=P.y-t.y,d=Math.hypot(dx,dy)||1;
+   t.vx+=dx/d*1150;t.vy+=dy/d*1150;t.av+=2.4;t.squash=.9}
+  let near=pickups.filter(q=>Math.hypot(q.x-P.x,q.y-P.y)<1700),got=0;
+  for(const q of near){got+=q.v;save.stats.pickups++;pickups.splice(pickups.indexOf(q),1)}
+  let hits=blast(950,1650);addCash(1000+got,'Admin Black Hole');
+  if(near.length)spawnPickups();updateHud();
+  toast('👑 ADMIN BLACK HOLE +$'+(1000+got).toLocaleString()+' · pulled '+cars.length+', launched '+hits)}
  else{P.abilityCd=9;shake=4.5;blastFx=true;
   let hits=blast(340,430);toast('⚡ Shockwave!'+(hits?' Hit '+hits:''))}
  if(used){save.stats.shocks++;persist();
@@ -1768,7 +2052,18 @@ function render(){
    drawCar(ctx,{body:'gt',c1:['#64748b','#0ea5e9','#eab308','#dc2626'][i%4],c2:'#1e293b',trim:'#e2e8f0'},.72,0,0,false);
    ctx.restore();continue}
   if(e.veh){let t=e.veh;ctx.save();ctx.translate(X(t.x),Y(t.y));ctx.scale(S,S);ctx.rotate(t.a);
-   drawCar(ctx,t.car,e.sc,t.wheel,clamp((t.av||0)*.5,-.7,.7),!!e.pol,t.squash);ctx.restore();continue}
+   if(t.boat){ctx.fillStyle=t.car.c1;ctx.beginPath();ctx.moveTo(62,0);ctx.lineTo(18,-24);
+    ctx.lineTo(-52,-20);ctx.lineTo(-58,0);ctx.lineTo(-52,20);ctx.lineTo(18,24);ctx.closePath();ctx.fill();
+    ctx.fillStyle=t.car.c2;ctx.fillRect(-34,-15,52,30);
+    ctx.fillStyle=t.car.trim;ctx.fillRect(-58,-4,110,8);
+    if(t.car.body==='sail'){ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(4,0);
+     ctx.lineTo(-38,-34);ctx.lineTo(-38,0);ctx.closePath();ctx.fill()}}
+   else drawCar(ctx,t.car,e.sc,t.wheel,clamp((t.av||0)*.5,-.7,.7),!!e.pol,t.squash);
+   ctx.restore();
+   if(t.secret!==null&&t.secret!==undefined&&Math.hypot(t.x-P.x,t.y-P.y)<1050){
+    ctx.font='950 26px Arial';ctx.textAlign='center';
+    ctx.fillText('✨',X(t.x),Y(t.y)-58*S)}
+   continue}
   if(e.peer){let rp=e.peer;ctx.save();ctx.translate(X(rp.rx),Y(rp.ry));ctx.scale(S,S);ctx.rotate(rp.ra);
    drawCar(ctx,CARS[rp.car]||CARS[0],1.1,rp.wheel||0,rp.steer||0,false);ctx.restore();
    ctx.font='950 15px Arial';let rl='🏁 '+rp.name,rtw=ctx.measureText(rl).width;
@@ -1779,6 +2074,10 @@ function render(){
    if(onFoot){ctx.fillStyle='#0ea5e9';ctx.beginPath();ctx.arc(0,0,15,0,7);ctx.fill();
     ctx.fillStyle='#f6c294';ctx.beginPath();ctx.arc(4,0,8,0,7);ctx.fill();
     ctx.fillStyle='#dc2626';ctx.beginPath();ctx.arc(2,0,8,Math.PI*.6,Math.PI*1.7);ctx.fill()}
+   else if(driveBoat){ctx.fillStyle=currentCar().c1;ctx.beginPath();ctx.moveTo(66,0);
+    ctx.lineTo(18,-25);ctx.lineTo(-54,-21);ctx.lineTo(-60,0);ctx.lineTo(-54,21);
+    ctx.lineTo(18,25);ctx.closePath();ctx.fill();ctx.fillStyle=currentCar().c2;
+    ctx.fillRect(-36,-16,54,32);ctx.fillStyle=currentCar().trim;ctx.fillRect(-60,-4,116,8)}
    else drawCar(ctx,currentCar(),1.1,P.wheel||0,P.steer,drivePolice,P.squash);ctx.restore();
    ctx.font='950 16px Arial';let label='👑 '+save.name,tw=ctx.measureText(label).width;
    ctx.fillStyle='rgba(2,6,23,.82)';roundRect(ctx,X(P.x)-tw/2-12,Y(P.y)-86*S,tw+24,29,15);ctx.fill();
@@ -1828,8 +2127,11 @@ function drawMinimap(){const m=document.getElementById('minimap'),c=m.getContext
   let ph=Math.floor(time*5)%2;c.beginPath();c.arc(x,y,10+Math.sin(time*7)*2,0,7);
   c.fillStyle=ph?'#ef4444':'#2563eb';c.fill();c.lineWidth=3;c.strokeStyle='#fff';c.stroke();
   c.fillStyle='#fff';c.font='900 10px Arial';c.textAlign='center';c.fillText('🚔',x,y+3)}
- c.fillStyle='#facc15';for(const t of parkedCars){let x=150+(t.x-P.x)*.055,y=150+(t.y-P.y)*.055;
-  if(x>0&&x<300&&y>0&&y<300){c.beginPath();c.arc(x,y,5,0,7);c.fill()}}
+ for(const t of parkedCars){if(t.secret!==null&&t.secret!==undefined)continue; // secret stays secret
+  let x=150+(t.x-P.x)*.055,y=150+(t.y-P.y)*.055;
+  if(x>0&&x<300&&y>0&&y<300){c.fillStyle=t.boat?'#38bdf8':'#facc15';
+   c.beginPath();c.arc(x,y,t.boat?6:5,0,7);c.fill();
+   if(t.boat){c.fillStyle='#fff';c.font='900 9px Arial';c.textAlign='center';c.fillText('⚓',x,y+3)}}}
  c.save();c.translate(150,150);c.rotate(P.a);c.fillStyle='#facc15';c.beginPath();c.moveTo(13,0);c.lineTo(-9,-8);c.lineTo(-9,8);c.closePath();c.fill();c.restore()}
 /* ---------- garage / RNG ---------- */
 function buildGarage(){const box=document.getElementById('cars');box.innerHTML='';renderDetail();
@@ -1991,6 +2293,7 @@ addEventListener('keydown',e=>{let k=e.key.toLowerCase();let tg=e.target;if(tg&&
  if(k===' '&&!e.repeat){spaceDownAt=performance.now();if(onFoot&&playing)enterCar()}
  if(k==='f'&&!e.repeat&&playing)toggleFoot();
  if(k==='m'&&!e.repeat&&playing)menuToggleEl.onclick();
+ if(k==='h'&&!e.repeat&&playing)goHome(); // Stage44 H = home
  if(k==='g')garage.classList.contains('open')?garage.classList.remove('open'):openGarage();
  if(k==='e'&&!e.repeat)useAbility();if(k==='escape'){garage.classList.remove('open');mpPanel.classList.remove('open');document.querySelectorAll('.panel').forEach(el=>{el.classList.remove('open');el.style.display='none'})}
  if(!playing&&['w','arrowup'].includes(k))playBtn.onclick()});
@@ -2049,8 +2352,10 @@ function mpSetStatus(html){mpStatus.innerHTML=html;
   mpHud.innerHTML='🌐 Room <b>'+MP.room+'</b> · '+(MP.peers.size+1)+' player'+(MP.peers.size?'s':'')+
    ' · '+(MP.mode==='server'?'server':MP.mode==='relay'?'online relay':'connecting…')}
  else mpHud.style.display='none'}
-function mpState(ev){return{id:MP.id,name:save.name,x:Math.round(P.x),y:Math.round(P.y),
+function mpState(ev){const pf=save.profile||{};return{id:MP.id,name:save.name,x:Math.round(P.x),y:Math.round(P.y),
  a:+P.a.toFixed(3),car:save.car,wheel:+(P.wheel||0).toFixed(2),steer:+P.steer.toFixed(2),
+ score:Math.floor(score),title:pf.title||'rookie',avatar:pf.avatar||'racer',
+ frame:pf.frame||'classic',banner:pf.banner||'midnight',color:pf.color||'white',
  ev:ev||undefined,evT:ev?Date.now():undefined,t:Date.now()}}
 function mpOnState(s){if(!s||s.id===MP.id)return;
  if(s.gone){if(MP.peers.delete(s.id)){toast('👋 A player left');mpSetStatus(mpStatus.innerHTML)}return}
@@ -2166,7 +2471,7 @@ document.getElementById('mpCopy').onclick=async()=>{
   :'Open Nitroverse-Multiplayer.html and join code '+room;
  try{await navigator.clipboard.writeText(link);toast('🔗 Invite copied: '+link)}
  catch(e){prompt('Copy your invite:',link)}};
-window.__nitro={P,save,MP,useAbility,pickups,mpJoin,mpLeave,parkedCars,exitCar,enterCar,toggleFoot,currentCar,get onFoot(){return onFoot},isBuyable,dealerStock:()=>dealerStock(),peers:()=>[...MP.peers.values()],CARS,FLAGSHIP,drawDetail,renderDetail,buildGarage,isLayoutRoad,zoneAt,MAP_R,OUTER_RING,traffic,police,keys,update,stepGame,solveVehicleCollisions,obbHit,ensurePhys,buildingAt,collideBuildings,collideTrees,get wanted(){return wanted},set wanted(v){wanted=v},get detailIdx(){return detailIdx},set detailIdx(v){detailIdx=v}};
+window.__nitro={P,save,MP,useAbility,pickups,mpJoin,mpLeave,parkedCars,exitCar,enterCar,toggleFoot,currentCar,get onFoot(){return onFoot},isBuyable,dealerStock:()=>dealerStock(),peers:()=>[...MP.peers.values()],CARS,FLAGSHIP,drawDetail,renderDetail,buildGarage,isLayoutRoad,zoneAt,MAP_R,OUTER_RING,traffic,police,keys,update,stepGame,spawnTraffic,trafficSpot,SECRET_SPOTS,BOAT_SPOTS,ensureSecretSpots,ensureBoats,isFreeRoam,get driveBoat(){return driveBoat},get driveSecret(){return driveSecret},solveVehicleCollisions,obbHit,ensurePhys,buildingAt,collideBuildings,collideTrees,get wanted(){return wanted},set wanted(v){wanted=v},get detailIdx(){return detailIdx},set detailIdx(v){detailIdx=v}};
 
 /* demo / screenshot modes */
 const q=new URLSearchParams(location.search);
@@ -2255,8 +2560,12 @@ function redeemCode(raw){
   Math.ceil((redeemLockUntil-Date.now())/1000)+'s.';return false}
  if(ownerHash(code)===OWNER_HASH){
   redeemFails=0;save.owner=true;setDeviceOwner(true);
-  save.owned=CARS.map((c,i)=>i);persist();ownerUI();updateHud();
-  redeemOut.textContent='👑 OWNER unlocked! Admin panel + all '+CARS.length+' cars on this device.';
+  save.owned=CARS.map((c,i)=>i);
+  save.abilities=Array.isArray(save.abilities)?save.abilities:['Shockwave'];
+  for(const a of['Owner Wrath','God Mode','Admin Black Hole'])
+   if(!save.abilities.includes(a))save.abilities.push(a);
+  persist();ownerUI();updateHud();
+  redeemOut.textContent='👑 OWNER unlocked! Admin panel + all '+CARS.length+' cars + 3 ADMIN ONLY OP abilities on this device.';
   toast('👑 OWNER unlocked');return true}
  if(GIFT_CODES[code]!==undefined){
   if(save.redeemed.includes(code)){redeemOut.textContent='🎁 That gift code was already redeemed.';return false}
@@ -2272,7 +2581,12 @@ function redeemCode(raw){
 redeemBtn.onclick=()=>{if(redeemCode(redeemInput.value))redeemInput.value=''};
 redeemInput.addEventListener('keydown',e=>{e.stopPropagation();
  if(e.key==='Enter'){e.preventDefault();redeemBtn.click()}});
-adminRelock.onclick=()=>{save.owner=false;setDeviceOwner(false);persist();ownerUI();
+adminRelock.onclick=()=>{save.owner=false;setDeviceOwner(false);
+ save.abilities=(save.abilities||[]).filter(a=>!['Owner Wrath','God Mode','Admin Black Hole'].includes(a));
+ if(!save.abilities.includes(save.ability))save.ability='Shockwave';
+ save.owned=(save.owned||[]).filter(i=>!(CARS[i]&&CARS[i].ownerOnly));
+ if(CARS[save.car]&&CARS[save.car].ownerOnly)save.car=0;
+ persist();ownerUI();
  document.getElementById('admin').style.display='none';
  toast('🔒 Admin locked')};
 ownerUI();
@@ -2281,13 +2595,29 @@ window.__owner={isOwner:()=>!!save.owner,redeem:redeemCode,
 const ACH=[['drive','First Drive',100,()=>score>100],['pick25','Cash Hunter 25',250,()=>save.stats.pickups>=25],['shock10','Shock Master',500,()=>save.stats.shocks>=10],['cars10','Collector 10',1000,()=>save.owned.length>=10],['score10k','Legend 10,000',1000,()=>score>=10000]];
 function renderAch(){achList.innerHTML='';ACH.forEach(([id,label,amt,done])=>{let d=document.createElement('div');d.className='car';let claimed=save.ach.includes(id);d.innerHTML=`<h3>${label}</h3><p>Reward $${amt} Custom Cash</p>`;let b=document.createElement('button');b.className='btn';b.textContent=claimed?'CLAIMED':done()?'CLAIM $'+amt:'LOCKED';b.disabled=claimed||!done();b.onclick=()=>{save.ach.push(id);addCash(amt,'achievement');renderAch()};d.appendChild(b);achList.appendChild(d)})}
 function renderBp(){let xp=score+save.stats.pickups*50+save.quests.length*200;bpList.innerHTML=`<p class="sub">XP ${xp}</p>`;for(let lv=1;lv<=50;lv++){let need=lv*300,claimed=save.bp.includes(lv);let d=document.createElement('div');d.className='car';d.innerHTML=`<h3>Level ${lv}</h3><p>${need} XP · reward $${100+lv*10}</p>`;let b=document.createElement('button');b.className='btn';b.textContent=claimed?'CLAIMED':xp>=need?'CLAIM':'LOCKED';b.disabled=claimed||xp<need;b.onclick=()=>{save.bp.push(lv);addCash(100+lv*10,'Battle Pass');renderBp()};d.appendChild(b);bpList.appendChild(d)}}
-const ABIL=[["Shockwave","COMMON"],["Turbo Boost","COMMON"],["Quick Repair","COMMON"],
-["Drift Master","RARE"],["Bubble Shield","RARE"],
-["Cash Magnet","EPIC"],["Lightning Storm","EPIC"],["Phase Shift","EPIC"],
-["Gravity Pull","LEGENDARY"],["Meteor Strike","LEGENDARY"],
+const ABIL=[["Shockwave","COMMON"],["Turbo Boost","COMMON"],["Quick Repair","COMMON"],["Nitro Sip","COMMON"],
+["Drift Master","RARE"],["Bubble Shield","RARE"],["Oil Slick","RARE"],
+["Cash Magnet","EPIC"],["Lightning Storm","EPIC"],["Phase Shift","EPIC"],["EMP Pulse","EPIC"],
+["Gravity Pull","LEGENDARY"],["Meteor Strike","LEGENDARY"],["Rocket Ram","LEGENDARY"],
 ["Time Freeze","MYTHIC"],["Ground Pound","GODLY"],["Divine Judgement","GODLY"],
+["Starfall Barrage","CELESTIAL"],
 ["Void Explosion","VOID"],["Shadow Mode","VOID"],
-["Omega Overdrive","OMEGA"],["Reality Break","SECRET"]]; // 17 abilities
+["Omega Overdrive","OMEGA"],["Reality Break","SECRET"],
+["Cursed.exe Rampage","EXE"],["Haunted.exe Scream","EXE"],
+["Owner Wrath","ADMIN ONLY"],["God Mode","ADMIN ONLY"],["Admin Black Hole","ADMIN ONLY"]]; // Stage45: 27 abilities (24 wheel/event + 3 admin-only OP)
+const ADMIN_ABILITIES=['Owner Wrath','God Mode','Admin Black Hole'];
+const EXE_ABILITIES=['Cursed.exe Rampage','Haunted.exe Scream'];
+/* EXE abilities are EVENT ONLY: they can drop from the wheel only while an
+   EXE event is live (Dec 18-31 + Oct 25-31, Los Angeles dates). Outside the
+   event their drop rate is exactly 0% — owned EXE abilities are kept forever. */
+let _exeCache={at:0,val:false};
+function exeEventActive(d){if(!d&&Date.now()-_exeCache.at<60000)return _exeCache.val;
+ try{let parts=new Intl.DateTimeFormat('en-US',
+  {timeZone:'America/Los_Angeles',month:'numeric',day:'numeric'}).formatToParts(d||new Date());
+  let mo=+parts.find(x=>x.type==='month').value,da=+parts.find(x=>x.type==='day').value;
+  let val=(mo===12&&da>=18)||(mo===10&&da>=25);
+  if(!d)_exeCache={at:Date.now(),val};return val}catch(e){return false}}
+window.__exeEvent=exeEventActive;
 
 /* Stage40 premium backpack metadata. Cooldowns/durations mirror useAbility()
    exactly; power is a display rating only and changes no gameplay. */
@@ -2308,7 +2638,17 @@ const ABIL_META={
 'Void Explosion':['🕳️','Enormous void blast that launches everything around you.',22,'Instant',10],
 'Shadow Mode':['🌑','Vanish into shadow — police lose you completely.',20,'6s',10],
 'Omega Overdrive':['Ω','Max speed raised, full nitro, shield and a launch boost.',24,'5s',10],
-'Reality Break':['👑','Teleport forward through anything and drop a wanted star.',24,'Instant',10]};
+'Reality Break':['👑','Teleport forward through anything and drop a wanted star.',24,'Instant',10],
+'Nitro Sip':['🥤','Refill nitro to full + a small speed sip forward.',6,'Instant',3],
+'Oil Slick':['🛢️','Drop oil behind you: every chaser behind spins out.',12,'Instant',6],
+'EMP Pulse':['📡','Disable every car around you — they crawl to a stop.',18,'Instant',8],
+'Rocket Ram':['🚀','Launch forward with a shield and smash everything ahead.',16,'2.5s shield',9],
+'Starfall Barrage':['🌠','Seven stars crash down around you. Huge blasts + $100.',22,'Instant',10],
+'Cursed.exe Rampage':['😈','EVENT ONLY. Ghost + shield + overdrive launch and a cursed mega-blast + $150.',20,'5s shield',10],
+'Haunted.exe Scream':['👻','EVENT ONLY. Freeze + vanish: everything near spins out, police lose you + $150.',22,'6s',10],
+'Owner Wrath':['👑','ADMIN ONLY OP. Launch EVERYTHING near you, clear wanted, shield + repair + $500.',12,'10s shield',15],
+'God Mode':['👑','ADMIN ONLY OP. 15s untouchable: shield + ghost + invisible + max speed + freeze.',20,'15s',15],
+'Admin Black Hole':['👑','ADMIN ONLY OP. Suck every car and gift in, then blast them out + $1,000.',16,'Instant',15]};
 let packFilter='ALL',packPreview=null;
 window.__packFilter=f=>{packFilter=f;renderPack()};
 window.__packPreview=a=>{packPreview=a;renderPack()};
@@ -2324,45 +2664,58 @@ window.__packPreview=a=>{packPreview=a;renderPack()};
    spinId); offline rolls locally with the identical table and says so.
    $1,788/spin, charged only when a result arrives, granted+persisted
    before the reveal animation. */
-const WHEEL_TABLE=[['COMMON',40],['RARE',25],['EPIC',16],['LEGENDARY',9],
- ['MYTHIC',5.5],['GODLY',2.8],['VOID',1.1],['OMEGA',0.4],['SECRET',0.2]];
+const WHEEL_TABLE_BASE=[['COMMON',42],['RARE',25],['EPIC',15.2],['LEGENDARY',8],
+ ['MYTHIC',5],['GODLY',2.6],['CELESTIAL',0.9],['VOID',0.8],['OMEGA',0.35],['SECRET',0.15]];
+/* During an EXE event, EXE takes 0.1% from COMMON (shown in the odds).
+   ADMIN ONLY is never in the table: 0% from the wheel, owner unlock only. */
+function wheelTable(){let t=WHEEL_TABLE_BASE.map(x=>x.slice());
+ if(exeEventActive()){t[0][1]=41.9;t.push(['EXE',0.1])}return t}
+const WHEEL_TABLE=wheelTable();
 function wheelPrize(){let r=Math.random()*100;return r<50?250:r<80?500:r<95?1000:r<99?2000:5000}
 function wheelLocalSpin(owned){let roll=Math.random()*100,tier='SECRET';
- for(const [t,w] of WHEEL_TABLE){if(roll<w){tier=t;break}roll-=w}
+ for(const [t,w] of wheelTable()){if(roll<w){tier=t;break}roll-=w}
  let pool=ABIL.filter(a=>a[1]===tier&&!owned.includes(a[0]));
  if(!pool.length)return{outcome:'cash',tier,cash:wheelPrize(),converted:true};
  let a=pool[Math.floor(Math.random()*pool.length)];
  return{outcome:'ability',tier,ability:a[0]}}
-window.__wheel={table:WHEEL_TABLE,localSpin:wheelLocalSpin,prize:wheelPrize};
+window.__wheel={table:wheelTable,localSpin:wheelLocalSpin,prize:wheelPrize,exeEvent:exeEventActive};
 function wheelOddsHtml(){return '<h4>🎡 TRUE DROP RATES — every $1,788 spin</h4><div class="oddsGrid">'+
- WHEEL_TABLE.map(([t,w])=>'<span><i style="color:'+(TIER_COLOR[t]||'#5eead4')+';font-style:normal">'+t+'</i><b>'+w+'%</b></span>').join('')+'</div>'+
- '<div class="note">No pity, no hidden boosts, odds never change as you collect. '+
+ wheelTable().map(([t,w])=>'<span><i style="color:'+(TIER_COLOR[t]||'#5eead4')+';font-style:normal">'+t+'</i><b>'+w+'%</b></span>').join('')+
+ '<span><i style="color:#f87171;font-style:normal">EXE</i><b>'+(exeEventActive()?'0.1% · EVENT LIVE':'0% · EVENT ONLY')+'</b></span>'+
+ '<span><i style="color:#facc15;font-style:normal">ADMIN ONLY</i><b>0% · owner only</b></span></div>'+
+ '<div class="note">27 abilities: 24 from the wheel (EXE only during EXE events Dec 18–31 + Oct 25–31) + 3 ADMIN ONLY OP abilities that never drop. '+
+ 'No pity, no hidden boosts, odds never change as you collect. '+
  'If you already own every ability in the rolled tier, that spin pays a cash prize ($250–$5,000) instead.</div>'}
 function wheelMeta(msg){let el=document.getElementById('wheelMeta');if(!el)return;
  el.innerHTML=(msg?msg+'<br>':'')+'💵 Balance <b>$'+save.cash.toLocaleString()+'</b> · Abilities <b>'+
  save.abilities.length+'/'+ABIL.length+'</b> · '+(rngOnline()?'🌐 Server decides every spin':'📁 Offline spin (same odds)')}
 window.__abilities=()=>ABIL.map(a=>a[0]);
-function sanitizeAbilities(){const known=ABIL.map(a=>a[0]);save.abilities=Array.isArray(save.abilities)?[...new Set(save.abilities.filter(a=>known.includes(a)))]:[];if(!save.abilities.includes("Shockwave"))save.abilities.unshift("Shockwave");if(!save.abilities.includes(save.ability))save.ability="Shockwave";return save.abilities}
+function sanitizeAbilities(){const known=ABIL.map(a=>a[0]);save.abilities=Array.isArray(save.abilities)?[...new Set(save.abilities.filter(a=>known.includes(a)&&(save.owner||!ADMIN_ABILITIES.includes(a))))]:[];if(!save.abilities.includes("Shockwave"))save.abilities.unshift("Shockwave");if(!save.abilities.includes(save.ability))save.ability="Shockwave";return save.abilities}
 sanitizeAbilities();persist();
 function renderPack(){sanitizeAbilities();
  const owned=save.abilities,eq=save.ability;
  if(!packPreview||!ABIL.some(a=>a[0]===packPreview))packPreview=eq;
  const tiers=[...new Set(ABIL.map(a=>a[1]))];
- const drop=t=>(WHEEL_TABLE.find(([x])=>x===t)||[])[1];
+ const drop=t=>(wheelTable().find(([x])=>x===t)||[])[1];
+ const dropLabel=t=>t==='ADMIN ONLY'?'👑 ADMIN ONLY · 0% wheel — owner unlock'
+  :t==='EXE'?(exeEventActive()?'😈 EXE EVENT LIVE · 0.1% drop':'😈 EXE EVENT ONLY · 0% right now')
+  :drop(t)+'% drop chance';
  const shown=ABIL.filter(([a,r])=>packFilter==='ALL'||(packFilter==='OWNED'&&owned.includes(a))||(packFilter==='LOCKED'&&!owned.includes(a))||packFilter===r);
  const [ha,hr]=ABIL.find(a=>a[0]===packPreview),hm=ABIL_META[ha],hOwned=owned.includes(ha),hEq=ha===eq;
  const hc=TIER_COLOR[hr]||'#5eead4';
  const hero='<div class="packHero" style="--rc:'+hc+';--rcg:'+hc+'55">'
   +'<div class="packHeroIcon'+(hOwned?'':' locked')+'">'+(hOwned?hm[0]:'🔒')+'</div>'
   +'<div class="packHeroMain"><span class="packPill" style="--rc:'+hc+'">'+hr+'</span> '
-  +'<span style="color:#94a3b8;font-weight:900;font-size:12.5px">'+drop(hr)+'% drop chance</span>'
+  +'<span style="color:#94a3b8;font-weight:900;font-size:12.5px">'+dropLabel(hr)+'</span>'
   +'<h3>'+ha+'</h3><p>'+hm[1]+'</p>'
   +'<div class="packChips"><span>⏱ Cooldown <b>'+hm[2]+'s</b></span><span>⌛ Lasts <b>'+hm[3]+'</b></span>'
   +'<span>💪 Power <b>'+hm[4]+'/10</b></span><span>⌨️ Use with <b>E</b></span></div></div>'
   +'<div class="packHeroBtn">'
   +(hEq?'<button class="btn" disabled style="opacity:.85">✓ EQUIPPED</button><small>'+(P.abilityCd>0?'⏱ Ready in '+P.abilityCd.toFixed(0)+'s':'✅ Ready — press E in game')+'</small>'
     :hOwned?'<button class="btn" onclick="window.__equipAb(\''+ha+'\')">⚡ EQUIP</button><small>Replaces '+eq+'</small>'
-    :'<button class="btn" onclick="document.getElementById(\'wheelOut\').scrollIntoView({behavior:\'smooth\',block:\'center\'})">🎡 SPIN TO UNLOCK</button><small>'+hr+' · '+drop(hr)+'% per spin</small>')
+    :hr==='ADMIN ONLY'?'<button class="btn" disabled>👑 ADMIN ONLY</button><small>Owner unlock only — never from the wheel</small>'
+    :hr==='EXE'&&!exeEventActive()?'<button class="btn" disabled>😈 EVENT ONLY</button><small>EXE event Dec 18–31 + Oct 25–31</small>'
+    :'<button class="btn" onclick="document.getElementById(\'wheelOut\').scrollIntoView({behavior:\'smooth\',block:\'center\'})">🎡 SPIN TO UNLOCK</button><small>'+hr+' · '+dropLabel(hr)+'</small>')
   +'</div></div>';
  backpack.innerHTML='<div class="packHead"><h2>🎒 ABILITY BACKPACK</h2>'
   +'<div class="packCount"><b>'+owned.length+'</b> / '+ABIL.length+' collected · equipped: <b style="font-size:16px">'+eq+'</b></div></div>'
@@ -2377,11 +2730,11 @@ function renderPack(){sanitizeAbilities();
      return '<button class="packCard'+(isEq?' equipped':'')+(own?'':' locked')+(a===packPreview&&!isEq?' preview':'')+'" style="--rc:'+c+';--rcg:'+c+'55" '
       +'onclick="'+(own?'window.__equipAb':'window.__packPreview')+'(\''+a+'\')" aria-label="'+a+', '+r+(own?', owned':', locked')+'">'
       +(isEq?'<span class="packBadge">✓ EQUIPPED</span>':'')
-      +'<div class="packTop"><div class="packIcon">'+(own?m[0]:'🔒')+'</div><div><div class="packRarity">'+r+' · '+drop(r)+'%</div><h3>'+a+'</h3></div></div>'
+      +'<div class="packTop"><div class="packIcon">'+(own?m[0]:'🔒')+'</div><div><div class="packRarity">'+r+' · '+(r==='ADMIN ONLY'?'0% wheel':r==='EXE'?(exeEventActive()?'0.1% event':'event only'):drop(r)+'%')+'</div><h3>'+a+'</h3></div></div>'
       +'<p class="packDesc">'+m[1]+'</p>'
-      +'<div class="packPower">POWER<span class="bar"><i style="width:'+(m[4]*10)+'%"></i></span>'+m[4]+'/10</div>'
+      +'<div class="packPower">POWER<span class="bar"><i style="width:'+Math.min(100,m[4]*10)+'%"></i></span>'+m[4]+'/10</div>'
       +'<div class="packFoot"><span class="packCd">⏱ '+m[2]+'s · ⌛ '+m[3]+'</span>'
-      +'<span class="packState">'+(isEq?'✓ EQUIPPED':own?'⚡ TAP TO EQUIP':'🔒 LOCKED')+'</span></div></button>'}).join('')
+      +'<span class="packState">'+(isEq?'✓ EQUIPPED':own?'⚡ TAP TO EQUIP':r==='ADMIN ONLY'?'👑 ADMIN ONLY':r==='EXE'?'😈 EVENT ONLY':'🔒 LOCKED')+'</span></div></button>'}).join('')
     :'<div class="packEmpty">Nothing here yet — spin the wheel 🎡</div>')
   +'</div>';
  let wo=document.getElementById('wheelOdds');if(wo)wo.innerHTML=wheelOddsHtml();wheelMeta();
@@ -2400,7 +2753,8 @@ async function wheelFetchResult(){if(!rngOnline())return wheelLocalSpin(save.abi
   if(!r.ok||!b.ok)throw new Error(b.error||'server error');return b}
  catch(e){clearTimeout(to);throw e}}
 spinBtn.onclick=async()=>{if(wheelBusy)return;sanitizeAbilities();
- if(save.abilities.length>=ABIL.length){toast('🎒 All abilities owned — no charge');wheelMeta('🎒 All '+ABIL.length+' abilities owned — no charge.');return}
+ const wheelAbil=ABIL.filter(a=>a[1]!=='ADMIN ONLY');
+ if(wheelAbil.every(a=>save.abilities.includes(a[0]))){toast('🎒 All wheel abilities owned — no charge');wheelMeta('🎒 All '+wheelAbil.length+' wheel/event abilities owned — no charge. (3 ADMIN ONLY OP abilities are owner unlock only.)');return}
  if(save.cash<1788){toast('Need $1,788');wheelMeta('Need $1,788 — go grab some cash pickups!');return}
  wheelBusy=true;spinBtn.disabled=true;spinBtn.textContent='SPINNING…';
  wheelOut.style.color='';wheelOut.textContent='🎡 ···';wheelMeta('🌐 Asking the server…');
@@ -2439,7 +2793,7 @@ spinBtn.onclick=async()=>{if(wheelBusy)return;sanitizeAbilities();
    if(result.outcome==='ability'){
     wheelOut.textContent='🎡 '+result.ability+' · '+result.tier;
     wheelMeta('🎉 NEW ABILITY: <b>'+result.ability+'</b> ('+result.tier+', '+
-     (WHEEL_TABLE.find(([x])=>x===result.tier)||[])[1]+'% drop) — equipped + saved forever. Spin again?');
+     ((wheelTable().find(([x])=>x===result.tier)||[])[1]||0)+'% drop) — equipped + saved forever. Spin again?');
     toast('🎒 New ability: '+result.ability+' · '+result.tier+'!')}
    else{wheelOut.textContent='🎡 '+result.tier+' → +$'+result.cash.toLocaleString();
     wheelMeta('💵 Cash prize <b>$'+result.cash.toLocaleString()+'</b> — '+
@@ -2940,6 +3294,39 @@ function person3D(){const fx=[P.x,Math.cos(P.a),Math.sin(P.a),P.y];
  lbox(0,52,0,14,14,14,fx,0,skin,1.05);                                      // head
  lbox(1,60,0,16,5,16,fx,0,cap,1.1);                                         // cap
  lbox(9,57,0,9,3,13,fx,0,cap,1.1)}                                          // cap brim
+/* Stage44 ocean boat model: lofted hull, deck, cabin/windshield, mast+sail
+   or yacht cabin, outboard motor, stripe, bobbing on the water. */
+function boat3D(x,y,a,car,phase){
+ setMat(11);
+ const fx=[x,Math.cos(a),Math.sin(a),y];
+ const c1=rgb(car.c1||'#0ea5e9'),c2=rgb(car.c2||'#f8fafc'),trim=rgb(car.trim||'#facc15');
+ const bob=Math.sin(time*2.1+(phase||0))*2.2,roll=Math.sin(time*1.7+(phase||0))*1.6;
+ const L=168,W=62;
+ loft([[.54,.06,10+bob,26+bob],[.46,.34,4+bob,30+bob],[.3,.48,0+bob,32+bob],
+       [0,.5,-2+bob,32+bob],[-.34,.48,-2+bob,32+bob],[-.52,.42,2+bob,30+bob]]
+      .map(([sx,hw,yb,yt])=>[sx*L,hw*W,yb,yt]),fx,c1,1,.55); // hull
+ lbox(-L*.04,33+bob,0,L*.78,4,W*.82,fx,0,c2,1.08);          // deck
+ for(const sd of[1,-1])lbox(-L*.02,24+bob,sd*W*.5,L*.8,5,3,fx,0,trim,1.35); // stripes
+ if(car.body==='sail'){
+  lbox(-L*.08,42+bob,0,L*.34,15,W*.55,fx,0,c2,1.05);       // cabin
+  lbox(L*.02,86+bob,0,4,96,4,fx,0,[.35,.25,.15],1);        // mast
+  const P=(lx,ly,lz)=>[fx[0]+lx*fx[1]-lz*fx[2],ly,fx[3]+lx*fx[2]+lz*fx[1]];
+  setMat(0);
+  tri(P(L*.02,132+bob,0),P(L*.02,44+bob,0),P(-L*.34,46+bob,0),[.97,.98,1],1.12); // mainsail
+  tri(P(L*.02,124+bob,0),P(L*.4,40+bob,0),P(L*.02,44+bob,0),trim,1.05);        // jib
+  setMat(11)}
+ else if(car.body==='yacht'){
+  lbox(-L*.1,48+bob,0,L*.46,26,W*.68,fx,0,c2,1.08);        // cabin
+  lbox(-L*.02,52+bob,0,L*.3,14,W*.72,fx,0,[.16,.32,.48],1.25); // glass band
+  lbox(-L*.16,68+bob,0,L*.3,5,W*.6,fx,0,c1,1.1);           // flybridge roof
+  lbox(-L*.3,76+bob,0,4,22,4,fx,0,[.2,.22,.26],1)}         // radar mast
+ else{
+  lbox(L*.08,44+bob,0,L*.3,4,W*.7,fx,0,[.16,.32,.48],1.3); // windshield
+  for(const sd of[1,-1])lbox(-L*.18,40+bob,sd*W*.22,L*.2,12,W*.3,fx,0,c2,1.05); // seats
+  lbox(-L*.42,42+bob,0,L*.16,16,W*.5,fx,0,c1,1.1)}         // rear bench
+ lbox(-L*.56,22+bob,0,14,30,16,fx,0,[.1,.11,.14],1.05);    // outboard motor
+ lbox(-L*.56,40+bob,0,16,8,18,fx,0,trim,1.25);
+ lbox(L*.3,36+bob,roll*.4,L*.2,3,W*.3,fx,0,trim,1.2)}      // bow trim
 function car3D(x,y,a,car,sc,pol,steer,detail){detail=detail===undefined?1:detail;LOFT_Q=detail?1:0;
  const wheelDetail=detail;if(pol)detail=0; // Stage28 clean police, no sporty clutter
  setMat(11);
@@ -3583,8 +3970,16 @@ render=function(){
  for(const t of traffic)car3D(t.x,t.y,t.a,t.car,TRAFFIC_SCALE,false,t.av||0,0);
  for(const c of police)car3D(c.x,c.y,c.a,c.car||CARS[0],CAR_SCALE,true,0,Math.hypot(c.x-P.x,c.y-P.y)<750?1:0);
  for(const rp of MP.peers.values())car3D(rp.rx,rp.ry,rp.ra,CARS[rp.car]||CARS[0],CAR_SCALE,false,rp.steer||0,Math.hypot(rp.rx-P.x,rp.ry-P.y)<750?1:0);
- for(const t of parkedCars)car3D(t.x,t.y,t.a,t.car,CAR_SCALE,!!t.police,0,Math.hypot(t.x-P.x,t.y-P.y)<750?1:0);
- if(onFoot)person3D();else car3D(P.x,P.y,P.a,currentCar(),CAR_SCALE,drivePolice,P.steer);
+ for(const t of parkedCars){
+  if(t.boat){boat3D(t.x,t.y,t.a,t.car,t.phase||0);continue}
+  car3D(t.x,t.y,t.a,t.car,CAR_SCALE,!!t.police,0,Math.hypot(t.x-P.x,t.y-P.y)<750?1:0);
+  if(t.secret!==null&&t.secret!==undefined&&Math.hypot(t.x-P.x,t.y-P.y)<1050){
+   setMat(15);const pul=.75+.25*Math.sin(time*5);
+   box(t.x,t.y,10,10,60,150,[1*pul,.84*pul,.2],null); // gold secret glow pillar, close range only
+   box(t.x,t.y,120,64,2,3,[1,.8,.15],null);setMat(0)}}
+ if(onFoot)person3D();
+ else if(driveBoat)boat3D(P.x,P.y,P.a,currentCar(),0);
+ else car3D(P.x,P.y,P.a,currentCar(),CAR_SCALE,drivePolice,P.steer);
  for(const p of particles)box(p.x,p.y,9,9,20,9,[1,.6,.25],[1,.8,.4]);
  // camera: menu orbit / adjustable views, smooth transitions + shake
  let eye,look,nowC=performance.now(),
@@ -3693,6 +4088,8 @@ window.__stage24={road:'2048-atlas/asphalt-HQ/aniso/wheel-wear/gutters/curbs/arr
 window.__stage26={road:'smooth-gray/clean-surface/crisp-white-edge/crisp-double-yellow/no-clutter',aa:'SSAA-2.0-start/1.25-2.25/cap3.25',roadTex:()=>window.__roadTex||0};
 window.__stage29={lighting:'smooth-normals/shadowmap-2048-PCF/sky-dome-sun-clouds/ACES-filmic',stride:10,shadowOK:()=>shadowOK,verts:()=>window.__totalVerts||0};
 window.__stage31={fix:'shadow-feedback-loop-unbind/black-map-guard/shadow-floor-0.38'};
+window.__stage45={abilities:27,wheel:22,exeEventOnly:2,adminOnlyOP:3,exeEvent:()=>exeEventActive()};
+window.__stage44={menu:'dock-below-pill/scroll/no-overlap/home-pill-H',traffic:'lane-spots/lane-keeping/topup-14/no-ocean-spawn',mode:'police-chase/free-roam-toggle-settings',secrets:'6-hidden-hyper-spots/no-minimap/gold-glow-close/first-find-1000',boats:'8-harbor+ocean/enter-space/water-fast/land-crawl',grip:'lateral-decay-restored/grip-11.5'};
 window.__stage43={passGate:'after-login',exitCar:'tap-space-or-F-or-button',police:'patrols-2/hud-arrow-distance/minimap-pulse/beacon',dealer:'grid+aspect-ratio',garage:'thumb-cache-420/lazy-scroll/equip-in-place/detail-cache/render-paused-behind-panels',menu:'hide-while-driving/toggle-M/autohide',settings:'home/exit-title/toggles/logout',cloud:'server-accounts/scrypt/sessions-per-device/save-sync/local-fallback',thumbCache:()=>thumbCache.size};
 window.__stage42={fix:'shader-header-first/texture-floor-0.62/normal-guard/brightness-floor/atlas-1024/road-512/context-fallback/blue-or-black-selfcheck/no-auto-open-log',safeMode:()=>safeMode,blueFrac:()=>blueFrac,blackFrac:()=>window.__blackFrac||0,mainShaderOK:()=>mainShaderOK,maxTex:()=>{try{return gl.getParameter(gl.MAX_TEXTURE_SIZE)}catch(e){return 0}}};
 window.__stage41={blueFix:'no-shadow-sampling/no-sky-dome/unconditional-texture-sampling/no-blue-fog/opaque-canvas/blue-selfcheck-safe-mode',safeMode:()=>safeMode,blueFrac:()=>blueFrac,mainShaderOK:()=>mainShaderOK};
@@ -3756,6 +4153,22 @@ persist();updateHud();
 const fa=document.getElementById('filterAll');if(fa)fa.textContent='ALL '+CARS.length+' CARS';
 const au=document.getElementById('adminUnlock');if(au)au.textContent='🔓 UNLOCK ALL '+CARS.length+' CARS';
 window.__stage21={cars:CARS.length,abilities:9};})();
+/* Stage45 dealership rare-expensive + owner-only car. Prices scale once at
+   load (owned cars unaffected); garage uses the same prices so there is no
+   cheaper bypass. EASON DEMON X is appended as car 131 (index 130): ADMIN
+   ONLY tier (0% RNG, never in dealership), granted by owner redeem/admin
+   unlock, stripped for non-owners and on relock. */
+(function(){const MULT={RARE:4,EPIC:6,LEGENDARY:9,MYTHIC:14};
+ for(const c of CARS)if(MULT[c.tier])c.price=Math.round(c.price*MULT[c.tier]/100)*100;
+ CARS.push({name:"EASON DEMON X",tier:"ADMIN ONLY",body:"wedge",c1:"#000000",c2:"#7f1d1d",
+  trim:"#facc15",price:0,speed:85,accel:85,grip:80,ownerOnly:true});
+ window.__ownerCar=CARS.length-1;window.__carCount=CARS.length;
+ if(!save.owner){save.owned=(save.owned||[]).filter(i=>i!==window.__ownerCar);
+  if(save.car===window.__ownerCar)save.car=0}
+ else if(!save.owned.includes(window.__ownerCar))save.owned.push(window.__ownerCar);
+ const fa=document.getElementById('filterAll');if(fa)fa.textContent='ALL '+CARS.length+' CARS';
+ const au=document.getElementById('adminUnlock');if(au)au.textContent='🔓 UNLOCK ALL '+CARS.length+' CARS';
+ persist();updateHud();})();
 </script>
 <script>
 /* STAGE16 accounts + full admin controls (local accounts, per-account saves) */
@@ -3768,8 +4181,9 @@ async function hashPw(salt,pw){let t=salt+':'+pw;
   return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){
   let h=2166136261;for(let r=0;r<5000;r++)for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}
   return 'fnv'+(h>>>0).toString(16)}}
-function freshSave(name){return{cash:500,score:0,owned:[0],car:0,name,stats:{pickups:0,crashes:0,shocks:0},
- quests:[],ach:[],bp:[],abilities:['Shockwave'],ability:'Shockwave',redeemed:[],owner:false}}
+function freshSave(name){return{cash:500,score:0,owned:[0],car:0,name,stats:{pickups:0,crashes:0,shocks:0,smashes:0},
+ quests:[],ach:[],bp:[],abilities:['Shockwave'],ability:'Shockwave',redeemed:[],owner:false,
+ profile:{title:'rookie',avatar:'racer',frame:'classic',banner:'midnight',color:'white'},titlesSeen:null}}
 /* STAGE43 cloud accounts: online login works on any device, progress
    syncs to the server. Offline file / unreachable server falls back to
    the local device account (same username/password mirror). */
@@ -3957,12 +4371,15 @@ if($('adminGrant'))$('adminGrant').onclick=()=>guard()&&serverAct({type:'grant',
  room:$('adminRoom').value.trim().toUpperCase(),id:$('adminPid').value.trim(),
  amount:Math.abs(Math.round(+($('adminGrantAmt')||$('adminAmt')).value||0))});
 if($('adminSetWanted'))$('adminSetWanted').onclick=()=>{if(!guard())return;
- wanted=clamp(+$('adminWanted').value||0,0,5);policeSpawnT=0;updateHud();out('⭐ Wanted set to '+wanted)};
+ wanted=clamp(+$('adminWanted').value||0,0,5);if(wanted>0)save.settings.mode='chase';policeSpawnT=0;updateHud();out('⭐ Wanted set to '+wanted)};
 if($('adminTeleport'))$('adminTeleport').onclick=()=>{if(!guard())return;
  let[x,y]=$('adminTp').value.split(',').map(Number);P.x=x;P.y=y;P.vx=P.vy=P.av=0;shake=0;
  out('🌀 Teleported.');toast('🌀 Teleported')};
 const tog=(id,key,label)=>{if($(id))$(id).onclick=()=>{if(!guard())return;
- save.settings[key]=!save.settings[key];persist();out(label+': '+(save.settings[key]?'ON':'OFF'))}};
+ save.settings[key]=!save.settings[key];
+ if(key==='traffic'){if(save.settings.traffic)spawnTraffic(14-traffic.length);else traffic.length=0}
+ if(key==='police'&&!save.settings.police){wanted=0;police.length=0;updateHud()}
+ persist();out(label+': '+(save.settings[key]?'ON':'OFF'))}};
 tog('setTraffic','traffic','🚗 Traffic');tog('setPolice','police','🚔 Police');tog('setShake','shake','📳 Shake');
 if($('setRepair'))$('setRepair').onclick=()=>{if(!guard())return;P.damage=0;P.squash=0;P.nitro=100;out('🔧 Repaired + nitro full')};
 if($('setResetCar'))$('setResetCar').onclick=()=>{if(!guard())return;
@@ -4059,7 +4476,22 @@ Object.assign(window.__stage36,{admin:'plain-tabs/home-quick/money-preview+chips
 <script>
 /* STAGE41 update log + save export/import */
 (function(){const $=id=>document.getElementById(id);
-const ENTRIES=[[43,'Dec 18, 2026','Game Pass + Exit Car + Police Patrols',[
+const ENTRIES=[[46,'Dec 18, 2026','Titles + Score + Leaderboard + Profile',[
+ '⭐ Score now counts every second: +1/sec while you play, +1/sec for every wanted star, and smashing/colliding pays a bonus plus a combo rate up to +10/sec.',
+ '🏷️ Titles to earn (Road Runner, Crash King, Collector, Nitro Legend…) plus a 👑 OWNER title that only the owner can equip.',
+ '🏆 Leaderboard on the right side of the screen: global top scores online, room players in multiplayer, always with your row highlighted.',
+ '👤 PROFILE menu: decorate your avatar, frame, banner and name color — it shows on the leaderboard and in multiplayer.']],[45,'Dec 18, 2026','27 Abilities + EXE Event + Admin OP',[
+ '✨ 27 abilities now: 5 new wheel powers (🥤 Nitro Sip, 🛢️ Oil Slick, 📡 EMP Pulse, 🚀 Rocket Ram, 🌠 Starfall Barrage).',
+ '😈 2 EXE abilities are EVENT ONLY (Cursed.exe Rampage, Haunted.exe Scream): 0.1% wheel drop only during EXE events Dec 18–31 + Oct 25–31, exactly 0% outside. Owned EXE abilities are kept forever.',
+ '👑 3 ADMIN ONLY OP abilities (Owner Wrath, God Mode, Admin Black Hole): never from the wheel (0%), owner unlock only, actually overpowered.',
+ '🎡 Wheel odds updated and shown true: Secret 0.15%, Omega 0.35%, Void 0.8%, Celestial 0.9%.']],[44,'Dec 18, 2026','Menu Fix + Traffic + Modes + Secret Hypers + Boats',[
+ '☰ MENU button no longer blocks GARAGE/RNG — the menu sits below it and scrolls on short screens. 🏠 HOME button next to it while driving (or press H).',
+ '🚗 Traffic fixed: cars spawn in real lanes heading the right way, stay in their lane, and new traffic keeps coming — no more empty streets or cars lost in nowhere.',
+ '🛞 Grip fixed: your car no longer slips sideways like ice after turns and hits (hold SPACE to drift on purpose).',
+ '🚔/🕊️ Mode toggle in ⚙️ SETTINGS: POLICE CHASE (wanted stars + busts) or FREE ROAM (police patrol, never chase you).',
+ '🤫 6 SECRET HYPER SPOTS hidden around the map (Downtown south, Neon, Sunset, Summit, Void, Marina districts). No map marker — look for the gold glow up close. Get out, walk up, SPACE to drive the hyper car, +$1,000 first find each.',
+ '⛵ Ocean boats at the east harbor: get out at the shore, walk to a boat, SPACE to sail. Speedboats, a sailboat, yachts + cruisers out in the ocean. Cars crawl in deep water now — take a boat.']],
+[43,'Dec 18, 2026','Game Pass + Exit Car + Police Patrols',[
  '🔐 After login you now enter the game pass to get in.',
  '🚶 Tap SPACE (or F) to get out of your car and walk — walk up to any car and tap SPACE to get in. Taking a traffic or police car adds a wanted star. Holding SPACE still drifts.',
  '🚔 Police patrol the city even with no stars: HUD arrow + distance, pulsing minimap markers and flashing beacons so you can see them coming.',
@@ -4147,6 +4579,187 @@ $('importSaveFile').addEventListener('change',e=>{const f=e.target.files[0];if(!
   setTimeout(()=>location.reload(),700)}
  catch(err){$('updMsg').textContent='❌ That file is not a Nitroverse save.'}})});
 window.__updates={stage:NV_STAGE,entries:ENTRIES.length,open:openLog};
+})();
+</script>
+
+<script>
+/* STAGE46 titles + leaderboard + profile decoration.
+   Titles are earned from score/cars/smashes/pickups/abilities/secrets;
+   the OWNER title + gold frame/banner are owner-only and are stripped
+   for non-owners (relock, imported saves, other accounts). Leaderboard
+   sits in the empty right-side spot: global cloud top scores online,
+   live room players in multiplayer, your row always highlighted. */
+(function(){
+const $=id=>document.getElementById(id);
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TITLES=[
+ ['rookie','🏁 ROOKIE DRIVER','Start playing',()=>true],
+ ['road-runner','🛣️ ROAD RUNNER','Reach 500 score',()=>score>=500],
+ ['street-racer','🏎️ STREET RACER','Reach 2,500 score',()=>score>=2500],
+ ['wanted-legend','⭐ WANTED LEGEND','Reach 10,000 score',()=>score>=10000],
+ ['nitro-legend','🔥 NITRO LEGEND','Reach 30,000 score',()=>score>=30000],
+ ['crash-king','💥 CRASH KING','Smash 25 times',()=>(save.stats.smashes||0)+(save.stats.crashes||0)>=25],
+ ['demolition','🧨 DEMOLITION EXPERT','Smash 100 times',()=>(save.stats.smashes||0)+(save.stats.crashes||0)>=100],
+ ['cash-hunter','💵 CASH HUNTER','Grab 25 road gifts',()=>(save.stats.pickups||0)>=25],
+ ['gift-grabber','🎁 GIFT GRABBER','Grab 100 road gifts',()=>(save.stats.pickups||0)>=100],
+ ['collector','🚗 COLLECTOR','Own 10 cars',()=>(save.owned||[]).length>=10],
+ ['garage-king','🏰 GARAGE KING','Own 50 cars',()=>(save.owned||[]).length>=50],
+ ['ability-master','🎡 ABILITY MASTER','Own 10 abilities',()=>(save.abilities||[]).length>=10],
+ ['secret-finder','🤫 SECRET FINDER','Find 1 secret hyper spot',()=>(save.secretFound||[]).length>=1],
+ ['shadow-finder','🌑 SHADOW FINDER','Find all 6 secret hyper spots',()=>(save.secretFound||[]).length>=6],
+ ['exe-survivor','😈 EXE SURVIVOR','Own an EXE car or ability',()=>
+   (save.abilities||[]).some(a=>/exe/i.test(a))||(save.owned||[]).some(i=>CARS[i]&&CARS[i].tier==='EXE')],
+ ['owner','👑 OWNER','Owner only — never earnable',()=>!!save.owner],
+];
+const AVATARS={racer:'🏎️',car:'🚗',fire:'🔥',bolt:'⚡',wolf:'🐺',fox:'🦊',dragon:'🐉',
+ alien:'👾',robot:'🤖',unicorn:'🦄',skull:'💀',headphones:'🎧',galaxy:'🌌',crown:'👑'};
+const FRAMES={
+ classic:{label:'Classic',css:'border:5px solid #38bdf8;box-shadow:0 0 0 3px #fff,0 10px 24px #0006'},
+ gold:{label:'Gold',css:'border:5px solid #f59e0b;box-shadow:0 0 0 3px #fef3c7,0 0 24px #f59e0baa'},
+ neon:{label:'Neon Pink',css:'border:5px solid #ec4899;box-shadow:0 0 0 3px #fff,0 0 26px #ec4899'},
+ emerald:{label:'Emerald',css:'border:5px solid #10b981;box-shadow:0 0 0 3px #d1fae5,0 0 24px #10b981aa'},
+ void:{label:'Void',css:'border:5px solid #7c3aed;box-shadow:0 0 0 3px #ede9fe,0 0 26px #7c3aed'},
+ rainbow:{label:'Rainbow',css:'border:5px solid #f472b6;box-shadow:0 0 0 3px #fff,0 0 26px #22d3ee',fx:'rainbowFx'},
+ owner:{label:'👑 Owner Gold',css:'border:6px solid #facc15;box-shadow:0 0 0 3px #fff7ed,0 0 34px #facc15,0 0 60px #f59e0b',ownerOnly:true},
+};
+const BANNERS={
+ midnight:{label:'Midnight',css:'linear-gradient(135deg,#0f172a,#312e81 55%,#7c3aed)'},
+ sunset:{label:'Sunset',css:'linear-gradient(135deg,#f59e0b,#ef4444 55%,#ec4899)'},
+ ocean:{label:'Ocean',css:'linear-gradient(135deg,#0369a1,#06b6d4 60%,#5eead4)'},
+ neon:{label:'Neon',css:'linear-gradient(135deg,#db2777,#7c3aed 55%,#06b6d4)'},
+ royal:{label:'Royal',css:'linear-gradient(135deg,#581c87,#9333ea 55%,#f59e0b)'},
+ candy:{label:'Candy',css:'linear-gradient(135deg,#f9a8d4,#f472b6 55%,#a78bfa)'},
+ void:{label:'Void',css:'linear-gradient(135deg,#000,#1e1b4b 60%,#581c87)'},
+ owner:{label:'👑 Owner Gold',css:'linear-gradient(135deg,#92400e,#f59e0b 45%,#fde68a 70%,#b45309)',ownerOnly:true},
+};
+const COLORS={white:'#ffffff',cyan:'#67e8f9',pink:'#f9a8d4',gold:'#fde68a',
+ green:'#86efac',purple:'#c4b5fd',red:'#fca5a5',orange:'#fdba74'};
+function prof(){save.profile=save.profile||{};
+ const d={title:'rookie',avatar:'racer',frame:'classic',banner:'midnight',color:'white'};
+ for(const k in d)if(typeof save.profile[k]!=='string')save.profile[k]=d[k];
+ return save.profile}
+function titleDef(id){return TITLES.find(t=>t[0]===id)||TITLES[0]}
+function titleUnlocked(id){try{return !!titleDef(id)[3]()}catch(e){return id==='rookie'}}
+function sanitizeProfile(){
+ const pf=prof();let changed=false;
+ if(!TITLES.some(t=>t[0]===pf.title)){pf.title='rookie';changed=true}
+ if(!AVATARS[pf.avatar]){pf.avatar='racer';changed=true}
+ if(!FRAMES[pf.frame]){pf.frame='classic';changed=true}
+ if(!BANNERS[pf.banner]){pf.banner='midnight';changed=true}
+ if(!COLORS[pf.color]){pf.color='white';changed=true}
+ if(!save.owner){ /* owner-only title/decoration: stripped for everyone else */
+  if(pf.title==='owner'){pf.title='rookie';changed=true}
+  if(FRAMES[pf.frame].ownerOnly){pf.frame='classic';changed=true}
+  if(BANNERS[pf.banner].ownerOnly){pf.banner='midnight';changed=true}}
+ if(pf.title!=='rookie'&&pf.title!=='owner'&&!titleUnlocked(pf.title)){
+  pf.title='rookie';changed=true}
+ if(changed)persist();
+ return pf}
+function myTitleLabel(){return titleDef(sanitizeProfile().title)[1]}
+function renderPreview(){
+ const pf=sanitizeProfile(),fr=FRAMES[pf.frame],bn=BANNERS[pf.banner];
+ $('profPreview').innerHTML=
+  '<div class="profPreview" style="background:'+bn.css+'">'+
+  '<div class="profAvatar '+(fr.fx||'')+'" style="'+fr.css+'">'+AVATARS[pf.avatar]+'</div>'+
+  '<div class="profName" style="color:'+COLORS[pf.color]+'">'+esc(save.name||'PLAYER')+'</div>'+
+  '<div class="profTitle">'+esc(myTitleLabel())+'</div>'+
+  '<div class="profStats"><span>⭐ '+Math.floor(score).toLocaleString()+' score</span>'+
+  '<span>💵 $'+(save.cash||0).toLocaleString()+'</span>'+
+  '<span>🚗 '+(save.owned||[]).length+'/'+CARS.length+' cars</span>'+
+  '<span>🎡 '+(save.abilities||[]).length+' abilities</span></div></div>'}
+function renderProfile(){
+ const pf=sanitizeProfile();renderPreview();
+ $('titleGrid').innerHTML=TITLES.map(([id,label,req])=>{
+  const un=titleUnlocked(id),on=pf.title===id;
+  return '<button class="profChoice'+(on?' on':'')+(un?'':' locked')+'" data-title="'+id+'">'+
+   esc(label)+(on?' ✅':'')+'<small>'+(un?(on?'Equipped':'Tap to equip'):('🔒 '+esc(req)))+'</small></button>'}).join('');
+ document.querySelectorAll('[data-title]').forEach(b=>b.onclick=()=>{
+  const id=b.dataset.title;
+  if(!titleUnlocked(id)){$('profMsg').textContent='🔒 '+titleDef(id)[1]+' — '+titleDef(id)[2]+'.';return}
+  prof().title=id;save.titleChosen=true;persist();renderProfile();renderLeaderboard();
+  $('profMsg').textContent='🏷️ Title equipped: '+titleDef(id)[1]});
+ const sw=(rowId,defs,cur,paint,apply)=>{
+  $(rowId).innerHTML=Object.keys(defs).map(id=>{
+   const locked=defs[id]&&defs[id].ownerOnly&&!save.owner;
+   return '<button class="profSw'+(cur===id?' on':'')+(locked?' locked':'')+'" data-sw="'+id+'" title="'+
+    esc((defs[id]&&defs[id].label)||id)+(locked?' (owner only)':'')+'" style="'+paint(id)+'">'+
+    (locked?'🔒':(rowId==='avatarRow'?AVATARS[id]:''))+'</button>'}).join('');
+  document.querySelectorAll('#'+rowId+' [data-sw]').forEach(b=>b.onclick=()=>{
+   const id=b.dataset.sw;
+   if(defs[id]&&defs[id].ownerOnly&&!save.owner){
+    $('profMsg').textContent='👑 Owner only — that decoration is just for the owner.';return}
+   apply(id);persist();renderProfile();renderLeaderboard();
+   $('profMsg').textContent='✨ Profile updated!'})};
+ sw('avatarRow',AVATARS,pf.avatar,()=>'background:#e0f2fe',id=>prof().avatar=id);
+ sw('frameRow',FRAMES,pf.frame,id=>'background:#fff;'+FRAMES[id].css,id=>prof().frame=id);
+ sw('bannerRow',BANNERS,pf.banner,id=>'background:'+BANNERS[id].css+';border-radius:16px;width:74px',
+    id=>prof().banner=id);
+ sw('colorRow',COLORS,pf.color,id=>'background:'+COLORS[id],id=>prof().color=id);
+}
+function openProfile(){renderProfile();$('profilePanel').classList.add('open')}
+$('profileBtn').onclick=openProfile;
+$('closeProfile').onclick=()=>$('profilePanel').classList.remove('open');
+$('profilePanel').onclick=e=>{if(e.target===$('profilePanel'))$('profilePanel').classList.remove('open')};
+/* title unlock toasts (first run initializes silently for existing players) */
+function checkTitles(){
+ const unlocked=TITLES.filter(t=>titleUnlocked(t[0])).map(t=>t[0]);
+ if(!Array.isArray(save.titlesSeen)){save.titlesSeen=unlocked;persist();return}
+ for(const id of unlocked)if(!save.titlesSeen.includes(id)){
+  save.titlesSeen.push(id);persist();
+  toast('🏷️ New title unlocked: '+titleDef(id)[1]+' — equip it in 👤 PROFILE')}}
+/* leaderboard: global cloud top scores + live room, your row highlighted */
+let globalRows=null,globalAt=0;
+async function fetchGlobal(){
+ if(!location.protocol.startsWith('http'))return;
+ try{const r=await fetch('/api/leaderboard');if(!r.ok)return;
+  const j=await r.json();
+  if(j&&Array.isArray(j.rows)){globalRows=j.rows;globalAt=Date.now();renderLeaderboard()}}catch(e){}}
+function rowHtml(r,rank){
+ const pf=r.profile||{};
+ const av=AVATARS[pf.avatar]||'🏎️';
+ const fr=FRAMES[pf.frame]||FRAMES.classic;
+ const col=COLORS[pf.color]||'#123a5c';
+ return '<div class="lbRow'+(r.me?' me':'')+'"><div class="lbRank">'+rank+'</div>'+
+  '<div class="lbAv" style="'+fr.css+'">'+av+'</div>'+
+  '<div class="lbWho"><div class="lbName" style="color:'+(r.me?'#92400e':col==='#ffffff'?'#123a5c':col)+'">'+
+  esc(r.name)+(r.me?' (you)':'')+'</div>'+
+  '<div class="lbTitle">'+esc(titleDef(pf.title)[1])+'</div></div>'+
+  '<div class="lbScore">⭐ '+Math.floor(r.score||0).toLocaleString()+'</div></div>'}
+function renderLeaderboard(){
+ const pf=sanitizeProfile();
+ const me={name:save.name||'PLAYER',score:Math.floor(score),profile:pf,me:true};
+ let rows,src;
+ const peers=[...MP.peers.values()].map(rp=>({name:rp.name||'Player',
+  score:Math.floor(rp.score||0),
+  profile:{title:rp.title,avatar:rp.avatar,frame:rp.frame,banner:rp.banner,color:rp.color}}));
+ if(peers.length){rows=[me,...peers].sort((a,b)=>b.score-a.score);src='ROOM '+MP.room}
+ else if(globalRows&&globalRows.length){
+  rows=globalRows.map(r=>({name:r.name,score:r.score,profile:r.profile||{},
+   me:(r.name||'').toLowerCase()===(save.name||'').toLowerCase()}));
+  if(!rows.some(r=>r.me))rows.push(me);
+  else rows.forEach(r=>{if(r.me)r.score=Math.max(r.score,me.score)});
+  rows.sort((a,b)=>b.score-a.score);src='GLOBAL'}
+ else{rows=[me];src='YOU'}
+ let top=rows.slice(0,5);
+ if(!top.some(r=>r.me)&&rows.length>5)top=[...rows.slice(0,4),me];
+ $('lbSrc').textContent=src;
+ $('lbRows').innerHTML=top.map(r=>rowHtml(r,rows.indexOf(r)+1)).join('')+
+  (rows.length===1?'<div style="font-size:10px;color:#5b84a3;font-weight:800;margin-top:6px">Join a 🌐 room or play online to race the leaderboard.</div>':'');
+ const badge=$('ownerBadge');
+ badge.textContent=myTitleLabel();
+ badge.style.display='block';
+ badge.style.background=pf.title==='owner'
+  ?'linear-gradient(120deg,#fde68a,#f59e0b)':'rgba(255,255,255,.92)';
+ badge.style.color=pf.title==='owner'?'#451a03':'#7c3aed'}
+sanitizeProfile();
+if(save.owner&&!save.titleChosen&&prof().title==='rookie')prof().title='owner';
+checkTitles();renderLeaderboard();fetchGlobal();
+setInterval(()=>{checkTitles();renderLeaderboard();
+ if(Date.now()-globalAt>20000)fetchGlobal()},1000);
+window.__stage46={titles:TITLES.map(t=>t[0]),titleUnlocked,myTitleLabel,
+ scoreRate:()=>scoreRate(),addSmash:(c,k)=>addSmash(c,k),
+ leaderboard:renderLeaderboard,openProfile,
+ profile:()=>({...sanitizeProfile()})};
 })();
 </script>
 </body></html>
