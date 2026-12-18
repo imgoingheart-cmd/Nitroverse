@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Nitroverse — Stage 24 · Road Quality + Smooth AA</title>
+<title>Nitroverse — Stage 25 · Clear Road</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;height:100%;overflow:hidden;background:#070a18;color:#fff}
@@ -212,7 +212,7 @@ body{background:#7ec8f7}
 <div id="acctMsg"></div><button class="btn" id="acctLogin">▶ LOGIN</button>
 <button class="btn alt" id="acctSignup">✨ SIGN UP — NEW ACCOUNT</button>
 <p class="sub">First account imports your existing Stage 15 progress. Later accounts start fresh and stay separate.</p></div></div>
-<div id="loader"><div class="logo">NITROVERSE</div><div class="sub2">STAGE 24 · ROAD QUALITY + SMOOTH AA</div>
+<div id="loader"><div class="logo">NITROVERSE</div><div class="sub2">STAGE 25 · CLEAR ROAD</div>
 <canvas id="loadCar" width="1120" height="380"></canvas>
 <div id="loadBarWrap"><div id="loadBar"></div></div>
 <div id="loadTip">Building the new city…</div><div class="spinRing"></div></div>
@@ -239,7 +239,7 @@ body{background:#7ec8f7}
 <div id="camHint">C switch view · scroll / pinch zoom · drag screen to orbit · R/F height · , . angle · − / = zoom · 0 reset. Saved automatically.</div>
 </div>
 <div class="hud" id="help">WASD drive · SPACE drift · SHIFT nitro · E ability · G garage · C camera · scroll zoom · drag orbit</div>
-<div id="title"><h1>NITROVERSE</h1><p>STAGE 24 · ROAD QUALITY — detailed asphalt · smooth anti-aliased cars · 130 cars · C camera</p><button class="btn" id="playBtn">▶ DRIVE</button></div>
+<div id="title"><h1>NITROVERSE</h1><p>STAGE 25 · CLEAR ROAD — sharp asphalt · crisp markings · 130 cars · C camera</p><button class="btn" id="playBtn">▶ DRIVE</button></div>
 <div class="touch" id="touchL"><button data-k="left">◀</button><button data-k="right">▶</button></div>
 <div class="touch" id="touchR"><button data-k="up">▲</button><button data-k="down">▼</button></div>
 <div class="panel" id="mpPanel"><div class="card" style="width:min(640px,96vw)">
@@ -717,7 +717,7 @@ function collidePair(A,B,dt,report){
   let hard=clamp(closing/320,0,1);
   for(const o of[A,B])if(!o.static){o.damage=Math.min(100,(o.damage||0)+closing*.045);
    o.squash=Math.min(1,hard+.25)}
-  burst(cx,cy,'#fbbf24',Math.round(3+hard*7)); // small contact sparks, not a cover-up
+  burst(cx,cy,(A.kind==='tree'||B.kind==='tree')?'#4ade80':'#fbbf24',Math.round(3+hard*7)); // sparks / leaves on tree hit
   if(A===P||B===P){shake=Math.min(6,1.2+hard*4.8);
    let other=A===P?B:A;
    if(other.kind==='traffic'&&closing>95&&!(other.hitCd>0)&&!(P.shieldT>0)){
@@ -758,6 +758,24 @@ function collideBuildings(o,r){
   if(Math.abs(o.x-cx)>b.w/2+150||Math.abs(o.y-cy)>b.h/2+150)continue;
   let wall={x:cx,y:cy,a:0,hl:b.w/2,hw:b.h/2,vx:0,vy:0,av:0,mass:1,static:true,kind:'house'};
   collidePair(o,wall,0,pass===0)}}
+/* Stage25 tree collision: trees were render-only, so cars drove through
+   trunks/canopies and pixels clipped/disappeared. Collide with the exact
+   deterministic tree positions the renderer draws (park trees + corner
+   trees), trunk-sized static OBB, same solver as houses. */
+function collideTrees(o){
+ ensurePhys(o,o.kind||'traffic');
+ let bx=Math.floor(o.x/ROAD),by=Math.floor(o.y/ROAD);
+ for(let pass=0;pass<3;pass++)
+ for(let i=bx-1;i<=bx+1;i++)for(let j=by-1;j<=by+1;j++){
+  let cx=i*ROAD+ROAD/2,cy=j*ROAD+ROAD/2,trees=[];
+  if(!buildingAt(i,j)){for(let k=0;k<9;k++)
+   trees.push([cx+(hash(i+k,j)-.5)*300,cy+(hash(i,j+k)-.5)*300,.8+hash(k,i+j)*.55])}
+  else{trees.push([i*ROAD+RW/2+30,j*ROAD+RW/2+30,.9],
+                   [i*ROAD+ROAD-RW/2-30,j*ROAD+ROAD-RW/2-30,1])}
+  for(const [tx,ty,ts] of trees){
+   if(Math.abs(o.x-tx)>170||Math.abs(o.y-ty)>170)continue;
+   let trunk={x:tx,y:ty,a:0,hl:11*ts,hw:11*ts,vx:0,vy:0,av:0,mass:1,static:true,kind:'tree'};
+   collidePair(o,trunk,0,pass===0)}}}
 function burst(x,y,col,n){if(particles.length>240)particles.splice(0,particles.length-240);for(let i=0;i<n;i++)particles.push({x,y,vx:(Math.random()-.5)*340,vy:(Math.random()-.5)*340,life:.6,col})}
 /* ---------- update ---------- */
 function update(dt){let n=clamp(Math.ceil(dt/(1/120)),1,4);
@@ -788,7 +806,7 @@ function stepGame(dt){
    particles.push({x:P.x-fx*34,y:P.y-fy*34,vx:-P.vx*.12+(Math.random()-.5)*60,vy:-P.vy*.12+(Math.random()-.5)*60,life:.55,col:'rgba(226,232,240,.8)'})}}
  else if(!keys[' '])driftCharge=Math.max(0,driftCharge-dt*1.4);
  if(driftBoost>0){driftBoost-=dt;P.vx+=fx*290*dt;P.vy+=fy*290*dt;burst(P.x-fx*54,P.y-fy*54,'#f97316',2)}
- collideBuildings(P,44);
+ collideBuildings(P,44);collideTrees(P);
  if(playing&&(up||down)&&Math.hypot(P.vx,P.vy)<26){P.stuckT=(P.stuckT||0)+dt;
   if(P.stuckT>.9){P.stuckT=0;P.av+=(P.steer|| (Math.random()<.5?-1:1))*1.5;
    P.vx-=Math.cos(P.a)*70;P.vy-=Math.sin(P.a)*70;toast('🛞 Wedged! Rocking free…')}}
@@ -814,7 +832,7 @@ function stepGame(dt){
   if(t.stuckT>1.1){t.recoverT=.75;t.stuckT=0}
   if(t.recoverT>0){t.recoverT-=dt;desired=-95;t.a+=.9*dt}
   driveBody(t,dt,desired,1.5,6.5);
-  collideBuildings(t,44);
+  collideBuildings(t,44);collideTrees(t);
   let d=Math.hypot(t.x-P.x,t.y-P.y);
   if(d>2000){ // respawn far away, never on top of another car
    for(let tries=0;tries<8;tries++){
@@ -850,7 +868,7 @@ function stepGame(dt){
   if(c.stuckT>1){c.recoverT=.7;c.stuckT=0}
   if(c.recoverT>0){c.recoverT-=dt;desired=-110;c.a-=.8*dt}
   driveBody(c,dt,desired,1.85,6.8);
-  collideBuildings(c,44)}
+  collideBuildings(c,44);collideTrees(c)}
  // all vehicle-vs-vehicle collisions (player/traffic/police, incl. pileups)
  solveVehicleCollisions(dt);
  if(!(P.shieldT>0)&&police.some(c=>Math.hypot(c.x-P.x,c.y-P.y)<160)&&Math.abs(fSpeed)<55){bust+=dt;if(bust>3){toast('🚔 Busted! -$250');addCash(-250,'bust fine');wanted=0;police.length=0;bust=0;P.x=0;P.y=0;P.vx=P.vy=0;updateHud()}}
@@ -1417,7 +1435,7 @@ document.getElementById('mpCopy').onclick=async()=>{
   :'Open Nitroverse-Multiplayer.html and join code '+room;
  try{await navigator.clipboard.writeText(link);toast('🔗 Invite copied: '+link)}
  catch(e){prompt('Copy your invite:',link)}};
-window.__nitro={P,save,MP,mpJoin,mpLeave,peers:()=>[...MP.peers.values()],CARS,FLAGSHIP,drawDetail,renderDetail,buildGarage,isLayoutRoad,traffic,police,keys,update,stepGame,solveVehicleCollisions,obbHit,ensurePhys,buildingAt,collideBuildings,get wanted(){return wanted},set wanted(v){wanted=v},get detailIdx(){return detailIdx},set detailIdx(v){detailIdx=v}};
+window.__nitro={P,save,MP,mpJoin,mpLeave,peers:()=>[...MP.peers.values()],CARS,FLAGSHIP,drawDetail,renderDetail,buildGarage,isLayoutRoad,traffic,police,keys,update,stepGame,solveVehicleCollisions,obbHit,ensurePhys,buildingAt,collideBuildings,collideTrees,get wanted(){return wanted},set wanted(v){wanted=v},get detailIdx(){return detailIdx},set detailIdx(v){detailIdx=v}};
 
 /* demo / screenshot modes */
 const q=new URLSearchParams(location.search);
@@ -1586,11 +1604,11 @@ const VS='attribute vec3 p;attribute vec3 c;attribute float mt;uniform mat4 m;va
    with world-space planar UVs per material, plus fresnel clearcoat/glass,
    Blinn specular, contact AO and the Stage20 color grade. Original code. */
 const FS='#extension GL_OES_standard_derivatives : enable\n'+
-'precision mediump float;varying vec3 v;varying float d;varying float sy;varying vec3 wp;varying float vm;'+
-'uniform sampler2D tex;uniform vec3 eye;uniform float tm;'+
+'#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\nvarying vec3 v;varying float d;varying float sy;varying vec3 wp;varying float vm;'+
+'uniform sampler2D tex;uniform sampler2D texRoad;uniform vec3 eye;uniform float tm;'+
 'float mscale(float m){'+
 ' if(m<0.5)return 0.0; if(m<1.5)return 0.012; if(m<2.5)return 0.010; if(m<3.5)return 0.006;'+
-' if(m<4.5)return 0.0075; if(m<5.5)return 0.008; if(m<6.5)return 0.014; if(m<7.5)return 0.020;'+
+' if(m<4.5)return 0.014; if(m<5.5)return 0.008; if(m<6.5)return 0.014; if(m<7.5)return 0.020;'+
 ' if(m<8.5)return 0.030; if(m<9.5)return 0.022; if(m<10.5)return 0.030; if(m<11.5)return 0.045;'+
 ' if(m<12.5)return 0.090; if(m<13.5)return 0.060; if(m<14.5)return 0.050; return 0.040;}'+
 'float mstrength(float m){'+
@@ -1603,8 +1621,10 @@ const FS='#extension GL_OES_standard_derivatives : enable\n'+
 'if(m>0.5){vec2 puv=abs(n.y)>0.55?wp.xz:(abs(n.x)>abs(n.z)?wp.zy:wp.xy);'+
 ' if(m>2.5&&m<3.5)puv+=vec2(tm*14.0,tm*5.0);'+ /* water drift */
 ' vec2 tuv=fract(puv*mscale(m));'+
-' vec2 tile=vec2(mod(m,4.0),floor(m/4.0));'+
-' vec3 tx=texture2D(tex,(tile+0.02+tuv*0.96)/4.0).rgb;'+
+' vec3 tx;'+
+' if(m>3.5&&m<4.5)tx=texture2D(texRoad,tuv,-1.0).rgb;'+ /* dedicated 1024 road tex, repeat wrap, sharp mip bias */
+' else{vec2 tile=vec2(mod(m,4.0),floor(m/4.0));'+
+'  tx=texture2D(tex,(tile+0.02+tuv*0.96)/4.0,-0.45).rgb;}'+
 ' base*=mix(vec3(1.0),tx*1.55,mstrength(m));}'+
 'vec3 sun=normalize(vec3(-0.45,0.82,0.35));float dif=max(dot(n,sun),0.0);'+
 'float hemi=0.5+0.5*n.y;vec3 amb=mix(vec3(0.5,0.56,0.66),vec3(0.8,0.9,1.0),hemi);'+
@@ -1732,14 +1752,69 @@ function makeAtlas(){
    gl.texParameteri(gl.TEXTURE_2D,aniso.TEXTURE_MAX_ANISOTROPY_EXT,mx);
    window.__aniso=mx}}catch(e){window.__aniso=0}
  return tx}
+
+/* Stage25 clear road: dedicated 1024px asphalt texture drawn at native
+   resolution (atlas tile was 256-detail stretched to 512), REPEAT wrap so
+   no atlas inset/mip bleeding, anisotropic + negative mip bias in shader. */
+function makeRoadTex(){
+ const cv=document.createElement('canvas');cv.width=cv.height=1024;
+ const g=cv.getContext('2d');let seed=987654321;
+ const rnd=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff};
+ const wrap=(x,y,fn)=>{for(const ox of[-1024,0,1024])for(const oy of[-1024,0,1024])fn(x+ox,y+oy)};
+ g.fillStyle='#3a3f47';g.fillRect(0,0,1024,1024);
+ for(let i=0;i<90;i++){let x=rnd()*1024,y=rnd()*1024,r=40+rnd()*170;      // tonal resurfacing
+  wrap(x,y,(X,Y)=>{let gr=g.createRadialGradient(X,Y,2,X,Y,r);
+   gr.addColorStop(0,rnd()>.5?'rgba(104,112,128,.30)':'rgba(18,20,26,.34)');
+   gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;
+   g.beginPath();g.arc(X,Y,r,0,7);g.fill()})}
+ const grain=(n,cols,r0,r1)=>{for(let i=0;i<n;i++){let x=rnd()*1024,y=rnd()*1024,
+   r=r0+rnd()*(r1-r0);g.fillStyle=cols[Math.floor(rnd()*cols.length)];
+   wrap(x,y,(X,Y)=>g.fillRect(X,Y,r,r))}};
+ grain(42000,['#262a31','#454c58','#525a68','#1d2026','#646e7e','#788292','#14161b'],.6,1.8); // fine aggregate, native px
+ grain(7000,['#98a2b4','#b4bccd','#6a7384'],.6,1.3);                    // bright stone chips
+ for(let i=0;i<900;i++){let x=rnd()*1024,y=rnd()*1024;                   // embedded stones + highlight
+  let c=['#5d6676','#747e90','#3d434f'][Math.floor(rnd()*3)],rx=1.6+rnd()*3,ry=1.1+rnd()*2,rot=rnd()*3;
+  wrap(x,y,(X,Y)=>{g.fillStyle=c;g.beginPath();g.ellipse(X,Y,rx,ry,rot,0,7);g.fill();
+   g.fillStyle='rgba(232,240,252,.55)';g.fillRect(X-1.2,Y-1.8,2,1.2)})}
+ for(let i=0;i<16;i++){let x=rnd()*1024,y=rnd()*1024,r=16+rnd()*46;      // oil stains
+  wrap(x,y,(X,Y)=>{let gr=g.createRadialGradient(X,Y,1,X,Y,r);
+   gr.addColorStop(0,'rgba(6,7,10,.5)');gr.addColorStop(.7,'rgba(10,11,15,.24)');
+   gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;
+   g.beginPath();g.ellipse(X,Y,r,r*.62,.6,0,7);g.fill()})}
+ g.strokeStyle='rgba(12,13,17,.85)';g.lineCap='round';
+ for(let i=0;i<26;i++){g.lineWidth=.7+rnd()*1.1;                          // hairline cracks
+  let x=rnd()*1024,y=rnd()*1024;g.beginPath();g.moveTo(x,y);
+  for(let k=0;k<7;k++){x+=(rnd()-.5)*110;y+=(rnd()-.5)*110;g.lineTo(x,y);
+   if(rnd()>.55){g.moveTo(x,y);g.lineTo(x+(rnd()-.5)*56,y+(rnd()-.5)*56);g.moveTo(x,y)}}
+  g.stroke()}
+ g.strokeStyle='rgba(8,9,12,.7)';
+ for(let i=0;i<8;i++){g.lineWidth=4+rnd()*4;g.beginPath();                // tar snakes
+  let x=rnd()*1024,y=rnd()*1024;g.moveTo(x,y);
+  for(let k=0;k<4;k++){x+=(rnd()-.5)*150;y+=(rnd()-.5)*84;
+   g.quadraticCurveTo(x+(rnd()-.5)*50,y+(rnd()-.5)*50,x,y)}g.stroke()}
+ const tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,cv);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+ gl.generateMipmap(gl.TEXTURE_2D);
+ try{const aniso=gl.getExtension('EXT_texture_filter_anisotropic')||
+   gl.getExtension('WEBKIT_EXT_texture_filter_anisotropic');
+  if(aniso){const mx=Math.min(16,gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)||1);
+   gl.texParameteri(gl.TEXTURE_2D,aniso.TEXTURE_MAX_ANISOTROPY_EXT,mx);
+   window.__anisoRoad=mx}}catch(e){window.__anisoRoad=0}
+ window.__roadTex=1024;return tx}
 function sh(t,src){let o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);return o}
 const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));
 gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);gl.useProgram(pr);
 const aP=gl.getAttribLocation(pr,'p'),aC=gl.getAttribLocation(pr,'c'),
  aMt=gl.getAttribLocation(pr,'mt'),uM=gl.getUniformLocation(pr,'m'),
  uEye=gl.getUniformLocation(pr,'eye'),uTm=gl.getUniformLocation(pr,'tm'),
- uTex=gl.getUniformLocation(pr,'tex');
+ uTex=gl.getUniformLocation(pr,'tex'),uTexRoad=gl.getUniformLocation(pr,'texRoad');
 gl.activeTexture(gl.TEXTURE0);makeAtlas();gl.uniform1i(uTex,0);
+gl.activeTexture(gl.TEXTURE1);makeRoadTex();gl.uniform1i(uTexRoad,1);
+gl.activeTexture(gl.TEXTURE0);
 /* material ids: 0 flat 1 grass 2 concrete 3 water 4 asphalt 5 facade
    6 roof 7 glass 8 fabric 9 leaves 10 bark 11 paint 12 carbon 13 tire
    14 chrome 15 emissive */
@@ -2246,16 +2321,16 @@ const oldRender=render;
 render=function(){
  /* Stage24 smooth AA: supersample above CSS pixels (browser downscales =
     SSAA on top of WebGL MSAA), adaptive so Chromebooks stay smooth.
-    Starts 1.5x on DPR-1 screens, scales 1.0-1.75 by measured frame time. */
- if(window.__aaScale==null)window.__aaScale=1.5;
+    Stage25: starts 1.75x on DPR-1 screens, scales 1.25-2.0 by frame time. */
+ if(window.__aaScale==null)window.__aaScale=1.75;
  {const nowP=performance.now();
   if(window.__aaLast){window.__aaAcc=(window.__aaAcc||0)+(nowP-window.__aaLast);
    if(++window.__aaN>=45){const avg=window.__aaAcc/window.__aaN;
-    if(avg>24&&window.__aaScale>1.0)window.__aaScale=Math.max(1.0,window.__aaScale-.15);
-    else if(avg<14&&window.__aaScale<1.75)window.__aaScale=Math.min(1.75,window.__aaScale+.1);
+    if(avg>26&&window.__aaScale>1.25)window.__aaScale=Math.max(1.25,window.__aaScale-.15);
+    else if(avg<15&&window.__aaScale<2.0)window.__aaScale=Math.min(2.0,window.__aaScale+.1);
     window.__aaAcc=0;window.__aaN=0}}
   window.__aaLast=nowP}
- const dpr=Math.min(Math.max(devicePixelRatio||1,1)*window.__aaScale,2.6);
+ const dpr=Math.min(Math.max(devicePixelRatio||1,1)*window.__aaScale,3.0);
  const tw=Math.max(1,Math.floor(innerWidth*dpr)),th=Math.max(1,Math.floor(innerHeight*dpr));
  if(gc.width!==tw||gc.height!==th){gc.width=tw;gc.height=th;
   gc.style.width=innerWidth+'px';gc.style.height=innerHeight+'px'}
@@ -2275,41 +2350,41 @@ render=function(){
  const gy0=Math.floor((P.y-R)/ROAD),gy1=Math.ceil((P.y+R)/ROAD);
  /* Stage24 road quality: neutral asphalt tone, worn wheel tracks, gutter
     strips, raised curbs, textured worn paint markings */
- const ASPH=[.62,.65,.72],PAINTW=[.93,.93,.9],PAINTY=[.96,.74,.2];
+ const ASPH=[.52,.55,.62],PAINTW=[1,1,.98],PAINTY=[1,.78,.12];
  for(let i=gx0;i<=gx1;i++){let x=i*ROAD;
   for(let yy=P.y-R;yy<P.y+R;yy+=ROAD){setMat(2);flat(x,yy+ROAD/2,RW+44,ROAD+2,1,[.86,.85,.8],1);
    setMat(4);flat(x,yy+ROAD/2,RW,ROAD+2,3,ASPH,1);
-   flat(x-54,yy+ROAD/2,44,ROAD+2,3.25,[.5,.53,.6],1);flat(x+54,yy+ROAD/2,44,ROAD+2,3.25,[.5,.53,.6],1); // wheel-wear lanes
-   flat(x-RW/2+11,yy+ROAD/2,22,ROAD+2,3.35,[.44,.47,.54],1);flat(x+RW/2-11,yy+ROAD/2,22,ROAD+2,3.35,[.44,.47,.54],1); // gutters
+   flat(x-54,yy+ROAD/2,44,ROAD+2,3.25,[.42,.45,.52],1);flat(x+54,yy+ROAD/2,44,ROAD+2,3.25,[.42,.45,.52],1); // wheel-wear lanes
+   flat(x-RW/2+11,yy+ROAD/2,22,ROAD+2,3.35,[.36,.39,.46],1);flat(x+RW/2-11,yy+ROAD/2,22,ROAD+2,3.35,[.36,.39,.46],1); // gutters
    setMat(2);
    box(x-RW/2-5,yy+ROAD/2,10,ROAD-RW,0,8,[.78,.77,.72],[.88,.87,.82]);   // raised curb
    box(x+RW/2+5,yy+ROAD/2,10,ROAD-RW,0,8,[.78,.77,.72],[.88,.87,.82]);
    setMat(0)}
-  setMat(2);
-  flat(x-RW/2+7,P.y,5,R*2.2,4.2,PAINTW,1);flat(x+RW/2-7,P.y,5,R*2.2,4.2,PAINTW,1); // edge lines, worn paint
+  setMat(0);
+  flat(x-RW/2+8,P.y,7,R*2.2,4.2,PAINTW,1);flat(x+RW/2-8,P.y,7,R*2.2,4.2,PAINTW,1); // edge lines, crisp paint
   for(let y=Math.floor((P.y-R)/96)*96;y<P.y+R;y+=96){
    if(roadDist(y)<RW/2+26)continue;
-   flat(x-5,y,5,54,4.4,PAINTY,1);flat(x+5,y,5,54,4.4,PAINTY,1)}         // double-yellow
+   flat(x-6,y,6,54,4.4,PAINTY,1);flat(x+6,y,6,54,4.4,PAINTY,1)}         // double-yellow
   setMat(0)}
  for(let i=gy0;i<=gy1;i++){let y=i*ROAD;
   for(let xx=P.x-R;xx<P.x+R;xx+=ROAD){setMat(2);flat(xx+ROAD/2,y,ROAD+2,RW+44,1,[.86,.85,.8],1);
    setMat(4);flat(xx+ROAD/2,y,ROAD+2,RW,3,ASPH,1);
-   flat(xx+ROAD/2,y-54,ROAD+2,44,3.25,[.5,.53,.6],1);flat(xx+ROAD/2,y+54,ROAD+2,44,3.25,[.5,.53,.6],1);
-   flat(xx+ROAD/2,y-RW/2+11,ROAD+2,22,3.35,[.44,.47,.54],1);flat(xx+ROAD/2,y+RW/2-11,ROAD+2,22,3.35,[.44,.47,.54],1);
+   flat(xx+ROAD/2,y-54,ROAD+2,44,3.25,[.42,.45,.52],1);flat(xx+ROAD/2,y+54,ROAD+2,44,3.25,[.42,.45,.52],1);
+   flat(xx+ROAD/2,y-RW/2+11,ROAD+2,22,3.35,[.36,.39,.46],1);flat(xx+ROAD/2,y+RW/2-11,ROAD+2,22,3.35,[.36,.39,.46],1);
    setMat(2);
    box(xx+ROAD/2,y-RW/2-5,ROAD-RW,10,0,8,[.78,.77,.72],[.88,.87,.82]);
    box(xx+ROAD/2,y+RW/2+5,ROAD-RW,10,0,8,[.78,.77,.72],[.88,.87,.82]);
    setMat(0)}
-  setMat(2);
-  flat(P.x,y-RW/2+7,R*2.2,5,4.2,PAINTW,1);flat(P.x,y+RW/2-7,R*2.2,5,4.2,PAINTW,1);
+  setMat(0);
+  flat(P.x,y-RW/2+8,R*2.2,7,4.2,PAINTW,1);flat(P.x,y+RW/2-8,R*2.2,7,4.2,PAINTW,1);
   for(let x=Math.floor((P.x-R)/96)*96;x<P.x+R;x+=96){
    if(roadDist(x)<RW/2+26)continue;
-   flat(x,y-5,54,5,4.4,PAINTY,1);flat(x,y+5,54,5,4.4,PAINTY,1)}
+   flat(x,y-6,54,6,4.4,PAINTY,1);flat(x,y+6,54,6,4.4,PAINTY,1)}
   setMat(0)}
  // zebra crosswalks + stop lines at every nearby intersection
  for(let i=gx0;i<=gx1;i++)for(let j=gy0;j<=gy1;j++){let x=i*ROAD,y=j*ROAD;
   if(Math.hypot(x-P.x,y-P.y)>R*.78)continue;
-  setMat(2);
+  setMat(0);
   for(let k=-3;k<=3;k++){let wob=(hash(i*9+k,j*5)-.5)*3;
    flat(x+k*30+wob,y-RW/2-24,16,34,4.6,PAINTW,1);flat(x+k*30-wob,y+RW/2+24,16,34,4.6,PAINTW,1);
    flat(x-RW/2-24,y+k*30+wob,34,16,4.6,PAINTW,1);flat(x+RW/2+24,y+k*30-wob,34,16,4.6,PAINTW,1)}
@@ -2451,6 +2526,7 @@ window.__stage19={roadWidth:RW,block:ROAD,laneWidth:RW/2,carScale:CAR_SCALE,poli
 window.__stage14={camera:true,views:CAMORDER};
 window.__stage20={lighting:'sun+hemi+spec+grade',cars:'underglow/stripes/aero/wheels/tier-fx',dprCap:2.6};
 window.__stage24={road:'2048-atlas/asphalt-HQ/aniso/wheel-wear/gutters/curbs/arrows/stop-lines/drains/cracks/oil',aa:'adaptive-SSAA+MSAA',aaScale:()=>window.__aaScale,aniso:()=>window.__aniso||0,atlas:2048};
+window.__stage25={road:'dedicated-1024-asphalt/repeat/aniso16/mip-bias-1/highp/finer-grain/darker-asphalt/crisp-flat-markings',aa:'SSAA-1.75-start/1.25-2.0/cap3',roadTex:()=>window.__roadTex||0,anisoRoad:()=>window.__anisoRoad||0,aaScale:()=>window.__aaScale,treeCollision:'trunk-obb-exact-render-positions'};
 window.__stage23={cars:'lofted-body+glasshouse/env-reflection/28seg-wheels/brake-disc',grade:'natural'};
 window.__stage22={textures:'procedural-atlas-16',materials:16,verts:()=>V.length/7,
  cars:'carbon-roof/pinstripe/arch-arcs/canards/tow-hook/plate-bars/steering-wheel',
