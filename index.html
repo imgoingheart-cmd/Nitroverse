@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Nitroverse — Stage 39 · Ability Wheel + Road Gifts</title>
+<title>Nitroverse — Stage 40 · Premium Backpack</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;height:100%;overflow:hidden;background:#070a18;color:#fff}
@@ -295,6 +295,71 @@ body{background:#7ec8f7}
 @keyframes rnghue{to{filter:hue-rotate(360deg)}}
 @keyframes rngglitch{0%{transform:translate(0)}25%{transform:translate(-6px,2px) skewX(-2deg)}50%{transform:translate(6px,-2px)}75%{transform:translate(-3px,-3px) skewX(2deg)}100%{transform:translate(0)}}
 @keyframes rngflicker{from{filter:brightness(.75)}to{filter:brightness(1.15)}}
+
+/* ===== STAGE40 premium backpack ===== */
+#wheel .card{width:min(1180px,97vw);background:radial-gradient(900px 480px at 85% -10%,#7c3aed55,transparent),radial-gradient(700px 420px at 0% 110%,#0891b244,transparent),linear-gradient(160deg,#0b1120,#1e1b4b 55%,#3b0764)}
+#wheelOut{text-align:center;background:#02061788;border:2px solid #a855f766;border-radius:18px;padding:14px;box-shadow:inset 0 0 34px #000}
+#spinBtn{display:block;margin:0 auto;font-size:20px;padding:15px 34px;border-radius:999px}
+#wheelMeta{text-align:center}
+#wheelOdds{background:rgba(2,6,23,.72);border:2px solid #a855f755;border-radius:14px;padding:10px 14px;color:#e2e8f0;font-weight:800;font-size:12.5px;line-height:1.55}
+#wheelOdds h4{margin:0 0 6px;color:#e9d5ff;letter-spacing:.08em;font-size:13px}
+#wheelOdds .oddsGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:2px 14px}
+#wheelOdds .oddsGrid span{display:flex;justify-content:space-between;gap:8px}
+#wheelOdds .note{margin-top:6px;color:#94a3b8;font-weight:700}
+.packTabs{display:flex;gap:10px;justify-content:center;margin:6px 0 4px}
+.packTabs button{pointer-events:auto;cursor:pointer;border:2px solid #475569;background:#0f172acc;color:#e2e8f0;font-weight:950;border-radius:999px;padding:9px 22px;font-size:15px}
+.packTabs button:hover{border-color:#e879f9;color:#fff}
+.packHead{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px;margin:22px 0 10px}
+.packHead h2{font-size:34px;letter-spacing:.03em;background:linear-gradient(90deg,#22d3ee,#e879f9,#facc15);-webkit-background-clip:text;background-clip:text;color:transparent}
+.packCount{font-weight:950;color:#e2e8f0}.packCount b{color:#facc15;font-size:22px}
+.packBar{height:14px;background:#020617;border:2px solid #334155;border-radius:99px;overflow:hidden;box-shadow:inset 0 2px 8px #000}
+.packBar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#22d3ee,#a855f7,#ec4899,#facc15);transition:width .6s cubic-bezier(.2,.9,.3,1.2)}
+.packTiers{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px}
+.packTiers span{font-size:11px;font-weight:950;letter-spacing:.06em;border:1.5px solid;border-radius:999px;padding:3px 10px;background:#02061788}
+.packHero{position:relative;overflow:hidden;display:flex;gap:18px;align-items:center;margin:14px 0;padding:18px;border-radius:22px;border:2px solid var(--rc);background:radial-gradient(520px 240px at 12% 50%,var(--rcg),transparent),linear-gradient(135deg,#0f172ae6,#1e1b4bd9);box-shadow:0 0 34px var(--rcg),inset 0 0 40px #0008}
+.packHero:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 32%,#ffffff22 46%,transparent 60%);transform:translateX(-120%);animation:packshine 3.4s ease-in-out infinite;pointer-events:none}
+@keyframes packshine{0%,55%{transform:translateX(-120%)}90%,100%{transform:translateX(120%)}}
+.packHeroIcon{flex:0 0 auto;width:104px;height:104px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:54px;border:3px solid var(--rc);background:radial-gradient(circle at 35% 30%,#ffffff33,#020617cc 68%);box-shadow:0 0 30px var(--rcg),inset 0 0 24px #000;animation:packfloat 2.6s ease-in-out infinite}
+@keyframes packfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.packHeroIcon.locked{filter:grayscale(1) brightness(.65)}
+.packHeroMain{flex:1;min-width:220px}
+.packHeroMain h3{font-size:30px;line-height:1.05}
+.packHeroMain p{color:#cbd5e1;font-weight:650;margin:6px 0 10px;max-width:640px}
+.packPill{display:inline-block;font-size:11px;font-weight:1000;letter-spacing:.14em;color:#020617;background:var(--rc);border-radius:999px;padding:3px 11px;vertical-align:middle}
+.packChips{display:flex;flex-wrap:wrap;gap:7px}
+.packChips span{background:#020617aa;border:1.5px solid #475569;border-radius:999px;padding:4px 11px;font-size:12.5px;font-weight:900;color:#e2e8f0}
+.packChips b{color:#fde68a}
+.packHeroBtn{flex:0 0 auto;text-align:center}
+.packHeroBtn .btn{font-size:17px;padding:14px 24px;border-radius:999px}
+.packHeroBtn small{display:block;margin-top:8px;color:#94a3b8;font-weight:800}
+.packFilters{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
+.packFilters button{pointer-events:auto;cursor:pointer;border:2px solid #334155;background:#0f172acc;color:#cbd5e1;font-weight:950;border-radius:999px;padding:7px 15px;font-size:13px;transition:.15s}
+.packFilters button:hover{transform:translateY(-1px);border-color:#22d3ee;color:#fff}
+.packFilters button.on{background:linear-gradient(135deg,#7c3aed,#db2777);border-color:#e879f9;color:#fff;box-shadow:0 0 16px #db277766}
+.packGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(238px,1fr));gap:13px}
+.packCard{position:relative;text-align:left;pointer-events:auto;cursor:pointer;color:#fff;border:2px solid #334155;border-radius:19px;padding:15px;background:linear-gradient(160deg,#111827f2,#0f172ae6);transition:transform .16s,border-color .16s,box-shadow .16s;overflow:hidden}
+.packCard:before{content:"";position:absolute;inset:0 0 auto;height:5px;background:linear-gradient(90deg,transparent,var(--rc),transparent)}
+.packCard:hover{transform:translateY(-4px) scale(1.012);border-color:var(--rc);box-shadow:0 14px 30px #000a,0 0 22px var(--rcg)}
+.packCard.equipped{border-color:var(--rc);box-shadow:0 0 26px var(--rcg),inset 0 0 26px #0007;background:radial-gradient(300px 170px at 50% -20%,var(--rcg),transparent),linear-gradient(160deg,#1e1b4bf2,#0f172ae6)}
+.packCard.preview{outline:2px dashed #e2e8f0;outline-offset:-7px}
+.packCard.locked{opacity:.72}
+.packCard.locked .packIcon{filter:grayscale(1) brightness(.6)}
+.packTop{display:flex;align-items:center;gap:12px}
+.packIcon{flex:0 0 auto;width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;border:2.5px solid var(--rc);background:radial-gradient(circle at 35% 30%,#ffffff2e,#020617cc 70%);box-shadow:0 0 16px var(--rcg)}
+.packCard h3{font-size:17.5px;line-height:1.12}
+.packRarity{font-size:10.5px;font-weight:1000;letter-spacing:.15em;color:var(--rc)}
+.packDesc{color:#aebdd2;font-size:13px;font-weight:650;line-height:1.42;margin:10px 0;min-height:55px}
+.packPower{display:flex;align-items:center;gap:8px;font-size:10.5px;font-weight:1000;letter-spacing:.12em;color:#94a3b8}
+.packPower .bar{flex:1;margin:0}
+.packPower .bar i{background:linear-gradient(90deg,var(--rc),#fff)}
+.packFoot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:11px;font-size:12px;font-weight:950}
+.packCd{color:#cbd5e1;background:#020617aa;border:1.5px solid #334155;border-radius:999px;padding:3px 10px}
+.packState{color:var(--rc)}
+.packBadge{position:absolute;top:11px;right:11px;font-size:10px;font-weight:1000;letter-spacing:.1em;color:#020617;background:linear-gradient(90deg,#facc15,#fde68a);border-radius:999px;padding:3px 9px;box-shadow:0 0 14px #facc1588}
+.packEmpty{grid-column:1/-1;text-align:center;color:#94a3b8;font-weight:850;padding:28px;border:2px dashed #334155;border-radius:18px}
+@media(max-width:640px){.packHero{flex-direction:column;text-align:center}.packHeroMain p{margin-inline:auto}.packChips{justify-content:center}.packGrid{grid-template-columns:1fr 1fr}.packDesc{min-height:74px}}
+@media(max-width:430px){.packGrid{grid-template-columns:1fr}.packDesc{min-height:0}}
+@media(prefers-reduced-motion:reduce){.packHero:after,.packHeroIcon{animation:none}}
 </style></head><body>
 <div id="acct"><div class="acctCard"><h1>NITROVERSE</h1><p class="sub">Login or sign up to play. Your cars, Custom Cash, quests, abilities and progress save to your account on this device.</p>
 <input id="acctUser" maxlength="24" placeholder="Username" autocomplete="username">
@@ -302,7 +367,7 @@ body{background:#7ec8f7}
 <div id="acctMsg"></div><button class="btn" id="acctLogin">▶ LOGIN</button>
 <button class="btn alt" id="acctSignup">✨ SIGN UP — NEW ACCOUNT</button>
 <p class="sub">First account imports your existing Stage 15 progress. Later accounts start fresh and stay separate.</p></div></div>
-<div id="loader"><div class="logo">NITROVERSE</div><div class="sub2">STAGE 39 · ABILITY WHEEL + ROAD GIFTS</div>
+<div id="loader"><div class="logo">NITROVERSE</div><div class="sub2">STAGE 40 · PREMIUM BACKPACK</div>
 <canvas id="loadCar" width="1120" height="380"></canvas>
 <div id="loadBarWrap"><div id="loadBar"></div></div>
 <div id="loadTip">Building the new city…</div><div class="spinRing"></div></div>
@@ -329,7 +394,7 @@ body{background:#7ec8f7}
 <div id="camHint">C switch view · scroll / pinch zoom · drag screen to orbit · R/F height · , . angle · − / = zoom · 0 reset. Saved automatically.</div>
 </div>
 <div class="hud" id="help">WASD drive · SPACE drift · SHIFT nitro · E ability · G garage · C camera · scroll zoom · drag orbit</div>
-<div id="title"><h1>NITROVERSE</h1><p>STAGE 39 · ABILITY WHEEL + ROAD GIFTS — server spins · 🎁 $50 road gifts · 130 cars</p><button class="btn" id="playBtn">▶ DRIVE</button></div>
+<div id="title"><h1>NITROVERSE</h1><p>STAGE 40 · PREMIUM BACKPACK — 17 abilities · server spins · 🎁 $50 road gifts · 130 cars</p><button class="btn" id="playBtn">▶ DRIVE</button></div>
 <div class="touch" id="touchL"><button data-k="left">◀</button><button data-k="right">▶</button></div>
 <div class="touch" id="touchR"><button data-k="up">▲</button><button data-k="down">▼</button></div>
 <div class="panel" id="mpPanel"><div class="card" style="width:min(640px,96vw)">
@@ -370,7 +435,7 @@ body{background:#7ec8f7}
 <div class="panel" id="quests"><div class="card"><button class="btn close" id="closeQuests">✕</button><h1>🎯 QUESTS & REWARDS</h1><p class="sub">Every quest pays exactly $50 Custom Cash · daily login $250</p><div id="questList"></div></div></div>
 <div class="panel" id="ach"><div class="card"><button class="btn close" data-close="ach">✕</button><h1>🏆 ACHIEVEMENTS</h1><p class="sub">Rewards pay Custom Cash into your one wallet</p><div id="achList"></div></div></div>
 <div class="panel" id="bp"><div class="card"><button class="btn close" data-close="bp">✕</button><h1>🎟️ BATTLE PASS</h1><p class="sub">50 levels · XP from driving, pickups and quests · free track</p><div id="bpList"></div></div></div>
-<div class="panel" id="wheel"><div class="card"><button class="btn close" data-close="wheel">✕</button><h1>🎡 ABILITY WHEEL / 🎒 BACKPACK</h1><p class="sub">🎄 <b style="color:#4ade80">HOLIDAY DISCOUNT</b> <s>$2,000</s> → <b>$1,788</b> Custom Cash · tap an ability in your backpack to equip it · press E in game to use the equipped ability</p><div id="wheelOut" style="font-size:30px;font-weight:950;margin:18px 0;min-height:44px;transition:transform .15s">🎡</div><button class="btn" id="spinBtn">🎄 SPIN <s>$2,000</s> $1,788</button><div id="wheelMeta" class="sub" style="margin-top:12px"></div><div id="wheelOdds" style="margin-top:10px;text-align:left"></div><div id="backpack" style="margin-top:18px"></div></div></div>
+<div class="panel" id="wheel"><div class="card"><button class="btn close" data-close="wheel">✕</button><h1>🎡 ABILITY WHEEL / 🎒 BACKPACK</h1><p class="sub">🎄 <b style="color:#4ade80">HOLIDAY DISCOUNT</b> <s>$2,000</s> → <b>$1,788</b> Custom Cash · spin for new abilities, equip one in your backpack, press <b>E</b> in game to use it</p><div class="packTabs"><button onclick="document.getElementById('wheelOut').scrollIntoView({behavior:'smooth',block:'center'})">🎡 WHEEL</button><button onclick="document.getElementById('backpack').scrollIntoView({behavior:'smooth'})">🎒 BACKPACK</button></div><div id="wheelOut" style="font-size:30px;font-weight:950;margin:18px 0;min-height:44px;transition:transform .15s">🎡</div><button class="btn" id="spinBtn">🎄 SPIN <s>$2,000</s> $1,788</button><div id="wheelMeta" class="sub" style="margin-top:12px"></div><div id="wheelOdds" style="margin-top:10px;text-align:left"></div><div id="backpack" style="margin-top:18px"></div></div></div>
 <div class="panel" id="redeem"><div class="card" style="width:min(560px,96vw)">
 <button class="btn close" data-close="redeem">✕</button>
 <h1>🎁 REDEEM CODE</h1><p class="sub">Gift codes pay Custom Cash once. The <b>owner code</b> unlocks 👑 OWNER + the admin panel on this device — admin is owner-only.</p>
@@ -1839,7 +1904,7 @@ names.forEach((n,i)=>{let t=tiers[Math.min(4,Math.floor(i/5))];CARS.push({name:n
 save.ach=save.ach||[];save.bp=save.bp||[];save.abilities=save.abilities||["Shockwave"];save.ability=save.ability||"Shockwave";persist();
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>document.getElementById(b.dataset.close).style.display='none');
 const open=id=>document.getElementById(id).style.display='flex';
-achBtn.onclick=()=>{renderAch();open('ach')};bpBtn.onclick=()=>{renderBp();open('bp')};wheelBtn.onclick=()=>{renderPack();open('wheel')};packBtn.onclick=()=>{renderPack();open('wheel');toast('🎒 Backpack — tap to equip')};
+achBtn.onclick=()=>{renderAch();open('ach')};bpBtn.onclick=()=>{renderBp();open('bp')};wheelBtn.onclick=()=>{renderPack();open('wheel');document.querySelector('#wheel .card').scrollTop=0};packBtn.onclick=()=>{renderPack();open('wheel');setTimeout(()=>backpack.scrollIntoView({behavior:'smooth'}),60)};
 /* ===== STAGE15 owner lock + gift redeem =====
    Admin is owner-only: redeeming the owner code (verified against a hash,
    code itself is nowhere in the file) unlocks 👑 OWNER + admin on this
@@ -1904,6 +1969,30 @@ const ABIL=[["Shockwave","COMMON"],["Turbo Boost","COMMON"],["Quick Repair","COM
 ["Time Freeze","MYTHIC"],["Ground Pound","GODLY"],["Divine Judgement","GODLY"],
 ["Void Explosion","VOID"],["Shadow Mode","VOID"],
 ["Omega Overdrive","OMEGA"],["Reality Break","SECRET"]]; // 17 abilities
+
+/* Stage40 premium backpack metadata. Cooldowns/durations mirror useAbility()
+   exactly; power is a display rating only and changes no gameplay. */
+const ABIL_META={
+'Shockwave':['⚡','Blast every car around you away in a shockwave ring.',9,'Instant',4],
+'Turbo Boost':['🚀','Instant speed burst forward + full nitro refill.',8,'Instant',4],
+'Quick Repair':['🔧','Fix all crash damage and squash instantly.',14,'Instant',3],
+'Drift Master':['🌀','Super-slippery drift mode: slide through corners, full nitro.',12,'5s',5],
+'Bubble Shield':['🛡️','Protective bubble — no wanted stars, no bust while it lasts.',18,'8s',6],
+'Cash Magnet':['🧲','Vacuum up every 🎁 road gift near you at once.',16,'Instant',6],
+'Lightning Storm':['🌩️','Zap the 5 nearest cars: they spin out and slow to a crawl.',16,'Instant',7],
+'Phase Shift':['👻','Become a ghost and drive straight through cars and buildings.',18,'3s',7],
+'Gravity Pull':['🌌','Drag nearby cars and 🎁 road gifts toward you.',16,'Instant',8],
+'Meteor Strike':['☄️','Call a meteor down ahead of you. Huge blast + $50.',18,'Instant',8],
+'Time Freeze':['⏳','Freeze traffic and police in place while you escape.',20,'4s',9],
+'Ground Pound':['💥','Slam the ground: massive close-range blast + $50.',14,'Instant',9],
+'Divine Judgement':['☀️','Clear all wanted stars, send police away, shield + repair + $50.',26,'5s shield',10],
+'Void Explosion':['🕳️','Enormous void blast that launches everything around you.',22,'Instant',10],
+'Shadow Mode':['🌑','Vanish into shadow — police lose you completely.',20,'6s',10],
+'Omega Overdrive':['Ω','Max speed raised, full nitro, shield and a launch boost.',24,'5s',10],
+'Reality Break':['👑','Teleport forward through anything and drop a wanted star.',24,'Instant',10]};
+let packFilter='ALL',packPreview=null;
+window.__packFilter=f=>{packFilter=f;renderPack()};
+window.__packPreview=a=>{packPreview=a;renderPack()};
 /* Stage39 Ability Wheel fix. The old wheel was broken the same way the car
    RNG was: base weights made high tiers too easy (VOID 3.5%, OMEGA 1%,
    SECRET 0.5%) AND Stage34 renormalized over UNOWNED abilities only, so
@@ -1937,15 +2026,50 @@ window.__abilities=()=>ABIL.map(a=>a[0]);
 function sanitizeAbilities(){const known=ABIL.map(a=>a[0]);save.abilities=Array.isArray(save.abilities)?[...new Set(save.abilities.filter(a=>known.includes(a)))]:[];if(!save.abilities.includes("Shockwave"))save.abilities.unshift("Shockwave");if(!save.abilities.includes(save.ability))save.ability="Shockwave";return save.abilities}
 sanitizeAbilities();persist();
 function renderPack(){sanitizeAbilities();
- backpack.innerHTML='<h3>🎒 Ability Backpack ('+save.abilities.length+'/'+ABIL.length+') — equipped: '+save.ability+'</h3>'
- +ABIL.map(([a,r])=>save.abilities.includes(a)
-  ?`<button class="btn" style="margin:4px" onclick="window.__equipAb('${a}')">${a} · ${r}${a===save.ability?' ✓':''}</button>`
-  :`<button class="btn" style="margin:4px;opacity:.45" disabled>🔒 ${a} · ${r}</button>`).join('')
- +'';let wo=document.getElementById('wheelOdds');if(wo)wo.innerHTML=wheelOddsHtml();wheelMeta();
+ const owned=save.abilities,eq=save.ability;
+ if(!packPreview||!ABIL.some(a=>a[0]===packPreview))packPreview=eq;
+ const tiers=[...new Set(ABIL.map(a=>a[1]))];
+ const drop=t=>(WHEEL_TABLE.find(([x])=>x===t)||[])[1];
+ const shown=ABIL.filter(([a,r])=>packFilter==='ALL'||(packFilter==='OWNED'&&owned.includes(a))||(packFilter==='LOCKED'&&!owned.includes(a))||packFilter===r);
+ const [ha,hr]=ABIL.find(a=>a[0]===packPreview),hm=ABIL_META[ha],hOwned=owned.includes(ha),hEq=ha===eq;
+ const hc=TIER_COLOR[hr]||'#5eead4';
+ const hero='<div class="packHero" style="--rc:'+hc+';--rcg:'+hc+'55">'
+  +'<div class="packHeroIcon'+(hOwned?'':' locked')+'">'+(hOwned?hm[0]:'🔒')+'</div>'
+  +'<div class="packHeroMain"><span class="packPill" style="--rc:'+hc+'">'+hr+'</span> '
+  +'<span style="color:#94a3b8;font-weight:900;font-size:12.5px">'+drop(hr)+'% drop chance</span>'
+  +'<h3>'+ha+'</h3><p>'+hm[1]+'</p>'
+  +'<div class="packChips"><span>⏱ Cooldown <b>'+hm[2]+'s</b></span><span>⌛ Lasts <b>'+hm[3]+'</b></span>'
+  +'<span>💪 Power <b>'+hm[4]+'/10</b></span><span>⌨️ Use with <b>E</b></span></div></div>'
+  +'<div class="packHeroBtn">'
+  +(hEq?'<button class="btn" disabled style="opacity:.85">✓ EQUIPPED</button><small>'+(P.abilityCd>0?'⏱ Ready in '+P.abilityCd.toFixed(0)+'s':'✅ Ready — press E in game')+'</small>'
+    :hOwned?'<button class="btn" onclick="window.__equipAb(\''+ha+'\')">⚡ EQUIP</button><small>Replaces '+eq+'</small>'
+    :'<button class="btn" onclick="document.getElementById(\'wheelOut\').scrollIntoView({behavior:\'smooth\',block:\'center\'})">🎡 SPIN TO UNLOCK</button><small>'+hr+' · '+drop(hr)+'% per spin</small>')
+  +'</div></div>';
+ backpack.innerHTML='<div class="packHead"><h2>🎒 ABILITY BACKPACK</h2>'
+  +'<div class="packCount"><b>'+owned.length+'</b> / '+ABIL.length+' collected · equipped: <b style="font-size:16px">'+eq+'</b></div></div>'
+  +'<div class="packBar"><i style="width:'+Math.round(owned.length/ABIL.length*100)+'%"></i></div>'
+  +'<div class="packTiers">'+tiers.map(t=>{let tot=ABIL.filter(a=>a[1]===t).length,got=ABIL.filter(a=>a[1]===t&&owned.includes(a[0])).length;
+     return '<span style="color:'+(TIER_COLOR[t]||'#5eead4')+';border-color:'+(TIER_COLOR[t]||'#5eead4')+'88">'+t+' '+got+'/'+tot+(got===tot?' ✓':'')+'</span>'}).join('')+'</div>'
+  +hero
+  +'<div class="packFilters">'+['ALL','OWNED','LOCKED',...tiers].map(f=>
+     '<button class="'+(packFilter===f?'on':'')+'" onclick="window.__packFilter(\''+f+'\')">'+f+'</button>').join('')+'</div>'
+  +'<div class="packGrid">'
+  +(shown.length?shown.map(([a,r])=>{let m=ABIL_META[a],own=owned.includes(a),isEq=a===eq,c=TIER_COLOR[r]||'#5eead4';
+     return '<button class="packCard'+(isEq?' equipped':'')+(own?'':' locked')+(a===packPreview&&!isEq?' preview':'')+'" style="--rc:'+c+';--rcg:'+c+'55" '
+      +'onclick="'+(own?'window.__equipAb':'window.__packPreview')+'(\''+a+'\')" aria-label="'+a+', '+r+(own?', owned':', locked')+'">'
+      +(isEq?'<span class="packBadge">✓ EQUIPPED</span>':'')
+      +'<div class="packTop"><div class="packIcon">'+(own?m[0]:'🔒')+'</div><div><div class="packRarity">'+r+' · '+drop(r)+'%</div><h3>'+a+'</h3></div></div>'
+      +'<p class="packDesc">'+m[1]+'</p>'
+      +'<div class="packPower">POWER<span class="bar"><i style="width:'+(m[4]*10)+'%"></i></span>'+m[4]+'/10</div>'
+      +'<div class="packFoot"><span class="packCd">⏱ '+m[2]+'s · ⌛ '+m[3]+'</span>'
+      +'<span class="packState">'+(isEq?'✓ EQUIPPED':own?'⚡ TAP TO EQUIP':'🔒 LOCKED')+'</span></div></button>'}).join('')
+    :'<div class="packEmpty">Nothing here yet — spin the wheel 🎡</div>')
+  +'</div>';
+ let wo=document.getElementById('wheelOdds');if(wo)wo.innerHTML=wheelOddsHtml();wheelMeta();
  abilityBtn.textContent=P.abilityCd>0?'⚡ '+P.abilityCd.toFixed(0)+'s':'⚡ '+save.ability+' [E]'}
 window.__equipAb=a=>{sanitizeAbilities();
- if(!save.abilities.includes(a)){toast('🔒 Ability not owned');renderPack();return}
- save.ability=a;persist();renderPack();toast('🎒 Equipped '+a+' — press E')};
+ if(!save.abilities.includes(a)){packPreview=a;toast('🔒 '+a+' is locked — spin to unlock');renderPack();return}
+ save.ability=a;packPreview=a;persist();renderPack();toast('🎒 Equipped '+a+' — press E')};
 let wheelBusy=false,wheelPendingId=null;
 async function wheelFetchResult(){if(!rngOnline())return wheelLocalSpin(save.abilities);
  wheelPendingId=wheelPendingId||(window.crypto&&crypto.randomUUID?crypto.randomUUID():
@@ -1973,7 +2097,7 @@ spinBtn.onclick=async()=>{if(wheelBusy)return;sanitizeAbilities();
  let already=result.spinId&&save.wheelApplied.includes(result.spinId);
  if(!already){save.cash-=1788;
   if(result.outcome==='ability'&&ABIL.some(a=>a[0]===result.ability)&&!save.abilities.includes(result.ability)){
-   save.abilities.push(result.ability);save.ability=result.ability}
+   save.abilities.push(result.ability);save.ability=result.ability;packPreview=result.ability}
   else{result={outcome:'cash',tier:result.tier,cash:result.cash||wheelPrize(),
     converted:result.outcome==='ability'};save.cash+=result.cash}
   if(result.spinId)save.wheelApplied=[...save.wheelApplied.slice(-49),result.spinId];
