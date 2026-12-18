@@ -622,7 +622,15 @@ const server = http.createServer((req, res) => {
         frame: /^[a-z0-9-]{1,24}$/.test(String(s.frame || "")) ? String(s.frame) : "classic",
         banner: /^[a-z0-9-]{1,24}$/.test(String(s.banner || "")) ? String(s.banner) : "midnight",
         color: /^[a-z0-9-]{1,24}$/.test(String(s.color || "")) ? String(s.color) : "white",
-        ev: s.ev === "shock" ? "shock" : undefined, evT: num(s.evT, 0), t: Date.now(),
+        /* Stage48 owner room commands ride in state (gift/giftcar/kick/ban/
+           announce) so they work without a separate admin-token login.
+           Whitelisted + clamped; target/amount/car validated here. */
+        ev: ["shock","announce","gift","giftcar","kick","ban"].includes(s.ev) ? s.ev : undefined,
+        msg: s.ev === "announce" ? String(s.msg || "").replace(/[<>&"']/g, "").slice(0, 140) : undefined,
+        target: /^[A-Za-z0-9_-]{1,32}$/.test(String(s.target || "")) ? String(s.target) : undefined,
+        amt: Math.max(0, Math.min(10000000, Math.round(num(s.amt, 0)))),
+        giftCar: Math.max(0, Math.min(130, Math.round(num(s.giftCar, 0)))),
+        evT: num(s.evT, 0), t: Date.now(),
       };
       me.state = state; me.seen = Date.now(); m.set(id, me);
       broadcast(room, id, state);

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Nitroverse — Stage 47 · Wanted ★7 + Military + Home</title>
+<title>Nitroverse — Stage 48 · Homepage Safe + Commands + Garage Lag</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;height:100%;overflow:hidden;background:#070a18;color:#fff}
@@ -375,6 +375,8 @@ body{background:#2b3440}
 /* Dealership was stretched: #dealerCars had NO grid, so each card went
    full-width and its 840x440 canvas was squashed to height:104px. */
 #dealerCars{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+/* Stage48 garage lag: browser skips layout/paint for off-screen cards */
+#cars .car,#dealerCars .car{content-visibility:auto;contain-intrinsic-size:auto 300px}
 .car canvas{width:100%;height:auto;aspect-ratio:21/11;display:block}
 #detailCanvas{width:100%;height:auto;aspect-ratio:98/62;display:block;border-radius:16px}
 @media(max-width:760px){#detailCanvas{height:auto}}
@@ -457,7 +459,7 @@ body{background:#2b3440}
 <input id="passInput" type="password" inputmode="numeric" maxlength="24" placeholder="GAME PASS" autocomplete="off">
 <div id="passMsg"></div><button class="btn" id="passBtn">🔓 ENTER GAME</button>
 <button class="btn alt" id="passLogout">LOGOUT</button></div></div>
-<div id="loader"><div class="logo">NITROVERSE</div><div class="sub2">STAGE 47 · WANTED ★7 + MILITARY + HOME</div>
+<div id="loader"><div class="logo">NITROVERSE</div><div class="sub2">STAGE 48 · HOMEPAGE SAFE + COMMANDS + GARAGE LAG</div>
 <canvas id="loadCar" width="1120" height="380"></canvas>
 <div id="loadBarWrap"><div id="loadBar"></div></div>
 <div id="loadTip">Building the new city…</div><div class="spinRing"></div></div>
@@ -486,7 +488,7 @@ body{background:#2b3440}
 <div id="camHint">C switch view · scroll / pinch zoom · drag screen to orbit · R/F height · , . angle · − / = zoom · 0 reset. Saved automatically.</div>
 </div>
 <div class="hud" id="help">WASD drive/walk · SPACE tap = get out/in car/boat · hold SPACE drift · SHIFT nitro/run · E ability · M menu · H home · C camera</div>
-<div id="title"><h1>NITROVERSE</h1><p>STAGE 47 · WANTED ★7 + MILITARY + HOME — wanted never clears below ★1 · upgraded police + military · 🏠 HOME = homepage</p><button class="btn" id="playBtn">▶ DRIVE</button></div>
+<div id="title"><h1>NITROVERSE</h1><p>STAGE 48 · HOMEPAGE SAFE + COMMANDS + GARAGE LAG — cars can't hit you on the homepage · slash commands work in your room · garage opens fast</p><button class="btn" id="playBtn">▶ DRIVE</button></div>
 <div class="touch" id="touchL"><button data-k="left">◀</button><button data-k="right">▶</button></div>
 <div class="touch" id="touchR"><button data-k="up">▲</button><button data-k="down">▼</button></div>
 <div class="panel" id="profilePanel"><div class="card" style="width:min(860px,96vw)">
@@ -543,7 +545,7 @@ body{background:#2b3440}
 <div class="panel" id="garage"><div class="card">
 <button class="btn close" id="closeGarage">✕</button>
 <h1>GARAGE — FLAGSHIP QUALITY</h1><p class="sub">13 properly finished flagship cars first (one per tier, detailed front / side / rear / top) · full 131-car collection kept below · equip instantly, no reload · Custom Cash only</p>
-<div id="detailBox"><div><canvas id="detailCanvas" width="980" height="620"></canvas>
+<div id="detailBox"><div><canvas id="detailCanvas" width="720" height="456"></canvas>
 <div class="viewBtns"><button class="btn on" data-view="side">SIDE</button><button class="btn" data-view="front">FRONT</button><button class="btn" data-view="rear">REAR</button><button class="btn" data-view="top">TOP</button></div></div>
 <div id="detailInfo"></div></div>
 <div class="filterBtns"><button class="btn on" id="filterFlag">⭐ FLAGSHIP 13</button><button class="btn" id="filterAll">ALL 131 CARS</button></div>
@@ -638,7 +640,7 @@ body{background:#2b3440}
 <label class="aLabel" for="adminGiftCar">CAR TO GIFT THEM (#number or car name — they keep it forever)</label>
 <div class="adminRow"><input id="adminGiftCar" placeholder="e.g. #12 or Comet Sovereign" style="flex:1"><button class="btn good" id="adminGiftCarBtn">🏎️ GIFT THEM THIS CAR</button></div>
 <div class="adminRow"><button class="btn" id="adminKick">👢 KICK (remove once)</button><button class="btn danger" id="adminBan">🚫 BAN (block forever)</button><button class="btn" id="adminUnban">✅ UNBAN (let back in)</button></div>
-<p class="aHelp">⚠️ These need the server login: if it says "login needed", press the blue button below, log in once, then come back.</p>
+<p class="aHelp">✅ Gift / kick / ban / announce work in your room right away. Server login below is only for global announce + unban.</p>
 <a class="btn" href="/admin" target="_blank" style="text-decoration:none">🖥️ OPEN SERVER LOGIN</a></div></div>
 
 <div class="adminSec" id="atab-set"><h3>🎮 My Game</h3>
@@ -707,7 +709,7 @@ let NV_USER='';try{NV_USER=sessionStorage.getItem('nitroverse_user')||''}catch(e
    migration only ADDS missing fields, never deletes or resets any. A raw
    backup snapshot is taken before the first save of each stage, every
    persist also writes a per-account backup, and progress autosaves. */
-const NV_STAGE=47;
+const NV_STAGE=48;
 function migrateSave(s){if(!s||typeof s!=='object'||Array.isArray(s))s={};
  if(!Array.isArray(s.owned)||!s.owned.length)s.owned=[0];
  if(!Array.isArray(s.quests))s.quests=[];
@@ -790,7 +792,11 @@ const onRoadX=x=>Math.abs(((x%ROAD)+ROAD)%ROAD-ROAD/2)>ROAD/2-RW/2; // near vert
 function roadDist(v){let m=((v%ROAD)+ROAD)%ROAD;return Math.min(m,ROAD-m)}
 const isRoad=(x,y)=>roadDist(x)<RW/2||roadDist(y)<RW/2;
 function toast(t){let e=document.getElementById('toast');e.textContent=t;e.style.opacity=1;clearTimeout(e._t);e._t=setTimeout(()=>e.style.opacity=0,2200)}
+let lastAnnounceKey='',lastAnnounceAt=0;
 function showAnnounce(msg,from){const b=document.getElementById('announceBanner');if(!b)return;
+ const key=String(msg||'');const now=Date.now();
+ if(key&&key===lastAnnounceKey&&now-lastAnnounceAt<4000)return; // Stage48 peer+server dedupe
+ lastAnnounceKey=key;lastAnnounceAt=now;
  b.textContent='📣 '+(from?from+': ':'ADMIN: ')+String(msg||'').slice(0,140);
  b.style.display='block';clearTimeout(b._t);
  b._t=setTimeout(()=>b.style.display='none',6500);
@@ -935,9 +941,20 @@ function openSettings(){settingsLabels();settingsPanelEl.classList.add('open')}
 document.getElementById('settingsBtn').onclick=openSettings;
 document.getElementById('closeSettings').onclick=()=>settingsPanelEl.classList.remove('open');
 settingsPanelEl.onclick=e=>{if(e.target===settingsPanelEl)settingsPanelEl.classList.remove('open')};
+function homepageSafeZone(){/* Stage48: homepage = safe. Cars were still
+   chasing/ramming the player behind the title screen (stepGame kept
+   running with playing=false). Clear anything close, kill all momentum,
+   and give a spawn grace period so DRIVE never starts with an instant hit.
+   Wanted stars + your car position stay exactly as they were. */
+ P.vx=P.vy=0;P.av=0;shake=0;bust=0;escapeT=0;driftCharge=0;driftBoost=0;
+ const clear=(arr,r)=>{for(let i=arr.length-1;i>=0;i--){const o=arr[i];
+   if(Math.hypot(o.x-P.x,o.y-P.y)<r)arr.splice(i,1);
+   else{o.vx=0;o.vy=0;o.av=0}}};
+ clear(police,460);clear(traffic,340);
+ policeSpawnT=Math.max(policeSpawnT,2.5);patrolT=Math.max(patrolT,1.2)}
 function goHome(){/* Stage47: HOME = homepage (title screen), not spawn.
-   Your car, wanted stars and stuff stay exactly where they are. */
- playing=false;P.vx=P.vy=0;P.av=0;bust=0;driftCharge=0;
+   Stage48: homepage is safe — no car can hit you there. */
+ playing=false;homepageSafeZone();
  for(const k in keys)keys[k]=false;
  settingsPanelEl.classList.remove('open');
  document.querySelectorAll('.panel').forEach(el=>{el.classList.remove('open');el.style.display='none'});
@@ -1203,7 +1220,7 @@ function drawDetail(c,car,view){
  for(const s of[-1,1])wheelDetail(c,cx+s*cw*.47,gy-h*.055,h*.075,car)}
 function drawSide(c,car){drawDetail(c,car,'side')}
 /* Stage43 garage lag: thumbnail + detail caches. Each car is painted once
-   at 420x220 and reused forever; cards paint lazily as they scroll in. */
+   at 300x157 and reused forever; cards paint lazily as they scroll in. */
 const thumbCache=new Map(),detailCache=new Map();
 /* Stage43 high tiers are NOT buyable: GODLY and above come from RNG only
    (ADMIN ONLY = owner unlock only). Cash buys COMMON..MYTHIC only, in
@@ -1216,7 +1233,7 @@ function lockToast(car){toast(car.tier==='ADMIN ONLY'
  :'🔒 '+car.tier+' cars are RNG only — not buyable with cash')}
 function carThumb(i,car){const k=i+'|'+car.body+'|'+car.c1+'|'+car.c2+'|'+car.trim;
  let cv=thumbCache.get(k);
- if(!cv){cv=document.createElement('canvas');cv.width=420;cv.height=220;
+ if(!cv){cv=document.createElement('canvas');cv.width=300;cv.height=157; // Stage48 smaller thumbs, ~half the pixels
   drawSide(cv.getContext('2d'),car);thumbCache.set(k,cv)}return cv}
 function paintThumb(canvas,i,car){const c=canvas.getContext('2d');
  c.drawImage(carThumb(i,car),0,0,canvas.width,canvas.height)}
@@ -1240,7 +1257,7 @@ function renderDetail(){
  const car=CARS[detailIdx]||CARS[0],cvEl=document.getElementById('detailCanvas');
  if(cvEl){const dk=detailIdx+'|'+detailView+'|'+car.c1+'|'+car.c2;
   let dc=detailCache.get(dk);
-  if(!dc){dc=document.createElement('canvas');dc.width=980;dc.height=620;
+  if(!dc){dc=document.createElement('canvas');dc.width=720;dc.height=456; // Stage48 detail backing smaller
    drawDetail(dc.getContext('2d'),car,detailView);detailCache.set(dk,dc)}
   cvEl.getContext('2d').drawImage(dc,0,0,cvEl.width,cvEl.height)}
  document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===detailView));
@@ -1435,7 +1452,7 @@ function collidePair(A,B,dt,report){
   for(const o of[A,B])if(!o.static){o.damage=Math.min(100,(o.damage||0)+closing*.045);
    o.squash=Math.min(1,hard+.25)}
   burst(cx,cy,(A.kind==='tree'||B.kind==='tree')?'#4ade80':'#fbbf24',Math.round(3+hard*7)); // sparks / leaves on tree hit
-  if(A===P||B===P){shake=Math.min(6,1.2+hard*4.8);
+  if(playing&&(A===P||B===P)){shake=Math.min(6,1.2+hard*4.8); // Stage48 no homepage hits/shake/wanted
    let other=A===P?B:A;
    addSmash(closing,other.kind); // Stage46 smash/collision score + combo
    if(other.kind==='traffic'&&closing>95&&!(other.hitCd>0)&&!(P.shieldT>0)&&!(P.shadowT>0)){
@@ -1445,7 +1462,7 @@ function collidePair(A,B,dt,report){
     else toast('💥 Crash! Free roam — no wanted star')}}}
  return pen}
 function solveVehicleCollisions(dt){
- let bodies=[ensurePhys(P,'player')];
+ let bodies=playing?[ensurePhys(P,'player')]:[]; // Stage48 homepage: player can't be hit
  for(const t of parkedCars)bodies.push(ensurePhys(t,'parked'));
  for(const t of traffic)bodies.push(ensurePhys(t,'traffic'));
  for(const c of police)bodies.push(ensurePhys(c,'police'));
@@ -1503,7 +1520,16 @@ function burst(x,y,col,n){if(particles.length>240)particles.splice(0,particles.l
 function update(dt){let n=clamp(Math.ceil(dt/(1/120)),1,4);
  for(let i=0;i<n;i++)stepGame(dt/n)}
 function stepGame(dt){
- time+=dt;const car=CARS[save.car];
+ time+=dt;
+ if(!playing){/* Stage48 homepage safe: the world is PAUSED behind the
+    title screen — traffic/police don't move, chase, ram, bust or escape,
+    and no score/pickups tick. Camera still orbits (render uses time). */
+  P.vx=P.vy=0;P.av=0;shake=0;bust=0;escapeT=0;
+  for(let i=particles.length-1;i>=0;i--){let q=particles[i];q.x+=q.vx*dt;q.y+=q.vy*dt;q.life-=dt;if(q.life<=0)particles.splice(i,1)}
+  for(let i=skids.length-1;i>=0;i--){skids[i].life-=dt;if(skids[i].life<=0)skids.splice(i,1)}
+  hudT-=dt;if(hudT<=0){hudT=.15;updateContextHud()}
+  speedVal.textContent='0';return}
+ const car=CARS[save.car];
  const up=keys.up||keys.w,down=keys.down||keys.s,left=keys.left||keys.a,right=keys.right||keys.d;
  let fx=Math.cos(P.a),fy=Math.sin(P.a),rx=-fy,ry=fx;
  let fSpeed=P.vx*fx+P.vy*fy,rSpeed=P.vx*rx+P.vy*ry;
@@ -2209,26 +2235,30 @@ function drawMinimap(){const m=document.getElementById('minimap'),c=m.getContext
    if(t.boat){c.fillStyle='#fff';c.font='900 9px Arial';c.textAlign='center';c.fillText('⚓',x,y+3)}}}
  c.save();c.translate(150,150);c.rotate(P.a);c.fillStyle='#facc15';c.beginPath();c.moveTo(13,0);c.lineTo(-9,-8);c.lineTo(-9,8);c.closePath();c.fill();c.restore()}
 /* ---------- garage / RNG ---------- */
-function buildGarage(){const box=document.getElementById('cars');box.innerHTML='';renderDetail();
- const frag=document.createDocumentFragment();
+let garageBuiltFilter=null;
+function buildGarage(){const box=document.getElementById('cars');renderDetail();
  document.getElementById('filterFlag').classList.toggle('on',garageFilter==='flagship');
  document.getElementById('filterAll').classList.toggle('on',garageFilter==='all');
  const list=garageFilter==='flagship'?FLAGSHIP.filter(i=>CARS[i]):CARS.map((c,i)=>i);
- list.forEach(i=>{const car=CARS[i];let d=document.createElement('div');d.className='car'+(save.car===i?' sel':'');d.dataset.idx=i;
-  d.innerHTML=`<canvas width="420" height="220" data-thumb="${i}"></canvas><h3>${car.name}</h3>
-  <div class="rarity" style="color:${car.trim}">${car.tier}</div>
-  ${[['SPD',car.speed],['ACC',car.accel],['GRP',car.grip]].map(([k,v])=>`<div class="stat"><span>${k}</span><span>${v}</span></div><div class="bar"><i style="width:${v}%"></i></div>`).join('')}
-  <div class="price ${save.car===i?'equipped':''}">${save.car===i?'✅ EQUIPPED':save.owned.includes(i)?'EQUIP':isBuyable(car)?'💵 $'+car.price.toLocaleString():lockLabel(car)}</div>`;
-  d.onclick=()=>{detailIdx=i;if(save.owned.includes(i)){setOwnCar(i);persist();toast('🏎️ '+car.name+' equipped')}
-   else if(!isBuyable(car)){lockToast(car);refreshGarageSelection();return}
-   else if(save.cash>=car.price){addCash(-car.price,car.name);save.owned.push(i);setOwnCar(i);persist();toast('🎉 Unlocked '+car.name)}
-   else{toast('Need $'+(car.price-save.cash).toLocaleString()+' more');refreshGarageSelection();return}
-   refreshGarageSelection();updateHud()};frag.appendChild(d)});
- box.appendChild(frag);lazyThumbs(box)}
+ /* Stage48: one innerHTML build + one delegated click handler (was 131
+    DOM nodes each with its own innerHTML + onclick on every open). */
+ box.innerHTML=list.map(i=>{const car=CARS[i];
+  return `<div class="car${save.car===i?' sel':''}" data-idx="${i}"><canvas width="300" height="157" data-thumb="${i}"></canvas><h3>${car.name}</h3><div class="rarity" style="color:${car.trim}">${car.tier}</div>${[['SPD',car.speed],['ACC',car.accel],['GRP',car.grip]].map(([k,v])=>`<div class="stat"><span>${k}</span><span>${v}</span></div><div class="bar"><i style="width:${v}%"></i></div>`).join('')}<div class="price ${save.car===i?'equipped':''}">${save.car===i?'✅ EQUIPPED':save.owned.includes(i)?'EQUIP':isBuyable(car)?'💵 $'+car.price.toLocaleString():lockLabel(car)}</div></div>`}).join('');
+ box.onclick=e=>{const d=e.target.closest('.car');if(!d)return;
+  const i=+d.dataset.idx,car=CARS[i];if(!car)return;detailIdx=i;
+  if(save.owned.includes(i)){setOwnCar(i);persist();toast('🏎️ '+car.name+' equipped')}
+  else if(!isBuyable(car)){lockToast(car);refreshGarageSelection();return}
+  else if(save.cash>=car.price){addCash(-car.price,car.name);save.owned.push(i);setOwnCar(i);persist();toast('🎉 Unlocked '+car.name)}
+  else{toast('Need $'+(car.price-save.cash).toLocaleString()+' more');refreshGarageSelection();return}
+  refreshGarageSelection();updateHud()};
+ garageBuiltFilter=garageFilter;lazyThumbs(box)}
 document.getElementById('filterFlag').onclick=()=>{garageFilter='flagship';buildGarage()};
 document.getElementById('filterAll').onclick=()=>{garageFilter='all';buildGarage()};
 const garage=document.getElementById('garage');
-function openGarage(){buildGarage();garage.classList.add('open')}
+function openGarage(){/* Stage48: reopening reuses the built grid — only prices/equipped refresh */
+ if(garageBuiltFilter!==garageFilter||!document.getElementById('cars').children.length)buildGarage();
+ else refreshGarageSelection();
+ garage.classList.add('open')}
 garageBtn.onclick=openGarage;closeGarage.onclick=()=>garage.classList.remove('open');
 garage.onclick=e=>{if(e.target===garage)garage.classList.remove('open')};
 /* Stage38 RNG complete redesign. TRUE per-roll odds (sum 100%): cash is
@@ -2361,7 +2391,7 @@ rngRollBtn.onclick=async()=>{if(rngBusy)return;
  tickFn()};
 window.__rngMachine={open:openRng,busy:()=>rngBusy};
 abilityBtn.onclick=useAbility;
-playBtn.onclick=()=>{playing=true;wanted=Math.max(wanted,wantedFloor());policeSpawnT=0;updateHud();document.getElementById('title').style.display='none';hideMenu();toast('🏁 Drive! Tap SPACE to get out/in a car · ☰ menu · 🚔 police patrol the city')};
+playBtn.onclick=()=>{homepageSafeZone();playing=true;wanted=Math.max(wanted,wantedFloor());policeSpawnT=Math.max(policeSpawnT,1.5);updateHud();document.getElementById('title').style.display='none';hideMenu();toast('🏁 Drive! Tap SPACE to get out/in a car · ☰ menu · 🚔 police patrol the city')};
 /* input */
 addEventListener('keydown',e=>{let k=e.key.toLowerCase();let tg=e.target;if(tg&&(tg.tagName==='INPUT'||tg.tagName==='TEXTAREA'||tg.tagName==='SELECT'||tg.isContentEditable))return;keys[k]=true;keys[e.key.replace('Arrow','').toLowerCase()]=true;
  if([' ','arrowup','arrowdown'].includes(k))e.preventDefault();
@@ -2392,7 +2422,7 @@ function dealerStock(){let slot=Math.floor(Date.now()/1500000),out=[],seed=slot*
 function buildDealer(){let left=1500000-(Date.now()%1500000);dealerTimer.textContent='next stock in '+Math.floor(left/60000)+'m '+String(Math.floor(left/1000)%60).padStart(2,'0')+'s';
  const box=document.getElementById('dealerCars');box.innerHTML='';
  dealerStock().forEach(i=>{let car=CARS[i],d=document.createElement('div');d.className='car';
-  d.innerHTML=`<canvas width="420" height="220"></canvas><h3>${car.name}</h3><div class="rarity" style="color:${car.trim}">${car.tier}</div><div class="price">${save.owned.includes(i)?'✅ OWNED':'💵 $'+car.price.toLocaleString()}</div>`;
+  d.innerHTML=`<canvas width="300" height="157"></canvas><h3>${car.name}</h3><div class="rarity" style="color:${car.trim}">${car.tier}</div><div class="price">${save.owned.includes(i)?'✅ OWNED':'💵 $'+car.price.toLocaleString()}</div>`;
   paintThumb(d.querySelector('canvas'),i,car);
   d.onclick=()=>{if(save.owned.includes(i)){setOwnCar(i);persist();toast('🏎️ '+car.name+' equipped')}
    else if(!isBuyable(car)){lockToast(car);return}
@@ -2431,7 +2461,11 @@ function mpState(ev,msg){const pf=save.profile||{};return{id:MP.id,name:save.nam
  a:+P.a.toFixed(3),car:save.car,wheel:+(P.wheel||0).toFixed(2),steer:+P.steer.toFixed(2),
  score:Math.floor(score),title:pf.title||'rookie',avatar:pf.avatar||'racer',
  frame:pf.frame||'classic',banner:pf.banner||'midnight',color:pf.color||'white',
- ev:ev||undefined,msg:ev==='announce'?String(msg||'').slice(0,140):undefined,evT:ev?Date.now():undefined,t:Date.now()}}
+ ev:ev||undefined,msg:ev==='announce'?String(msg||'').slice(0,140):undefined,
+ target:(msg&&typeof msg==='object')?msg.target:undefined,
+ amt:(msg&&typeof msg==='object')?msg.amt:undefined,
+ giftCar:(msg&&typeof msg==='object')?msg.giftCar:undefined,
+ evT:ev?Date.now():undefined,t:Date.now()}}
 function mpOnState(s){if(!s||s.id===MP.id)return;
  if(s.gone){if(MP.peers.delete(s.id)){toast('👋 A player left');mpSetStatus(mpStatus.innerHTML)}return}
  let rp=MP.peers.get(s.id);
@@ -2442,7 +2476,26 @@ function mpOnState(s){if(!s||s.id===MP.id)return;
   burst(rp.rx,rp.ry,'#22d3ee',36);toast('⚡ '+s.name+' shockwave!')}
  if(s.ev==='announce'&&s.evT&&s.evT!==rp.lastAnn){rp.lastAnn=s.evT;
   showAnnounce(s.msg,s.name)} // Stage47 relay announce banner
+ /* Stage48 owner commands delivered through the room (server + relay),
+    so /gift /giftcar /kick /ban work without a separate server login. */
+ if(s.target===MP.id&&s.evT&&s.evT!==rp.lastCmd){rp.lastCmd=s.evT;
+  if(s.ev==='gift'){const amt=clamp(Math.round(+s.amt||0),1,10000000);
+   addCash(amt,'gift from '+(s.name||'owner'));toast('🎁 '+(s.name||'Owner')+' gifted you $'+amt.toLocaleString())}
+  else if(s.ev==='giftcar')applyGiftCar(s.giftCar,s.name);
+  else if(s.ev==='kick'||s.ev==='ban'){const m=s.ev==='ban'?'🚫 You were banned by the owner.':'👢 You were kicked by the owner.';
+   toast(m);mpLeave(true);mpSetStatus(m)}}
  mpSetStatus(mpStatus.innerHTML)}
+function applyGiftCar(gi,from){gi=Math.trunc(+gi);
+ if(!CARS[gi]||CARS[gi].ownerOnly)return false;
+ if(!save.owned.includes(gi)){save.owned.push(gi);persist();
+  toast('🎁🏎️ '+(from?from+' gifted you ':'You were gifted ')+CARS[gi].name+' ('+CARS[gi].tier+') — in your garage forever!');
+  try{buildGarage()}catch(e){}}
+ else{const prize={COMMON:250,RARE:500,EPIC:1000,LEGENDARY:2000,MYTHIC:4000,GODLY:8000,CELESTIAL:12000,VOID:16000,OMEGA:24000,SECRET:32000,GLITCH:40000,EXE:60000,'ADMIN ONLY':80000}[CARS[gi].tier]||500;
+  addCash(prize,'gift car duplicate');toast('🎁 You already own '+CARS[gi].name+' — gift turned into +$'+prize.toLocaleString())}
+ return true}
+function peerCmd(ev,target,extra){if(!MP.room||!target)return false;
+ mpSend(ev,Object.assign({target},extra||{}));return true}
+window.__peerCmd=peerCmd;window.__applyGiftCar=applyGiftCar;
 function mpSend(ev,msg){if(!MP.room)return;const s=mpState(ev,msg);
  if(MP.mode==='server'){fetch('/state?room='+MP.room+'&id='+MP.id,{method:'POST',
    headers:{'Content-Type':'application/json'},body:JSON.stringify(s),keepalive:true}).catch(()=>{})}
@@ -2454,7 +2507,7 @@ function mpTick(dt){const now=performance.now();
   let da=((rp.a-rp.ra+Math.PI*3)%(Math.PI*2))-Math.PI;rp.ra+=da*k;
   // gentle player-vs-player bump (local only)
   let d=Math.hypot(P.x-rp.rx,P.y-rp.ry);
-  if(d>0&&d<74){P.x+=(P.x-rp.rx)/d*(74-d)*.5;P.y+=(P.y-rp.ry)/d*(74-d)*.5}}
+  if(playing&&d>0&&d<74){P.x+=(P.x-rp.rx)/d*(74-d)*.5;P.y+=(P.y-rp.ry)/d*(74-d)*.5}} // Stage48 no peer bump on homepage
  if(MP.room){MP.sendT-=dt;if(MP.sendT<=0){MP.sendT=.1;mpSend()}
   if(MP.mode==='relay'&&MP.ws&&MP.ws.readyState===1){MP.pingT-=dt;
    if(MP.pingT<=0){MP.pingT=25;MP.ws.send(new Uint8Array([0xC0,0]))}}}}
@@ -2486,13 +2539,7 @@ function mpJoinServer(room){MP.mode='server';
     toast('🌐 Online! Room '+room);mpSend()}
    else if(s.admin==='announce')showAnnounce(s.message); // big banner everyone sees
    else if(s.admin==='grant'){addCash(s.amount,'admin grant');toast('🛡️ Admin granted $'+s.amount.toLocaleString())}
-   else if(s.admin==='giftcar'){const gi=Math.trunc(+s.car);
-    if(CARS[gi]&&!CARS[gi].ownerOnly){
-     if(!save.owned.includes(gi)){save.owned.push(gi);persist();
-      toast('🎁🏎️ You were gifted a car: '+CARS[gi].name+' ('+CARS[gi].tier+') — in your garage forever!');
-      try{buildGarage()}catch(e){}}
-     else{const prize={COMMON:250,RARE:500,EPIC:1000,LEGENDARY:2000,MYTHIC:4000,GODLY:8000,CELESTIAL:12000,VOID:16000,OMEGA:24000,SECRET:32000,GLITCH:40000,EXE:60000,'ADMIN ONLY':80000}[CARS[gi].tier]||500;
-      addCash(prize,'gift car duplicate');toast('🎁 You already own '+CARS[gi].name+' — gift turned into +$'+prize.toLocaleString())}}}
+   else if(s.admin==='giftcar')applyGiftCar(s.car);
    else if(s.admin==='kick'||s.admin==='ban'){toast('🛡️ '+s.message);mpLeave(true);
     mpSetStatus('🛡️ '+s.message)}
    else mpOnState(s)}catch(err){}};
@@ -2555,7 +2602,7 @@ document.getElementById('mpCopy').onclick=async()=>{
   :'Open Nitroverse-Multiplayer.html and join code '+room;
  try{await navigator.clipboard.writeText(link);toast('🔗 Invite copied: '+link)}
  catch(e){prompt('Copy your invite:',link)}};
-window.__nitro={P,save,MP,useAbility,pickups,mpJoin,mpLeave,parkedCars,exitCar,enterCar,toggleFoot,currentCar,get onFoot(){return onFoot},isBuyable,dealerStock:()=>dealerStock(),peers:()=>[...MP.peers.values()],CARS,FLAGSHIP,drawDetail,renderDetail,buildGarage,isLayoutRoad,zoneAt,MAP_R,OUTER_RING,traffic,police,keys,update,stepGame,spawnTraffic,trafficSpot,SECRET_SPOTS,BOAT_SPOTS,ensureSecretSpots,ensureBoats,isFreeRoam,get driveBoat(){return driveBoat},get driveSecret(){return driveSecret},solveVehicleCollisions,obbHit,ensurePhys,buildingAt,collideBuildings,collideTrees,get wanted(){return wanted},set wanted(v){wanted=clamp(Math.round(v)||0,wantedFloor(),WANTED_MAX)},setWanted,addWanted,resetWantedByAbility,wantedFloor,goHome,get detailIdx(){return detailIdx},set detailIdx(v){detailIdx=v}};
+window.__nitro={P,save,MP,useAbility,pickups,mpJoin,mpLeave,mpOnState,peerCmd,parkedCars,exitCar,enterCar,toggleFoot,currentCar,get onFoot(){return onFoot},isBuyable,dealerStock:()=>dealerStock(),peers:()=>[...MP.peers.values()],CARS,FLAGSHIP,drawDetail,renderDetail,buildGarage,isLayoutRoad,zoneAt,MAP_R,OUTER_RING,traffic,police,keys,update,stepGame,spawnTraffic,trafficSpot,SECRET_SPOTS,BOAT_SPOTS,ensureSecretSpots,ensureBoats,isFreeRoam,get driveBoat(){return driveBoat},get driveSecret(){return driveSecret},solveVehicleCollisions,obbHit,ensurePhys,buildingAt,collideBuildings,collideTrees,get wanted(){return wanted},set wanted(v){wanted=clamp(Math.round(v)||0,wantedFloor(),WANTED_MAX)},setWanted,addWanted,resetWantedByAbility,wantedFloor,goHome,homepageSafeZone,get playing(){return playing},set playing(v){playing=!!v},get detailIdx(){return detailIdx},set detailIdx(v){detailIdx=v}};
 
 /* demo / screenshot modes */
 const q=new URLSearchParams(location.search);
@@ -4468,10 +4515,12 @@ window.__cloud={user:()=>{const c=cloudGet();return c?c.user:''},
 save.settings=save.settings||{traffic:true,police:true,shake:true};
 const out=t=>{let e=$('adminOut');if(e)e.textContent=t};
 const guard=()=>{if(save.owner)return true;out('🔒 Owner only.');return false};
-async function serverAct(body){try{let r=await fetch('/api/admin/action',{method:'POST',
+async function serverAct(body,quiet){try{let r=await fetch('/api/admin/action',{method:'POST',
  headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});let j=await r.json().catch(()=>({}));
- window.__lastAdminResult=j;out(r.ok?'✅ Done: '+body.type:'🔒 '+(j.error||'Server admin login needed — open /admin first.'));return r.ok}
- catch(e){out('🔒 Server admin unavailable offline.');return false}}
+ window.__lastAdminResult=j;
+ if(!quiet)out(r.ok?'✅ Done: '+body.type:'🔒 '+(j.error||'Server admin login needed — open /admin first.'));
+ return r.ok}
+ catch(e){if(!quiet)out('🔒 Server admin unavailable offline.');return false}}
 if($('adminSet'))$('adminSet').onclick=()=>{if(!guard())return;
  save.cash=Math.max(0,Math.round(+$('adminAmt').value||0));persist();updateHud();
  out('✅ Balance set to $'+save.cash.toLocaleString()+' (saved)')};
@@ -4480,14 +4529,24 @@ if($('adminAbilities'))$('adminAbilities').onclick=()=>{if(!guard())return;
 if($('adminAnnounce'))$('adminAnnounce').onclick=async()=>{if(!guard())return;
  const msg=$('adminAnn').value.trim();if(!msg){out('📣 Type a message first.');return}
  showAnnounce(msg);try{mpSend('announce',msg)}catch(e){}
- if(await serverAct({type:'announce',message:msg})){
-  const d=(window.__lastAdminResult||{}).delivered;
-  out('📣 Announcement sent'+(typeof d==='number'?' — '+d+' player(s) online saw it':'')+' (big banner on everyone\'s screen)')}};
+ const globalOk=await serverAct({type:'announce',message:msg},true);
+ const d=(window.__lastAdminResult||{}).delivered;
+ out('📣 Announcement sent'+(MP.room?' to room '+MP.room:'')+(globalOk&&typeof d==='number'?' · '+d+' player(s) online saw it':'')+' (big banner)'+(MP.room||globalOk?'':' — join a room so players see it'))};
 for(const[id,type]of[['adminKick','kick'],['adminBan','ban'],['adminUnban','unban']])
- if($(id))$(id).onclick=()=>guard()&&serverAct({type,room:$('adminRoom').value.trim().toUpperCase(),id:$('adminPid').value.trim()});
-if($('adminGrant'))$('adminGrant').onclick=()=>guard()&&serverAct({type:'grant',
- room:$('adminRoom').value.trim().toUpperCase(),id:$('adminPid').value.trim(),
- amount:Math.abs(Math.round(+($('adminGrantAmt')||$('adminAmt')).value||0))});
+ if($(id))$(id).onclick=async()=>{if(!guard())return;
+  const room=$('adminRoom').value.trim().toUpperCase(),pid=$('adminPid').value.trim();
+  if(!pid){out('👥 Pick a player above first (tap their name).');return}
+  if(type==='unban'){await serverAct({type,room,id:pid});return}
+  const peerOk=window.__peerCmd&&window.__peerCmd(type,pid);
+  const srvOk=await serverAct({type,room,id:pid},true);
+  out((type==='kick'?'👢 Kicked':'🚫 Banned')+(peerOk?' from room '+room:'')+(srvOk?' (server enforced)':peerOk?'':' — join their room first, or use server login'))};
+if($('adminGrant'))$('adminGrant').onclick=async()=>{if(!guard())return;
+ const room=$('adminRoom').value.trim().toUpperCase(),pid=$('adminPid').value.trim();
+ const amount=Math.abs(Math.round(+($('adminGrantAmt')||$('adminAmt')).value||0));
+ if(!pid||!amount){out('👥 Pick a player and type an amount first.');return}
+ if(window.__peerCmd&&window.__peerCmd('gift',pid,{amt:amount}))
+  out('🎁✅ Gifted $'+amount.toLocaleString()+' in room '+room+'!');
+ else await serverAct({type:'grant',room,id:pid,amount})};
 if($('adminGiftCarBtn'))$('adminGiftCarBtn').onclick=async()=>{if(!guard())return;
  const raw=($('adminGiftCar').value||'').trim();let gi=-1;
  const m=raw.match(/^#?(\d{1,3})$/);
@@ -4497,8 +4556,11 @@ if($('adminGiftCarBtn'))$('adminGiftCarBtn').onclick=async()=>{if(!guard())retur
  if(CARS[gi].ownerOnly){out('👑 Owner-only car cannot be gifted.');return}
  const room=$('adminRoom').value.trim().toUpperCase(),pid=$('adminPid').value.trim();
  if(!room||!pid){out('👥 Pick a player above first (tap their name).');return}
- if(await serverAct({type:'giftcar',room,id:pid,car:gi}))
-  out('🎁✅ Gifted '+CARS[gi].name+' ('+CARS[gi].tier+') — they keep it forever.')};
+ if(window.__peerCmd&&window.__peerCmd('giftcar',pid,{giftCar:gi}))
+  out('🎁✅ Gifted '+CARS[gi].name+' ('+CARS[gi].tier+') — they keep it forever.');
+ else if(await serverAct({type:'giftcar',room,id:pid,car:gi},true))
+  out('🎁✅ Gifted '+CARS[gi].name+' ('+CARS[gi].tier+') — they keep it forever.');
+ else out('🎁 Join the same room as them first, then gift the car.')};
 if($('adminSetWanted'))$('adminSetWanted').onclick=()=>{if(!guard())return;
  save.settings.mode='chase';setWanted(+$('adminWanted').value||1);policeSpawnT=0;
  out('⭐ Wanted set to ★'+wanted+(wanted>=6?' — 🪖 military coming!':wanted>=4?' — SWAT/armored coming!':''))};
@@ -4573,7 +4635,8 @@ function needPlayer(name){if(!MP.room){cmdOut('🌐 Join a multiplayer room firs
  const f=findPlayer(name);
  if(!f)cmdOut('❓ No player called "'+name+'" in room '+MP.room+'. Check the 👥 PLAYERS tab for names.');
  return f}
-async function runCmd(raw){if(!save.owner){cmdOut('🔒 Owner only.');return}
+const parseAmt=v=>Math.round(+String(v||'').replace(/[$,]/g,'')||0);
+async function runCmd(raw){try{if(!save.owner){cmdOut('🔒 Owner only.');return}
  const parts=(raw||'').trim().split(/\s+/).filter(Boolean);
  if(!parts.length){cmdOut('⌨️ Type a command first, like /gift FriendName 5000');return}
  const cmd=parts[0].toLowerCase().replace(/^\//,''),args=parts.slice(1);
@@ -4590,49 +4653,54 @@ async function runCmd(raw){if(!save.owner){cmdOut('🔒 Owner only.');return}
   if(CARS[carIdx].ownerOnly){cmdOut('👑 That is the owner-only car — it cannot be gifted.');return}
   const f=needPlayer(playerName);if(!f)return;
   cmdOut('🎁🏎️ Gifting '+CARS[carIdx].name+' ('+CARS[carIdx].tier+') to '+(f.rp.name||playerName)+'…');
-  if(srv&&await srv({type:'giftcar',room:MP.room,id:f.id,car:carIdx}))
+  if(window.__peerCmd&&window.__peerCmd('giftcar',f.id,{giftCar:carIdx}))
    cmdOut('🎁✅ Gifted '+CARS[carIdx].name+' to '+(f.rp.name||playerName)+'! They keep it forever.');
+  else cmdOut('🎁 Could not reach them — make sure you are in the same room.');
   return}
- if(cmd==='gift'||cmd==='give'){const amt=Math.abs(Math.round(+args[args.length-1]||0));
+ if(cmd==='gift'||cmd==='give'){const amt=Math.abs(parseAmt(args[args.length-1]));
   const name=args.slice(0,-1).join(' ');
   if(!name||!amt){cmdOut('🎁 Use: /gift NAME AMOUNT — example: /gift Alex 5000');return}
   const f=needPlayer(name);if(!f)return;
   $('adminRoom').value=MP.room;$('adminPid').value=f.id;$('adminGrantAmt').value=amt;
   cmdOut('🎁 Gifting '+money(amt)+' to '+(f.rp.name||name)+'…');
-  if(srv&&await srv({type:'grant',room:MP.room,id:f.id,amount:amt}))
-   cmdOut('🎁✅ Gifted '+money(amt)+' to '+(f.rp.name||name)+'!');return}
- if(cmd==='cash'||cmd==='money'){if(args[0]==='set'){const amt=Math.abs(Math.round(+args[1]||0));
+  if(window.__peerCmd&&window.__peerCmd('gift',f.id,{amt}))
+   cmdOut('🎁✅ Gifted '+money(amt)+' to '+(f.rp.name||name)+'!');
+  else cmdOut('🎁 Could not reach them — make sure you are in the same room.');return}
+ if(cmd==='cash'||cmd==='money'){if(args[0]==='set'){const amt=Math.abs(parseAmt(args[1]));
    save.cash=amt;persist();updateHud();cmdOut('💵 Balance set to '+money(amt)+' (saved)');}
-  else{const amt=Math.round(+args[0]||0);if(!amt){cmdOut('💵 Use: /cash 10000  or  /cash set 50000');return}
+  else{const amt=parseAmt(args[0]);if(!amt){cmdOut('💵 Use: /cash 10000  or  /cash set 50000');return}
    addCash(amt,'admin grant');cmdOut('💵 '+(amt>0?'+':'')+money(amt)+' · You now have '+money(save.cash)+' (saved)')}
   refresh();return}
  if(cmd==='announce'||cmd==='say'){const msg=args.join(' ');
   if(!msg){cmdOut('📣 Use: /announce your message');return}
   $('adminAnn').value=msg;showAnnounce(msg);try{mpSend('announce',msg)}catch(e){}
-  if(srv&&await srv({type:'announce',message:msg})){
-   const d=(window.__lastAdminResult||{}).delivered;
-   cmdOut('📣 Announcement sent'+(typeof d==='number'?' — '+d+' player(s) online saw it':'')+' (big banner)')}
+  const globalOk=srv?await srv({type:'announce',message:msg},true):false;
+  const d=(window.__lastAdminResult||{}).delivered;
+  cmdOut('📣 Announcement sent'+(MP.room?' to room '+MP.room:'')+(globalOk&&typeof d==='number'?' · '+d+' player(s) online saw it':'')+' (big banner)'+(MP.room||globalOk?'':' — join a room so players see it'));
   return}
  if(cmd==='kick'||cmd==='ban'||cmd==='unban'){const f=needPlayer(args.join(' '));if(!f)return;
   $('adminRoom').value=MP.room;$('adminPid').value=f.id;
-  if(srv&&await srv({type:cmd,room:MP.room,id:f.id}))
-   cmdOut((cmd==='kick'?'👢 Kicked ':cmd==='ban'?'🚫 Banned ':'✅ Unbanned ')+(f.rp.name||args.join(' ')));return}
- if(cmd==='wanted'||cmd==='stars'){const n=clamp(Math.round(+args[0]||1),1,7);
+  if(cmd==='unban'){if(srv)await srv({type:cmd,room:MP.room,id:f.id});return}
+  const peerOk=window.__peerCmd&&window.__peerCmd(cmd,f.id);
+  const srvOk=srv?await srv({type:cmd,room:MP.room,id:f.id},true):false;
+  cmdOut((cmd==='kick'?'👢 Kicked ':'🚫 Banned ')+(f.rp.name||args.join(' '))+(srvOk?' (server enforced)':peerOk?' from the room':''));return}
+ if(cmd==='wanted'||cmd==='stars'){if(!args[0]||isNaN(+args[0])){cmdOut('⭐ Use: /wanted 1-7');return}const n=clamp(Math.round(+args[0]),1,7);
   $('adminWanted').value=n;$('adminSetWanted').click();return}
  if(cmd==='clear'){$('adminClear').click();refresh();return}
  if(cmd==='score'){const raw=(args[0]||'').trim();
   if(!raw){cmdOut('⭐ Your score is '+Math.floor(score).toLocaleString()+'. Use /score 50000 (exact) or /score +5000 (add)');return}
-  if(raw[0]==='+')setScoreAdmin(raw.slice(1),true);
-  else if(raw[0]==='-')setScoreAdmin(-Math.abs(+raw.slice(1)||0),true);
-  else setScoreAdmin(raw,false);return}
+  if(raw[0]==='+')setScoreAdmin(parseAmt(raw.slice(1)),true);
+  else if(raw[0]==='-')setScoreAdmin(-Math.abs(parseAmt(raw.slice(1))),true);
+  else setScoreAdmin(parseAmt(raw),false);return}
  if(cmd==='unlock'||cmd==='unlockall'){unlockEverything();return}
  if(cmd==='tp'||cmd==='teleport'){const q=args.join(' ').toLowerCase(),sel=$('adminTp');
   const opt=[...sel.options].find(o=>o.textContent.toLowerCase().includes(q));
   if(!q||!opt){cmdOut('🌀 Use: /tp downtown (or neon, harbor, palm, eclipse, marina…)');return}
   sel.value=opt.value;$('adminTeleport').click();
   cmdOut('🌀 Teleported to '+opt.textContent.trim());return}
- if(cmd==='help'){cmdOut('⌨️ Commands: /gift NAME AMOUNT · /cash AMOUNT · /announce MSG · /kick NAME · /ban NAME · /wanted 1-7 · /giftcar NAME #12 · /unlock · /tp PLACE');return}
- cmdOut('❓ Unknown command "/'+cmd+'". Try /help');}
+ if(cmd==='help'){cmdOut('⌨️ Commands: /gift NAME AMOUNT · /giftcar NAME #12 · /cash AMOUNT · /score N · /announce MSG · /kick NAME · /ban NAME · /wanted 1-7 · /clear · /unlock · /tp PLACE');return}
+ cmdOut('❓ Unknown command "/'+cmd+'". Try /help');
+ }catch(e){cmdOut('⚠️ Command error: '+(e&&e.message||e)+' — try /help')}}
 if($('cmdRun'))$('cmdRun').onclick=()=>runCmd($('cmdInput').value);
 if($('cmdInput'))$('cmdInput').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();runCmd(e.target.value)}});
 document.querySelectorAll('#cmdHelp code').forEach(c=>c.onclick=()=>{
@@ -4656,7 +4724,10 @@ $('adminBtn').addEventListener('click',()=>setTimeout(()=>{refresh();
 <script>
 /* STAGE41 update log + save export/import */
 (function(){const $=id=>document.getElementById(id);
-const ENTRIES=[[47,'Dec 18, 2026','Wanted ★7 + Military + Home + Gift Cars',[
+const ENTRIES=[[48,'Dec 18, 2026','Homepage Safe + Commands + Garage Lag',[
+ '🏠 Homepage is SAFE now: cars cannot hit you on the homepage — traffic and police pause behind the title screen, nearby cars are cleared, and DRIVE starts with no instant ram.',
+ '⌨️ Slash commands fixed: /gift, /giftcar, /kick, /ban and /announce now work in your room right away (no separate server login needed). Amounts like 5,000 work too.',
+ '⚡ Garage lag fixed again: reopening reuses the built grid, thumbnails are half the pixels, off-screen cards skip rendering, and the detail picture is lighter.']],[47,'Dec 18, 2026','Wanted ★7 + Military + Home + Gift Cars',[
  '⭐ Wanted now goes up to ★7 and can NEVER clear to 0 in Police Chase — ★1 is the lowest, and only an ability resets you back to ★1. Escaping drops stars one by one but stops at ★1.',
  '🚔 Higher stars = upgraded units: ★2 interceptors, ★3 SWAT, ★4 armored trucks, ★5 more SWAT/armored, ★6 🪖 MILITARY, ★7 military + a 💥 TANK. They are faster, heavier and ram harder.',
  '🏠 HOME button (and H key) now takes you back to the homepage, not spawn. Your car and wanted stars stay where they are.',
@@ -4944,6 +5015,7 @@ checkTitles();renderLeaderboard();fetchGlobal();
 setInterval(()=>{checkTitles();renderLeaderboard();
  if(Date.now()-globalAt>20000)fetchGlobal()},1000);
 window.__stage47={wantedMax:7,wantedFloor,reset:'ability-only-to-1',units:'sedan/interceptor/swat/armored/military/tank',home:'homepage',giftcar:'/giftcar NAME #12'};
+window.__stage48={home:'safe/world-paused/no-hits',commands:'peer-room/gift/giftcar/kick/ban/announce',garage:'no-rebuild/300px-thumbs/content-visibility'};
 window.__stage46={titles:TITLES.map(t=>t[0]),titleUnlocked,myTitleLabel,
  scoreRate:()=>scoreRate(),addSmash:(c,k)=>addSmash(c,k),
  leaderboard:renderLeaderboard,openProfile,
