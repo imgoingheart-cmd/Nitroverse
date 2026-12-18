@@ -35,9 +35,11 @@ const sha = (s) => crypto.createHash("sha256").update(String(s)).digest();
 
 function roomMap(room) { if (!rooms.has(room)) rooms.set(room, new Map()); return rooms.get(room); }
 function broadcast(room, exceptId, obj) {
-  const m = rooms.get(room); if (!m) return;
+  const m = rooms.get(room); if (!m) return 0;
   const line = "data: " + JSON.stringify(obj) + "\n\n";
-  for (const [id, p] of m) if (id !== exceptId && p.res) { try { p.res.write(line); } catch (e) {} }
+  let n = 0;
+  for (const [id, p] of m) if (id !== exceptId && p.res) { try { p.res.write(line); n++; } catch (e) {} }
+  return n;
 }
 function sendTo(room, id, obj) {
   const p = rooms.get(room) && rooms.get(room).get(id);
@@ -525,9 +527,10 @@ const server = http.createServer((req, res) => {
         if (type === "announce") {
           const message = String(b.message || "").slice(0, 140);
           if (!message) return json(res, 400, { error: "empty announcement" });
-          for (const rm of rooms.keys()) broadcast(rm, null, { admin: "announce", message });
-          auditLog("announce", { message });
-          return json(res, 200, { ok: true });
+          let delivered = 0;
+          for (const rm of rooms.keys()) delivered += broadcast(rm, null, { admin: "announce", message });
+          auditLog("announce", { message, delivered });
+          return json(res, 200, { ok: true, delivered, rooms: rooms.size });
         }
         if (type === "self-grant" || type === "self-unlock" || type === "self-clear") {
           // in-game admin panel: only reachable with a valid server session
@@ -553,6 +556,17 @@ const server = http.createServer((req, res) => {
           const delivered = sendTo(r, pid, { admin: "grant", amount });
           auditLog("grant", { room: r, id: pid, amount, delivered });
           return json(res, 200, { ok: true, amount, delivered });
+        }
+        if (type === "giftcar") {
+          // Stage47: gift a car to a player in the room (they keep it
+          // forever; duplicate converts to cash client-side). Car 130 is
+          // the owner-only car and can never be gifted.
+          const car = Math.trunc(+b.car);
+          if (!Number.isInteger(car) || car < 0 || car > 129)
+            return json(res, 400, { error: "bad car (0-129, owner car cannot be gifted)" });
+          const delivered = sendTo(r, pid, { admin: "giftcar", car });
+          auditLog("giftcar", { room: r, id: pid, car, delivered });
+          return json(res, 200, { ok: true, car, delivered });
         }
         return json(res, 400, { error: "unknown action" });
       });
