@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Nitroverse — Stage 17 City Fix</title>
+<title>Nitroverse — Stage 19 Wide Roads</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;height:100%;overflow:hidden;background:#070a18;color:#fff}
@@ -212,12 +212,12 @@ body{background:#7ec8f7}
 <div id="acctMsg"></div><button class="btn" id="acctLogin">▶ LOGIN</button>
 <button class="btn alt" id="acctSignup">✨ SIGN UP — NEW ACCOUNT</button>
 <p class="sub">First account imports your existing Stage 15 progress. Later accounts start fresh and stay separate.</p></div></div>
-<div id="loader"><div class="logo">NITROVERSE</div><div class="sub2">STAGE 17 · CITY FIX</div>
+<div id="loader"><div class="logo">NITROVERSE</div><div class="sub2">STAGE 19 · WIDE ROADS</div>
 <canvas id="loadCar" width="1120" height="380"></canvas>
 <div id="loadBarWrap"><div id="loadBar"></div></div>
 <div id="loadTip">Building the new city…</div><div class="spinRing"></div></div>
 <canvas id="gl"></canvas><canvas id="game"></canvas>
-<div class="hud" id="menuBtns"><button class="btn" id="garageBtn">🏎️ GARAGE</button><button class="btn" id="rngBtn">🎲 RNG $500</button><button class="btn" id="mpBtn">🌐 MULTIPLAYER</button><button class="btn" id="dealerBtn">🏪 DEALERSHIP</button><button class="btn" id="questBtn">🎯 QUESTS</button><button class="btn" id="achBtn">🏆 ACHIEVEMENTS</button><button class="btn" id="bpBtn">🎟️ BATTLE PASS</button><button class="btn" id="wheelBtn">🎡 ABILITY WHEEL</button><button class="btn" id="adminBtn">🔒 ADMIN</button><button class="btn" id="giftBtn">🎁 REDEEM</button></div>
+<div class="hud" id="menuBtns"><button class="btn" id="garageBtn">🏎️ GARAGE</button><button class="btn" id="rngBtn">🎲 RNG $500</button><button class="btn" id="mpBtn">🌐 MULTIPLAYER</button><button class="btn" id="dealerBtn">🏪 DEALERSHIP</button><button class="btn" id="questBtn">🎯 QUESTS</button><button class="btn" id="achBtn">🏆 ACHIEVEMENTS</button><button class="btn" id="bpBtn">🎟️ BATTLE PASS</button><button class="btn" id="wheelBtn">🎡 ABILITY WHEEL</button><button class="btn" id="packBtn">🎒 BACKPACK</button><button class="btn" id="adminBtn">🔒 ADMIN</button><button class="btn" id="giftBtn">🎁 GIFT / REDEEM</button></div>
 <div class="hud" id="cash"><small>💵 CUSTOM CASH</small><b id="cashVal">$0</b></div>
 <div class="hud" id="crown">👑 <span id="scoreVal">0</span></div>
 <div class="hud" id="ownerBadge">👑 OWNER</div>
@@ -239,7 +239,7 @@ body{background:#7ec8f7}
 <div id="camHint">C switch view · scroll / pinch zoom · drag screen to orbit · R/F height · , . angle · − / = zoom · 0 reset. Saved automatically.</div>
 </div>
 <div class="hud" id="help">WASD drive · SPACE drift · SHIFT nitro · E ability · G garage · C camera · scroll zoom · drag orbit</div>
-<div id="title"><h1>NITROVERSE</h1><p>STAGE 17 · CITY FIX — buildings everywhere · no blue band · login/sign up · admin owner-only · C camera</p><button class="btn" id="playBtn">▶ DRIVE</button></div>
+<div id="title"><h1>NITROVERSE</h1><p>STAGE 19 · WIDE ROADS — smaller cars · escapable police · 🎒 backpack / 🎁 gift · login · C camera</p><button class="btn" id="playBtn">▶ DRIVE</button></div>
 <div class="touch" id="touchL"><button data-k="left">◀</button><button data-k="right">▶</button></div>
 <div class="touch" id="touchR"><button data-k="up">▲</button><button data-k="down">▼</button></div>
 <div class="panel" id="mpPanel"><div class="card" style="width:min(640px,96vw)">
@@ -266,7 +266,7 @@ body{background:#7ec8f7}
 <div class="panel" id="quests"><div class="card"><button class="btn close" id="closeQuests">✕</button><h1>🎯 QUESTS & REWARDS</h1><p class="sub">Every quest pays exactly $50 Custom Cash · daily login $250</p><div id="questList"></div></div></div>
 <div class="panel" id="ach"><div class="card"><button class="btn close" data-close="ach">✕</button><h1>🏆 ACHIEVEMENTS</h1><p class="sub">Rewards pay Custom Cash into your one wallet</p><div id="achList"></div></div></div>
 <div class="panel" id="bp"><div class="card"><button class="btn close" data-close="bp">✕</button><h1>🎟️ BATTLE PASS</h1><p class="sub">50 levels · XP from driving, pickups and quests · free track</p><div id="bpList"></div></div></div>
-<div class="panel" id="wheel"><div class="card"><button class="btn close" data-close="wheel">✕</button><h1>🎡 ABILITY WHEEL</h1><p class="sub">Spin $2,000 Custom Cash · abilities go to your backpack · press E in game</p><div id="wheelOut" style="font-size:28px;font-weight:950;margin:18px 0">🎡</div><button class="btn" id="spinBtn">SPIN $2,000</button><div id="backpack" style="margin-top:18px"></div></div></div>
+<div class="panel" id="wheel"><div class="card"><button class="btn close" data-close="wheel">✕</button><h1>🎡 ABILITY WHEEL / 🎒 BACKPACK</h1><p class="sub">Spin $2,000 Custom Cash · tap an ability in your backpack to equip it · press E in game to use the equipped ability</p><div id="wheelOut" style="font-size:28px;font-weight:950;margin:18px 0">🎡</div><button class="btn" id="spinBtn">SPIN $2,000</button><div id="backpack" style="margin-top:18px"></div></div></div>
 <div class="panel" id="redeem"><div class="card" style="width:min(560px,96vw)">
 <button class="btn close" data-close="redeem">✕</button>
 <h1>🎁 REDEEM CODE</h1><p class="sub">Gift codes pay Custom Cash once. The <b>owner code</b> unlocks 👑 OWNER + the admin panel on this device — admin is owner-only.</p>
@@ -354,10 +354,11 @@ save.cash=Number.isFinite(save.cash)?save.cash:10830;save.score=Number.isFinite(
 const persist=()=>{try{if(NV_USER){let accts=JSON.parse(localStorage.getItem('nitroverse_accounts_v1'))||{};
   let k=NV_USER.toLowerCase();if(accts[k]){accts[k].save=save;localStorage.setItem('nitroverse_accounts_v1',JSON.stringify(accts))}}
  else localStorage.setItem('nitroverse1',JSON.stringify(save))}catch(e){}};
-const P={x:0,y:0,a:-Math.PI/2,vx:0,vy:0,av:0,steer:0,abilityCd:0,nitro:100,hl:56,hw:24,mass:1.15,damage:0,squash:0,stuckT:0,kind:'player'};
+const P={x:0,y:0,a:-Math.PI/2,vx:0,vy:0,av:0,steer:0,abilityCd:0,shieldT:0,freezeT:0,nitro:100,hl:44,hw:18,mass:1.15,damage:0,squash:0,stuckT:0,kind:'player'};
 let playing=false,wanted=0,policeSpawnT=0,escapeT=0,score=save.score,bust=0,shake=0,time=0,last=performance.now(),driftCharge=0,driftBoost=0;
 const keys={},traffic=[],police=[],pickups=[],particles=[],skids=[];let camSX=0,camSY=0,camZoom=1.05;
-const ROAD=540,RW=154; // road spacing / width
+const ROAD=620,RW=216; // Stage19 bigger roads: spacing / width (was 540/154)
+const CAR_SCALE=.64,TRAFFIC_SCALE=.61; // Stage18: ~22% smaller cars, lane-fit proportions
 const onRoadX=x=>Math.abs(((x%ROAD)+ROAD)%ROAD-ROAD/2)>ROAD/2-RW/2; // near vertical road center line x=k*ROAD
 function roadDist(v){let m=((v%ROAD)+ROAD)%ROAD;return Math.min(m,ROAD-m)}
 const isRoad=(x,y)=>roadDist(x)<RW/2||roadDist(y)<RW/2;
@@ -613,7 +614,7 @@ function renderDetail(){
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{detailView=b.dataset.view;renderDetail()});
 /* ---------- world ---------- */
 function spawnTraffic(n){for(let i=0;i<n;i++){
- let vertical=Math.random()<.5,lane=(Math.random()<.5?-38:38);
+ let vertical=Math.random()<.5,lane=(Math.random()<.5?-54:54);
  let gx=Math.round((P.x+(Math.random()-.5)*2200)/ROAD)*ROAD,gy=Math.round((P.y+(Math.random()-.5)*2200)/ROAD)*ROAD;
  let t={x:vertical?gx+lane:P.x+(Math.random()-.5)*2200,y:vertical?P.y+(Math.random()-.5)*2200:gy+lane,
   a:vertical?(lane>0?Math.PI/2:-Math.PI/2):(lane>0?0:Math.PI),speed:96+Math.random()*62,
@@ -646,10 +647,10 @@ function isLayoutRoad(x,y){
 function ensurePhys(o,kind){
  if(o.vx===undefined){let sp=o.speed||0;o.vx=Math.cos(o.a)*sp;o.vy=Math.sin(o.a)*sp}
  if(o.av===undefined)o.av=0;
- if(o.hl===undefined){ // box matches the visible Stage13 3D car (x.82 scale)
+ if(o.hl===undefined){ // box matches the visible Stage18 3D car scale
   const DIM={suv:[132,60],f1:[150,62],wedge:[146,60],lux:[146,58],super:[142,60],gt:[140,58]};
-  const d=DIM[o.car&&o.car.body]||DIM.gt;
-  o.hl=d[0]*.82/2-2;o.hw=d[1]*.82/2-1;o.mass=kind==='player'?1.15:kind==='police'?1.25:1}
+  const d=DIM[o.car&&o.car.body]||DIM.gt,sc=kind==='traffic'?TRAFFIC_SCALE:CAR_SCALE;
+  o.hl=d[0]*sc/2-2;o.hw=d[1]*sc/2-1;o.mass=kind==='player'?1.15:kind==='police'?1.25:1}
  if(o.damage===undefined)o.damage=0;if(o.squash===undefined)o.squash=0;
  if(!o.kind)o.kind=kind;return o}
 function invInertia(o){return 3/(o.mass*(o.hl*o.hl+o.hw*o.hw))}
@@ -708,7 +709,7 @@ function collidePair(A,B,dt,report){
   burst(cx,cy,'#fbbf24',Math.round(3+hard*7)); // small contact sparks, not a cover-up
   if(A===P||B===P){shake=Math.min(6,1.2+hard*4.8);
    let other=A===P?B:A;
-   if(other.kind==='traffic'&&closing>95&&!(other.hitCd>0)){
+   if(other.kind==='traffic'&&closing>95&&!(other.hitCd>0)&&!(P.shieldT>0)){
     other.hitCd=2.5;save.stats.crashes++;wanted=clamp(wanted+1,0,5);
     toast('💥 Crash! Wanted ★'+wanted);updateHud()}}}
  return pen}
@@ -782,7 +783,7 @@ function stepGame(dt){
    P.vx-=Math.cos(P.a)*70;P.vy-=Math.sin(P.a)*70;toast('🛞 Wedged! Rocking free…')}}
  else P.stuckT=0;
  score+=Math.abs(fSpeed)*dt*.012;save.score=Math.floor(score);if(!P._saveT||time-P._saveT>4){P._saveT=time;persist()}
- P.abilityCd=Math.max(0,P.abilityCd-dt);
+ P.abilityCd=Math.max(0,P.abilityCd-dt);P.shieldT=Math.max(0,(P.shieldT||0)-dt);P.freezeT=Math.max(0,(P.freezeT||0)-dt);
  // traffic AI: lane driving with real dynamics (brake for cars ahead, recover if stuck)
  for(const t of traffic){ensurePhys(t,'traffic');t.turnCd-=dt;t.hitCd=Math.max(0,(t.hitCd||0)-dt);
   let nearX=roadDist(t.x)<20,nearY=roadDist(t.y)<20;
@@ -791,11 +792,11 @@ function stepGame(dt){
   if(t.targetA!==undefined){let diff=((t.targetA-t.a+Math.PI*3)%(Math.PI*2))-Math.PI;
    t.a+=clamp(diff,-1.5*dt,1.5*dt);if(Math.abs(diff)<.03)t.targetA=undefined}
   // obstacle ahead in my corridor -> brake (player, traffic, police)
-  let fx=Math.cos(t.a),fy=Math.sin(t.a),desired=t.speed;
+  let fx=Math.cos(t.a),fy=Math.sin(t.a),desired=t.speed*(P.freezeT>0?.15:1);
   for(const o of[P,...traffic,...police]){if(o===t)continue;
    let dx=o.x-t.x,dy=o.y-t.y,fwd=dx*fx+dy*fy,side=Math.abs(-dx*fy+dy*fx);
-   if(fwd>40&&fwd<240&&side<62){let oSpd=(o.vx||0)*fx+(o.vy||0)*fy;
-    desired=Math.min(desired,Math.max(0,oSpd+(fwd-155)*1.25))}}
+   if(fwd>32&&fwd<210&&side<48){let oSpd=(o.vx||0)*fx+(o.vy||0)*fy;
+    desired=Math.min(desired,Math.max(0,oSpd+(fwd-122)*1.25))}}
   // stuck recovery: reverse out with opposite lock, then resume lane
   let spdNow=Math.hypot(t.vx,t.vy);
   if(spdNow<16&&desired>60)t.stuckT=(t.stuckT||0)+dt;else t.stuckT=0;
@@ -806,7 +807,7 @@ function stepGame(dt){
   let d=Math.hypot(t.x-P.x,t.y-P.y);
   if(d>2000){ // respawn far away, never on top of another car
    for(let tries=0;tries<8;tries++){
-    t.x=Math.round((P.x+(Math.random()<.5?-1750:1750))/ROAD)*ROAD+(Math.random()<.5?-38:38);
+    t.x=Math.round((P.x+(Math.random()<.5?-1750:1750))/ROAD)*ROAD+(Math.random()<.5?-54:54);
     t.y=P.y+(Math.random()-.5)*1800;t.a=t.x<P.x?0:Math.PI;
     if(traffic.every(o=>o===t||Math.hypot(o.x-t.x,o.y-t.y)>210))break}
    t.vx=Math.cos(t.a)*t.speed;t.vy=Math.sin(t.a)*t.speed;t.av=0;t.damage=0}}
@@ -815,10 +816,10 @@ function stepGame(dt){
   if(!save.settings.police){wanted=0;if(police.length)police.length=0}}
  // police: deterministic spawns on roads, clear of cars/buildings, facing player
  policeSpawnT-=dt;
- if(wanted>0&&police.length<Math.min(6,wanted+1)&&policeSpawnT<=0){
-  policeSpawnT=1.6;let spawned=false;
+ if(wanted>0&&police.length<Math.min(5,wanted+1)&&policeSpawnT<=0){
+  policeSpawnT=2.6;let spawned=false; // Stage19 slower reinforcements
   for(let tries=0;tries<24&&!spawned;tries++){
-   let ang=Math.random()*Math.PI*2,dist=760+Math.random()*260;
+   let ang=Math.random()*Math.PI*2,dist=980+Math.random()*320; // spawn farther out
    let gx=Math.round((P.x+Math.cos(ang)*dist)/ROAD)*ROAD;
    let gy=P.y+Math.sin(ang)*dist;
    if(tries%2){let tx=gx;gx=P.x+Math.cos(ang)*dist;gy=Math.round(gy/ROAD)*ROAD}
@@ -833,7 +834,7 @@ function stepGame(dt){
   let want=Math.atan2(P.y-c.y,P.x-c.x),diff=((want-c.a+Math.PI*3)%(Math.PI*2))-Math.PI;
   c.a+=clamp(diff,-1.85*dt,1.85*dt);
   let distP=Math.hypot(P.x-c.x,P.y-c.y);
-  let desired=distP<150?Math.max(0,(distP-118)*2.2):255+wanted*22; // ram then pin, don't merge
+  let desired=(distP<125?Math.max(0,(distP-92)*2.2):218+wanted*15)*(P.freezeT>0?.15:1); // Stage19: police top ~293 < player 368, escapable
   if(Math.hypot(c.vx,c.vy)<14&&distP>170)c.stuckT=(c.stuckT||0)+dt;else c.stuckT=0;
   if(c.stuckT>1){c.recoverT=.7;c.stuckT=0}
   if(c.recoverT>0){c.recoverT-=dt;desired=-110;c.a-=.8*dt}
@@ -841,26 +842,48 @@ function stepGame(dt){
   collideBuildings(c,44)}
  // all vehicle-vs-vehicle collisions (player/traffic/police, incl. pileups)
  solveVehicleCollisions(dt);
- if(police.some(c=>Math.hypot(c.x-P.x,c.y-P.y)<190)&&Math.abs(fSpeed)<55){bust+=dt;if(bust>3){toast('🚔 Busted! -$250');addCash(-250,'bust fine');wanted=0;police.length=0;bust=0;P.x=0;P.y=0;P.vx=P.vy=0;updateHud()}}
+ if(!(P.shieldT>0)&&police.some(c=>Math.hypot(c.x-P.x,c.y-P.y)<160)&&Math.abs(fSpeed)<55){bust+=dt;if(bust>3){toast('🚔 Busted! -$250');addCash(-250,'bust fine');wanted=0;police.length=0;bust=0;P.x=0;P.y=0;P.vx=P.vy=0;updateHud()}}
  else bust=Math.max(0,bust-dt);
- if(wanted>0&&police.length&&police.every(c=>Math.hypot(c.x-P.x,c.y-P.y)>1150)){escapeT+=dt;
-  if(escapeT>4){escapeT=0;wanted--;if(police.length>wanted+1)police.length=wanted+1;
-   toast('😎 Escaped! Wanted ★'+wanted);updateHud()}}else escapeT=0;
+ // Stage19 escapable police: break away (>620 from nearest) and wanted
+ // stars drop one by one; progress decays slowly instead of resetting.
+ if(wanted>0){let nearest=police.length?Math.min(...police.map(c=>Math.hypot(c.x-P.x,c.y-P.y))):9999;
+  for(let i=police.length-1;i>=0;i--)if(Math.hypot(police[i].x-P.x,police[i].y-P.y)>1500)police.splice(i,1);
+  if(nearest>620){if(escapeT===0)toast('🏃 Escaping… keep your distance!');
+   escapeT+=dt*(nearest>900?1.5:1);
+   if(escapeT>3){escapeT=0;wanted--;policeSpawnT=Math.max(policeSpawnT,3);
+    if(police.length>wanted+1)police.length=Math.max(0,wanted+1);
+    toast(wanted?'😎 Escaping! Wanted ★'+wanted:'😎 Escaped! Wanted cleared');updateHud()}}
+  else escapeT=Math.max(0,escapeT-dt*.5)}else escapeT=0;
  // pickups
  for(let i=pickups.length-1;i>=0;i--){let p=pickups[i];
-  if(Math.hypot(p.x-P.x,p.y-P.y)<70){save.stats.pickups++;addCash(p.v,'Custom Cash');burst(p.x,p.y,'#4ade80',14);pickups.splice(i,1)}}
+  if(Math.hypot(p.x-P.x,p.y-P.y)<58){save.stats.pickups++;addCash(p.v,'Custom Cash');burst(p.x,p.y,'#4ade80',14);pickups.splice(i,1)}}
  spawnPickups();
  for(let i=particles.length-1;i>=0;i--){let p=particles[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;if(p.life<=0)particles.splice(i,1)}
  for(let i=skids.length-1;i>=0;i--){skids[i].life-=dt;if(skids[i].life<=0)skids.splice(i,1)}
  speedVal.textContent=Math.round(Math.abs(fSpeed)*.22);
- abilityBtn.textContent=P.abilityCd>0?'⚡ '+P.abilityCd.toFixed(0)+'s':'⚡ ABILITY [E]';
+ abilityBtn.textContent=P.abilityCd>0?'⚡ '+P.abilityCd.toFixed(0)+'s':'⚡ '+(save.ability||'Shockwave')+' [E]';
 }
 const speedVal=document.getElementById('speedVal'),abilityBtn=document.getElementById('ability');
-function useAbility(){if(P.abilityCd>0||!playing)return;P.abilityCd=9;shake=4.5;save.stats.shocks++;toast('⚡ Shockwave!');
- for(const t of[...traffic,...police]){ensurePhys(t,t.kind||'traffic');
-  let dx=t.x-P.x,dy=t.y-P.y,d=Math.hypot(dx,dy);
-  if(d<340&&d>1){let f=(1-d/340)*430;t.vx+=dx/d*f;t.vy+=dy/d*f;
-   t.av+=(Math.random()-.5)*1.6;t.squash=.7}}
+function useAbility(){if(P.abilityCd>0||!playing)return;
+ const ab=save.ability||'Shockwave';save.stats.shocks++;
+ const fx=Math.cos(P.a),fy=Math.sin(P.a);
+ const blast=(radius,power)=>{for(const t of[...traffic,...police]){ensurePhys(t,t.kind||'traffic');
+   let dx=t.x-P.x,dy=t.y-P.y,d=Math.hypot(dx,dy);
+   if(d<radius&&d>1){let f=(1-d/radius)*power;t.vx+=dx/d*f;t.vy+=dy/d*f;
+    t.av+=(Math.random()-.5)*1.6;t.squash=.7}}};
+ if(ab==='Turbo Boost'){P.abilityCd=8;P.vx+=fx*240;P.vy+=fy*240;P.nitro=100;shake=2;toast('🚀 Turbo Boost!')}
+ else if(ab==='Quick Repair'){P.abilityCd=14;P.damage=0;P.squash=0;toast('🔧 Quick Repair!')}
+ else if(ab==='Bubble Shield'){P.abilityCd=18;P.shieldT=8;toast('🛡️ Bubble Shield 8s — no wanted/bust')}
+ else if(ab==='Cash Magnet'){P.abilityCd=16;let got=0;
+  for(let i=pickups.length-1;i>=0;i--){let p=pickups[i];
+   if(Math.hypot(p.x-P.x,p.y-P.y)<460){got+=p.v;save.stats.pickups++;pickups.splice(i,1)}}
+  if(got)addCash(got,'Cash Magnet');toast('🧲 Cash Magnet +$'+got)}
+ else if(ab==='Time Freeze'){P.abilityCd=20;P.freezeT=4;toast('⏳ Time Freeze 4s!')}
+ else if(ab==='Ground Pound'){P.abilityCd=14;shake=7;blast(430,620);addCash(50,'Ground Pound');toast('💥 Ground Pound +$50!')}
+ else if(ab==='Void Explosion'){P.abilityCd=22;shake=8;blast(560,820);toast('🕳️ Void Explosion!')}
+ else if(ab==='Reality Break'){P.abilityCd=24;P.x+=fx*300;P.y+=fy*300;
+  P.x=Math.round(P.x/ROAD)*ROAD;if(wanted>0){wanted--;updateHud()}shake=5;toast('👑 Reality Break!')}
+ else{P.abilityCd=9;shake=4.5;blast(340,430);toast('⚡ Shockwave!')}
  burst(P.x,P.y,CARS[save.car].trim,42);mpSend('shock')}
 /* ---------- render ---------- */
 /* ===== Stage 9 foundation renderer: daylight oblique city, depth-sorted =====
@@ -1033,8 +1056,8 @@ function render(){
  for(let bx=bx0;bx<=bx1;bx++)for(let by=by0;by<=by1;by++){
   let b=buildingAt(bx,by);if(b)ents.push({y:b.y+b.h,b,bx,by})}
  for(const t of trees)ents.push(t);
- for(const t of traffic)ents.push({y:t.y+30,veh:t,sc:1.18});
- for(const c of police)ents.push({y:c.y+30,veh:c,sc:1.3,pol:true});
+ for(const t of traffic)ents.push({y:t.y+24,veh:t,sc:.92});
+ for(const c of police)ents.push({y:c.y+24,veh:c,sc:1.0,pol:true});
  for(const rp of MP.peers.values())ents.push({y:rp.ry+30,peer:rp});
  ents.push({y:P.y+30,player:true});
  ents.sort((a,b)=>a.y-b.y);
@@ -1101,22 +1124,22 @@ function render(){
    continue}
   if(e.parked){let [px,py,i]=e.parked;
    ctx.save();ctx.translate(X(px),Y(py));ctx.scale(S,S);ctx.rotate(Math.PI/2);
-   drawCar(ctx,{body:'gt',c1:['#64748b','#0ea5e9','#eab308','#dc2626'][i%4],c2:'#1e293b',trim:'#e2e8f0'},.92,0,0,false);
+   drawCar(ctx,{body:'gt',c1:['#64748b','#0ea5e9','#eab308','#dc2626'][i%4],c2:'#1e293b',trim:'#e2e8f0'},.72,0,0,false);
    ctx.restore();continue}
   if(e.veh){let t=e.veh;ctx.save();ctx.translate(X(t.x),Y(t.y));ctx.scale(S,S);ctx.rotate(t.a);
    drawCar(ctx,t.car,e.sc,t.wheel,clamp((t.av||0)*.5,-.7,.7),!!e.pol,t.squash);ctx.restore();continue}
   if(e.peer){let rp=e.peer;ctx.save();ctx.translate(X(rp.rx),Y(rp.ry));ctx.scale(S,S);ctx.rotate(rp.ra);
-   drawCar(ctx,CARS[rp.car]||CARS[0],1.42,rp.wheel||0,rp.steer||0,false);ctx.restore();
+   drawCar(ctx,CARS[rp.car]||CARS[0],1.1,rp.wheel||0,rp.steer||0,false);ctx.restore();
    ctx.font='950 15px Arial';let rl='🏁 '+rp.name,rtw=ctx.measureText(rl).width;
-   ctx.fillStyle='rgba(2,6,23,.82)';roundRect(ctx,X(rp.rx)-rtw/2-11,Y(rp.ry)-104*S,rtw+22,28,14);ctx.fill();
+   ctx.fillStyle='rgba(2,6,23,.82)';roundRect(ctx,X(rp.rx)-rtw/2-11,Y(rp.ry)-82*S,rtw+22,28,14);ctx.fill();
    ctx.strokeStyle='#22d3ee';ctx.lineWidth=2;ctx.stroke();
-   ctx.fillStyle='#a5f3fc';ctx.textAlign='center';ctx.fillText(rl,X(rp.rx),Y(rp.ry)-84*S);continue}
+   ctx.fillStyle='#a5f3fc';ctx.textAlign='center';ctx.fillText(rl,X(rp.rx),Y(rp.ry)-62*S);continue}
   if(e.player){ctx.save();ctx.translate(X(P.x),Y(P.y));ctx.scale(S,S);ctx.rotate(P.a);
-   drawCar(ctx,CARS[save.car],1.42,P.wheel||0,P.steer,false,P.squash);ctx.restore();
+   drawCar(ctx,CARS[save.car],1.1,P.wheel||0,P.steer,false,P.squash);ctx.restore();
    ctx.font='950 16px Arial';let label='👑 '+save.name,tw=ctx.measureText(label).width;
-   ctx.fillStyle='rgba(2,6,23,.82)';roundRect(ctx,X(P.x)-tw/2-12,Y(P.y)-108*S,tw+24,29,15);ctx.fill();
+   ctx.fillStyle='rgba(2,6,23,.82)';roundRect(ctx,X(P.x)-tw/2-12,Y(P.y)-86*S,tw+24,29,15);ctx.fill();
    ctx.strokeStyle=CARS[save.car].trim;ctx.lineWidth=2;ctx.stroke();
-   ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText(label,X(P.x),Y(P.y)-88*S)}
+   ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText(label,X(P.x),Y(P.y)-66*S)}
  }
  if(bust>0){ctx.fillStyle='#ef4444';ctx.fillRect(W/2-110,54,220*(bust/3),12);
   ctx.fillStyle='#fff';ctx.font='950 16px Arial';ctx.textAlign='center';ctx.fillText('BUSTED!',W/2,48)}
@@ -1403,7 +1426,7 @@ names.forEach((n,i)=>{let t=tiers[Math.min(4,Math.floor(i/5))];CARS.push({name:n
 save.ach=save.ach||[];save.bp=save.bp||[];save.abilities=save.abilities||["Shockwave"];save.ability=save.ability||"Shockwave";persist();
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>document.getElementById(b.dataset.close).style.display='none');
 const open=id=>document.getElementById(id).style.display='flex';
-achBtn.onclick=()=>{renderAch();open('ach')};bpBtn.onclick=()=>{renderBp();open('bp')};wheelBtn.onclick=()=>{renderPack();open('wheel')};
+achBtn.onclick=()=>{renderAch();open('ach')};bpBtn.onclick=()=>{renderBp();open('bp')};wheelBtn.onclick=()=>{renderPack();open('wheel')};packBtn.onclick=()=>{renderPack();open('wheel');toast('🎒 Backpack — tap to equip')};
 /* ===== STAGE15 owner lock + gift redeem =====
    Admin is owner-only: redeeming the owner code (verified against a hash,
    code itself is nowhere in the file) unlocks 👑 OWNER + admin on this
@@ -1456,7 +1479,7 @@ function renderAch(){achList.innerHTML='';ACH.forEach(([id,label,amt,done])=>{le
 function renderBp(){let xp=score+save.stats.pickups*50+save.quests.length*200;bpList.innerHTML=`<p class="sub">XP ${xp}</p>`;for(let lv=1;lv<=50;lv++){let need=lv*300,claimed=save.bp.includes(lv);let d=document.createElement('div');d.className='car';d.innerHTML=`<h3>Level ${lv}</h3><p>${need} XP · reward $${100+lv*10}</p>`;let b=document.createElement('button');b.className='btn';b.textContent=claimed?'CLAIMED':xp>=need?'CLAIM':'LOCKED';b.disabled=claimed||xp<need;b.onclick=()=>{save.bp.push(lv);addCash(100+lv*10,'Battle Pass');renderBp()};d.appendChild(b);bpList.appendChild(d)}}
 const ABIL=[["Turbo Boost","COMMON"],["Quick Repair","COMMON"],["Bubble Shield","RARE"],["Cash Magnet","EPIC"],["Time Freeze","MYTHIC"],["Ground Pound","GODLY"],["Void Explosion","VOID"],["Reality Break","SECRET"]];
 function renderPack(){backpack.innerHTML='<h3>🎒 Ability Backpack — equipped: '+save.ability+'</h3>'+save.abilities.map(a=>`<button class="btn" style="margin:4px" onclick="window.__equipAb('${a}')">${a}${a===save.ability?' ✓':''}</button>`).join('')}
-window.__equipAb=a=>{save.ability=a;persist();renderPack();toast('Equipped '+a)};
+window.__equipAb=a=>{save.ability=a;persist();renderPack();toast('🎒 Equipped '+a+' — press E')};
 spinBtn.onclick=()=>{if(save.cash<2000){toast('Need $2,000');return}addCash(-2000,'Ability Wheel');let a=ABIL[Math.floor(Math.random()*ABIL.length)];wheelOut.textContent='🎡 '+a[0]+' · '+a[1];if(save.abilities.includes(a[0])){addCash(1000,'duplicate refund');toast('Duplicate — $1,000 refunded')}else save.abilities.push(a[0]);save.ability=a[0];persist();renderPack()};
 /* Owner admin: only after owner-code redeem (save.owner). Powers affect
    this device's own save and persist exactly; multiplayer moderation is
@@ -1654,7 +1677,7 @@ const CAMVIEWS={
  top:{label:'TOP-DOWN',back:120,up:1320,look:55,lookY:0,fov:.74,rate:7},
  high:{label:'HIGH',back:760,up:840,look:190,lookY:10,fov:.82,rate:4},
  close:{label:'CLOSE',back:300,up:205,look:275,lookY:16,fov:.93,rate:4.6},
- hood:{label:'HOOD',back:-72,up:52,look:460,lookY:26,fov:.95,rate:10}};
+ hood:{label:'HOOD',back:-56,up:44,look:460,lookY:26,fov:.95,rate:10}};
 const CAMORDER=['chase','top','high','close','hood'];
 save.camera=(save.camera&&typeof save.camera==='object')?save.camera:{};
 const camSet=save.camera;
@@ -1767,13 +1790,13 @@ render=function(){
  const gx0=Math.floor((P.x-R)/ROAD),gx1=Math.ceil((P.x+R)/ROAD);
  const gy0=Math.floor((P.y-R)/ROAD),gy1=Math.ceil((P.y+R)/ROAD);
  for(let i=gx0;i<=gx1;i++){let x=i*ROAD;
-  for(let yy=P.y-R;yy<P.y+R;yy+=540){flat(x,yy+270,RW+44,542,1,[.86,.85,.8],1);flat(x,yy+270,RW,542,3,[.3,.34,.42],1)}
+  for(let yy=P.y-R;yy<P.y+R;yy+=ROAD){flat(x,yy+ROAD/2,RW+44,ROAD+2,1,[.86,.85,.8],1);flat(x,yy+ROAD/2,RW,ROAD+2,3,[.3,.34,.42],1)}
   flat(x-RW/2+7,P.y,5,R*2.2,4,[.94,.94,.9],1);flat(x+RW/2-7,P.y,5,R*2.2,4,[.94,.94,.9],1);
   for(let y=Math.floor((P.y-R)/96)*96;y<P.y+R;y+=96){
    if(roadDist(y)<RW/2+26)continue;
    flat(x-5,y,5,54,5,[.98,.76,.18],1);flat(x+5,y,5,54,5,[.98,.76,.18],1)}}
  for(let i=gy0;i<=gy1;i++){let y=i*ROAD;
-  for(let xx=P.x-R;xx<P.x+R;xx+=540){flat(xx+270,y,542,RW+44,1,[.86,.85,.8],1);flat(xx+270,y,542,RW,3,[.3,.34,.42],1)}
+  for(let xx=P.x-R;xx<P.x+R;xx+=ROAD){flat(xx+ROAD/2,y,ROAD+2,RW+44,1,[.86,.85,.8],1);flat(xx+ROAD/2,y,ROAD+2,RW,3,[.3,.34,.42],1)}
   flat(P.x,y-RW/2+7,R*2.2,5,4,[.94,.94,.9],1);flat(P.x,y+RW/2-7,R*2.2,5,4,[.94,.94,.9],1);
   for(let x=Math.floor((P.x-R)/96)*96;x<P.x+R;x+=96){
    if(roadDist(x)<RW/2+26)continue;
@@ -1781,9 +1804,9 @@ render=function(){
  // zebra crosswalks + stop lines at every nearby intersection
  for(let i=gx0;i<=gx1;i++)for(let j=gy0;j<=gy1;j++){let x=i*ROAD,y=j*ROAD;
   if(Math.hypot(x-P.x,y-P.y)>R*.78)continue;
-  for(let k=-2;k<=2;k++){
-   flat(x+k*27,y-RW/2-24,16,34,5,[.96,.96,.93],1);flat(x+k*27,y+RW/2+24,16,34,5,[.96,.96,.93],1);
-   flat(x-RW/2-24,y+k*27,34,16,5,[.96,.96,.93],1);flat(x+RW/2+24,y+k*27,34,16,5,[.96,.96,.93],1)}}
+  for(let k=-3;k<=3;k++){
+   flat(x+k*30,y-RW/2-24,16,34,5,[.96,.96,.93],1);flat(x+k*30,y+RW/2+24,16,34,5,[.96,.96,.93],1);
+   flat(x-RW/2-24,y+k*30,34,16,5,[.96,.96,.93],1);flat(x+RW/2+24,y+k*30,34,16,5,[.96,.96,.93],1)}}
  // diagonal avenues + ring highway (segmented ribbons)
  const ribbon=(pts,w,col,yy)=>{for(let i=0;i<pts.length-1;i++){
   let [ax,az]=pts[i],[bx2,bz]=pts[i+1];let dx=bx2-ax,dz=bz-az,l=Math.hypot(dx,dz)||1;
@@ -1814,10 +1837,10 @@ render=function(){
  for(const p of pickups){let bob=26+Math.sin(time*4+p.bob)*7;
   box(p.x,p.y,30,30,bob,20,[.1,.75,.35],[.5,1,.65])}
  // vehicles
- for(const t of traffic)car3D(t.x,t.y,t.a,t.car,.78,false,t.av||0);
- for(const c of police)car3D(c.x,c.y,c.a,c.car||CARS[0],.82,true,0);
- for(const rp of MP.peers.values())car3D(rp.rx,rp.ry,rp.ra,CARS[rp.car]||CARS[0],.82,false,rp.steer||0);
- car3D(P.x,P.y,P.a,CARS[save.car],.82,false,P.steer);
+ for(const t of traffic)car3D(t.x,t.y,t.a,t.car,TRAFFIC_SCALE,false,t.av||0);
+ for(const c of police)car3D(c.x,c.y,c.a,c.car||CARS[0],CAR_SCALE,true,0);
+ for(const rp of MP.peers.values())car3D(rp.rx,rp.ry,rp.ra,CARS[rp.car]||CARS[0],CAR_SCALE,false,rp.steer||0);
+ car3D(P.x,P.y,P.a,CARS[save.car],CAR_SCALE,false,P.steer);
  for(const p of particles)box(p.x,p.y,9,9,20,9,[1,.6,.25],[1,.8,.4]);
  // camera: menu orbit / adjustable views, smooth transitions + shake
  let eye,look,nowC=performance.now(),
@@ -1862,7 +1885,9 @@ render=function(){
  if(P.damage>38&&Math.random()<.3)particles.push({x:P.x,y:P.y,vx:0,vy:0,life:.7,col:'#f97316'});
  if((render._f=(render._f||0)+1)%2===0)drawMinimap();
 };
-window.__stage13={gl:true,verts:()=>V.length/6,carScale:.82,roadWidth:RW,block:ROAD,carWidth:60*.82,carLength:142*.82,maxV:368};
+window.__stage13={gl:true,verts:()=>V.length/6,carScale:CAR_SCALE,roadWidth:RW,block:ROAD,carWidth:60*CAR_SCALE,carLength:142*CAR_SCALE,maxV:368};
+window.__stage18={carScale:CAR_SCALE,trafficScale:TRAFFIC_SCALE,roadWidth:RW,laneWidth:RW/2,carWidth:60*CAR_SCALE,carLength:142*CAR_SCALE};
+window.__stage19={roadWidth:RW,block:ROAD,laneWidth:RW/2,carScale:CAR_SCALE,policeTop:218+5*15,playerTop:368,escapeDist:620};
 window.__stage14={camera:true,views:CAMORDER};
 // admin dashboard tabs + live stats
 document.getElementById('adminBtn').addEventListener('click',()=>setTimeout(()=>document.querySelector('[data-atab=ov]').click(),30));
