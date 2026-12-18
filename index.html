@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Nitroverse — Multiplayer</title>
+<title>Nitroverse — Stage 5</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;height:100%;overflow:hidden;background:#070a18;color:#fff}
@@ -50,9 +50,29 @@ html,body{width:100%;height:100%;overflow:hidden;background:#070a18;color:#fff}
 #mpStatus{background:#02061799;border:1px solid #334155;border-radius:14px;padding:12px 14px;font-weight:750;color:#cbd5e1;line-height:1.45}
 #mpStatus b{color:#4ade80}
 @media(max-width:760px){#help{display:none}#cash b{font-size:19px}.card h1{font-size:30px}}
+
+/* ===== Stage 5 premium menu + HUD ===== */
+#menuBtns{left:16px;top:50%;transform:translateY(-50%);flex-direction:column;gap:10px;padding:14px;border-radius:24px;background:linear-gradient(160deg,rgba(15,23,42,.78),rgba(30,27,75,.62));border:1px solid rgba(148,163,255,.45);box-shadow:0 24px 60px #000a,inset 0 1px 0 #ffffff33;backdrop-filter:blur(14px)}
+#menuBtns .btn{min-width:184px;text-align:left;padding:10px 14px;border-radius:16px;font-size:15px;letter-spacing:.06em;border:1px solid #ffffff44;box-shadow:0 10px 24px #0007,inset 0 1px 0 #ffffff55;transition:transform .16s,filter .16s,box-shadow .16s}
+#menuBtns .btn:hover{transform:translateX(6px) scale(1.03);filter:brightness(1.18);box-shadow:0 14px 34px #0009,0 0 24px #22d3ee55}
+#menuBtns .btn:nth-child(1){background:linear-gradient(120deg,#0ea5e9,#6366f1)}
+#menuBtns .btn:nth-child(2){background:linear-gradient(120deg,#f59e0b,#ef4444)}
+#menuBtns .btn:nth-child(3){background:linear-gradient(120deg,#06b6d4,#2563eb)}
+#menuBtns .btn:nth-child(4){background:linear-gradient(120deg,#16a34a,#84cc16)}
+#menuBtns .btn:nth-child(5){background:linear-gradient(120deg,#0891b2,#22c55e)}
+#menuBtns .btn:nth-child(6){background:linear-gradient(120deg,#d97706,#facc15);color:#422006}
+#menuBtns .btn:nth-child(7){background:linear-gradient(120deg,#db2777,#9333ea)}
+#menuBtns .btn:nth-child(8){background:linear-gradient(120deg,#7c3aed,#06b6d4)}
+#menuBtns .btn:nth-child(9){background:linear-gradient(120deg,#334155,#0f172a)}
+#title h1{font-size:min(104px,14vw);text-shadow:0 0 42px #22d3ee66}
+#title p{background:rgba(2,6,23,.62);border:1px solid #67e8f955;border-radius:999px;padding:9px 18px;backdrop-filter:blur(8px)}
+#playBtn{background:linear-gradient(120deg,#22c55e,#06b6d4,#7c3aed)!important;box-shadow:0 18px 44px #06b6d466,inset 0 1px 0 #fff8}
+#cash,#crown,#minimap{backdrop-filter:blur(10px);box-shadow:0 16px 36px #0008}
+.card{border-radius:30px;box-shadow:0 34px 90px #000c,0 0 70px #7c3aed55}
+#minimap{left:232px}@media(max-width:760px){#minimap{left:14px}#menuBtns{top:auto;bottom:12px;left:8px;transform:none;flex-direction:row;flex-wrap:wrap;max-width:96vw;padding:8px}#menuBtns .btn{min-width:0;padding:9px 11px;font-size:12px}}
 </style></head><body>
 <canvas id="game"></canvas>
-<div class="hud" id="menuBtns"><button class="btn" id="garageBtn">🏎️ GARAGE</button><button class="btn" id="rngBtn">🎲 RNG $500</button><button class="btn" id="mpBtn">🌐 MULTIPLAYER</button><button class="btn" id="dealerBtn">🏪 DEALERSHIP</button><button class="btn" id="questBtn">🎯 QUESTS</button></div>
+<div class="hud" id="menuBtns"><button class="btn" id="garageBtn">🏎️ GARAGE</button><button class="btn" id="rngBtn">🎲 RNG $500</button><button class="btn" id="mpBtn">🌐 MULTIPLAYER</button><button class="btn" id="dealerBtn">🏪 DEALERSHIP</button><button class="btn" id="questBtn">🎯 QUESTS</button><button class="btn" id="achBtn">🏆 ACHIEVEMENTS</button><button class="btn" id="bpBtn">🎟️ BATTLE PASS</button><button class="btn" id="wheelBtn">🎡 ABILITY WHEEL</button><button class="btn" id="adminBtn">🛡️ ADMIN</button></div>
 <div class="hud" id="cash"><small>💵 CUSTOM CASH</small><b id="cashVal">$0</b></div>
 <div class="hud" id="crown">👑 <span id="scoreVal">0</span></div>
 <div class="hud" id="wanted"></div><div class="hud" id="mpHud"></div><div class="hud" id="toast"></div>
@@ -60,7 +80,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#070a18;color:#fff}
 <div class="hud" id="speed"><b id="speedVal">0</b> <span>MPH</span></div>
 <button class="hud btn" id="ability">⚡ ABILITY [E]</button>
 <div class="hud" id="help">WASD / Arrows drive · SPACE drift · SHIFT nitro · E ability · G garage</div>
-<div id="title"><h1>NITROVERSE</h1><p>Original Stage 1 — drive, dodge traffic, outrun police, collect Custom Cash</p><button class="btn" id="playBtn">▶ DRIVE</button></div>
+<div id="title"><h1>NITROVERSE</h1><p>STAGE 5 · Neon City — 104 cars · multiplayer · dealership · quests</p><button class="btn" id="playBtn">▶ DRIVE</button></div>
 <div class="touch" id="touchL"><button data-k="left">◀</button><button data-k="right">▶</button></div>
 <div class="touch" id="touchR"><button data-k="up">▲</button><button data-k="down">▼</button></div>
 <div class="panel" id="mpPanel"><div class="card" style="width:min(640px,96vw)">
@@ -76,14 +96,18 @@ html,body{width:100%;height:100%;overflow:hidden;background:#070a18;color:#fff}
 </div></div>
 <div class="panel" id="garage"><div class="card">
 <button class="btn close" id="closeGarage">✕</button>
-<h1>GARAGE — ULTRA COLLECTION</h1><p class="sub">24 original premium models · equip instantly, no reload · one car spawns in gameplay · Custom Cash only</p>
+<h1>GARAGE — ULTRA COLLECTION</h1><p class="sub">104 original models · equip instantly, no reload · one car spawns in gameplay · Custom Cash only</p>
 <div id="cars"></div></div></div>
 
 <div class="panel" id="dealer"><div class="card"><button class="btn close" id="closeDealer">✕</button><h1>🏪 DEALERSHIP</h1><p class="sub">Stock refreshes every 25 minutes · <b id="dealerTimer"></b> · bought cars stay yours forever</p><div id="dealerCars"></div></div></div>
 <div class="panel" id="quests"><div class="card"><button class="btn close" id="closeQuests">✕</button><h1>🎯 QUESTS & REWARDS</h1><p class="sub">Every quest pays exactly $50 Custom Cash · daily login $250</p><div id="questList"></div></div></div>
+<div class="panel" id="ach"><div class="card"><button class="btn close" data-close="ach">✕</button><h1>🏆 ACHIEVEMENTS</h1><p class="sub">Rewards pay Custom Cash into your one wallet</p><div id="achList"></div></div></div>
+<div class="panel" id="bp"><div class="card"><button class="btn close" data-close="bp">✕</button><h1>🎟️ BATTLE PASS</h1><p class="sub">50 levels · XP from driving, pickups and quests · free track</p><div id="bpList"></div></div></div>
+<div class="panel" id="wheel"><div class="card"><button class="btn close" data-close="wheel">✕</button><h1>🎡 ABILITY WHEEL</h1><p class="sub">Spin $2,000 Custom Cash · abilities go to your backpack · press E in game</p><div id="wheelOut" style="font-size:28px;font-weight:950;margin:18px 0">🎡</div><button class="btn" id="spinBtn">SPIN $2,000</button><div id="backpack" style="margin-top:18px"></div></div></div>
+<div class="panel" id="admin"><div class="card"><button class="btn close" data-close="admin">✕</button><h1>🛡️ ADMIN</h1><p class="sub">Owner tools · exact Custom Cash · saved instantly</p><div class="mpRow"><input id="adminAmt" type="number" value="10000"><button class="btn" id="adminAdd">ADD</button><button class="btn" id="adminSub">REMOVE</button></div><div class="mpRow"><button class="btn" id="adminUnlock">UNLOCK ALL CARS</button><button class="btn" id="adminClear">CLEAR WANTED</button></div><div id="adminOut"></div></div></div>
 <script>
 "use strict";
-/* NITROVERSE Stage 1 — 100% original code/assets. No Escape Road files. */
+/* NITROVERSE Stage 5 — 100% original code/assets. No Escape Road files. */
 const cv=document.getElementById('game'),ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1;
 function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';ctx.setTransform(DPR,0,0,DPR,0,0)}
@@ -208,7 +232,7 @@ spawnTraffic(16);spawnPickups();
 function buildingAt(bx,by){ // block between roads
  let size=(ROAD-RW)*(0.52+hash(bx*5,by)*0.2),x0=bx*ROAD+RW/2+(ROAD-RW-size)/2,y0=by*ROAD+RW/2+(ROAD-RW-size)/2;
  if(hash(bx,by)<.14)return null; // park
- return{x:x0,y:y0,w:size,h:size,ht:40+hash(bx*3,by)*80,hue:Math.floor(hash(bx,by*7)*360),park:false}}
+ return{x:x0,y:y0,w:size,h:size,ht:55+hash(bx*3,by)*150,hue:Math.floor(hash(bx,by*7)*360),park:false}}
 function collideBuildings(o,r){
  let bx=Math.floor(o.x/ROAD),by=Math.floor(o.y/ROAD);
  for(let i=bx-1;i<=bx+1;i++)for(let j=by-1;j<=by+1;j++){let b=buildingAt(i,j);if(!b)continue;
@@ -282,9 +306,23 @@ function useAbility(){if(P.abilityCd>0||!playing)return;P.abilityCd=9;shake=8;sa
 function render(){
  let camX=P.x-W/2+(shake?(Math.random()-.5)*shake:0),camY=P.y-H/2+(shake?(Math.random()-.5)*shake:0);
  shake*=.86;const X=x=>x-camX,Y=y=>y-camY;
- ctx.fillStyle='#14532d';ctx.fillRect(0,0,W,H); // ground / parks
- // blocks: sidewalk + building / park
  let bx0=Math.floor(camX/ROAD)-1,bx1=Math.floor((camX+W)/ROAD)+1,by0=Math.floor(camY/ROAD)-1,by1=Math.floor((camY+H)/ROAD)+1;
+ // Stage5 Neon City ground: district tint + river + elevated highway (visual landmarks, collision unchanged)
+ let district=P.x>4000?'#1e1b4b':P.x<-4000?'#713f12':P.y>4000?'#334155':P.y<-4000?'#500724':'#14532d';
+ ctx.fillStyle=district;ctx.fillRect(0,0,W,H);
+ // river band every 8 blocks with bridges at roads
+ for(let k=Math.floor((camY-600)/5120)-1;k<Math.floor((camY+H+600)/5120)+1;k++){
+  let ry=k*5120+2560;ctx.fillStyle='#075985';ctx.fillRect(0,Y(ry-150),W,300);
+  ctx.fillStyle='#0ea5e9';for(let i=0;i<26;i++){let wx=((i*173+((time*36)%173))% (W+180))-90;ctx.globalAlpha=.35;ctx.fillRect(wx,Y(ry-120+(i%7)*36),72,4)}ctx.globalAlpha=1;
+  for(let bx=bx0;bx<=bx1;bx++){ctx.fillStyle='#475569';ctx.fillRect(X(bx*ROAD-RW/2),Y(ry-170),RW,340);
+   ctx.fillStyle='#facc15';ctx.fillRect(X(bx*ROAD-RW/2),Y(ry-170),8,340);ctx.fillRect(X(bx*ROAD+RW/2-8),Y(ry-170),8,340)}}
+ // diagonal elevated highway landmark
+ ctx.save();ctx.strokeStyle='rgba(15,23,42,.92)';ctx.lineWidth=118;ctx.beginPath();
+ ctx.moveTo(X(camX-300),Y(camY+H*.82));ctx.lineTo(X(camX+W+300),Y(camY+H*.18));ctx.stroke();
+ ctx.strokeStyle='#f8fafc';ctx.lineWidth=4;ctx.setLineDash([42,34]);ctx.beginPath();
+ ctx.moveTo(X(camX-300),Y(camY+H*.82));ctx.lineTo(X(camX+W+300),Y(camY+H*.18));ctx.stroke();ctx.setLineDash([]);ctx.restore();
+
+ // blocks: sidewalk + building / park
  for(let bx=bx0;bx<=bx1;bx++)for(let by=by0;by<=by1;by++){
   let b=buildingAt(bx,by),x0=bx*ROAD+RW/2,y0=by*ROAD+RW/2,size=ROAD-RW;
   ctx.fillStyle='#334155';ctx.fillRect(X(x0),Y(y0),size,size); // sidewalk
@@ -331,6 +369,17 @@ function render(){
   let lg=ctx.createRadialGradient(lx,ly,2,lx,ly,74);lg.addColorStop(0,'rgba(253,224,71,.5)');lg.addColorStop(1,'transparent');
   ctx.fillStyle=lg;ctx.beginPath();ctx.arc(lx,ly,74,0,7);ctx.fill();
   ctx.fillStyle='#fef08a';ctx.beginPath();ctx.arc(lx,ly,5,0,7);ctx.fill()}
+ // Stage5 road texture, lane arrows, traffic lights, neon signs
+ ctx.fillStyle='rgba(255,255,255,.10)';
+ for(let bx=bx0;bx<=bx1;bx++)for(let i=0;i<18;i++){let yy=camY+hash(bx,i)*H;ctx.fillRect(X(bx*ROAD-70+hash(i,bx)*140),Y(yy),3,3)}
+ for(let by=by0;by<=by1;by++)for(let i=0;i<18;i++){let xx=camX+hash(by,i)*W;ctx.fillRect(X(xx),Y(by*ROAD-70+hash(i,by)*140),3,3)}
+ ctx.fillStyle='rgba(255,255,255,.78)';ctx.font='950 34px Arial';ctx.textAlign='center';
+ for(let bx=bx0;bx<=bx1;bx++)for(let by=by0;by<=by1;by++){
+  ctx.fillText('↑',X(bx*ROAD+46),Y(by*ROAD+300));ctx.fillText('↓',X(bx*ROAD-46),Y(by*ROAD-260));
+  // traffic light pole
+  let tx=X(bx*ROAD+RW/2+18),ty=Y(by*ROAD-RW/2-18);ctx.fillStyle='#111827';ctx.fillRect(tx-7,ty-34,14,42);
+  let ph=Math.floor(time/2+bx+by)%3;['#ef4444','#facc15','#22c55e'].forEach((col,i)=>{ctx.fillStyle=i===ph?col:'#334155';ctx.shadowBlur=i===ph?16:0;ctx.shadowColor=col;ctx.beginPath();ctx.arc(tx,ty-26+i*13,5,0,7);ctx.fill()});ctx.shadowBlur=0;
+  if(hash(bx*9,by*9)>.72){ctx.fillStyle='#ec4899';ctx.shadowBlur=20;ctx.shadowColor='#ec4899';ctx.font='950 22px Arial';ctx.fillText(['NITRO','HOTEL','RAMEN','ARCADE','CLUB'][Math.floor(hash(bx,by)*5)],X(bx*ROAD+270),Y(by*ROAD+270));ctx.shadowBlur=0}}
  // skids, pickups
  ctx.strokeStyle='rgba(0,0,0,.55)';ctx.lineWidth=7;
  for(const s of skids){ctx.globalAlpha=Math.min(1,s.life);ctx.beginPath();
@@ -587,4 +636,35 @@ updateHud();
 function loop(now){let dt=Math.min(.033,(now-last)/1000);last=now;
  if(!garage.classList.contains('open')&&!mpPanel.classList.contains('open'))update(dt);mpTick(dt);render();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
+
+// Stage 4 overnight: 104 cars, achievements, battle pass, ability wheel/backpack, admin, districts
+(function(){
+const tiers=[["COMMON",500],["RARE",1200],["EPIC",2500],["LEGENDARY",5000],["MYTHIC",9000]];
+const bodies=["gt","super","suv","lux","wedge","f1"];const cols=[["#2563eb","#06b6d4"],["#dc2626","#f97316"],["#16a34a","#84cc16"],["#9333ea","#ec4899"],["#facc15","#f97316"],["#0f172a","#334155"]];
+const names=["City Hatch","Street Muscle","Turbo SUV","Neon Coupe","Drift King","Road Runner","Skyline GT","Iron Truck","Solar Racer","Midnight Fox","Crystal GT","Storm Breaker","Golden Fang","Phantom S","Titan X","Aurora X","Void Runner","Solaris","Nebula X","Omega Jr","Dragon GT","Phoenix","Hydra","Zeus"];
+names.forEach((n,i)=>{let t=tiers[Math.min(4,Math.floor(i/5))];CARS.push({name:n,tier:t[0],body:bodies[i%6],c1:cols[i%6][0],c2:cols[i%6][1],trim:"#ffffff",price:t[1]+i*150,speed:62+i,accel:60+i,grip:65+i})});
+save.ach=save.ach||[];save.bp=save.bp||[];save.abilities=save.abilities||["Shockwave"];save.ability=save.ability||"Shockwave";persist();
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>document.getElementById(b.dataset.close).style.display='none');
+const open=id=>document.getElementById(id).style.display='flex';
+achBtn.onclick=()=>{renderAch();open('ach')};bpBtn.onclick=()=>{renderBp();open('bp')};wheelBtn.onclick=()=>{renderPack();open('wheel')};adminBtn.onclick=()=>open('admin');
+const ACH=[['drive','First Drive',100,()=>score>100],['pick25','Cash Hunter 25',250,()=>save.stats.pickups>=25],['shock10','Shock Master',500,()=>save.stats.shocks>=10],['cars10','Collector 10',1000,()=>save.owned.length>=10],['score10k','Legend 10,000',1000,()=>score>=10000]];
+function renderAch(){achList.innerHTML='';ACH.forEach(([id,label,amt,done])=>{let d=document.createElement('div');d.className='car';let claimed=save.ach.includes(id);d.innerHTML=`<h3>${label}</h3><p>Reward $${amt} Custom Cash</p>`;let b=document.createElement('button');b.className='btn';b.textContent=claimed?'CLAIMED':done()?'CLAIM $'+amt:'LOCKED';b.disabled=claimed||!done();b.onclick=()=>{save.ach.push(id);addCash(amt,'achievement');renderAch()};d.appendChild(b);achList.appendChild(d)})}
+function renderBp(){let xp=score+save.stats.pickups*50+save.quests.length*200;bpList.innerHTML=`<p class="sub">XP ${xp}</p>`;for(let lv=1;lv<=50;lv++){let need=lv*300,claimed=save.bp.includes(lv);let d=document.createElement('div');d.className='car';d.innerHTML=`<h3>Level ${lv}</h3><p>${need} XP · reward $${100+lv*10}</p>`;let b=document.createElement('button');b.className='btn';b.textContent=claimed?'CLAIMED':xp>=need?'CLAIM':'LOCKED';b.disabled=claimed||xp<need;b.onclick=()=>{save.bp.push(lv);addCash(100+lv*10,'Battle Pass');renderBp()};d.appendChild(b);bpList.appendChild(d)}}
+const ABIL=[["Turbo Boost","COMMON"],["Quick Repair","COMMON"],["Bubble Shield","RARE"],["Cash Magnet","EPIC"],["Time Freeze","MYTHIC"],["Ground Pound","GODLY"],["Void Explosion","VOID"],["Reality Break","SECRET"]];
+function renderPack(){backpack.innerHTML='<h3>🎒 Ability Backpack — equipped: '+save.ability+'</h3>'+save.abilities.map(a=>`<button class="btn" style="margin:4px" onclick="window.__equipAb('${a}')">${a}${a===save.ability?' ✓':''}</button>`).join('')}
+window.__equipAb=a=>{save.ability=a;persist();renderPack();toast('Equipped '+a)};
+spinBtn.onclick=()=>{if(save.cash<2000){toast('Need $2,000');return}addCash(-2000,'Ability Wheel');let a=ABIL[Math.floor(Math.random()*ABIL.length)];wheelOut.textContent='🎡 '+a[0]+' · '+a[1];if(!save.abilities.includes(a[0]))save.abilities.push(a[0]);save.ability=a[0];persist();renderPack()};
+adminAdd.onclick=()=>{let n=+adminAmt.value||0;addCash(n,'admin');adminOut.textContent='Balance $'+save.cash.toLocaleString()};
+adminSub.onclick=()=>{let n=+adminAmt.value||0;addCash(-n,'admin');adminOut.textContent='Balance $'+save.cash.toLocaleString()};
+adminUnlock.onclick=()=>{save.owned=CARS.map((c,i)=>i);persist();toast('All '+CARS.length+' cars unlocked')};
+adminClear.onclick=()=>{wanted=0;toast('Wanted cleared')};
+let lastDistrict='';setInterval(()=>{let d=P.x>4000?'🌌 Void District':P.x<-4000?'🏖️ Sunset District':P.y>4000?'🏔️ Summit District':P.y<-4000?'🌃 Neon District':'🏙️ Downtown';if(d!==lastDistrict&&playing){lastDistrict=d;toast(d)}},2000);
+})();
+
+// Stage5: expand to 104 cars, every tier
+(function(){const T=[["COMMON",600],["RARE",1500],["EPIC",3200],["LEGENDARY",6500],["MYTHIC",11000],["GODLY",16000],["CELESTIAL",22000],["VOID",30000],["OMEGA",42000],["SECRET",58000],["GLITCH",75000],["EXE",95000],["ADMIN ONLY",140000]];
+const N=["Metro Mini","Taxi Turbo","Delivery Dash","Campus Coupe","Harbor Hatch","Desert Pickup","Forest Wagon","City Spark","Metro GT","Sunset Cruiser","Crimson Viper","Azure Shark","Emerald Bolt","Golden Comet","Iron Falcon","Neon Samurai","Crystal Dragon","Thunder Wolf","Solar Phoenix","Lunar Serpent","Astral Knight","Nebula Queen","Starforge GT","Aurora Blade","Void Emperor","Abyss Leviathan","Shadow Monarch","Eclipse Titan","Omega Dragon","Omega Seraph","Omega Void","Omega Crown","Silent Phantom","Hidden Leviathan","Phantom Emperor","Secret Nebula","ERROR_500","PIXEL_STORM","GLITCH_KING","404_REAPER","NIGHTMARE.EXE","DEMON_KING.EXE","VOID.EXE","SYSTEM_GOD.EXE","Admin Dragon","Admin Phoenix","Owner's Throne","Nitroverse God","Celestial Emperor","Void God","Omega God","Secret God","Glitch God","EXE God","Admin God","Final Nitroverse"];
+const B=["gt","super","suv","lux","wedge","f1"];const C=[["#0ea5e9","#6366f1"],["#ef4444","#f97316"],["#22c55e","#a3e635"],["#a855f7","#ec4899"],["#facc15","#f97316"],["#111827","#7c3aed"],["#06b6d4","#22c55e"]];
+N.forEach((n,i)=>{let t=T[Math.min(T.length-1,Math.floor(i/4.4))];CARS.push({name:n,tier:t[0],body:B[i%6],c1:C[i%7][0],c2:C[i%7][1],trim:["#facc15","#22d3ee","#ec4899","#ffffff"][i%4],price:t[1]+i*220,speed:64+i,accel:62+i,grip:66+i})});
+window.__carCount=CARS.length;})();
 </script></body></html>
