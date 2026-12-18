@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Nitroverse — Stage 13 City Rebuild</title>
+<title>Nitroverse — Stage 16 Accounts</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;height:100%;overflow:hidden;background:#070a18;color:#fff}
@@ -176,21 +176,70 @@ body{background:#7ec8f7}
 #minimap{width:104px;height:104px;left:12px;bottom:12px}#help{font-size:11px;padding:6px 12px}
 #loader{background:linear-gradient(180deg,#2f9df4,#8fd8ff 52%,#c8f2c2)}
 @media(max-width:760px){#title{padding-left:16px}}
+
+/* ===== STAGE14 adjustable camera ===== */
+#camBtn{top:128px;right:14px;pointer-events:auto;background:linear-gradient(120deg,#0284c7,#2563eb);padding:9px 14px;font-size:12.5px;border-radius:13px;box-shadow:0 5px 0 rgba(0,0,0,.2)}
+#camPanel{position:fixed;top:176px;right:14px;z-index:45;width:238px;display:none;background:rgba(255,255,255,.94);color:#123a5c;border:2px solid #fff;border-radius:18px;padding:13px 15px;box-shadow:0 18px 44px rgba(20,70,130,.4);backdrop-filter:blur(10px)}
+#camPanel.open{display:block}
+#camPanel h3{font-size:14px;letter-spacing:.08em;margin-bottom:9px}
+#camViews{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:11px}
+#camViews button{pointer-events:auto;cursor:pointer;border:0;border-radius:10px;padding:8px 4px;font-weight:900;font-size:11.5px;color:#155e8a;background:#e0f2fe;box-shadow:0 3px 0 rgba(0,0,0,.14)}
+#camViews button.on{background:linear-gradient(120deg,#0284c7,#2563eb);color:#fff}
+#camViews button.wide{grid-column:1/-1}
+.camRow{display:grid;grid-template-columns:64px 1fr 42px;align-items:center;gap:8px;font-size:11.5px;font-weight:850;margin:7px 0}
+.camRow output{text-align:right;color:#0284c7}
+.camRow input[type=range]{width:100%;accent-color:#0284c7;pointer-events:auto;cursor:pointer}
+#camReset{pointer-events:auto;cursor:pointer;width:100%;margin-top:9px;border:0;border-radius:10px;padding:8px;font-weight:900;font-size:12px;color:#fff;background:linear-gradient(120deg,#64748b,#334155)}
+#camHint{font-size:10.5px;color:#5b84a3;font-weight:700;margin-top:8px;line-height:1.45}
+#gl{cursor:grab}#gl:active{cursor:grabbing}
+@media(max-width:760px){#camBtn{top:118px}#camPanel{top:164px;width:214px}}
+
+/* ===== STAGE15 owner lock + gift redeem ===== */
+#menuBtns .btn:nth-child(10){background:linear-gradient(120deg,#ec4899,#a855f7)!important}
+#ownerBadge{top:172px;right:14px;display:none;background:linear-gradient(120deg,#fde68a,#f59e0b);color:#451a03;border:2px solid #fff;border-radius:999px;padding:5px 13px;font-weight:1000;font-size:12px;box-shadow:0 8px 22px rgba(180,120,0,.45)}
+#redeemInput{text-transform:uppercase;letter-spacing:.08em}
+#redeemOut{font-weight:900;margin-top:12px;min-height:24px}
+/* STAGE16 accounts + admin */
+#acct{position:fixed;inset:0;z-index:300;display:none;align-items:center;justify-content:center;background:linear-gradient(160deg,#38bdf8,#2563eb 55%,#7c3aed);padding:16px}
+#acct.open{display:flex}.acctCard{width:min(460px,96vw);background:#fff;color:#123a5c;border-radius:28px;padding:28px;box-shadow:0 30px 80px #0007;text-align:center}
+.acctCard h1{font-size:42px;font-style:italic}.acctCard input{width:100%;padding:15px;margin:8px 0;border:2px solid #bae6fd;border-radius:14px;font-size:17px;font-weight:750}
+.acctCard .btn{width:100%;margin:7px 0}.acctCard .alt{background:linear-gradient(120deg,#64748b,#334155)}#acctMsg{font-weight:900;min-height:24px;color:#dc2626}
+.adminRow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.adminRow input,.adminRow select{padding:12px;border:2px solid #bae6fd;border-radius:12px;font-weight:800;min-width:130px}
 </style></head><body>
-<div id="loader"><div class="logo">NITROVERSE</div><div class="sub2">STAGE 13 · CITY REBUILD</div>
+<div id="acct"><div class="acctCard"><h1>NITROVERSE</h1><p class="sub">Login or sign up to play. Your cars, Custom Cash, quests, abilities and progress save to your account on this device.</p>
+<input id="acctUser" maxlength="24" placeholder="Username" autocomplete="username">
+<input id="acctPass" type="password" maxlength="64" placeholder="Password" autocomplete="current-password">
+<div id="acctMsg"></div><button class="btn" id="acctLogin">▶ LOGIN</button>
+<button class="btn alt" id="acctSignup">✨ SIGN UP — NEW ACCOUNT</button>
+<p class="sub">First account imports your existing Stage 15 progress. Later accounts start fresh and stay separate.</p></div></div>
+<div id="loader"><div class="logo">NITROVERSE</div><div class="sub2">STAGE 16 · ACCOUNTS</div>
 <canvas id="loadCar" width="1120" height="380"></canvas>
 <div id="loadBarWrap"><div id="loadBar"></div></div>
 <div id="loadTip">Building the new city…</div><div class="spinRing"></div></div>
 <canvas id="gl"></canvas><canvas id="game"></canvas>
-<div class="hud" id="menuBtns"><button class="btn" id="garageBtn">🏎️ GARAGE</button><button class="btn" id="rngBtn">🎲 RNG $500</button><button class="btn" id="mpBtn">🌐 MULTIPLAYER</button><button class="btn" id="dealerBtn">🏪 DEALERSHIP</button><button class="btn" id="questBtn">🎯 QUESTS</button><button class="btn" id="achBtn">🏆 ACHIEVEMENTS</button><button class="btn" id="bpBtn">🎟️ BATTLE PASS</button><button class="btn" id="wheelBtn">🎡 ABILITY WHEEL</button><button class="btn" id="adminBtn">🛡️ ADMIN</button></div>
+<div class="hud" id="menuBtns"><button class="btn" id="garageBtn">🏎️ GARAGE</button><button class="btn" id="rngBtn">🎲 RNG $500</button><button class="btn" id="mpBtn">🌐 MULTIPLAYER</button><button class="btn" id="dealerBtn">🏪 DEALERSHIP</button><button class="btn" id="questBtn">🎯 QUESTS</button><button class="btn" id="achBtn">🏆 ACHIEVEMENTS</button><button class="btn" id="bpBtn">🎟️ BATTLE PASS</button><button class="btn" id="wheelBtn">🎡 ABILITY WHEEL</button><button class="btn" id="adminBtn">🔒 ADMIN</button><button class="btn" id="giftBtn">🎁 REDEEM</button></div>
 <div class="hud" id="cash"><small>💵 CUSTOM CASH</small><b id="cashVal">$0</b></div>
 <div class="hud" id="crown">👑 <span id="scoreVal">0</span></div>
+<div class="hud" id="ownerBadge">👑 OWNER</div>
 <div class="hud" id="wanted"></div><div class="hud" id="mpHud"></div><div class="hud" id="toast"></div>
 <canvas class="hud" id="minimap" width="300" height="300"></canvas>
 <div class="hud" id="speed"><b id="speedVal">0</b> <span>MPH</span></div>
 <button class="hud btn" id="ability">⚡ ABILITY [E]</button>
-<div class="hud" id="help">WASD / Arrows drive · SPACE drift · SHIFT nitro · E ability · G garage</div>
-<div id="title"><h1>NITROVERSE</h1><p>STAGE 13 · CITY REBUILD — dense streets · tapered stylized cars · storefronts & crosswalks · 104 cars, equal speed</p><button class="btn" id="playBtn">▶ DRIVE</button></div>
+<button class="hud btn" id="camBtn" title="Camera views (C)">📷 CHASE</button>
+<div id="camPanel"><h3>📷 CAMERA</h3>
+<div id="camViews">
+<button data-cam="chase">🏎️ CHASE</button><button data-cam="top">🗺️ TOP-DOWN</button>
+<button data-cam="high">🦅 HIGH</button><button data-cam="close">🎯 CLOSE</button>
+<button data-cam="hood" class="wide">🚗 HOOD</button></div>
+<label class="camRow">Zoom<input type="range" id="camZoom" min="55" max="180" step="1"><output id="camZoomV"></output></label>
+<label class="camRow">Height<input type="range" id="camHeight" min="55" max="180" step="1"><output id="camHeightV"></output></label>
+<label class="camRow">Distance<input type="range" id="camDist" min="55" max="180" step="1"><output id="camDistV"></output></label>
+<label class="camRow">Angle<input type="range" id="camAngle" min="-75" max="75" step="1"><output id="camAngleV"></output></label>
+<button id="camReset">↺ RESET ADJUSTMENTS</button>
+<div id="camHint">C switch view · scroll / pinch zoom · drag screen to orbit · R/F height · , . angle · − / = zoom · 0 reset. Saved automatically.</div>
+</div>
+<div class="hud" id="help">WASD drive · SPACE drift · SHIFT nitro · E ability · G garage · C camera · scroll zoom · drag orbit</div>
+<div id="title"><h1>NITROVERSE</h1><p>STAGE 16 · ACCOUNTS — login/sign up · all features · admin owner-only · faster equal speed · C camera</p><button class="btn" id="playBtn">▶ DRIVE</button></div>
 <div class="touch" id="touchL"><button data-k="left">◀</button><button data-k="right">▶</button></div>
 <div class="touch" id="touchR"><button data-k="up">▲</button><button data-k="down">▼</button></div>
 <div class="panel" id="mpPanel"><div class="card" style="width:min(640px,96vw)">
@@ -218,11 +267,18 @@ body{background:#7ec8f7}
 <div class="panel" id="ach"><div class="card"><button class="btn close" data-close="ach">✕</button><h1>🏆 ACHIEVEMENTS</h1><p class="sub">Rewards pay Custom Cash into your one wallet</p><div id="achList"></div></div></div>
 <div class="panel" id="bp"><div class="card"><button class="btn close" data-close="bp">✕</button><h1>🎟️ BATTLE PASS</h1><p class="sub">50 levels · XP from driving, pickups and quests · free track</p><div id="bpList"></div></div></div>
 <div class="panel" id="wheel"><div class="card"><button class="btn close" data-close="wheel">✕</button><h1>🎡 ABILITY WHEEL</h1><p class="sub">Spin $2,000 Custom Cash · abilities go to your backpack · press E in game</p><div id="wheelOut" style="font-size:28px;font-weight:950;margin:18px 0">🎡</div><button class="btn" id="spinBtn">SPIN $2,000</button><div id="backpack" style="margin-top:18px"></div></div></div>
+<div class="panel" id="redeem"><div class="card" style="width:min(560px,96vw)">
+<button class="btn close" data-close="redeem">✕</button>
+<h1>🎁 REDEEM CODE</h1><p class="sub">Gift codes pay Custom Cash once. The <b>owner code</b> unlocks 👑 OWNER + the admin panel on this device — admin is owner-only.</p>
+<div class="mpRow"><input id="redeemInput" maxlength="32" placeholder="ENTER CODE" autocomplete="off"><button class="btn" id="redeemBtn">REDEEM</button></div>
+<div id="redeemOut"></div>
+<p class="sub" style="margin-top:10px">Free gift to try: <b>NITROVERSE</b> (+$500, once). Owner code is never shown in game.</p>
+</div></div>
 <div class="panel" id="admin"><div class="card" style="width:min(920px,96vw)"><button class="btn close" data-close="admin">✕</button>
-<h1>🛡️ ADMIN COMMAND</h1><p class="sub">🔒 Server-authoritative dashboard · login at <b>/admin</b> · every action audit-logged · regular players locked out</p>
+<h1>🛡️ ADMIN COMMAND</h1><p class="sub">👑 Owner unlocked on this device · exact cash / unlock / clear work offline and save instantly · server moderation (kick/ban) still needs the <b>/admin</b> login</p>
 <div class="adminDash"><div class="adminSide">
 <button class="on" data-atab="ov">📊 OVERVIEW</button><button data-atab="cash">💵 CUSTOM CASH</button>
-<button data-atab="veh">🏎️ VEHICLES</button><button data-atab="srv">🌐 SERVER</button></div>
+<button data-atab="veh">🏎️ VEHICLES</button><button data-atab="srv">🌐 SERVER</button><button data-atab="set">⚙️ SETTINGS</button></div>
 <div>
 <div class="adminSec on" id="atab-ov"><div class="adminGrid">
 <div class="adminStat"><small>BALANCE</small><b id="adminBal">—</b></div>
@@ -231,16 +287,31 @@ body{background:#7ec8f7}
 <div class="adminStat"><small>MODE</small><b id="adminMode">—</b></div></div>
 <p class="sub">Pick a tab. Cash / unlock / clear actions are approved by the server session — nothing runs client-side, offline stays locked.</p></div>
 <div class="adminSec" id="atab-cash"><h3>💵 Exact Custom Cash</h3>
-<div class="mpRow"><input id="adminAmt" type="number" value="10000"><button class="btn" id="adminAdd">➕ ADD</button><button class="btn" id="adminSub">➖ REMOVE</button></div>
+<div class="mpRow"><input id="adminAmt" type="number" value="10000"><button class="btn" id="adminAdd">➕ ADD</button><button class="btn" id="adminSub">➖ REMOVE</button><button class="btn" id="adminSet">🎯 SET EXACT</button></div>
 <p class="sub">Exact amount, saved immediately, survives rejoin.</p></div>
 <div class="adminSec" id="atab-veh"><h3>🏎️ Vehicles</h3>
-<div class="mpRow"><button class="btn" id="adminUnlock">🔓 UNLOCK ALL 104 CARS</button></div>
+<div class="mpRow"><button class="btn" id="adminUnlock">🔓 UNLOCK ALL 104 CARS</button><button class="btn" id="adminAbilities">🎡 UNLOCK ALL ABILITIES</button></div>
 <p class="sub">Every rarity including Admin Only. Ownership persists in your save.</p></div>
 <div class="adminSec" id="atab-srv"><h3>🌐 Server &amp; moderation</h3>
-<div class="mpRow"><button class="btn" id="adminClear">⭐ CLEAR WANTED + POLICE</button>
-<a class="btn" href="/admin" target="_blank" style="text-decoration:none">🖥️ OPEN SERVER DASHBOARD</a></div>
-<p class="sub">Kick / ban / announce / grant-to-player live in the server dashboard (token in server env only).</p></div>
+<div class="adminRow"><input id="adminAnn" maxlength="140" placeholder="Announcement"><button class="btn" id="adminAnnounce">📣 ANNOUNCE</button></div>
+<div class="adminRow"><input id="adminRoom" placeholder="Room code"><input id="adminPid" placeholder="Player ID">
+<button class="btn" id="adminKick">👢 KICK</button><button class="btn" id="adminBan">🚫 BAN</button><button class="btn" id="adminUnban">✅ UNBAN</button>
+<button class="btn" id="adminGrant">💵 GRANT $ TO PLAYER</button></div>
+<div class="adminRow"><label>Wanted <select id="adminWanted"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+<button class="btn" id="adminSetWanted">⭐ SET WANTED</button><button class="btn" id="adminClear">⭐ CLEAR WANTED + POLICE</button></div>
+<div class="adminRow"><select id="adminTp"><option value="0,0">🏙️ Downtown</option><option value="4320,0">🌌 Void District</option>
+<option value="-4320,0">🏖️ Sunset District</option><option value="0,4320">🏔️ Summit District</option><option value="0,-4320">🌃 Neon District</option></select>
+<button class="btn" id="adminTeleport">🌀 TELEPORT ME</button>
+<a class="btn" href="/admin" target="_blank" style="text-decoration:none">🖥️ SERVER DASHBOARD</a></div>
+<p class="sub">Kick/ban/announce/grant need the secure /admin server login in this browser. Teleport/wanted work in game.</p></div>
+<div class="adminSec" id="atab-set"><h3>⚙️ Game settings</h3>
+<div class="adminRow"><button class="btn" id="setTraffic">🚗 TRAFFIC ON/OFF</button>
+<button class="btn" id="setPolice">🚔 POLICE ON/OFF</button><button class="btn" id="setShake">📳 SHAKE ON/OFF</button></div>
+<div class="adminRow"><button class="btn" id="setRepair">🔧 REPAIR + NITRO</button>
+<button class="btn" id="setResetCar">↺ RESET CAR TO ROAD</button></div>
+<p class="sub">Settings save to your account.</p></div>
 <div id="adminOut" style="margin-top:14px;font-weight:850"></div>
+<div class="mpRow"><button class="btn" id="adminRelock" style="background:#475569">🔒 LOCK ADMIN (shared device)</button></div>
 </div></div></div></div>
 <script>
 "use strict";
@@ -276,11 +347,15 @@ const CARS=[
 {name:"Admin Sovereign",tier:"ADMIN ONLY",body:"lux",c1:"#facc15",c2:"#ffffff",trim:"#7c3aed",price:80000,speed:80,accel:80,grip:80},
 {name:"Owner's Crown",tier:"ADMIN ONLY",body:"super",c1:"#ffffff",c2:"#f59e0b",trim:"#ec4899",price:100000,speed:80,accel:80,grip:80},
 {name:"Nitroverse Prime",tier:"ADMIN ONLY",body:"wedge",c1:"#06b6d4",c2:"#7c3aed",trim:"#facc15",price:125000,speed:80,accel:80,grip:80}];
-let save;try{save=JSON.parse(localStorage.getItem('nitroverse1'))||{}}catch(e){save={}}
+let NV_USER='';try{NV_USER=sessionStorage.getItem('nitroverse_user')||''}catch(e){}
+let save;try{let accts=JSON.parse(localStorage.getItem('nitroverse_accounts_v1'))||{};
+ save=(NV_USER&&accts[NV_USER.toLowerCase()]&&accts[NV_USER.toLowerCase()].save)||JSON.parse(localStorage.getItem('nitroverse1'))||{}}catch(e){save={}}
 save.cash=Number.isFinite(save.cash)?save.cash:10830;save.score=Number.isFinite(save.score)?save.score:0;save.owned=save.owned||[0];save.car=save.car??0;save.score=save.score||0;save.name=save.name||"CHEZZ";save.stats=save.stats||{pickups:0,crashes:0,shocks:0};save.quests=save.quests||[];save.owned=[...new Set(save.owned.filter(i=>i<CARS.length))];if(!save.owned.length)save.owned=[0];save.car=clamp(save.car,0,CARS.length-1);
-const persist=()=>{try{localStorage.setItem('nitroverse1',JSON.stringify(save))}catch(e){}};
-const P={x:0,y:0,a:-Math.PI/2,vx:0,vy:0,av:0,steer:0,abilityCd:0,nitro:100,hl:50,hw:26,mass:1.15,damage:0,squash:0,stuckT:0,kind:'player'};
-let playing=false,wanted=0,score=save.score,bust=0,shake=0,time=0,last=performance.now(),driftCharge=0,driftBoost=0;
+const persist=()=>{try{if(NV_USER){let accts=JSON.parse(localStorage.getItem('nitroverse_accounts_v1'))||{};
+  let k=NV_USER.toLowerCase();if(accts[k]){accts[k].save=save;localStorage.setItem('nitroverse_accounts_v1',JSON.stringify(accts))}}
+ else localStorage.setItem('nitroverse1',JSON.stringify(save))}catch(e){}};
+const P={x:0,y:0,a:-Math.PI/2,vx:0,vy:0,av:0,steer:0,abilityCd:0,nitro:100,hl:56,hw:24,mass:1.15,damage:0,squash:0,stuckT:0,kind:'player'};
+let playing=false,wanted=0,policeSpawnT=0,escapeT=0,score=save.score,bust=0,shake=0,time=0,last=performance.now(),driftCharge=0,driftBoost=0;
 const keys={},traffic=[],police=[],pickups=[],particles=[],skids=[];let camSX=0,camSY=0,camZoom=1.05;
 const ROAD=540,RW=154; // road spacing / width
 const onRoadX=x=>Math.abs(((x%ROAD)+ROAD)%ROAD-ROAD/2)>ROAD/2-RW/2; // near vertical road center line x=k*ROAD
@@ -571,9 +646,10 @@ function isLayoutRoad(x,y){
 function ensurePhys(o,kind){
  if(o.vx===undefined){let sp=o.speed||0;o.vx=Math.cos(o.a)*sp;o.vy=Math.sin(o.a)*sp}
  if(o.av===undefined)o.av=0;
- if(o.hl===undefined){let sc=kind==='player'?.96:kind==='police'?.94:.92;
-  let L=(o.car&&o.car.body==='suv')?96:104,Wd=(o.car&&o.car.body==='f1')?46:(o.car&&o.car.body==='suv')?58:54;
-  o.hl=L*sc/2-3;o.hw=Wd*sc/2-2;o.mass=kind==='player'?1.15:kind==='police'?1.25:1}
+ if(o.hl===undefined){ // box matches the visible Stage13 3D car (x.82 scale)
+  const DIM={suv:[132,60],f1:[150,62],wedge:[146,60],lux:[146,58],super:[142,60],gt:[140,58]};
+  const d=DIM[o.car&&o.car.body]||DIM.gt;
+  o.hl=d[0]*.82/2-2;o.hw=d[1]*.82/2-1;o.mass=kind==='player'?1.15:kind==='police'?1.25:1}
  if(o.damage===undefined)o.damage=0;if(o.squash===undefined)o.squash=0;
  if(!o.kind)o.kind=kind;return o}
 function invInertia(o){return 3/(o.mass*(o.hl*o.hl+o.hw*o.hw))}
@@ -622,7 +698,7 @@ function collidePair(A,B,dt,report){
   if(kt>0){let jt=clamp(-vt/kt,-.55*impulse,.55*impulse);
    applyImpulse(A,tx*jt,ty*jt,cx,cy,-1);applyImpulse(B,tx*jt,ty*jt,cx,cy,1)}}
  // positional de-penetration split by inverse mass (anti-stack / anti-stuck)
- let corr=Math.max(0,pen-.4)*.82/(ima+imb||1);
+ let corr=Math.max(0,pen-.2)*((A.static||B.static)?1:.82)/(ima+imb||1);
  if(!A.static){A.x-=nx*corr*ima;A.y-=ny*corr*ima}
  if(!B.static){B.x+=nx*corr*imb;B.y+=ny*corr*imb}
  if(report&&closing>55){
@@ -630,7 +706,7 @@ function collidePair(A,B,dt,report){
   for(const o of[A,B])if(!o.static){o.damage=Math.min(100,(o.damage||0)+closing*.045);
    o.squash=Math.min(1,hard+.25)}
   burst(cx,cy,'#fbbf24',Math.round(3+hard*7)); // small contact sparks, not a cover-up
-  if(A===P||B===P){shake=Math.min(9,2+hard*7);
+  if(A===P||B===P){shake=Math.min(6,1.2+hard*4.8);
    let other=A===P?B:A;
    if(other.kind==='traffic'&&closing>95&&!(other.hitCd>0)){
     other.hitCd=2.5;save.stats.crashes++;wanted=clamp(wanted+1,0,5);
@@ -662,12 +738,16 @@ function driveBody(o,dt,desiredSpeed,steerRate,grip){
 
 function collideBuildings(o,r){
  ensurePhys(o,o.kind||'traffic');
- if(isLayoutRoad(o.x,o.y))return;
  let bx=Math.floor(o.x/ROAD),by=Math.floor(o.y/ROAD);
+ for(let pass=0;pass<3;pass++)
  for(let i=bx-1;i<=bx+1;i++)for(let j=by-1;j<=by+1;j++){let b=buildingAt(i,j);if(!b)continue;
-  if(Math.abs(o.x-(b.x+b.w/2))>b.w/2+150||Math.abs(o.y-(b.y+b.h/2))>b.h/2+150)continue;
-  let wall={x:b.x+b.w/2,y:b.y+b.h/2,a:0,hl:b.w/2,hw:b.h/2,vx:0,vy:0,av:0,mass:1,static:true,kind:'building'};
-  collidePair(o,wall,0,true)}}
+  let cx=b.x+b.w/2,cy=b.y+b.h/2;
+  // match the renderer: blocks on layout roads far from plaza aren't drawn,
+  // so they must not be invisible walls; drawn houses (incl. plaza) collide
+  if(isLayoutRoad(i*ROAD+ROAD/2,j*ROAD+ROAD/2)&&Math.hypot(i*ROAD+ROAD/2,j*ROAD+ROAD/2)>700)continue;
+  if(Math.abs(o.x-cx)>b.w/2+150||Math.abs(o.y-cy)>b.h/2+150)continue;
+  let wall={x:cx,y:cy,a:0,hl:b.w/2,hw:b.h/2,vx:0,vy:0,av:0,mass:1,static:true,kind:'house'};
+  collidePair(o,wall,0,pass===0)}}
 function burst(x,y,col,n){if(particles.length>240)particles.splice(0,particles.length-240);for(let i=0;i<n;i++)particles.push({x,y,vx:(Math.random()-.5)*340,vy:(Math.random()-.5)*340,life:.6,col})}
 /* ---------- update ---------- */
 function update(dt){let n=clamp(Math.ceil(dt/(1/120)),1,4);
@@ -677,7 +757,7 @@ function stepGame(dt){
  const up=keys.up||keys.w,down=keys.down||keys.s,left=keys.left||keys.a,right=keys.right||keys.d;
  let fx=Math.cos(P.a),fy=Math.sin(P.a),rx=-fy,ry=fx;
  let fSpeed=P.vx*fx+P.vy*fy,rSpeed=P.vx*rx+P.vy*ry;
- const maxV=332,acc=262; // identical for every car; accel curve eases near top speed
+ const maxV=368,acc=292; // Stage16 a bit faster, identical every car // identical for every car; accel curve eases near top speed
  if(playing&&up)fSpeed+=acc*dt*(1-Math.max(0,fSpeed)/maxV*.72)*(keys.shift&&P.nitro>0?1.35:1);
  if(keys.shift&&up&&P.nitro>0){P.nitro=Math.max(0,P.nitro-32*dt);burst(P.x-fx*52,P.y-fy*52,'#22d3ee',2)}
  else P.nitro=Math.min(100,P.nitro+9*dt);
@@ -732,10 +812,25 @@ function stepGame(dt){
     t.y=P.y+(Math.random()-.5)*1800;t.a=t.x<P.x?0:Math.PI;
     if(traffic.every(o=>o===t||Math.hypot(o.x-t.x,o.y-t.y)>210))break}
    t.vx=Math.cos(t.a)*t.speed;t.vy=Math.sin(t.a)*t.speed;t.av=0;t.damage=0}}
- // police
- if(wanted>0&&police.length<wanted+1&&Math.random()<dt*.5)
-  police.push({x:P.x+(Math.random()<.5?-850:850),y:P.y+(Math.random()-.5)*700,a:0,vx:0,vy:0,wheel:0,
-   car:{body:'suv',c1:'#111827',c2:'#f8fafc',trim:'#3b82f6'},kind:'police',av:0,damage:0,squash:0});
+ if(save.settings){if(!save.settings.shake)shake=0;
+  if(!save.settings.traffic&&traffic.length)traffic.length=0;
+  if(!save.settings.police){wanted=0;if(police.length)police.length=0}}
+ // police: deterministic spawns on roads, clear of cars/buildings, facing player
+ policeSpawnT-=dt;
+ if(wanted>0&&police.length<Math.min(6,wanted+1)&&policeSpawnT<=0){
+  policeSpawnT=1.6;let spawned=false;
+  for(let tries=0;tries<24&&!spawned;tries++){
+   let ang=Math.random()*Math.PI*2,dist=760+Math.random()*260;
+   let gx=Math.round((P.x+Math.cos(ang)*dist)/ROAD)*ROAD;
+   let gy=P.y+Math.sin(ang)*dist;
+   if(tries%2){let tx=gx;gx=P.x+Math.cos(ang)*dist;gy=Math.round(gy/ROAD)*ROAD}
+   let clear=[P,...traffic,...police].every(o=>Math.hypot(o.x-gx,o.y-gy)>230);
+   if(!clear||!isRoad(gx,gy))continue;
+   let a=Math.atan2(P.y-gy,P.x-gx);
+   police.push({x:gx,y:gy,a,vx:Math.cos(a)*180,vy:Math.sin(a)*180,wheel:0,
+    car:{body:'suv',c1:'#111827',c2:'#f8fafc',trim:'#3b82f6'},kind:'police',av:0,damage:0,squash:0,stuckT:0,recoverT:0});
+   spawned=true}}
+ if(wanted===0&&police.length)police.length=0;
  for(const c of police){ensurePhys(c,'police');
   let want=Math.atan2(P.y-c.y,P.x-c.x),diff=((want-c.a+Math.PI*3)%(Math.PI*2))-Math.PI;
   c.a+=clamp(diff,-1.85*dt,1.85*dt);
@@ -750,7 +845,9 @@ function stepGame(dt){
  solveVehicleCollisions(dt);
  if(police.some(c=>Math.hypot(c.x-P.x,c.y-P.y)<190)&&Math.abs(fSpeed)<55){bust+=dt;if(bust>3){toast('🚔 Busted! -$250');addCash(-250,'bust fine');wanted=0;police.length=0;bust=0;P.x=0;P.y=0;P.vx=P.vy=0;updateHud()}}
  else bust=Math.max(0,bust-dt);
- if(wanted>0&&police.every(c=>Math.hypot(c.x-P.x,c.y-P.y)>1050)){wanted--;toast('😎 Escaped! Wanted ★'+wanted);updateHud()}
+ if(wanted>0&&police.length&&police.every(c=>Math.hypot(c.x-P.x,c.y-P.y)>1150)){escapeT+=dt;
+  if(escapeT>4){escapeT=0;wanted--;if(police.length>wanted+1)police.length=wanted+1;
+   toast('😎 Escaped! Wanted ★'+wanted);updateHud()}}else escapeT=0;
  // pickups
  for(let i=pickups.length-1;i>=0;i--){let p=pickups[i];
   if(Math.hypot(p.x-P.x,p.y-P.y)<70){save.stats.pickups++;addCash(p.v,'Custom Cash');burst(p.x,p.y,'#4ade80',14);pickups.splice(i,1)}}
@@ -761,7 +858,7 @@ function stepGame(dt){
  abilityBtn.textContent=P.abilityCd>0?'⚡ '+P.abilityCd.toFixed(0)+'s':'⚡ ABILITY [E]';
 }
 const speedVal=document.getElementById('speedVal'),abilityBtn=document.getElementById('ability');
-function useAbility(){if(P.abilityCd>0||!playing)return;P.abilityCd=9;shake=8;save.stats.shocks++;toast('⚡ Shockwave!');
+function useAbility(){if(P.abilityCd>0||!playing)return;P.abilityCd=9;shake=4.5;save.stats.shocks++;toast('⚡ Shockwave!');
  for(const t of[...traffic,...police]){ensurePhys(t,t.kind||'traffic');
   let dx=t.x-P.x,dy=t.y-P.y,d=Math.hypot(dx,dy);
   if(d<340&&d>1){let f=(1-d/340)*430;t.vx+=dx/d*f;t.vy+=dy/d*f;
@@ -1256,7 +1353,7 @@ document.getElementById('mpCopy').onclick=async()=>{
   :'Open Nitroverse-Multiplayer.html and join code '+room;
  try{await navigator.clipboard.writeText(link);toast('🔗 Invite copied: '+link)}
  catch(e){prompt('Copy your invite:',link)}};
-window.__nitro={P,save,MP,mpJoin,mpLeave,peers:()=>[...MP.peers.values()],CARS,FLAGSHIP,drawDetail,renderDetail,buildGarage,isLayoutRoad,traffic,police,keys,update,stepGame,solveVehicleCollisions,obbHit,ensurePhys,get wanted(){return wanted},set wanted(v){wanted=v},get detailIdx(){return detailIdx},set detailIdx(v){detailIdx=v}};
+window.__nitro={P,save,MP,mpJoin,mpLeave,peers:()=>[...MP.peers.values()],CARS,FLAGSHIP,drawDetail,renderDetail,buildGarage,isLayoutRoad,traffic,police,keys,update,stepGame,solveVehicleCollisions,obbHit,ensurePhys,buildingAt,collideBuildings,get wanted(){return wanted},set wanted(v){wanted=v},get detailIdx(){return detailIdx},set detailIdx(v){detailIdx=v}};
 
 /* demo / screenshot modes */
 const q=new URLSearchParams(location.search);
@@ -1308,7 +1405,54 @@ names.forEach((n,i)=>{let t=tiers[Math.min(4,Math.floor(i/5))];CARS.push({name:n
 save.ach=save.ach||[];save.bp=save.bp||[];save.abilities=save.abilities||["Shockwave"];save.ability=save.ability||"Shockwave";persist();
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>document.getElementById(b.dataset.close).style.display='none');
 const open=id=>document.getElementById(id).style.display='flex';
-achBtn.onclick=()=>{renderAch();open('ach')};bpBtn.onclick=()=>{renderBp();open('bp')};wheelBtn.onclick=()=>{renderPack();open('wheel')};adminBtn.onclick=()=>open('admin');
+achBtn.onclick=()=>{renderAch();open('ach')};bpBtn.onclick=()=>{renderBp();open('bp')};wheelBtn.onclick=()=>{renderPack();open('wheel')};
+/* ===== STAGE15 owner lock + gift redeem =====
+   Admin is owner-only: redeeming the owner code (verified against a hash,
+   code itself is nowhere in the file) unlocks 👑 OWNER + admin on this
+   device. Gift codes pay Custom Cash once each. Server moderation at
+   /admin stays token-protected as before. */
+save.owner=!!save.owner;save.redeemed=Array.isArray(save.redeemed)?save.redeemed:[];
+function ownerHash(str){var h1=0xdeadbeef,h2=0x41c6ce57;for(var i=0;i<str.length;i++){var ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677);}h1=Math.imul(h1^(h1>>>16),2246822507);h1^=h1>>>13;h2=Math.imul(h2^(h2>>>16),3266489909);h2^=h2>>>13;return (h2>>>0).toString(16).padStart(8,'0')+(h1>>>0).toString(16).padStart(8,'0')}
+const OWNER_HASH='b653fb48582ff5a1';
+const GIFT_CODES={NITROVERSE:500,TOYCITY:250,CAMERA:250};
+let redeemFails=0,redeemLockUntil=0;
+function ownerUI(){adminBtn.textContent=save.owner?'👑 ADMIN':'🔒 ADMIN';
+ ownerBadge.style.display=save.owner?'block':'none'}
+function openRedeem(msg){open('redeem');if(msg)redeemOut.textContent=msg;
+ setTimeout(()=>{try{redeemInput.focus()}catch(e){}},60)}
+giftBtn.onclick=()=>openRedeem(save.owner?'👑 Owner already unlocked on this device.':'');
+adminBtn.onclick=()=>{if(save.owner)open('admin');
+ else openRedeem('🔒 Admin is owner-only. Redeem the owner code to unlock it.')};
+function redeemCode(raw){
+ const code=String(raw||'').replace(/[^A-Za-z0-9]/g,'').toUpperCase();
+ if(!code){redeemOut.textContent='Type a code first.';return false}
+ if(Date.now()<redeemLockUntil){redeemOut.textContent='⏳ Too many wrong codes — wait '+
+  Math.ceil((redeemLockUntil-Date.now())/1000)+'s.';return false}
+ if(ownerHash(code)===OWNER_HASH){
+  redeemFails=0;save.owner=true;
+  save.owned=CARS.map((c,i)=>i);persist();ownerUI();updateHud();
+  redeemOut.textContent='👑 OWNER unlocked! Admin panel + all '+CARS.length+' cars on this device.';
+  toast('👑 OWNER unlocked');return true}
+ if(GIFT_CODES[code]!==undefined){
+  if(save.redeemed.includes(code)){redeemOut.textContent='🎁 That gift code was already redeemed.';return false}
+  save.redeemed.push(code);redeemFails=0;persist();
+  addCash(GIFT_CODES[code],'gift code');
+  redeemOut.textContent='🎁 +$'+GIFT_CODES[code].toLocaleString()+' Custom Cash!';
+  return true}
+ redeemFails++;
+ if(redeemFails>=5){redeemLockUntil=Date.now()+60000;redeemFails=0;
+  redeemOut.textContent='❌ Wrong code. Redeem locked for 60s.'}
+ else redeemOut.textContent='❌ Wrong code.';
+ return false}
+redeemBtn.onclick=()=>{if(redeemCode(redeemInput.value))redeemInput.value=''};
+redeemInput.addEventListener('keydown',e=>{e.stopPropagation();
+ if(e.key==='Enter'){e.preventDefault();redeemBtn.click()}});
+adminRelock.onclick=()=>{save.owner=false;persist();ownerUI();
+ document.getElementById('admin').style.display='none';
+ toast('🔒 Admin locked')};
+ownerUI();
+window.__owner={isOwner:()=>!!save.owner,redeem:redeemCode,
+ relock:()=>adminRelock.onclick()};
 const ACH=[['drive','First Drive',100,()=>score>100],['pick25','Cash Hunter 25',250,()=>save.stats.pickups>=25],['shock10','Shock Master',500,()=>save.stats.shocks>=10],['cars10','Collector 10',1000,()=>save.owned.length>=10],['score10k','Legend 10,000',1000,()=>score>=10000]];
 function renderAch(){achList.innerHTML='';ACH.forEach(([id,label,amt,done])=>{let d=document.createElement('div');d.className='car';let claimed=save.ach.includes(id);d.innerHTML=`<h3>${label}</h3><p>Reward $${amt} Custom Cash</p>`;let b=document.createElement('button');b.className='btn';b.textContent=claimed?'CLAIMED':done()?'CLAIM $'+amt:'LOCKED';b.disabled=claimed||!done();b.onclick=()=>{save.ach.push(id);addCash(amt,'achievement');renderAch()};d.appendChild(b);achList.appendChild(d)})}
 function renderBp(){let xp=score+save.stats.pickups*50+save.quests.length*200;bpList.innerHTML=`<p class="sub">XP ${xp}</p>`;for(let lv=1;lv<=50;lv++){let need=lv*300,claimed=save.bp.includes(lv);let d=document.createElement('div');d.className='car';d.innerHTML=`<h3>Level ${lv}</h3><p>${need} XP · reward $${100+lv*10}</p>`;let b=document.createElement('button');b.className='btn';b.textContent=claimed?'CLAIMED':xp>=need?'CLAIM':'LOCKED';b.disabled=claimed||xp<need;b.onclick=()=>{save.bp.push(lv);addCash(100+lv*10,'Battle Pass');renderBp()};d.appendChild(b);bpList.appendChild(d)}}
@@ -1316,23 +1460,27 @@ const ABIL=[["Turbo Boost","COMMON"],["Quick Repair","COMMON"],["Bubble Shield",
 function renderPack(){backpack.innerHTML='<h3>🎒 Ability Backpack — equipped: '+save.ability+'</h3>'+save.abilities.map(a=>`<button class="btn" style="margin:4px" onclick="window.__equipAb('${a}')">${a}${a===save.ability?' ✓':''}</button>`).join('')}
 window.__equipAb=a=>{save.ability=a;persist();renderPack();toast('Equipped '+a)};
 spinBtn.onclick=()=>{if(save.cash<2000){toast('Need $2,000');return}addCash(-2000,'Ability Wheel');let a=ABIL[Math.floor(Math.random()*ABIL.length)];wheelOut.textContent='🎡 '+a[0]+' · '+a[1];if(save.abilities.includes(a[0])){addCash(1000,'duplicate refund');toast('Duplicate — $1,000 refunded')}else save.abilities.push(a[0]);save.ability=a[0];persist();renderPack()};
-/* Secure admin: no client-side powers. Server session (from /admin login)
-   authorizes each action; offline/file mode is locked. */
-async function adminAction(type,amount){
- if(!location.protocol.startsWith('http')){adminOut.textContent='🔒 Locked offline. Open the online game and log in at /admin first.';return null}
- try{const r=await fetch('/api/admin/action',{method:'POST',headers:{'Content-Type':'application/json'},
-  body:JSON.stringify({type,amount})});
-  const j=await r.json().catch(()=>({}));
-  if(!r.ok){adminOut.textContent='🔒 '+(j.error||'Admin locked')+' — log in at /admin on this site first.';return null}
-  return j}catch(e){adminOut.textContent='🔒 Admin server unreachable.';return null}}
-adminAdd.onclick=async()=>{let j=await adminAction('self-grant',Math.abs(+adminAmt.value||0));
- if(j){addCash(j.amount,'admin grant');adminOut.textContent='✅ Server approved +$'+j.amount.toLocaleString()+' · Balance $'+save.cash.toLocaleString()}};
-adminSub.onclick=async()=>{let j=await adminAction('self-grant',-Math.abs(+adminAmt.value||0));
- if(j){addCash(j.amount,'admin');adminOut.textContent='✅ Server approved $'+j.amount.toLocaleString()+' · Balance $'+save.cash.toLocaleString()}};
-adminUnlock.onclick=async()=>{let j=await adminAction('self-unlock',0);
- if(j){save.owned=CARS.map((c,i)=>i);persist();toast('All '+CARS.length+' cars unlocked (server approved)')}};
-adminClear.onclick=async()=>{let j=await adminAction('self-clear',0);
- if(j){wanted=0;police.length=0;updateHud();toast('Wanted cleared (server approved)')}};
+/* Owner admin: only after owner-code redeem (save.owner). Powers affect
+   this device's own save and persist exactly; multiplayer moderation is
+   still server-token only at /admin. */
+function adminGuard(){if(save.owner)return true;
+ adminOut.textContent='🔒 Owner only — redeem the owner code in 🎁 REDEEM.';
+ document.getElementById('admin').style.display='none';
+ openRedeem('🔒 Admin is owner-only. Redeem the owner code to unlock it.');
+ return false}
+adminAdd.onclick=()=>{if(!adminGuard())return;
+ let amt=Math.abs(Math.round(+adminAmt.value||0));addCash(amt,'admin grant');
+ adminOut.textContent='✅ +$'+amt.toLocaleString()+' · Balance $'+save.cash.toLocaleString()+' (saved)'};
+adminSub.onclick=()=>{if(!adminGuard())return;
+ let amt=Math.abs(Math.round(+adminAmt.value||0));addCash(-amt,'admin');
+ adminOut.textContent='✅ -$'+amt.toLocaleString()+' · Balance $'+save.cash.toLocaleString()+' (saved)'};
+adminUnlock.onclick=()=>{if(!adminGuard())return;
+ save.owned=CARS.map((c,i)=>i);persist();
+ adminOut.textContent='✅ All '+CARS.length+' cars unlocked (saved)';
+ toast('All '+CARS.length+' cars unlocked')};
+adminClear.onclick=()=>{if(!adminGuard())return;
+ wanted=0;police.length=0;updateHud();
+ adminOut.textContent='✅ Wanted + police cleared';toast('Wanted cleared')};
 
 /* ================= STAGE10: true WebGL 3D renderer (original) =================
    Replaces the 2.5D canvas world: perspective chase camera, sunset city of
@@ -1498,8 +1646,98 @@ function cone(x,z){box(x,z,16,16,0,6,[.95,.45,.12]);box(x,z,10,10,6,20,[.98,.5,.
 function bench(x,z){box(x,z,54,16,14,7,[.62,.42,.26]);box(x,z-9,54,6,21,22,[.55,.36,.22]);
  box(x-20,z,6,14,0,14,[.3,.34,.4]);box(x+20,z,6,14,0,14,[.3,.34,.4])}
 let camA=-Math.PI/2;
-function mat4(eye,look,aspect){
- const fov=.88,f=1/Math.tan(fov/2),near=8,far=7000;
+/* ===== STAGE14 adjustable camera system =====
+   5 perspectives (chase / top-down / high / close / hood), smooth
+   transitions, zoom + height + distance + orbit angle, saved in save.camera.
+   Controls: C cycle (Shift+C reverse), mouse wheel / pinch zoom, drag to
+   orbit, R/F height, ,/. angle, -/= zoom, 0 reset, 📷 panel sliders. */
+const CAMVIEWS={
+ chase:{label:'CHASE',back:512,up:392,look:245,lookY:14,fov:.88,rate:3.4},
+ top:{label:'TOP-DOWN',back:120,up:1320,look:55,lookY:0,fov:.74,rate:7},
+ high:{label:'HIGH',back:760,up:840,look:190,lookY:10,fov:.82,rate:4},
+ close:{label:'CLOSE',back:300,up:205,look:275,lookY:16,fov:.93,rate:4.6},
+ hood:{label:'HOOD',back:-72,up:52,look:460,lookY:26,fov:.95,rate:10}};
+const CAMORDER=['chase','top','high','close','hood'];
+save.camera=(save.camera&&typeof save.camera==='object')?save.camera:{};
+const camSet=save.camera;
+if(!CAMVIEWS[camSet.view])camSet.view='chase';
+for(const k of['zoom','height','dist'])camSet[k]=clamp(Number.isFinite(camSet[k])?camSet[k]:1,.55,1.8);
+camSet.angle=clamp(Number.isFinite(camSet.angle)?camSet.angle:0,-75,75);
+try{const cv0=new URLSearchParams(location.search).get('cam');
+ if(cv0&&CAMVIEWS[cv0])camSet.view=cv0}catch(e){}
+let camCur=null,camEye=null,camLook=null,camFov=.88,lastCamT=performance.now();
+function camTarget(){const v=CAMVIEWS[camSet.view],z=camSet.zoom;
+ return{back:clamp(v.back*camSet.dist/z,-90,1500),
+  up:clamp(v.up*camSet.height/z,42,2600),
+  look:v.look/Math.sqrt(z),lookY:v.lookY,
+  fov:clamp(v.fov/Math.sqrt(z),.52,1.02),rate:v.rate,
+  angle:camSet.angle*Math.PI/180}}
+const camBtn=document.getElementById('camBtn'),camPanel=document.getElementById('camPanel');
+function camSyncUI(){camBtn.textContent='📷 '+CAMVIEWS[camSet.view].label;
+ document.querySelectorAll('#camViews button').forEach(b=>
+  b.classList.toggle('on',b.dataset.cam===camSet.view));
+ const set=(id,val,txt)=>{const e=document.getElementById(id);if(e)e.value=val;
+  const o=document.getElementById(id+'V');if(o)o.textContent=txt};
+ set('camZoom',Math.round(camSet.zoom*100),Math.round(camSet.zoom*100)+'%');
+ set('camHeight',Math.round(camSet.height*100),Math.round(camSet.height*100)+'%');
+ set('camDist',Math.round(camSet.dist*100),Math.round(camSet.dist*100)+'%');
+ set('camAngle',Math.round(camSet.angle),Math.round(camSet.angle)+'°')}
+function camSave(){save.camera=camSet;persist();camSyncUI()}
+function camSetView(v,announce){if(!CAMVIEWS[v])return;camSet.view=v;camSave();
+ if(announce!==false)toast('📷 '+CAMVIEWS[v].label+' camera')}
+function camCycle(dir){let i=CAMORDER.indexOf(camSet.view);
+ camSetView(CAMORDER[(i+(dir||1)+CAMORDER.length)%CAMORDER.length])}
+function camAdjust(k,d){camSet[k]=clamp(camSet[k]+d,k==='angle'?-75:.55,k==='angle'?75:1.8);camSave()}
+function camReset(){camSet.zoom=1;camSet.height=1;camSet.dist=1;camSet.angle=0;camSave();
+ toast('📷 Camera adjustments reset')}
+camBtn.onclick=e=>{e.stopPropagation();camPanel.classList.toggle('open')};
+document.querySelectorAll('#camViews button').forEach(b=>
+ b.onclick=()=>camSetView(b.dataset.cam));
+for(const[id,k]of[['camZoom','zoom'],['camHeight','height'],['camDist','dist']])
+ document.getElementById(id).addEventListener('input',e=>{camSet[k]=+e.target.value/100;camSave()});
+document.getElementById('camAngle').addEventListener('input',e=>{
+ camSet.angle=+e.target.value;camSave()});
+document.getElementById('camReset').onclick=camReset;
+addEventListener('keydown',e=>{
+ const t=e.target;if(t&&/INPUT|TEXTAREA|SELECT/.test(t.tagName||''))return;
+ const k=e.key.toLowerCase();
+ if(k==='c')camCycle(e.shiftKey?-1:1);
+ else if(k==='v')camCycle(1);
+ else if(k==='='||k==='+')camAdjust('zoom',.1);
+ else if(k==='-'||k==='_')camAdjust('zoom',-.1);
+ else if(k==='r')camAdjust('height',.1);
+ else if(k==='f')camAdjust('height',-.1);
+ else if(k===',')camAdjust('angle',-7.5);
+ else if(k==='.')camAdjust('angle',7.5);
+ else if(k==='0')camReset()});
+addEventListener('wheel',e=>{
+ if(!playing||document.querySelector('.panel.open')||[...document.querySelectorAll('.panel')].some(el=>el.style.display==='flex'))return;
+ if(e.target.closest&&e.target.closest('#camPanel,#menuBtns'))return;
+ e.preventDefault();
+ camSet.zoom=clamp(camSet.zoom*Math.exp(-e.deltaY*.0012),.55,1.8);camSave()},
+ {passive:false});
+/* drag on the 3D canvas to orbit angle / adjust height */
+let camDrag=null;
+gc.addEventListener('pointerdown',e=>{if(playing)camDrag={x:e.clientX,y:e.clientY}});
+addEventListener('pointermove',e=>{if(!camDrag)return;
+ camSet.angle=clamp(camSet.angle+(e.clientX-camDrag.x)*.35,-75,75);
+ camSet.height=clamp(camSet.height-(e.clientY-camDrag.y)*.004,.55,1.8);
+ camDrag={x:e.clientX,y:e.clientY};camSyncUI()});
+addEventListener('pointerup',()=>{if(camDrag){camDrag=null;camSave()}});
+/* two-finger pinch on the canvas zooms */
+let pinchD=0;
+gc.addEventListener('touchmove',e=>{if(e.touches.length!==2||!playing)return;
+ e.preventDefault();const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,
+  e.touches[0].clientY-e.touches[1].clientY);
+ if(pinchD>0){camSet.zoom=clamp(camSet.zoom*d/pinchD,.55,1.8);camSyncUI()}pinchD=d},
+ {passive:false});
+gc.addEventListener('touchend',()=>{if(pinchD){pinchD=0;camSave()}});
+camSyncUI();
+window.__camera={views:CAMORDER,settings:()=>({...camSet}),setView:camSetView,
+ cycle:camCycle,adjust:camAdjust,reset:camReset,target:camTarget,
+ state:()=>window.__cameraState||null};
+function mat4(eye,look,aspect,fovIn){
+ const fov=fovIn||.88,f=1/Math.tan(fov/2),near=8,far=9000;
  let zx=eye[0]-look[0],zy=eye[1]-look[1],zz=eye[2]-look[2];
  let zl=Math.hypot(zx,zy,zz);zx/=zl;zy/=zl;zz/=zl;
  let xx=zz,xy=0,xz=-zx;let xl=Math.hypot(xx,xy,xz)||1;xx/=xl;xz/=xl; // up=(0,1,0) x z
@@ -1583,16 +1821,40 @@ render=function(){
  for(const rp of MP.peers.values())car3D(rp.rx,rp.ry,rp.ra,CARS[rp.car]||CARS[0],.82,false,rp.steer||0);
  car3D(P.x,P.y,P.a,CARS[save.car],.82,false,P.steer);
  for(const p of particles)box(p.x,p.y,9,9,20,9,[1,.6,.25],[1,.8,.4]);
- // camera: menu orbit / chase cam with smoothed heading + shake
- let eye,look;
+ // camera: menu orbit / adjustable views, smooth transitions + shake
+ let eye,look,nowC=performance.now(),
+     dtC=clamp((nowC-lastCamT)/1000,.001,.05);lastCamT=nowC;
+ const tgt=camTarget();
+ if(!camCur)camCur={...tgt};
+ {const k=1-Math.exp(-dtC*6);
+  for(const key of['back','up','look','lookY','fov','rate','angle'])
+   camCur[key]=lerp(camCur[key],tgt[key],k)}
+ camFov=camCur.fov;
  if(!playing){let a=time*.22;
-  eye=[P.x+Math.cos(a)*640,540,P.y+Math.sin(a)*640];look=[P.x,20,P.y]}
- else{let da=((P.a-camA+Math.PI*3)%(Math.PI*2))-Math.PI;camA+=da*.055;
-  let sp=Math.hypot(P.vx,P.vy),back=512+sp*.36,up=392+sp*.1;
-  eye=[P.x-Math.cos(camA)*back+(Math.random()-.5)*shake*2,up,
-       P.y-Math.sin(camA)*back+(Math.random()-.5)*shake*2];
-  look=[P.x+Math.cos(camA)*245,12,P.y+Math.sin(camA)*245]}
- gl.uniformMatrix4fv(uM,false,mat4(eye,look,gc.width/gc.height));
+  eye=[P.x+Math.cos(a)*640,540,P.y+Math.sin(a)*640];look=[P.x,20,P.y];
+  camEye=eye.slice();camLook=look.slice();camFov=.88}
+ else{
+  let da=((P.a-camA+Math.PI*3)%(Math.PI*2))-Math.PI;
+  camA+=da*(1-Math.exp(-dtC*camCur.rate));
+  let sp=Math.hypot(P.vx,P.vy),
+      backBonus=camSet.view==='hood'?0:sp*.36*clamp(camCur.back/512,0,1.4),
+      upBonus=(camSet.view==='top'||camSet.view==='hood')?0:sp*.1;
+  const ea=camA+camCur.angle,la=camA+camCur.angle*.55;
+  shake*=Math.exp(-dtC*7);if(shake<.04)shake=0;const shX=Math.sin(nowC*.09)*shake*1.4,shY=Math.cos(nowC*.11)*shake*1.4;
+  const wantEye=[P.x-Math.cos(ea)*(camCur.back+backBonus)+shX,
+                 camCur.up+upBonus,
+                 P.y-Math.sin(ea)*(camCur.back+backBonus)+shY];
+  const wantLook=[P.x+Math.cos(la)*camCur.look,camCur.lookY,
+                  P.y+Math.sin(la)*camCur.look];
+  if(!camEye){camEye=wantEye.slice();camLook=wantLook.slice()}
+  const ke=1-Math.exp(-dtC*(camSet.view==='hood'?18:7)),
+        kl=1-Math.exp(-dtC*10);
+  for(let i=0;i<3;i++){camEye[i]=lerp(camEye[i],wantEye[i],ke);
+   camLook[i]=lerp(camLook[i],wantLook[i],kl)}
+  eye=camEye;look=camLook}
+ window.__cameraState={view:camSet.view,eye:eye.slice(),look:look.slice(),
+  fov:camFov,settings:{...camSet},current:{...camCur}};
+ gl.uniformMatrix4fv(uM,false,mat4(eye,look,gc.width/gc.height,camFov));
  gl.bindBuffer(gl.ARRAY_BUFFER,buf);
  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(V),gl.DYNAMIC_DRAW);
  gl.enableVertexAttribArray(aP);gl.enableVertexAttribArray(aC);
@@ -1602,7 +1864,8 @@ render=function(){
  if(P.damage>38&&Math.random()<.3)particles.push({x:P.x,y:P.y,vx:0,vy:0,life:.7,col:'#f97316'});
  if((render._f=(render._f||0)+1)%2===0)drawMinimap();
 };
-window.__stage13={gl:true,verts:()=>V.length/6,carScale:.82,roadWidth:RW,block:ROAD,carWidth:60*.82,carLength:142*.82,maxV:332};
+window.__stage13={gl:true,verts:()=>V.length/6,carScale:.82,roadWidth:RW,block:ROAD,carWidth:60*.82,carLength:142*.82,maxV:368};
+window.__stage14={camera:true,views:CAMORDER};
 // admin dashboard tabs + live stats
 document.getElementById('adminBtn').addEventListener('click',()=>setTimeout(()=>document.querySelector('[data-atab=ov]').click(),30));
 document.querySelectorAll('[data-atab]').forEach(b=>b.onclick=()=>{
@@ -1621,8 +1884,79 @@ let lastDistrict='';setInterval(()=>{let d=P.x>4000?'🌌 Void District':P.x<-40
 const N=["Metro Mini","Taxi Turbo","Delivery Dash","Campus Coupe","Harbor Hatch","Desert Pickup","Forest Wagon","City Spark","Metro GT","Sunset Cruiser","Crimson Viper","Azure Shark","Emerald Bolt","Golden Comet","Iron Falcon","Neon Samurai","Crystal Dragon","Thunder Wolf","Solar Phoenix","Lunar Serpent","Astral Knight","Nebula Queen","Starforge GT","Aurora Blade","Void Emperor","Abyss Leviathan","Shadow Monarch","Eclipse Titan","Omega Dragon","Omega Seraph","Omega Void","Omega Crown","Silent Phantom","Hidden Leviathan","Phantom Emperor","Secret Nebula","ERROR_500","PIXEL_STORM","GLITCH_KING","404_REAPER","NIGHTMARE.EXE","DEMON_KING.EXE","VOID.EXE","SYSTEM_GOD.EXE","Admin Dragon","Admin Phoenix","Owner's Throne","Nitroverse God","Celestial Emperor","Void God","Omega God","Secret God","Glitch God","EXE God","Admin God","Final Nitroverse"];
 const B=["gt","super","suv","lux","wedge","f1"];const C=[["#0ea5e9","#6366f1"],["#ef4444","#f97316"],["#22c55e","#a3e635"],["#a855f7","#ec4899"],["#facc15","#f97316"],["#111827","#7c3aed"],["#06b6d4","#22c55e"]];
 N.forEach((n,i)=>{let t=T[Math.min(T.length-1,Math.floor(i/4.4))];CARS.push({name:n,tier:t[0],body:B[i%6],c1:C[i%7][0],c2:C[i%7][1],trim:["#facc15","#22d3ee","#ec4899","#ffffff"][i%4],price:t[1]+i*220,speed:80,accel:80,grip:80})});
-CARS.forEach(c=>{c.speed=80;c.accel=80;c.grip=80});window.__carCount=CARS.length;window.__equalSpeed={speed:80,accel:80,grip:80,maxV:360,acc:285};
+CARS.forEach(c=>{c.speed=80;c.accel=80;c.grip=80});window.__carCount=CARS.length;CARS.forEach(c=>{c.speed=85;c.accel=85;c.grip=80});window.__equalSpeed={speed:85,accel:85,grip:80,maxV:368,acc:292};
  if(!CARS[save.car])save.car=0;save.owned=[...new Set(save.owned.filter(i=>CARS[i]))];
  if(!save.owned.includes(save.car))save.owned.push(save.car);persist();updateHud();
  if(document.getElementById('garage').classList.contains('open'))buildGarage();})();
-</script></body></html>
+</script>
+<script>
+/* STAGE16 accounts + full admin controls (local accounts, per-account saves) */
+(function(){
+const $=id=>document.getElementById(id);
+const loadAccts=()=>{try{return JSON.parse(localStorage.getItem('nitroverse_accounts_v1'))||{}}catch(e){return{}}};
+const storeAccts=a=>localStorage.setItem('nitroverse_accounts_v1',JSON.stringify(a));
+async function hashPw(salt,pw){let t=salt+':'+pw;
+ try{let b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));
+  return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){
+  let h=2166136261;for(let r=0;r<5000;r++)for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}
+  return 'fnv'+(h>>>0).toString(16)}}
+function freshSave(name){return{cash:500,score:0,owned:[0],car:0,name,stats:{pickups:0,crashes:0,shocks:0},
+ quests:[],ach:[],bp:[],abilities:['Shockwave'],ability:'Shockwave',redeemed:[],owner:false}}
+async function auth(signup){
+ let user=$('acctUser').value.trim(),pw=$('acctPass').value,msg=$('acctMsg');
+ if(!/^[A-Za-z0-9_]{3,24}$/.test(user)){msg.textContent='Username: 3-24 letters, numbers or _';return}
+ if(pw.length<4){msg.textContent='Password needs at least 4 characters.';return}
+ let accts=loadAccts(),k=user.toLowerCase();
+ if(signup){if(accts[k]){msg.textContent='That username already exists — login instead.';return}
+  let salt=Math.random().toString(36).slice(2)+Date.now().toString(36);
+  let first=Object.keys(accts).length===0,sv;
+  if(first){try{sv=JSON.parse(localStorage.getItem('nitroverse1'))||freshSave(user)}catch(e){sv=freshSave(user)}}
+  else sv=freshSave(user);
+  sv.name=user;accts[k]={user,salt,hash:await hashPw(salt,pw),save:sv,created:Date.now()};storeAccts(accts)}
+ else{if(!accts[k]){msg.textContent='No account with that username — sign up first.';return}
+  if(await hashPw(accts[k].salt,pw)!==accts[k].hash){msg.textContent='Wrong password.';return}}
+ sessionStorage.setItem('nitroverse_user',accts[k].user);location.reload()}
+$('acctLogin').onclick=()=>auth(false);$('acctSignup').onclick=()=>auth(true);
+$('acctPass').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')auth(false)});
+$('acctUser').addEventListener('keydown',e=>e.stopPropagation());
+let user='';try{user=sessionStorage.getItem('nitroverse_user')||''}catch(e){}
+if(!user||!loadAccts()[user.toLowerCase()]){$('acct').classList.add('open');
+ setTimeout(()=>$('acctUser').focus(),80)}
+else{let b=document.createElement('button');b.className='btn';b.textContent='👤 '+user+' · LOGOUT';
+ b.onclick=()=>{try{persist()}catch(e){}sessionStorage.removeItem('nitroverse_user');location.reload()};
+ document.getElementById('menuBtns').appendChild(b)}
+window.__accounts={user:()=>user,count:()=>Object.keys(loadAccts()).length};
+/* full admin */
+save.settings=save.settings||{traffic:true,police:true,shake:true};
+const out=t=>{let e=$('adminOut');if(e)e.textContent=t};
+const guard=()=>{if(save.owner)return true;out('🔒 Owner only.');return false};
+async function serverAct(body){try{let r=await fetch('/api/admin/action',{method:'POST',
+ headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});let j=await r.json().catch(()=>({}));
+ out(r.ok?'✅ Done: '+body.type:'🔒 '+(j.error||'Server admin login needed — open /admin first.'));return r.ok}
+ catch(e){out('🔒 Server admin unavailable offline.');return false}}
+if($('adminSet'))$('adminSet').onclick=()=>{if(!guard())return;
+ save.cash=Math.max(0,Math.round(+$('adminAmt').value||0));persist();updateHud();
+ out('✅ Balance set to $'+save.cash.toLocaleString()+' (saved)')};
+if($('adminAbilities'))$('adminAbilities').onclick=()=>{if(!guard())return;
+ save.abilities=ABIL.map(a=>a[0]);persist();out('✅ All abilities unlocked (saved)')};
+if($('adminAnnounce'))$('adminAnnounce').onclick=()=>guard()&&serverAct({type:'announce',message:$('adminAnn').value});
+for(const[id,type]of[['adminKick','kick'],['adminBan','ban'],['adminUnban','unban']])
+ if($(id))$(id).onclick=()=>guard()&&serverAct({type,room:$('adminRoom').value.trim().toUpperCase(),id:$('adminPid').value.trim()});
+if($('adminGrant'))$('adminGrant').onclick=()=>guard()&&serverAct({type:'grant',
+ room:$('adminRoom').value.trim().toUpperCase(),id:$('adminPid').value.trim(),
+ amount:Math.abs(Math.round(+$('adminAmt').value||0))});
+if($('adminSetWanted'))$('adminSetWanted').onclick=()=>{if(!guard())return;
+ wanted=clamp(+$('adminWanted').value||0,0,5);policeSpawnT=0;updateHud();out('⭐ Wanted set to '+wanted)};
+if($('adminTeleport'))$('adminTeleport').onclick=()=>{if(!guard())return;
+ let[x,y]=$('adminTp').value.split(',').map(Number);P.x=x;P.y=y;P.vx=P.vy=P.av=0;shake=0;
+ out('🌀 Teleported.');toast('🌀 Teleported')};
+const tog=(id,key,label)=>{if($(id))$(id).onclick=()=>{if(!guard())return;
+ save.settings[key]=!save.settings[key];persist();out(label+': '+(save.settings[key]?'ON':'OFF'))}};
+tog('setTraffic','traffic','🚗 Traffic');tog('setPolice','police','🚔 Police');tog('setShake','shake','📳 Shake');
+if($('setRepair'))$('setRepair').onclick=()=>{if(!guard())return;P.damage=0;P.squash=0;P.nitro=100;out('🔧 Repaired + nitro full')};
+if($('setResetCar'))$('setResetCar').onclick=()=>{if(!guard())return;
+ P.x=Math.round(P.x/ROAD)*ROAD;P.vx=P.vy=P.av=0;P.a=-Math.PI/2;shake=0;out('↺ Car reset to road')};
+window.__admin16={serverAct,settings:()=>save.settings};
+})();
+</script>
+</body></html>
