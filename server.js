@@ -1,42 +1,96 @@
 "use strict";
-/* Nitroverse multiplayer server — zero dependencies, Node 18+.
-   Run:  node server.js            (PORT env optional, default 8787)
-   Then share:  http://<this-computer-ip>:8787/?room=YOURCODE
-   Same-WiFi play works out of the box. For internet play, deploy this
-   folder to any Node host (Render/Railway/Fly/VPS) and share that URL.
-   The game also works fully offline solo from index.html / offline.html. */
+/* Nitroverse server — zero dependencies, Node 18+.
+   Multiplayer relay (SSE+POST) with server-authoritative validation, plus a
+   secure admin dashboard at /admin.
+
+   ADMIN SECURITY MODEL
+   - The admin token lives ONLY in the ADMIN_TOKEN environment variable on the
+     server. It is never shipped in index.html or any client file.
+   - If ADMIN_TOKEN is not set, admin is DISABLED (503) — secure by default.
+     Set it on the host (e.g. Render → Environment → ADMIN_TOKEN=<long random>).
+   - Login exchanges the token for an HMAC-signed, HttpOnly, SameSite=Strict
+     session cookie (8h). Login attempts are rate-limited per IP.
+   - Every admin action is validated server-side, bounded, and audit-logged.
+   - Player state is validated/clamped server-side (anti-teleport, car range,
+     name sanitization); banned/kicked players are rejected by the server. */
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
+const crypto = require("crypto");
 
 const PORT = process.env.PORT || 8787;
 const ROOT = __dirname;
-const rooms = new Map(); // room -> Map(id -> {state, res|null, seen})
+const ADMIN_TOKEN = process.env.ADMIN_TOKEN || "";
+const SESSION_SECRET = process.env.SESSION_SECRET ||
+  (ADMIN_TOKEN ? crypto.createHash("sha256").update("nv-session:" + ADMIN_TOKEN).digest("hex") : "");
+const rooms = new Map();       // room -> Map(id -> {state,res,seen})
+const bans = new Set();        // banned player ids (server-authoritative)
+const kicks = new Map();       // id -> until timestamp
+const audit = [];              // last 100 admin actions
+const loginFails = new Map();  // ip -> {n, until}
 
 const cleanRoom = (r) => String(r || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12);
 const cleanId = (i) => String(i || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 40);
+const sha = (s) => crypto.createHash("sha256").update(String(s)).digest();
 
-function roomMap(room) {
-  if (!rooms.has(room)) rooms.set(room, new Map());
-  return rooms.get(room);
-}
+function roomMap(room) { if (!rooms.has(room)) rooms.set(room, new Map()); return rooms.get(room); }
 function broadcast(room, exceptId, obj) {
-  const m = rooms.get(room);
-  if (!m) return;
+  const m = rooms.get(room); if (!m) return;
   const line = "data: " + JSON.stringify(obj) + "\n\n";
   for (const [id, p] of m) if (id !== exceptId && p.res) { try { p.res.write(line); } catch (e) {} }
+}
+function sendTo(room, id, obj) {
+  const p = rooms.get(room) && rooms.get(room).get(id);
+  if (p && p.res) { try { p.res.write("data: " + JSON.stringify(obj) + "\n\n"); return true; } catch (e) {} }
+  return false;
 }
 function prune() {
   const now = Date.now();
   for (const [room, m] of rooms) {
-    for (const [id, p] of m) {
+    for (const [id, p] of m)
       if (!p.res && now - p.seen > 10000) { m.delete(id); broadcast(room, id, { id, gone: true }); }
-    }
     if (!m.size) rooms.delete(room);
   }
 }
 setInterval(prune, 5000).unref();
 
+/* ---------- admin auth ---------- */
+function signSession(exp) {
+  const payload = Buffer.from(JSON.stringify({ exp })).toString("base64url");
+  const sig = crypto.createHmac("sha256", SESSION_SECRET).update(payload).digest("base64url");
+  return payload + "." + sig;
+}
+function sessionOk(req) {
+  if (!ADMIN_TOKEN) return false;
+  const cookie = String(req.headers.cookie || "");
+  const m = cookie.match(/(?:^|;\s*)nv_admin=([^;]+)/);
+  if (!m) return false;
+  const [payload, sig] = m[1].split(".");
+  if (!payload || !sig) return false;
+  const expect = crypto.createHmac("sha256", SESSION_SECRET).update(payload).digest("base64url");
+  if (sig.length !== expect.length ||
+      !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expect))) return false;
+  try { return JSON.parse(Buffer.from(payload, "base64url").toString()).exp > Date.now(); }
+  catch (e) { return false; }
+}
+function auditLog(action, detail) {
+  audit.unshift({ t: new Date().toISOString(), action, detail });
+  if (audit.length > 100) audit.pop();
+  console.log("[admin]", action, JSON.stringify(detail));
+}
+function json(res, code, obj, headers) {
+  res.writeHead(code, Object.assign({ "Content-Type": "application/json",
+    "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" }, headers || {}));
+  res.end(JSON.stringify(obj));
+}
+function readBody(req, limit, cb) {
+  let body = "", big = false;
+  req.on("data", (c) => { body += c; if (body.length > limit) big = true; });
+  req.on("end", () => {
+    if (big) return cb(null, 413);
+    try { cb(JSON.parse(body || "{}")); } catch (e) { cb(null, 400); }
+  });
+}
 function sendFile(res, file, type) {
   fs.readFile(path.join(ROOT, file), (err, buf) => {
     if (err) { res.writeHead(404, { "Content-Type": "text/plain" }); return res.end("not found"); }
@@ -46,28 +100,167 @@ function sendFile(res, file, type) {
   });
 }
 
+const ADMIN_PAGE = `<!DOCTYPE html><html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nitroverse Admin</title><style>
+body{font-family:system-ui,Arial;background:#0b1026;color:#e2e8f0;margin:0;padding:24px}
+.card{max-width:900px;margin:auto;background:#111827;border:1px solid #334155;border-radius:18px;padding:22px}
+h1{margin:0 0 6px}input,button,select{padding:11px 14px;border-radius:11px;border:1px solid #475569;
+background:#020617;color:#fff;font-weight:700;margin:4px 4px 4px 0}
+button{background:linear-gradient(120deg,#7c3aed,#db2777);border:0;cursor:pointer}
+table{width:100%;border-collapse:collapse;margin:12px 0}td,th{padding:8px;border-bottom:1px solid #1e293b;text-align:left}
+.small{color:#94a3b8;font-size:13px}pre{background:#020617;padding:12px;border-radius:12px;overflow:auto;max-height:240px}
+</style></head><body><div class="card">
+<h1>🛡️ Nitroverse Admin</h1><p class="small">Server-authoritative dashboard. Token stays on the server;
+login sets an HttpOnly session cookie.</p>
+<div id="login"><input id="tok" type="password" placeholder="Admin token" autocomplete="current-password">
+<button onclick="login()">LOGIN</button> <span id="lmsg"></span></div>
+<div id="dash" style="display:none">
+<p id="stats"></p>
+<div><input id="ann" placeholder="Announcement to all players" size="38">
+<button onclick="act('announce')">📣 ANNOUNCE</button>
+<button onclick="load()">↻ REFRESH</button>
+<button onclick="logout()">LOGOUT</button></div>
+<table><thead><tr><th>Room</th><th>Player</th><th>Car</th><th>Position</th><th>Actions</th></tr></thead>
+<tbody id="players"></tbody></table>
+<h3>Audit log</h3><pre id="audit"></pre></div></div>
+<script>
+async function j(u,o){const r=await fetch(u,o);return{ok:r.ok,s:r.status,b:await r.json().catch(()=>({}))}}
+async function login(){const r=await j('/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},
+ body:JSON.stringify({token:document.getElementById('tok').value})});
+ document.getElementById('lmsg').textContent=r.ok?'✅':(r.b.error||'failed');if(r.ok)load()}
+async function logout(){await j('/api/admin/logout',{method:'POST'});location.reload()}
+async function act(type,room,id){const body={type,room,id,
+ message:document.getElementById('ann').value,
+ amount:type==='grant'?10000:undefined};
+ const r=await j('/api/admin/action',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+ alert(r.ok?'Done: '+type:(r.b.error||'failed'));load()}
+async function load(){const r=await j('/api/admin/stats');if(!r.ok)return;
+ document.getElementById('login').style.display='none';
+ document.getElementById('dash').style.display='block';
+ document.getElementById('stats').textContent='Rooms: '+r.b.rooms+' · Players online: '+r.b.players.length+
+  ' · Bans: '+r.b.bans.length+' · Uptime: '+Math.round(r.b.uptime)+'s';
+ document.getElementById('players').innerHTML=r.b.players.map(p=>
+  '<tr><td>'+p.room+'</td><td>'+p.name+' <span class="small">'+p.id+'</span></td><td>'+p.car+'</td><td>'+
+  Math.round(p.x)+', '+Math.round(p.y)+'</td><td>'+
+  '<button onclick="act(\\'grant\\',\\''+p.room+'\\',\\''+p.id+'\\')">+$10k</button>'+
+  '<button onclick="act(\\'kick\\',\\''+p.room+'\\',\\''+p.id+'\\')">KICK</button>'+
+  '<button onclick="act(\\'ban\\',\\''+p.room+'\\',\\''+p.id+'\\')">BAN</button></td></tr>').join('')||
+  '<tr><td colspan="5">No players online</td></tr>';
+ document.getElementById('audit').textContent=r.b.audit.map(a=>a.t+' '+a.action+' '+JSON.stringify(a.detail)).join('\\n')}
+load();setInterval(load,8000);
+</script></body></html>`;
+
 const server = http.createServer((req, res) => {
   const u = new URL(req.url, "http://x");
   const room = cleanRoom(u.searchParams.get("room"));
   const id = cleanId(u.searchParams.get("id"));
+  const ip = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "?").split(",")[0].trim();
 
   if (u.pathname === "/" || u.pathname === "/index.html") return sendFile(res, "index.html", "text/html; charset=utf-8");
   if (u.pathname === "/offline" || u.pathname === "/offline.html") return sendFile(res, "offline.html", "text/html; charset=utf-8");
   if (u.pathname === "/favicon.ico") { res.writeHead(204); return res.end(); }
+  if (u.pathname === "/health")
+    return json(res, 200, { ok: true, game: "nitroverse", rooms: rooms.size,
+      players: [...rooms.values()].reduce((n, m) => n + m.size, 0), admin: !!ADMIN_TOKEN });
 
-  if (u.pathname === "/health") {
-    res.writeHead(200, { "Content-Type": "application/json" });
-    return res.end(JSON.stringify({ ok: true, game: "nitroverse", rooms: rooms.size }));
+  /* ----- admin dashboard + API ----- */
+  if (u.pathname === "/admin") {
+    res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY",
+      "Content-Security-Policy": "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'" });
+    return res.end(ADMIN_PAGE);
+  }
+  if (u.pathname.startsWith("/api/admin/")) {
+    if (!ADMIN_TOKEN)
+      return json(res, 503, { error: "Admin disabled: set ADMIN_TOKEN on the server." });
+    if (u.pathname === "/api/admin/login" && req.method === "POST") {
+      const f = loginFails.get(ip);
+      if (f && f.until > Date.now()) return json(res, 429, { error: "Too many attempts. Wait 10 minutes." });
+      return readBody(req, 1024, (b, err) => {
+        if (err) return json(res, err, { error: "bad request" });
+        const ok = crypto.timingSafeEqual(sha(b.token || ""), sha(ADMIN_TOKEN));
+        if (!ok) {
+          const cur = loginFails.get(ip) || { n: 0, until: 0 };
+          cur.n++; if (cur.n >= 5) { cur.until = Date.now() + 600000; cur.n = 0; }
+          loginFails.set(ip, cur);
+          auditLog("login-failed", { ip });
+          return json(res, 401, { error: "Wrong token." });
+        }
+        loginFails.delete(ip);
+        auditLog("login", { ip });
+        const secure = req.headers["x-forwarded-proto"] === "https" ? "; Secure" : "";
+        return json(res, 200, { ok: true }, { "Set-Cookie":
+          "nv_admin=" + signSession(Date.now() + 8 * 3600e3) +
+          "; HttpOnly; SameSite=Strict; Path=/; Max-Age=28800" + secure });
+      });
+    }
+    if (!sessionOk(req)) return json(res, 401, { error: "Not logged in." });
+    if (u.pathname === "/api/admin/me") return json(res, 200, { ok: true, admin: true });
+    if (u.pathname === "/api/admin/logout" && req.method === "POST")
+      return json(res, 200, { ok: true }, { "Set-Cookie": "nv_admin=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0" });
+    if (u.pathname === "/api/admin/stats") {
+      const players = [];
+      for (const [r, m] of rooms) for (const [pid, p] of m)
+        if (p.state) players.push({ room: r, id: pid, name: p.state.name, car: p.state.car,
+          x: p.state.x, y: p.state.y, online: !!p.res });
+      return json(res, 200, { rooms: rooms.size, players, bans: [...bans],
+        audit: audit.slice(0, 50), uptime: process.uptime() });
+    }
+    if (u.pathname === "/api/admin/action" && req.method === "POST") {
+      return readBody(req, 2048, (b, err) => {
+        if (err) return json(res, err, { error: "bad request" });
+        const type = String(b.type || ""), r = cleanRoom(b.room), pid = cleanId(b.id);
+        if (type === "announce") {
+          const message = String(b.message || "").slice(0, 140);
+          if (!message) return json(res, 400, { error: "empty announcement" });
+          for (const rm of rooms.keys()) broadcast(rm, null, { admin: "announce", message });
+          auditLog("announce", { message });
+          return json(res, 200, { ok: true });
+        }
+        if (type === "self-grant" || type === "self-unlock" || type === "self-clear") {
+          // in-game admin panel: only reachable with a valid server session
+          const amount = Math.max(-1000000, Math.min(1000000, Math.trunc(+b.amount || 0)));
+          auditLog(type, { amount });
+          return json(res, 200, { ok: true, amount });
+        }
+        if (!pid) return json(res, 400, { error: "missing player id" });
+        if (type === "kick" || type === "ban") {
+          if (type === "ban") bans.add(pid); else kicks.set(pid, Date.now() + 60000);
+          sendTo(r, pid, { admin: type, message: type === "ban" ? "You were banned by admin." : "You were kicked by admin." });
+          const p = rooms.get(r) && rooms.get(r).get(pid);
+          if (p && p.res) { try { p.res.end(); } catch (e) {} }
+          if (rooms.get(r)) rooms.get(r).delete(pid);
+          broadcast(r, pid, { id: pid, gone: true });
+          auditLog(type, { room: r, id: pid });
+          return json(res, 200, { ok: true });
+        }
+        if (type === "unban") { bans.delete(pid); kicks.delete(pid);
+          auditLog("unban", { id: pid }); return json(res, 200, { ok: true }); }
+        if (type === "grant") {
+          const amount = Math.max(0, Math.min(1000000, Math.trunc(+b.amount || 0)));
+          const delivered = sendTo(r, pid, { admin: "grant", amount });
+          auditLog("grant", { room: r, id: pid, amount, delivered });
+          return json(res, 200, { ok: true, amount, delivered });
+        }
+        return json(res, 400, { error: "unknown action" });
+      });
+    }
+    return json(res, 404, { error: "not found" });
   }
 
+  /* ----- multiplayer (server-validated) ----- */
+  const blocked = bans.has(id) || (kicks.get(id) || 0) > Date.now();
   if (u.pathname === "/events" && room && id) {
+    if (blocked) return json(res, 403, { error: "removed by admin" });
     res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-store",
       Connection: "keep-alive", "X-Accel-Buffering": "no" });
     const m = roomMap(room);
     const me = m.get(id) || { state: null, seen: Date.now() };
     me.res = res; me.seen = Date.now(); m.set(id, me);
     res.write("data: " + JSON.stringify({ hello: true, room, players: m.size }) + "\n\n");
-    for (const [pid, p] of m) if (pid !== id && p.state) res.write("data: " + JSON.stringify(p.state) + "\n\n");
+    for (const [pid, p] of m) if (pid !== id && p.state)
+      res.write("data: " + JSON.stringify(p.state) + "\n\n");
     const beat = setInterval(() => { try { res.write(": ping\n\n"); } catch (e) {} }, 15000);
     req.on("close", () => {
       clearInterval(beat);
@@ -77,35 +270,40 @@ const server = http.createServer((req, res) => {
     });
     return;
   }
-
   if (u.pathname === "/state" && req.method === "POST" && room && id) {
-    let body = "", tooBig = false;
-    req.on("data", (c) => { body += c; if (body.length > 4096) tooBig = true; });
-    req.on("end", () => {
-      if (tooBig) { res.writeHead(413); return res.end(); }
-      let s; try { s = JSON.parse(body); } catch (e) { res.writeHead(400); return res.end(); }
+    if (blocked) return json(res, 403, { error: "removed by admin" });
+    return readBody(req, 4096, (s, err) => {
+      if (err) return json(res, err, { error: "bad state" });
       const num = (v, d) => (Number.isFinite(+v) ? +v : d);
+      const m = roomMap(room);
+      const me = m.get(id) || { res: null, state: null };
+      let x = Math.max(-20000, Math.min(20000, num(s.x, 0)));
+      let y = Math.max(-20000, Math.min(20000, num(s.y, 0)));
+      // anti-teleport: server clamps movement to a physically possible step
+      if (me.state) {
+        const dt = Math.max(0.02, (Date.now() - me.state.t) / 1000);
+        const maxStep = 750 * dt + 140;
+        const dx = x - me.state.x, dy = y - me.state.y, d = Math.hypot(dx, dy);
+        if (d > maxStep) { x = me.state.x + dx / d * maxStep; y = me.state.y + dy / d * maxStep; }
+      }
       const state = {
-        id, name: String(s.name || "PLAYER").slice(0, 14),
-        x: num(s.x, 0), y: num(s.y, 0), a: num(s.a, 0),
-        car: Math.max(0, Math.min(63, num(s.car, 0) | 0)),
-        wheel: num(s.wheel, 0), steer: num(s.steer, 0),
+        id, name: String(s.name || "PLAYER").replace(/[<>&"']/g, "").slice(0, 14) || "PLAYER",
+        x, y, a: num(s.a, 0),
+        car: Math.max(0, Math.min(103, num(s.car, 0) | 0)),
+        wheel: num(s.wheel, 0), steer: Math.max(-1, Math.min(1, num(s.steer, 0))),
         ev: s.ev === "shock" ? "shock" : undefined, evT: num(s.evT, 0), t: Date.now(),
       };
-      const m = roomMap(room);
-      const me = m.get(id) || { res: null };
       me.state = state; me.seen = Date.now(); m.set(id, me);
       broadcast(room, id, state);
-      res.writeHead(200, { "Content-Type": "application/json" });
-      res.end(JSON.stringify({ ok: true, players: m.size }));
+      return json(res, 200, { ok: true, players: m.size });
     });
-    return;
   }
-
   res.writeHead(404, { "Content-Type": "text/plain" });
   res.end("not found");
 });
 
 server.listen(PORT, "0.0.0.0", () => {
   console.log("Nitroverse server on http://0.0.0.0:" + PORT + "  (share /?room=CODE)");
+  console.log(ADMIN_TOKEN ? "Admin dashboard: /admin (token from ADMIN_TOKEN env)"
+                          : "Admin DISABLED — set ADMIN_TOKEN env to enable /admin");
 });
