@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Nitroverse — Stage 16 Accounts</title>
+<title>Nitroverse — Stage 17 City Fix</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;height:100%;overflow:hidden;background:#070a18;color:#fff}
@@ -100,7 +100,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#070a18;color:#fff}
 @keyframes nvpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
 
 /* ===== STAGE10 REBUILD: sunset glass UI, new loader, admin dashboard ===== */
-#gl{position:fixed;inset:0;z-index:0;display:block}
+#gl{position:fixed;inset:0;z-index:0;display:block;width:100vw;height:100vh;height:100dvh}
 #game{display:none}
 body{background:#1a1033}
 #menuBtns{left:18px;top:18px;transform:none;flex-direction:column;gap:7px;padding:12px;border-radius:22px;background:linear-gradient(165deg,rgba(24,12,46,.82),rgba(76,29,82,.66));border:1px solid rgba(255,183,140,.45);box-shadow:0 24px 60px #000b,inset 0 1px 0 #ffffff33;backdrop-filter:blur(16px)}
@@ -212,7 +212,7 @@ body{background:#7ec8f7}
 <div id="acctMsg"></div><button class="btn" id="acctLogin">▶ LOGIN</button>
 <button class="btn alt" id="acctSignup">✨ SIGN UP — NEW ACCOUNT</button>
 <p class="sub">First account imports your existing Stage 15 progress. Later accounts start fresh and stay separate.</p></div></div>
-<div id="loader"><div class="logo">NITROVERSE</div><div class="sub2">STAGE 16 · ACCOUNTS</div>
+<div id="loader"><div class="logo">NITROVERSE</div><div class="sub2">STAGE 17 · CITY FIX</div>
 <canvas id="loadCar" width="1120" height="380"></canvas>
 <div id="loadBarWrap"><div id="loadBar"></div></div>
 <div id="loadTip">Building the new city…</div><div class="spinRing"></div></div>
@@ -239,7 +239,7 @@ body{background:#7ec8f7}
 <div id="camHint">C switch view · scroll / pinch zoom · drag screen to orbit · R/F height · , . angle · − / = zoom · 0 reset. Saved automatically.</div>
 </div>
 <div class="hud" id="help">WASD drive · SPACE drift · SHIFT nitro · E ability · G garage · C camera · scroll zoom · drag orbit</div>
-<div id="title"><h1>NITROVERSE</h1><p>STAGE 16 · ACCOUNTS — login/sign up · all features · admin owner-only · faster equal speed · C camera</p><button class="btn" id="playBtn">▶ DRIVE</button></div>
+<div id="title"><h1>NITROVERSE</h1><p>STAGE 17 · CITY FIX — buildings everywhere · no blue band · login/sign up · admin owner-only · C camera</p><button class="btn" id="playBtn">▶ DRIVE</button></div>
 <div class="touch" id="touchL"><button data-k="left">◀</button><button data-k="right">▶</button></div>
 <div class="touch" id="touchR"><button data-k="up">▲</button><button data-k="down">▼</button></div>
 <div class="panel" id="mpPanel"><div class="card" style="width:min(640px,96vw)">
@@ -742,9 +742,7 @@ function collideBuildings(o,r){
  for(let pass=0;pass<3;pass++)
  for(let i=bx-1;i<=bx+1;i++)for(let j=by-1;j<=by+1;j++){let b=buildingAt(i,j);if(!b)continue;
   let cx=b.x+b.w/2,cy=b.y+b.h/2;
-  // match the renderer: blocks on layout roads far from plaza aren't drawn,
-  // so they must not be invisible walls; drawn houses (incl. plaza) collide
-  if(isLayoutRoad(i*ROAD+ROAD/2,j*ROAD+ROAD/2)&&Math.hypot(i*ROAD+ROAD/2,j*ROAD+ROAD/2)>700)continue;
+  // renderer draws buildings on every block, so every house collides
   if(Math.abs(o.x-cx)>b.w/2+150||Math.abs(o.y-cy)>b.h/2+150)continue;
   let wall={x:cx,y:cy,a:0,hl:b.w/2,hw:b.h/2,vx:0,vy:0,av:0,mass:1,static:true,kind:'house'};
   collidePair(o,wall,0,pass===0)}}
@@ -1753,14 +1751,15 @@ function mat4(eye,look,aspect,fovIn){
 const oldRender=render;
 render=function(){
  const dpr=Math.min(devicePixelRatio||1,1.5);
- if(gc.width!==Math.floor(innerWidth*dpr)){gc.width=innerWidth*dpr;gc.height=innerHeight*dpr;
+ const tw=Math.max(1,Math.floor(innerWidth*dpr)),th=Math.max(1,Math.floor(innerHeight*dpr));
+ if(gc.width!==tw||gc.height!==th){gc.width=tw;gc.height=th;
   gc.style.width=innerWidth+'px';gc.style.height=innerHeight+'px'}
  gl.viewport(0,0,gc.width,gc.height);
  gl.clearColor(.55,.82,1,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  V=[];
- const R=1780;
+ const R=2100; // wider draw radius: ultrawide screens see buildings to the edges
  // ground: sunset grass + plaza disc + harbor water east
- flat(P.x,P.y,R*2.2,R*2.2,-2,[.38,.76,.42],1);
+ flat(P.x,P.y,R*6,R*6,-2,[.38,.76,.42],1);
  flat(0,0,900,900,0,[.88,.86,.8],1);
  if(P.x>3200)flat(6100,P.y,2600,R*2.2,0,[.25,.75,.98],1.02);
  if(Math.hypot(P.x+3600,P.y-1800)<2600)flat(-3600,1800,1100,1100,0,[.3,.8,.98],1.02);
@@ -1798,7 +1797,6 @@ render=function(){
  for(let bx=gx0;bx<=gx1;bx++)for(let by=gy0;by<=gy1;by++){
   let b=buildingAt(bx,by),cx=bx*ROAD+ROAD/2,cz=by*ROAD+ROAD/2;
   if(Math.hypot(cx-P.x,cz-P.y)>R+420)continue;
-  if(isLayoutRoad(cx,cz)&&Math.hypot(cx,cz)>700)continue;
   flat(cx,cz,ROAD-RW+34,ROAD-RW+34,.6,[.82,.81,.76],1);
   if(!b){flat(cx,cz,ROAD-RW-8,ROAD-RW-8,1,[.42,.8,.44],1);
    flat(cx,cz,ROAD-RW-8,34,1.5,[.88,.84,.72],1);flat(cx,cz,34,ROAD-RW-8,1.5,[.88,.84,.72],1);
@@ -1809,7 +1807,7 @@ render=function(){
   if(hash(bx*7,by*3)>.55)cone(bx*ROAD+RW/2+18,by*ROAD+ROAD/2);
   if(hash(bx*3,by*9)>.6)bench(cx,by*ROAD+RW/2+24)}
  for(let i=gx0;i<=gx1;i++)for(let j=gy0;j<=gy1;j++){
-  if(Math.hypot(i*ROAD-P.x,j*ROAD-P.y)>1550)continue;
+  if(Math.hypot(i*ROAD-P.x,j*ROAD-P.y)>R*.87)continue;
   lamp(i*ROAD+RW/2+22,j*ROAD-RW/2-22);lamp(i*ROAD-RW/2-22,j*ROAD+RW/2+22);
   trafficLight(i*ROAD+RW/2+24,j*ROAD+RW/2+24)}
  // pickups: spinning cash crates
