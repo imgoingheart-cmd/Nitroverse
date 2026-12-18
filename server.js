@@ -206,6 +206,155 @@ function wheelSpin(owned) {
   return { outcome: "ability", tier, ability: pool[crypto.randomInt(0, pool.length)][0] };
 }
 
+/* ---------- Stage43 cloud accounts (login on any device) ----------
+   Username + password accounts stored server-side: scrypt password hash,
+   random session tokens (only their SHA-256 hash is stored), one session
+   per device (max 10), save synced per account (last write wins).
+   Storage: JSON file at NITROVERSE_DATA or ./nitroverse-data.json.
+   NOTE: on hosts with an ephemeral filesystem (e.g. Render free) that
+   file resets on deploy/restart unless a persistent disk is attached
+   and NITROVERSE_DATA points at it. */
+const DATA_FILE = process.env.NITROVERSE_DATA || path.join(ROOT, "nitroverse-data.json");
+let acctStore = { users: {} };
+try { const parsed = JSON.parse(fs.readFileSync(DATA_FILE, "utf8"));
+  if (parsed && parsed.users && typeof parsed.users === "object") acctStore = parsed;
+} catch (e) { /* first run: no data file yet */ }
+function persistAccounts() { // synchronous: a deploy/restart right after
+  // a save must not lose the account (file is small, writes are rare)
+  try { const tmp = DATA_FILE + ".tmp";
+    fs.writeFileSync(tmp, JSON.stringify(acctStore));
+    fs.renameSync(tmp, DATA_FILE);
+  } catch (e) { console.log("[cloud] save failed:", e.message); }
+}
+const acctRate = new Map(); // ip -> {n, until}
+function acctRateOk(ip) {
+  const now = Date.now(), r = acctRate.get(ip);
+  if (r && r.until > now && r.n >= 60) return false;
+  if (!r || r.until <= now) acctRate.set(ip, { n: 1, until: now + 60000 });
+  else r.n++;
+  return true;
+}
+const cleanUser = (u) => String(u || "").trim();
+const userKey = (u) => cleanUser(u).toLowerCase();
+function hashPass(pass, salt) {
+  return crypto.scryptSync(String(pass), salt, 64).toString("hex");
+}
+function deviceLabel(req, given) {
+  const g = String(given || "").replace(/[<>&"']/g, "").slice(0, 40).trim();
+  if (g) return g;
+  const ua = String(req.headers["user-agent"] || "");
+  if (/CrOS/.test(ua)) return "Chromebook";
+  if (/iPhone|iPad/.test(ua)) return "iPhone/iPad";
+  if (/Android/.test(ua)) return "Android";
+  if (/Windows/.test(ua)) return "Windows PC";
+  if (/Macintosh/.test(ua)) return "Mac";
+  return "Device";
+}
+function newSession(acct, label) {
+  const token = crypto.randomBytes(32).toString("hex");
+  const sess = { id: crypto.randomBytes(6).toString("hex"),
+    tokenHash: crypto.createHash("sha256").update(token).digest("hex"),
+    label, created: Date.now(), lastSeen: Date.now(),
+    exp: Date.now() + 30 * 24 * 3600e3 };
+  acct.sessions = (acct.sessions || []).filter((x) => x.exp > Date.now());
+  acct.sessions.push(sess);
+  while (acct.sessions.length > 10) acct.sessions.shift();
+  persistAccounts();
+  return { token, sess };
+}
+function authToken(token) {
+  if (!token || typeof token !== "string" || token.length > 128) return null;
+  const th = crypto.createHash("sha256").update(token).digest("hex");
+  for (const k of Object.keys(acctStore.users)) {
+    const acct = acctStore.users[k];
+    const sess = (acct.sessions || []).find((x) => x.tokenHash === th && x.exp > Date.now());
+    if (sess) { sess.lastSeen = Date.now(); return { acct, sess }; }
+  }
+  return null;
+}
+function deviceList(acct, currentId) {
+  return (acct.sessions || []).filter((x) => x.exp > Date.now()).map((x) => ({
+    id: x.id, label: x.label, created: x.created, lastSeen: x.lastSeen,
+    current: x.id === currentId }));
+}
+function sanitizeSave(s) {
+  if (!s || typeof s !== "object" || Array.isArray(s)) return null;
+  let out;
+  try { out = JSON.parse(JSON.stringify(s)); } catch (e) { return null; }
+  if (JSON.stringify(out).length > 250000) return null;
+  out.cash = Number.isFinite(out.cash) ? Math.max(0, Math.min(999999999, Math.round(out.cash))) : 500;
+  out.score = Number.isFinite(out.score) ? Math.max(0, Math.min(1e12, Math.round(out.score))) : 0;
+  out.owned = [...new Set((Array.isArray(out.owned) ? out.owned : [0])
+    .filter((i) => Number.isInteger(i) && i >= 0 && i < 130))];
+  if (!out.owned.length) out.owned = [0];
+  out.car = Number.isInteger(out.car) && out.car >= 0 && out.car < 130 ? out.car : 0;
+  out.abilities = [...new Set((Array.isArray(out.abilities) ? out.abilities : ["Shockwave"])
+    .filter((a) => typeof a === "string" && a.length <= 32))].slice(0, 17);
+  if (!out.abilities.length) out.abilities = ["Shockwave"];
+  out.name = String(out.name || "PLAYER").replace(/[<>&"']/g, "").slice(0, 24);
+  return out;
+}
+function handleAccount(req, res, u, ip) {
+  if (!u.pathname.startsWith("/api/account/") || req.method !== "POST") return false;
+  if (!acctRateOk(ip)) { json(res, 429, { error: "Too many tries. Wait a minute." }); return true; }
+  const limit = u.pathname === "/api/account/save" ? 300000 : 4096;
+  readBody(req, limit, (b, err) => {
+    if (err) return json(res, err, { error: "bad request" });
+    if (u.pathname === "/api/account/register" || u.pathname === "/api/account/login") {
+      const user = cleanUser(b.user), pass = String(b.pass || "");
+      if (!/^[A-Za-z0-9_]{3,24}$/.test(user))
+        return json(res, 400, { error: "Username: 3-24 letters, numbers or _" });
+      if (pass.length < 4 || pass.length > 128)
+        return json(res, 400, { error: "Password needs at least 4 characters." });
+      const k = userKey(user), acct = acctStore.users[k];
+      if (u.pathname.endsWith("register")) {
+        if (acct) return json(res, 409, { error: "That username already exists — login instead.", code: "exists" });
+        const salt = crypto.randomBytes(16).toString("hex");
+        const fresh = { user, salt, hash: hashPass(pass, salt), created: Date.now(),
+          save: null, updatedAt: 0, sessions: [] };
+        acctStore.users[k] = fresh;
+        const { token, sess } = newSession(fresh, deviceLabel(req, b.device));
+        return json(res, 200, { ok: true, user, token, save: null, updatedAt: 0,
+          devices: deviceList(fresh, sess.id) });
+      }
+      if (!acct) return json(res, 404, { error: "No cloud account with that username — sign up first.", code: "no-account" });
+      const got = Buffer.from(hashPass(pass, acct.salt), "hex");
+      const want = Buffer.from(acct.hash, "hex");
+      if (got.length !== want.length || !crypto.timingSafeEqual(got, want))
+        return json(res, 401, { error: "Wrong password.", code: "wrong-pass" });
+      const { token, sess } = newSession(acct, deviceLabel(req, b.device));
+      return json(res, 200, { ok: true, user: acct.user, token, save: acct.save,
+        updatedAt: acct.updatedAt || 0, devices: deviceList(acct, sess.id) });
+    }
+    const auth = authToken(b.token);
+    if (!auth) return json(res, 401, { error: "Session expired — login again.", code: "bad-token" });
+    const { acct, sess } = auth;
+    if (u.pathname === "/api/account/load")
+      return json(res, 200, { ok: true, user: acct.user, save: acct.save,
+        updatedAt: acct.updatedAt || 0, devices: deviceList(acct, sess.id) });
+    if (u.pathname === "/api/account/save") {
+      const clean = sanitizeSave(b.save);
+      if (!clean) return json(res, 400, { error: "bad save" });
+      acct.save = clean; acct.updatedAt = Date.now(); persistAccounts();
+      return json(res, 200, { ok: true, updatedAt: acct.updatedAt,
+        devices: deviceList(acct, sess.id) });
+    }
+    if (u.pathname === "/api/account/logout") {
+      acct.sessions = acct.sessions.filter((x) => x.id !== sess.id);
+      persistAccounts();
+      return json(res, 200, { ok: true });
+    }
+    if (u.pathname === "/api/account/revoke-others") {
+      acct.sessions = acct.sessions.filter((x) => x.id === sess.id);
+      persistAccounts();
+      return json(res, 200, { ok: true, devices: deviceList(acct, sess.id) });
+    }
+    return json(res, 404, { error: "not found" });
+  });
+  return true;
+}
+
+
 const server = http.createServer((req, res) => {
   const u = new URL(req.url, "http://x");
   const room = cleanRoom(u.searchParams.get("room"));
@@ -217,8 +366,11 @@ const server = http.createServer((req, res) => {
   if (u.pathname === "/favicon.ico") { res.writeHead(204); return res.end(); }
   if (u.pathname === "/health")
     return json(res, 200, { ok: true, game: "nitroverse", rooms: rooms.size,
-      players: [...rooms.values()].reduce((n, m) => n + m.size, 0), admin: !!ADMIN_TOKEN });
+      players: [...rooms.values()].reduce((n, m) => n + m.size, 0), admin: !!ADMIN_TOKEN,
+      cloudAccounts: true });
 
+
+  if (handleAccount(req, res, u, ip)) return;
 
   /* ----- RNG rolls (server decides) ----- */
   if (u.pathname === "/api/rng/odds" && req.method === "GET")
