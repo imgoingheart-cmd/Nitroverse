@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Nitroverse — Stage 29 · Real Lighting</title>
+<title>Nitroverse — Stage 30 · Bigger Map</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;height:100%;overflow:hidden;background:#070a18;color:#fff}
@@ -212,7 +212,7 @@ body{background:#7ec8f7}
 <div id="acctMsg"></div><button class="btn" id="acctLogin">▶ LOGIN</button>
 <button class="btn alt" id="acctSignup">✨ SIGN UP — NEW ACCOUNT</button>
 <p class="sub">First account imports your existing Stage 15 progress. Later accounts start fresh and stay separate.</p></div></div>
-<div id="loader"><div class="logo">NITROVERSE</div><div class="sub2">STAGE 29 · REAL LIGHTING</div>
+<div id="loader"><div class="logo">NITROVERSE</div><div class="sub2">STAGE 30 · BIGGER MAP</div>
 <canvas id="loadCar" width="1120" height="380"></canvas>
 <div id="loadBarWrap"><div id="loadBar"></div></div>
 <div id="loadTip">Building the new city…</div><div class="spinRing"></div></div>
@@ -239,7 +239,7 @@ body{background:#7ec8f7}
 <div id="camHint">C switch view · scroll / pinch zoom · drag screen to orbit · R/F height · , . angle · − / = zoom · 0 reset. Saved automatically.</div>
 </div>
 <div class="hud" id="help">WASD drive · SPACE drift · SHIFT nitro · E ability · G garage · C camera · scroll zoom · drag orbit</div>
-<div id="title"><h1>NITROVERSE</h1><p>STAGE 29 · REAL LIGHTING — smooth normals · sun shadows · sky dome · 130 cars · C camera</p><button class="btn" id="playBtn">▶ DRIVE</button></div>
+<div id="title"><h1>NITROVERSE</h1><p>STAGE 30 · BIGGER MAP — outer districts · ring highway · diagonal avenues · harbor coast · 130 cars · C camera</p><button class="btn" id="playBtn">▶ DRIVE</button></div>
 <div class="touch" id="touchL"><button data-k="left">◀</button><button data-k="right">▶</button></div>
 <div class="touch" id="touchR"><button data-k="up">▲</button><button data-k="down">▼</button></div>
 <div class="panel" id="mpPanel"><div class="card" style="width:min(640px,96vw)">
@@ -300,7 +300,11 @@ body{background:#7ec8f7}
 <div class="adminRow"><label>Wanted <select id="adminWanted"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
 <button class="btn" id="adminSetWanted">⭐ SET WANTED</button><button class="btn" id="adminClear">⭐ CLEAR WANTED + POLICE</button></div>
 <div class="adminRow"><select id="adminTp"><option value="0,0">🏙️ Downtown</option><option value="4320,0">🌌 Void District</option>
-<option value="-4320,0">🏖️ Sunset District</option><option value="0,4320">🏔️ Summit District</option><option value="0,-4320">🌃 Neon District</option></select>
+<option value="-4320,0">🏖️ Sunset District</option><option value="0,4320">🏔️ Summit District</option><option value="0,-4320">🌃 Neon District</option><option value="9920,0">⚓ Harbor City</option>
+<option value="-9920,0">🌴 Palm Coast</option><option value="0,9920">🏔️ Summit Peaks</option>
+<option value="0,-9920">🌆 Neon Bay</option><option value="8680,8680">🌅 Aurora Heights</option>
+<option value="-8680,8680">🪸 Coral Bay</option><option value="8680,-8680">🌑 Eclipse City</option>
+<option value="-8680,-8680">⛵ Marina District</option></select>
 <button class="btn" id="adminTeleport">🌀 TELEPORT ME</button>
 <a class="btn" href="/admin" target="_blank" style="text-decoration:none">🖥️ SERVER DASHBOARD</a></div>
 <p class="sub">Kick/ban/announce/grant need the secure /admin server login in this browser. Teleport/wanted work in game.</p></div>
@@ -359,6 +363,29 @@ let playing=false,wanted=0,policeSpawnT=0,escapeT=0,score=save.score,bust=0,shak
 const keys={},traffic=[],police=[],pickups=[],particles=[],skids=[];let camSX=0,camSY=0,camZoom=1.05;
 const ROAD=620,RW=216; // Stage19 bigger roads: spacing / width (was 540/154)
 const CAR_SCALE=.64,TRAFFIC_SCALE=.61; // Stage18: ~22% smaller cars, lane-fit proportions
+/* Stage30 bigger map: named city now spans about +/-12400 (was districts
+   only to ~4320) with 8 new outer districts, an outer ring highway,
+   diagonal avenues and an east harbor coast. The procedural grid already
+   ran forever; this makes the far map distinct places instead of the
+   same blocks. Zone drives district toast, grass tint, building height,
+   palette and park density. */
+const MAP_R=12400,OUTER_RING=7600;
+function zoneAt(x,y){
+ const ax=Math.abs(x),ay=Math.abs(y);
+ if(ax>7000&&ay>7000){
+  if(x>0&&y>0)return{name:'🌅 Aurora Heights',grass:[.34,.8,.4],pal:3,height:1.05,park:.2};
+  if(x<0&&y>0)return{name:'🪸 Coral Bay',grass:[.36,.82,.42],pal:8,height:.72,park:.3};
+  if(x>0&&y<0)return{name:'🌑 Eclipse City',grass:[.26,.66,.4],pal:5,height:1.2,park:.12};
+  return{name:'⛵ Marina District',grass:[.32,.8,.46],pal:10,height:.8,park:.26}}
+ if(x>8800)return{name:'⚓ Harbor City',grass:[.3,.76,.42],pal:10,height:.85,park:.18};
+ if(x<-8800)return{name:'🌴 Palm Coast',grass:[.38,.84,.4],pal:1,height:.68,park:.32};
+ if(y>8800)return{name:'🏔️ Summit Peaks',grass:[.34,.78,.44],pal:2,height:1.3,park:.22};
+ if(y<-8800)return{name:'🌆 Neon Bay',grass:[.28,.7,.44],pal:6,height:1.1,park:.14};
+ if(x>4000)return{name:'🌌 Void District',grass:[.28,.72,.42],pal:5,height:1.05,park:.14};
+ if(x<-4000)return{name:'🏖️ Sunset District',grass:[.36,.8,.38],pal:1,height:.85,park:.2};
+ if(y>4000)return{name:'🏔️ Summit District',grass:[.32,.78,.42],pal:2,height:1.15,park:.18};
+ if(y<-4000)return{name:'🌃 Neon District',grass:[.28,.72,.44],pal:6,height:1,park:.14};
+ return{name:'🏙️ Downtown',grass:[.3,.78,.38],pal:0,height:1.18,park:.14}}
 const onRoadX=x=>Math.abs(((x%ROAD)+ROAD)%ROAD-ROAD/2)>ROAD/2-RW/2; // near vertical road center line x=k*ROAD
 function roadDist(v){let m=((v%ROAD)+ROAD)%ROAD;return Math.min(m,ROAD-m)}
 const isRoad=(x,y)=>roadDist(x)<RW/2||roadDist(y)<RW/2;
@@ -635,14 +662,24 @@ function spawnTraffic(n){for(let i=0;i<n;i++){
 function spawnPickups(){while(pickups.length<26){let x=P.x+(Math.random()-.5)*2400,y=P.y+(Math.random()-.5)*2400;
  if(isRoad(x,y)&&Math.hypot(x-P.x,y-P.y)>260)pickups.push({x,y,v:[25,50,100][Math.floor(Math.random()*3)],bob:Math.random()*7})}}
 spawnTraffic(16);spawnPickups();
+function isHighwayBlock(cx,cy){ // Stage30 cleared corridor: ring + diagonals
+ const r=Math.hypot(cx,cy);
+ if(Math.abs(r-OUTER_RING)<430)return true;
+ if(r>3600&&r<11400&&Math.min(Math.abs(cx-cy),Math.abs(cx+cy))/Math.SQRT2<430)return true;
+ return false}
 function buildingAt(bx,by){ // block between roads
  let size=(ROAD-RW)*(0.50+hash(bx*5,by)*0.24),x0=bx*ROAD+RW/2+(ROAD-RW-size)/2,y0=by*ROAD+RW/2+(ROAD-RW-size)/2;
- if(hash(bx,by)<.14)return null; // park
- return{x:x0,y:y0,w:size,h:size,ht:78+Math.pow(hash(bx*3,by),1.7)*300,hue:Math.floor(hash(bx,by*7)*360),park:false}}
+ const cx=bx*ROAD+ROAD/2,cy=by*ROAD+ROAD/2,zone=zoneAt(cx,cy);
+ if(isHighwayBlock(cx,cy)||cx>10800)return null; // highway corridor / harbor coast: no buildings, no invisible walls
+ if(hash(bx,by)<zone.park)return null; // park (more parks in outer districts)
+ return{x:x0,y:y0,w:size,h:size,ht:(78+Math.pow(hash(bx*3,by),1.7)*300)*zone.height,hue:Math.floor(hash(bx,by*7)*360),park:false}}
 /* Stage 6 original escape-style layout: ring highway, diagonal avenues, plaza.
    Layout inspiration only — all geometry/assets are original Nitroverse. */
 function isLayoutRoad(x,y){
- if(Math.abs(Math.hypot(x,y)-2600)<125)return true;                 // ring highway
+ if(Math.abs(Math.hypot(x,y)-2600)<125)return true;                 // inner ring highway
+ if(Math.abs(Math.hypot(x,y)-OUTER_RING)<170)return true;           // Stage30 outer ring highway
+ const r=Math.hypot(x,y);
+ if(r>3600&&r<11400&&Math.min(Math.abs(x-y),Math.abs(x+y))/Math.SQRT2<170)return true; // diagonal avenues
  if(Math.hypot(x,y)<560)return true;                                // Nitro Plaza roundabout
  if(x>5250)return true;                                             // harbor coast road
  if(Math.hypot(x+3600,y-1800)<760)return true;                      // lake park loop
@@ -768,7 +805,7 @@ function collideTrees(o){
  for(let pass=0;pass<3;pass++)
  for(let i=bx-1;i<=bx+1;i++)for(let j=by-1;j<=by+1;j++){
   let cx=i*ROAD+ROAD/2,cy=j*ROAD+ROAD/2,trees=[];
-  if(!buildingAt(i,j)){for(let k=0;k<9;k++)
+  if(!buildingAt(i,j)&&!isHighwayBlock(cx,cy)&&cx<=10800){for(let k=0;k<9;k++)
    trees.push([cx+(hash(i+k,j)-.5)*300,cy+(hash(i,j+k)-.5)*300,.8+hash(k,i+j)*.55])}
   else{trees.push([i*ROAD+RW/2+30,j*ROAD+RW/2+30,.9],
                    [i*ROAD+ROAD-RW/2-30,j*ROAD+ROAD-RW/2-30,1])}
@@ -1228,6 +1265,14 @@ function drawMinimap(){const m=document.getElementById('minimap'),c=m.getContext
  for(let i=-2;i<=2;i++){let gx=150+((Math.round(P.x/ROAD)+i)*ROAD-P.x)*.055,gy=150+((Math.round(P.y/ROAD)+i)*ROAD-P.y)*.055;
   c.beginPath();c.moveTo(gx,0);c.lineTo(gx,300);c.stroke();c.beginPath();c.moveTo(0,gy);c.lineTo(300,gy);c.stroke()}
  c.strokeStyle='#facc15';c.lineWidth=5;c.beginPath();c.arc(150-P.x*.055,150-P.y*.055,2600*.055,0,7);c.stroke();
+ c.strokeStyle='#22d3ee';c.lineWidth=6;c.beginPath();c.arc(150-P.x*.055,150-P.y*.055,OUTER_RING*.055,0,7);c.stroke(); // Stage30 outer ring
+ c.strokeStyle='#a78bfa';c.lineWidth=4;
+ for(const sg of[1,-1]){c.beginPath();c.moveTo(150+(-11200-P.x)*.055,150+(sg*-11200-P.y)*.055);
+  c.lineTo(150+(11200-P.x)*.055,150+(sg*11200-P.y)*.055);c.stroke()} // diagonal avenues
+ c.fillStyle='#f472b6';
+ for(const [dx,dy] of [[9920,0],[-9920,0],[0,9920],[0,-9920],[8680,8680],[-8680,8680],[8680,-8680],[-8680,-8680]]){
+  let x=150+(dx-P.x)*.055,y=150+(dy-P.y)*.055;
+  if(x>6&&x<294&&y>6&&y<294){c.beginPath();c.arc(x,y,6,0,7);c.fill()}}
  c.fillStyle='#4ade80';for(const p of pickups){let x=150+(p.x-P.x)*.055,y=150+(p.y-P.y)*.055;if(x>0&&x<300&&y>0&&y<300)c.fillRect(x-3,y-3,6,6)}
  c.fillStyle='#f8fafc';for(const t of traffic){let x=150+(t.x-P.x)*.055,y=150+(t.y-P.y)*.055;if(x>0&&x<300&&y>0&&y<300)c.fillRect(x-3,y-3,6,6)}
  c.fillStyle='#22d3ee';for(const rp of MP.peers.values()){let x=150+(rp.rx-P.x)*.055,y=150+(rp.ry-P.y)*.055;
@@ -1435,7 +1480,7 @@ document.getElementById('mpCopy').onclick=async()=>{
   :'Open Nitroverse-Multiplayer.html and join code '+room;
  try{await navigator.clipboard.writeText(link);toast('🔗 Invite copied: '+link)}
  catch(e){prompt('Copy your invite:',link)}};
-window.__nitro={P,save,MP,mpJoin,mpLeave,peers:()=>[...MP.peers.values()],CARS,FLAGSHIP,drawDetail,renderDetail,buildGarage,isLayoutRoad,traffic,police,keys,update,stepGame,solveVehicleCollisions,obbHit,ensurePhys,buildingAt,collideBuildings,collideTrees,get wanted(){return wanted},set wanted(v){wanted=v},get detailIdx(){return detailIdx},set detailIdx(v){detailIdx=v}};
+window.__nitro={P,save,MP,mpJoin,mpLeave,peers:()=>[...MP.peers.values()],CARS,FLAGSHIP,drawDetail,renderDetail,buildGarage,isLayoutRoad,zoneAt,MAP_R,OUTER_RING,traffic,police,keys,update,stepGame,solveVehicleCollisions,obbHit,ensurePhys,buildingAt,collideBuildings,collideTrees,get wanted(){return wanted},set wanted(v){wanted=v},get detailIdx(){return detailIdx},set detailIdx(v){detailIdx=v}};
 
 /* demo / screenshot modes */
 const q=new URLSearchParams(location.search);
@@ -2306,8 +2351,9 @@ function car3D(x,y,a,car,sc,pol,steer,detail){detail=detail===undefined?1:detail
 const PAL=[[.98,.55,.35],[1,.78,.42],[.3,.82,.74],[.32,.6,1],[.97,.42,.58],[.55,.48,1],[1,.7,.22],[.4,.88,.52],[.97,.92,.8],[.85,.42,.34],[.2,.74,.95],[.94,.58,.8],[.25,.85,.6],[.98,.62,.85]];
 function tower(bx,by,b){setMat(5);const farB=Math.hypot(b.x+b.w/2-P.x,b.y+b.h/2-P.y)>1500;
  const cx=b.x+b.w/2,cz=b.y+b.h/2,h=b.ht,kind=hash(bx*13,by*7);
- const col=PAL[Math.floor(hash(bx*3,by*7)*PAL.length)];
- const col2=PAL[Math.floor(hash(bx*11,by*5)*PAL.length)];
+ const zonePal=zoneAt(cx,cz).pal;
+ const col=PAL[(Math.floor(hash(bx*3,by*7)*PAL.length)+zonePal)%PAL.length];
+ const col2=PAL[(Math.floor(hash(bx*11,by*5)*PAL.length)+zonePal)%PAL.length];
  const roof=[.32,.36,.44],cream=[.96,.93,.86];
  box(cx,cz,b.w,b.h,0,14,cream,cream);                                   // sidewalk podium
  if(kind<.34){ // low storefront block: parapet, awning, big glass, sign
@@ -2539,10 +2585,11 @@ render=function(){
     quad(SP(ph1,a1),SP(ph2,a1),SP(ph2,a2),SP(ph1,a2),[1,1,1],1)}}}
  setMat(0);
  // ground: sunset grass + plaza disc + harbor water east
- setMat(1);flat(P.x,P.y,R*6,R*6,-2,[.3,.78,.38],1);
+ setMat(1);flat(P.x,P.y,R*6,R*6,-2,zoneAt(P.x,P.y).grass,1); // Stage30 district grass tint
  setMat(2);flat(0,0,900,900,0,[.88,.86,.8],1);
  setMat(3);
- if(P.x>3200)flat(6100,P.y,2600,R*2.2,0,[.25,.75,.98],1.02);
+ if(P.x>9000){setMat(2);flat(11200,P.y,760,R*2.2,.4,[.93,.85,.62],1); // harbor beach
+  setMat(3);flat(13200,P.y,3400,R*2.2,0,[.22,.72,.98],1.02)} // Stage30 east harbor coast
  if(Math.hypot(P.x+3600,P.y-1800)<2600)flat(-3600,1800,1100,1100,0,[.3,.8,.98],1.02);
  setMat(0);
  // roads: narrower two-lane streets, curbs, edge lines, crosswalks
@@ -2610,15 +2657,36 @@ render=function(){
   let [ax,az]=pts[i],[bx2,bz]=pts[i+1];let dx=bx2-ax,dz=bz-az,l=Math.hypot(dx,dz)||1;
   let nx=-dz/l*w/2,nz=dx/l*w/2;
   quad([ax+nx,yy||2,az+nz],[ax-nx,yy||2,az-nz],[bx2-nx,yy||2,bz-nz],[bx2+nx,yy||2,bz+nz],col,1)}};
- let dpts=[],dpts2=[],ring=[];
- for(let t=-2700;t<=2700;t+=270){dpts.push([t,t]);dpts2.push([t,-t])}
- for(let i=0;i<=40;i++){let a=i/40*6.283;ring.push([Math.cos(a)*2600,Math.sin(a)*2600])}
- 
+ /* Stage30: actually draw the highways — outer ring (7600) + diagonal
+    avenues to +/-11200, only segments near the player. Buildings/trees
+    are cleared from these corridors in buildingAt/collideTrees, so the
+    ribbon is drivable with no invisible walls. */
+ setMat(4);
+ for(let i=0;i<120;i++){let a1=i/120*6.283,a2=(i+1)/120*6.283;
+  let mx=Math.cos((a1+a2)/2)*OUTER_RING,mz=Math.sin((a1+a2)/2)*OUTER_RING;
+  if(Math.hypot(mx-P.x,mz-P.y)>R+600)continue;
+  ribbon([[Math.cos(a1)*OUTER_RING,Math.sin(a1)*OUTER_RING],
+          [Math.cos(a2)*OUTER_RING,Math.sin(a2)*OUTER_RING]],330,[.4,.43,.48],4.8);
+  if(i%2===0)ribbon([[Math.cos(a1)*OUTER_RING,Math.sin(a1)*OUTER_RING],
+          [Math.cos(a2)*OUTER_RING,Math.sin(a2)*OUTER_RING]],14,[1,.76,.08],5.1)}
+ for(const sg of[1,-1])for(let t=-11200;t<11200;t+=310){
+  let mx=t+155,mz=sg*(t+155);
+  if(Math.hypot(mx,mz)<3600||Math.hypot(mx-P.x,mz-P.y)>R+600)continue;
+  ribbon([[t,sg*t],[t+310,sg*(t+310)]],310,[.4,.43,.48],4.8);
+  if((t/310)%2===0)ribbon([[t,sg*t],[t+310,sg*(t+310)]],14,[1,1,1],5.1)}
+ setMat(0);
+
  // blocks: sidewalk slabs, varied buildings, parks, street props
  for(let bx=gx0;bx<=gx1;bx++)for(let by=gy0;by<=gy1;by++){
   let b=buildingAt(bx,by),cx=bx*ROAD+ROAD/2,cz=by*ROAD+ROAD/2;
   if(Math.hypot(cx-P.x,cz-P.y)>R+420)continue;
   setMat(2);flat(cx,cz,ROAD-RW+34,ROAD-RW+34,.6,[.82,.81,.76],1);setMat(0);
+  if(!b&&cx>10800){ // harbor coast blocks: sand then water, no park trees
+   if(cx>11400){setMat(3);flat(cx,cz,ROAD+2,ROAD+2,.8,[.22,.72,.98],1.02)}
+   else{setMat(2);flat(cx,cz,ROAD+2,ROAD+2,.8,[.93,.85,.62],1)}
+   setMat(0);continue}
+  if(!b&&isHighwayBlock(cx,cz)){ // highway shoulder paving under the ribbon
+   setMat(4);flat(cx,cz,ROAD+2,ROAD+2,1.2,[.44,.47,.52],1);setMat(0);continue}
   if(!b){setMat(1);flat(cx,cz,ROAD-RW-8,ROAD-RW-8,1,[.42,.8,.44],1);
    setMat(2);flat(cx,cz,ROAD-RW-8,34,1.5,[.88,.84,.72],1);flat(cx,cz,34,ROAD-RW-8,1.5,[.88,.84,.72],1);setMat(0);
    hedge(cx-90,cz+90,190);hedge(cx+110,cz-100,150);
@@ -2716,6 +2784,7 @@ window.__stage20={lighting:'sun+hemi+spec+grade',cars:'underglow/stripes/aero/wh
 window.__stage24={road:'2048-atlas/asphalt-HQ/aniso/wheel-wear/gutters/curbs/arrows/stop-lines/drains/cracks/oil',aa:'adaptive-SSAA+MSAA',aaScale:()=>window.__aaScale,aniso:()=>window.__aniso||0,atlas:2048};
 window.__stage26={road:'smooth-gray/clean-surface/crisp-white-edge/crisp-double-yellow/no-clutter',aa:'SSAA-2.0-start/1.25-2.25/cap3.25',roadTex:()=>window.__roadTex||0};
 window.__stage29={lighting:'smooth-normals/shadowmap-2048-PCF/sky-dome-sun-clouds/ACES-filmic',stride:10,shadowOK:()=>shadowOK,verts:()=>V.length/10};
+window.__stage30={map:'outer-districts-8/ring-7600/diagonal-avenues-11200/harbor-coast/zone-height-palette-parks',mapR:MAP_R,outerRing:OUTER_RING,zoneAt,cars:130};
 window.__stage28={police:'smooth-sedan/black-white/smooth-vector-POLICE/no-pixel-letters/red-blue-lightbar',loft:'catmull-sections+48pt-profile+40seg-wheels',cars:130};
 window.__stage27={road:'darker-asphalt/tex-646b76/vertex-47-50-55/crisp-lines-kept',police:'segmented-lightbar/POLICE-door-letters/white-doors-navy-stripe/push-bumper/chevrons/spotlight',cars:130,roadTex:()=>window.__roadTex||0};
 window.__stage25={road:'dedicated-1024-asphalt/repeat/aniso16/mip-bias-1/highp/finer-grain/darker-asphalt/crisp-flat-markings',aa:'SSAA-1.75-start/1.25-2.0/cap3',roadTex:()=>window.__roadTex||0,anisoRoad:()=>window.__anisoRoad||0,aaScale:()=>window.__aaScale,treeCollision:'trunk-obb-exact-render-positions'};
@@ -2733,7 +2802,7 @@ document.querySelectorAll('[data-atab]').forEach(b=>b.onclick=()=>{
  set('adminWant',wanted+' ★');set('adminMode',MP.room?('Room '+MP.room):'Solo')});
 })();
 
-let lastDistrict='';setInterval(()=>{let d=P.x>4000?'🌌 Void District':P.x<-4000?'🏖️ Sunset District':P.y>4000?'🏔️ Summit District':P.y<-4000?'🌃 Neon District':'🏙️ Downtown';if(d!==lastDistrict&&playing){lastDistrict=d;toast(d)}},2000);
+let lastDistrict='';setInterval(()=>{let d=zoneAt(P.x,P.y).name;if(d!==lastDistrict&&playing){lastDistrict=d;toast(d)}},2000); // Stage30 outer districts
 })();
 
 // Stage5: expand to 104 cars, every tier
