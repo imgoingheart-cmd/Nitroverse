@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Nitroverse — Stage 41 · Blue Fix + Update Log</title>
+<title>Nitroverse — Stage 42 · Playable Map Fix</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;height:100%;overflow:hidden;background:#070a18;color:#fff}
@@ -378,7 +378,7 @@ body{background:#2b3440}
 <div id="acctMsg"></div><button class="btn" id="acctLogin">▶ LOGIN</button>
 <button class="btn alt" id="acctSignup">✨ SIGN UP — NEW ACCOUNT</button>
 <p class="sub">First account imports your existing Stage 15 progress. Later accounts start fresh and stay separate.</p></div></div>
-<div id="loader"><div class="logo">NITROVERSE</div><div class="sub2">STAGE 41 · BLUE FIX + UPDATE LOG</div>
+<div id="loader"><div class="logo">NITROVERSE</div><div class="sub2">STAGE 42 · PLAYABLE MAP FIX</div>
 <canvas id="loadCar" width="1120" height="380"></canvas>
 <div id="loadBarWrap"><div id="loadBar"></div></div>
 <div id="loadTip">Building the new city…</div><div class="spinRing"></div></div>
@@ -405,7 +405,7 @@ body{background:#2b3440}
 <div id="camHint">C switch view · scroll / pinch zoom · drag screen to orbit · R/F height · , . angle · − / = zoom · 0 reset. Saved automatically.</div>
 </div>
 <div class="hud" id="help">WASD drive · SPACE drift · SHIFT nitro · E ability · G garage · C camera · scroll zoom · drag orbit</div>
-<div id="title"><h1>NITROVERSE</h1><p>STAGE 41 · BLUE FIX + UPDATE LOG — your stuff is kept · 17 abilities · 130 cars</p><button class="btn" id="playBtn">▶ DRIVE</button></div>
+<div id="title"><h1>NITROVERSE</h1><p>STAGE 42 · PLAYABLE MAP FIX — map first · your stuff is kept · 130 cars</p><button class="btn" id="playBtn">▶ DRIVE</button></div>
 <div class="touch" id="touchL"><button data-k="left">◀</button><button data-k="right">▶</button></div>
 <div class="touch" id="touchR"><button data-k="up">▲</button><button data-k="down">▼</button></div>
 <div class="panel" id="mpPanel"><div class="card" style="width:min(640px,96vw)">
@@ -586,7 +586,7 @@ let NV_USER='';try{NV_USER=sessionStorage.getItem('nitroverse_user')||''}catch(e
    migration only ADDS missing fields, never deletes or resets any. A raw
    backup snapshot is taken before the first save of each stage, every
    persist also writes a per-account backup, and progress autosaves. */
-const NV_STAGE=41;
+const NV_STAGE=42;
 function migrateSave(s){if(!s||typeof s!=='object'||Array.isArray(s))s={};
  if(!Array.isArray(s.owned)||!s.owned.length)s.owned=[0];
  if(!Array.isArray(s.quests))s.quests=[];
@@ -2207,7 +2207,11 @@ adminClear.onclick=()=>{if(!adminGuard())return;
    Physics/save/multiplayer/admin systems above are untouched. */
 (function(){
 const gc=document.getElementById('gl');let gl=null;
-try{gl=gc.getContext('webgl',{antialias:true,alpha:false,powerPreference:'high-performance'})}catch(e){} /* Stage41: opaque canvas, page can never show through blue */
+try{gl=gc.getContext('webgl',{antialias:true,alpha:false,powerPreference:'high-performance'})}catch(e){}
+if(!gl)try{gl=gc.getContext('webgl',{antialias:true})}catch(e){} /* Stage42: playable first, fall back if attrs rejected */
+if(!gl)try{gl=gc.getContext('webgl')}catch(e){}
+gc.addEventListener('webglcontextlost',e=>{e.preventDefault();try{toast('🛠️ Graphics reset — restoring…')}catch(_){}});
+gc.addEventListener('webglcontextrestored',()=>location.reload());
 if(!gl){gc.style.display='none';document.getElementById('game').style.display='block';return}
 /* Stage29 real lighting: per-vertex smooth normals (no more flat
    derivative facets), directional sun shadow mapping with PCF, procedural
@@ -2224,8 +2228,7 @@ const VS='attribute vec3 p;attribute vec3 c;attribute float mt;attribute vec3 n;
    flake, tire tread, leaves, bark, water, fabric, chrome, emissive) sampled
    with world-space planar UVs per material, plus fresnel clearcoat/glass,
    Blinn specular, contact AO and the Stage20 color grade. Original code. */
-const FS='/* Stage41 definitive blue fix: no shadow sampling, no sky branch, unconditional texture sampling, no blue fog, neutral ambient */'+
-'#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif'+
+const FS='#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n'+
 'varying vec3 v;varying float d;varying float sy;varying vec3 wp;varying float vm;varying vec3 vn;'+
 'uniform sampler2D tex;uniform sampler2D texRoad;'+
 'uniform vec3 eye;uniform float tm;'+
@@ -2239,7 +2242,7 @@ const FS='/* Stage41 definitive blue fix: no shadow sampling, no sky branch, unc
 ' if(m<4.5)return 0.88; if(m<5.5)return 0.8; if(m<6.5)return 0.85; if(m<7.5)return 0.55;'+
 ' if(m<8.5)return 0.75; if(m<9.5)return 0.9; if(m<10.5)return 0.8; if(m<11.5)return 0.5;'+
 ' if(m<12.5)return 0.95; if(m<13.5)return 0.9; if(m<14.5)return 0.45; return 0.6;}'+
-'void main(){vec3 n=normalize(vn);if(!gl_FrontFacing)n=-n;float m=floor(vm+0.5);'+
+'void main(){float nl=length(vn);vec3 n=nl>0.001?vn/nl:vec3(0.0,1.0,0.0);if(!gl_FrontFacing)n=-n;float m=floor(vm+0.5);'+
 'vec2 puv=abs(n.y)>0.55?wp.xz:(abs(n.x)>abs(n.z)?wp.zy:wp.xy);'+
 'puv+=vec2(tm*14.0,tm*5.0)*step(2.5,m)*step(m,3.5);'+ /* water drift */
 'vec2 tuv=fract(puv*mscale(m));'+
@@ -2247,10 +2250,10 @@ const FS='/* Stage41 definitive blue fix: no shadow sampling, no sky branch, unc
 'vec3 txA=texture2D(tex,(tile+0.02+tuv*0.96)/4.0).rgb;'+
 'vec3 txR=texture2D(texRoad,tuv).rgb;'+
 'vec3 tx=mix(txA,txR,step(3.5,m)*step(m,4.5));'+
-'vec3 base=v*mix(vec3(1.0),tx*1.55,mstrength(m)*step(0.5,m));'+
+'vec3 base=v*mix(vec3(1.0),clamp(tx*1.55,vec3(0.62),vec3(1.6)),mstrength(m)*step(0.5,m));'+ /* Stage42: black/incomplete texture can never blacken the map */
 'vec3 sun=normalize(vec3(-0.45,0.82,0.35));float dif=max(dot(n,sun),0.0);'+
 'float hemi=0.5+0.5*n.y;vec3 amb=mix(vec3(0.56,0.55,0.53),vec3(0.86,0.87,0.86),hemi);'+
-'vec3 col=base*(amb*0.62+dif*vec3(1.18,1.1,0.94));'+
+'vec3 col=max(base*(amb*0.62+dif*vec3(1.18,1.1,0.94)),base*0.42);'+ /* brightness floor */
 'vec3 vd=normalize(eye-wp);vec3 hv=normalize(vd+sun);'+
 'float fres=pow(1.0-max(dot(n,vd),0.0),3.0);'+
 'float gloss=(m>10.5&&m<11.5)?1.0:(m>6.5&&m<7.5)?0.9:(m>13.5&&m<14.5)?0.8:0.25;'+
@@ -2275,10 +2278,10 @@ const FS='/* Stage41 definitive blue fix: no shadow sampling, no sky branch, unc
 /* procedural 4x4 texture atlas, generated on a canvas (no external assets).
    Tiles are detail multipliers around mid-gray so vertex colors still rule. */
 function makeAtlas(){
- const cv=document.createElement('canvas');cv.width=cv.height=2048; // Stage24: 512px tiles, sharper road/car textures
+ const cv=document.createElement('canvas');cv.width=cv.height=1024; // Stage42: 256px tiles, safe on every GPU + less memory
  const g=cv.getContext('2d');let seed=1234567;
  const rnd=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff};
- const tile=(i,fn)=>{g.save();g.translate((i%4)*512,Math.floor(i/4)*512);g.scale(2,2);
+ const tile=(i,fn)=>{g.save();g.translate((i%4)*256,Math.floor(i/4)*256);
   g.beginPath();g.rect(0,0,256,256);g.clip();fn();g.restore()};
  const fill=c=>{g.fillStyle=c;g.fillRect(0,0,256,256)};
  const speck=(n,cols,r0,r1)=>{for(let i=0;i<n;i++){g.fillStyle=cols[Math.floor(rnd()*cols.length)];
@@ -2379,8 +2382,8 @@ function makeAtlas(){
    resolution (atlas tile was 256-detail stretched to 512), REPEAT wrap so
    no atlas inset/mip bleeding, anisotropic + negative mip bias in shader. */
 function makeRoadTex(){
- const cv=document.createElement('canvas');cv.width=cv.height=1024;
- const g=cv.getContext('2d');let seed=987654321;
+ const cv=document.createElement('canvas');cv.width=cv.height=512;
+ const g=cv.getContext('2d');g.scale(.5,.5);let seed=987654321; // Stage42: drawn in 1024 space, stored 512
  const rnd=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff};
  const wrap=(x,y,fn)=>{for(const ox of[-1024,0,1024])for(const oy of[-1024,0,1024])fn(x+ox,y+oy)};
  g.fillStyle='#646b76';g.fillRect(0,0,1024,1024); // Stage27 darker asphalt
@@ -2427,7 +2430,7 @@ function makeRoadTex(){
   if(aniso){const mx=Math.min(8,gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)||1);
    gl.texParameteri(gl.TEXTURE_2D,aniso.TEXTURE_MAX_ANISOTROPY_EXT,mx);
    window.__anisoRoad=mx}}catch(e){window.__anisoRoad=0}
- window.__roadTex=1024;return tx}
+ window.__roadTex=512;return tx}
 function sh(t,src){let o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);return o}
 function makeProg(fsSrc){const q=gl.createProgram();
  gl.attachShader(q,sh(gl.VERTEX_SHADER,VS));gl.attachShader(q,sh(gl.FRAGMENT_SHADER,fsSrc));
@@ -2438,10 +2441,10 @@ function makeProg(fsSrc){const q=gl.createProgram();
    so the map always renders. */
 const FS_SIMPLE='#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif'+
 'varying vec3 v;varying float d;varying float sy;varying vec3 wp;varying float vm;varying vec3 vn;'+
-'void main(){vec3 n=normalize(vn);if(!gl_FrontFacing)n=-n;float m=floor(vm+0.5);'+
+'void main(){float nl=length(vn);vec3 n=nl>0.001?vn/nl:vec3(0.0,1.0,0.0);if(!gl_FrontFacing)n=-n;float m=floor(vm+0.5);'+
 'if(m>15.5){gl_FragColor=vec4(0.45,0.72,0.98,1.0);return;}'+
 'vec3 sun=normalize(vec3(-0.45,0.82,0.35));float dif=max(dot(n,sun),0.0);'+
-'vec3 col=v*(0.55+dif*0.75);if(m>14.5)col+=v*0.5;'+
+'vec3 col=v*(0.68+dif*0.62);if(m>14.5)col+=v*0.5;'+
 'float f=clamp((d-4200.0)/6000.0,0.0,0.10);col=mix(col,vec3(0.82,0.86,0.88),f);'+
 'gl_FragColor=vec4(clamp(col,0.0,1.0),1.0);}';
 let pr=makeProg(FS);const mainShaderOK=!!pr;
@@ -2457,8 +2460,8 @@ function bindProgram(p){pr=p;gl.useProgram(pr);
  uEye=gl.getUniformLocation(pr,'eye');uTm=gl.getUniformLocation(pr,'tm');
  uTex=gl.getUniformLocation(pr,'tex');uTexRoad=gl.getUniformLocation(pr,'texRoad');
  uTexShadow=gl.getUniformLocation(pr,'texShadow');
- if(atlasTex){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,atlasTex);gl.uniform1i(uTex,0)}
- if(roadTexObj){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,roadTexObj);gl.uniform1i(uTexRoad,1)}
+ if(atlasTex&&uTex){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,atlasTex);gl.uniform1i(uTex,0)}
+ if(roadTexObj&&uTexRoad){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,roadTexObj);gl.uniform1i(uTexRoad,1)}
  gl.activeTexture(gl.TEXTURE0)}
 bindProgram(pr);
 /* Stage29 shadow map: packed-depth RGBA (no extension needed), 2048px,
@@ -3385,11 +3388,12 @@ render=function(){
  if(!safeMode&&(render._f===45||render._f===150)){try{
   const px=new Uint8Array(gc.width*gc.height*4);
   gl.readPixels(0,0,gc.width,gc.height,gl.RGBA,gl.UNSIGNED_BYTE,px);
-  let blue=0,tot=0;const stepPx=Math.max(4,Math.floor(gc.width/160))*4;
+  let blue=0,black=0,tot=0;const stepPx=Math.max(4,Math.floor(gc.width/160))*4;
   for(let i=0;i<px.length;i+=stepPx*7){tot++;
-   if(px[i+2]>px[i]+40&&px[i+2]>px[i+1]+25)blue++}
-  blueFrac=tot?blue/tot:0;
-  if(blueFrac>0.82){const sp=makeProg(FS_SIMPLE);
+   if(px[i+2]>px[i]+40&&px[i+2]>px[i+1]+25)blue++;
+   if(px[i]<14&&px[i+1]<14&&px[i+2]<14)black++}
+  blueFrac=tot?blue/tot:0;window.__blackFrac=tot?black/tot:0;
+  if(blueFrac>0.82||window.__blackFrac>0.82){const sp=makeProg(FS_SIMPLE);
    if(sp){bindProgram(sp);safeMode=true;window.__safeMode=true;
     try{toast('🛠️ Graphics safe mode on')}catch(e){}}}}catch(e){}}
  if(P.damage>38&&Math.random()<.3)particles.push({x:P.x,y:P.y,vx:0,vy:0,life:.7,col:'#f97316'});
@@ -3404,6 +3408,7 @@ window.__stage24={road:'2048-atlas/asphalt-HQ/aniso/wheel-wear/gutters/curbs/arr
 window.__stage26={road:'smooth-gray/clean-surface/crisp-white-edge/crisp-double-yellow/no-clutter',aa:'SSAA-2.0-start/1.25-2.25/cap3.25',roadTex:()=>window.__roadTex||0};
 window.__stage29={lighting:'smooth-normals/shadowmap-2048-PCF/sky-dome-sun-clouds/ACES-filmic',stride:10,shadowOK:()=>shadowOK,verts:()=>window.__totalVerts||0};
 window.__stage31={fix:'shadow-feedback-loop-unbind/black-map-guard/shadow-floor-0.38'};
+window.__stage42={fix:'shader-header-first/texture-floor-0.62/normal-guard/brightness-floor/atlas-1024/road-512/context-fallback/blue-or-black-selfcheck/no-auto-open-log',safeMode:()=>safeMode,blueFrac:()=>blueFrac,blackFrac:()=>window.__blackFrac||0,mainShaderOK:()=>mainShaderOK,maxTex:()=>{try{return gl.getParameter(gl.MAX_TEXTURE_SIZE)}catch(e){return 0}}};
 window.__stage41={blueFix:'no-shadow-sampling/no-sky-dome/unconditional-texture-sampling/no-blue-fog/opaque-canvas/blue-selfcheck-safe-mode',safeMode:()=>safeMode,blueFrac:()=>blueFrac,mainShaderOK:()=>mainShaderOK};
 window.__stage37={fix:'no-derivatives-extension/shader-link-check+fallback/sky-first-depthmask/shadow-readback-validate/shadow-floor-0.58/neutral-ambient/gentle-fog/no-tex-bias',ownerPass:'device-level-persists-after-login',mainShaderOK:()=>window.__mainShaderOK,shadowOK:()=>shadowOK};
 window.__stage33={abilities:17,perf:'dynres-1.0-start/0.8-1.3-cap1.6/shadow-1024-PCF4/static-city-cache/typed-verts/no-backdrop-blur/aniso8',aaScale:()=>window.__aaScale,shadowSize:SHADOW_SIZE};
@@ -3626,6 +3631,10 @@ Object.assign(window.__stage36,{admin:'plain-tabs/home-quick/money-preview+chips
 /* STAGE41 update log + save export/import */
 (function(){const $=id=>document.getElementById(id);
 const ENTRIES=[
+[42,'Dec 18, 2026','Playable Map Fix',[
+ '🗺️ Map first: black/blue screen guards — a broken texture or shader can no longer turn the whole map black or blue.',
+ '⚡ Smaller textures + graphics fallback so it runs smooth and visible on Chromebooks.',
+ '📰 Update log no longer pops up over the game — tap 📰 UPDATES when you want it.']],
 [41,'Dec 18, 2026','Blue Fix + Update Log + Your Stuff Is Kept',[
  '🗺️ Map blue-screen fixed for good: shadow sampling, sky dome and blue fog removed from the renderer, plus an automatic graphics safe-mode check.',
  '📰 This update log added — every update is listed here, newest first.',
@@ -3678,9 +3687,7 @@ function openLog(){renderLog();$('updatesPanel').classList.add('open');
 if(seen()<NV_STAGE)$('updatesBtn').classList.add('hasNew');
 $('updatesBtn').onclick=openLog;
 $('closeUpdates').onclick=()=>$('updatesPanel').classList.remove('open');
-/* auto-show once per update, only after login so it never blocks sign-in */
-let user='';try{user=sessionStorage.getItem('nitroverse_user')||''}catch(e){}
-if(user&&seen()<NV_STAGE)setTimeout(()=>{if(!document.querySelector('.panel.open'))openLog()},1600);
+/* Stage42 playable first: update log never auto-opens over the map; NEW badge only */
 /* export / import save (move progress, never lose it) */
 $('exportSave').onclick=()=>{try{persist();
  const blob=new Blob([JSON.stringify({game:'nitroverse',stage:NV_STAGE,user:NV_USER||save.name,save},null,2)],{type:'application/json'});
