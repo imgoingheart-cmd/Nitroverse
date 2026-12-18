@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Nitroverse — Stage 40 · Premium Backpack</title>
+<title>Nitroverse — Stage 41 · Blue Fix + Update Log</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;height:100%;overflow:hidden;background:#070a18;color:#fff}
@@ -360,6 +360,17 @@ body{background:#7ec8f7}
 @media(max-width:640px){.packHero{flex-direction:column;text-align:center}.packHeroMain p{margin-inline:auto}.packChips{justify-content:center}.packGrid{grid-template-columns:1fr 1fr}.packDesc{min-height:74px}}
 @media(max-width:430px){.packGrid{grid-template-columns:1fr}.packDesc{min-height:0}}
 @media(prefers-reduced-motion:reduce){.packHero:after,.packHeroIcon{animation:none}}
+/* ===== STAGE41 blue fix + update log + save keeping ===== */
+body{background:#2b3440}
+#menuBtns .btn:nth-child(12){background:linear-gradient(120deg,#0ea5e9,#22c55e)!important}
+#updatesBtn .newDot{display:none;background:#ef4444;color:#fff;border-radius:999px;padding:1px 7px;margin-left:6px;font-size:10px}
+#updatesBtn.hasNew .newDot{display:inline-block}
+.updKeep{background:#052e16;border:2px solid #22c55e;color:#dcfce7;border-radius:16px;padding:12px 14px;font-weight:800;line-height:1.5;margin:10px 0}
+.updEntry{background:#fff;border:2px solid #bae6fd;border-radius:16px;padding:12px 14px;margin:10px 0;text-align:left}
+.updEntry h3{font-size:16px;color:#0c4a6e}
+.updEntry .updDate{font-size:11px;font-weight:900;letter-spacing:.1em;color:#0284c7}
+.updEntry ul{margin:6px 0 0 18px;color:#334155;font-weight:650;line-height:1.55;font-size:14px}
+.updEntry.latest{border-color:#22c55e;box-shadow:0 0 0 3px #22c55e33}
 </style></head><body>
 <div id="acct"><div class="acctCard"><h1>NITROVERSE</h1><p class="sub">Login or sign up to play. Your cars, Custom Cash, quests, abilities and progress save to your account on this device.</p>
 <input id="acctUser" maxlength="24" placeholder="Username" autocomplete="username">
@@ -367,12 +378,12 @@ body{background:#7ec8f7}
 <div id="acctMsg"></div><button class="btn" id="acctLogin">▶ LOGIN</button>
 <button class="btn alt" id="acctSignup">✨ SIGN UP — NEW ACCOUNT</button>
 <p class="sub">First account imports your existing Stage 15 progress. Later accounts start fresh and stay separate.</p></div></div>
-<div id="loader"><div class="logo">NITROVERSE</div><div class="sub2">STAGE 40 · PREMIUM BACKPACK</div>
+<div id="loader"><div class="logo">NITROVERSE</div><div class="sub2">STAGE 41 · BLUE FIX + UPDATE LOG</div>
 <canvas id="loadCar" width="1120" height="380"></canvas>
 <div id="loadBarWrap"><div id="loadBar"></div></div>
 <div id="loadTip">Building the new city…</div><div class="spinRing"></div></div>
 <canvas id="gl"></canvas><canvas id="game"></canvas>
-<div class="hud" id="menuBtns"><button class="btn" id="garageBtn">🏎️ GARAGE</button><button class="btn" id="rngBtn">🎲 RNG $500</button><button class="btn" id="mpBtn">🌐 MULTIPLAYER</button><button class="btn" id="dealerBtn">🏪 DEALERSHIP</button><button class="btn" id="questBtn">🎯 QUESTS</button><button class="btn" id="achBtn">🏆 ACHIEVEMENTS</button><button class="btn" id="bpBtn">🎟️ BATTLE PASS</button><button class="btn" id="wheelBtn">🎡 ABILITY WHEEL</button><button class="btn" id="packBtn">🎒 BACKPACK</button><button class="btn" id="adminBtn">🔒 ADMIN</button><button class="btn" id="giftBtn">🎁 GIFT / REDEEM</button></div>
+<div class="hud" id="menuBtns"><button class="btn" id="garageBtn">🏎️ GARAGE</button><button class="btn" id="rngBtn">🎲 RNG $500</button><button class="btn" id="mpBtn">🌐 MULTIPLAYER</button><button class="btn" id="dealerBtn">🏪 DEALERSHIP</button><button class="btn" id="questBtn">🎯 QUESTS</button><button class="btn" id="achBtn">🏆 ACHIEVEMENTS</button><button class="btn" id="bpBtn">🎟️ BATTLE PASS</button><button class="btn" id="wheelBtn">🎡 ABILITY WHEEL</button><button class="btn" id="packBtn">🎒 BACKPACK</button><button class="btn" id="adminBtn">🔒 ADMIN</button><button class="btn" id="giftBtn">🎁 GIFT / REDEEM</button><button class="btn" id="updatesBtn">📰 UPDATES<span class="newDot">NEW</span></button></div>
 <div class="hud" id="cash"><small>💵 CUSTOM CASH</small><b id="cashVal">$0</b></div>
 <div class="hud" id="crown">👑 <span id="scoreVal">0</span></div>
 <div class="hud" id="ownerBadge">👑 OWNER</div>
@@ -394,7 +405,7 @@ body{background:#7ec8f7}
 <div id="camHint">C switch view · scroll / pinch zoom · drag screen to orbit · R/F height · , . angle · − / = zoom · 0 reset. Saved automatically.</div>
 </div>
 <div class="hud" id="help">WASD drive · SPACE drift · SHIFT nitro · E ability · G garage · C camera · scroll zoom · drag orbit</div>
-<div id="title"><h1>NITROVERSE</h1><p>STAGE 40 · PREMIUM BACKPACK — 17 abilities · server spins · 🎁 $50 road gifts · 130 cars</p><button class="btn" id="playBtn">▶ DRIVE</button></div>
+<div id="title"><h1>NITROVERSE</h1><p>STAGE 41 · BLUE FIX + UPDATE LOG — your stuff is kept · 17 abilities · 130 cars</p><button class="btn" id="playBtn">▶ DRIVE</button></div>
 <div class="touch" id="touchL"><button data-k="left">◀</button><button data-k="right">▶</button></div>
 <div class="touch" id="touchR"><button data-k="up">▲</button><button data-k="down">▼</button></div>
 <div class="panel" id="mpPanel"><div class="card" style="width:min(640px,96vw)">
@@ -407,6 +418,16 @@ body{background:#7ec8f7}
 <button class="btn" id="mpLeave" style="background:#475569">LEAVE</button></div>
 <div id="mpStatus">Solo / offline right now. Create a room or enter a friend's code.</div>
 <p class="sub" style="margin-top:14px">Online link = easiest: your friend just opens it. Offline file = both open the same file, then enter the same code (needs internet for the relay). If a school Chromebook blocks the online page, nothing is broken — close it and play the offline file solo instead.</p>
+</div></div>
+<div class="panel" id="updatesPanel"><div class="card" style="width:min(720px,96vw)">
+<button class="btn close" id="closeUpdates">✕</button>
+<h1>📰 UPDATE LOG</h1><p class="sub">What changed in every update, newest first.</p>
+<div class="updKeep">💾 YOUR STUFF IS KEPT: updates never wipe your account. Your cars, Custom Cash, abilities, quests, Battle Pass and settings stay saved on this device, and a backup copy is kept automatically. Use EXPORT SAVE to move your progress to another device or the offline file.</div>
+<div class="mpRow"><button class="btn" id="exportSave" style="flex:1">⬇️ EXPORT SAVE</button>
+<button class="btn" id="importSaveBtn" style="flex:1;background:linear-gradient(135deg,#0891b2,#2563eb)">⬆️ IMPORT SAVE</button>
+<input type="file" id="importSaveFile" accept=".json,application/json" style="display:none"></div>
+<div id="updMsg" style="font-weight:850;color:#155e8a;min-height:20px"></div>
+<div id="updList"></div>
 </div></div>
 <div class="panel" id="garage"><div class="card">
 <button class="btn close" id="closeGarage">✕</button>
@@ -560,12 +581,42 @@ const CARS=[
 {name:"Owner's Crown",tier:"ADMIN ONLY",body:"super",c1:"#ffffff",c2:"#f59e0b",trim:"#ec4899",price:100000,speed:80,accel:80,grip:80},
 {name:"Nitroverse Prime",tier:"ADMIN ONLY",body:"wedge",c1:"#06b6d4",c2:"#7c3aed",trim:"#facc15",price:125000,speed:80,accel:80,grip:80}];
 let NV_USER='';try{NV_USER=sessionStorage.getItem('nitroverse_user')||''}catch(e){}
+/* STAGE41 save keeping: updates NEVER wipe player stuff. The storage keys
+   (nitroverse_accounts_v1 / nitroverse1) never change between stages;
+   migration only ADDS missing fields, never deletes or resets any. A raw
+   backup snapshot is taken before the first save of each stage, every
+   persist also writes a per-account backup, and progress autosaves. */
+const NV_STAGE=41;
+function migrateSave(s){if(!s||typeof s!=='object'||Array.isArray(s))s={};
+ if(!Array.isArray(s.owned)||!s.owned.length)s.owned=[0];
+ if(!Array.isArray(s.quests))s.quests=[];
+ if(!Array.isArray(s.ach))s.ach=[];
+ if(!Array.isArray(s.bp))s.bp=[];
+ if(!Array.isArray(s.abilities)||!s.abilities.length)s.abilities=['Shockwave'];
+ if(!s.ability)s.ability=s.abilities[0];
+ if(!Array.isArray(s.redeemed))s.redeemed=[];
+ if(!s.stats||typeof s.stats!=='object')s.stats={pickups:0,crashes:0,shocks:0};
+ if(!s.settings||typeof s.settings!=='object')s.settings={traffic:true,police:true,shake:true};
+ s.v=NV_STAGE;return s}
+try{const _rawA=localStorage.getItem('nitroverse_accounts_v1'),_rawL=localStorage.getItem('nitroverse1');
+ const _prev=JSON.parse(localStorage.getItem('nitroverse_backup_v1')||'null');
+ if((_rawA||_rawL)&&(!_prev||_prev.stage<NV_STAGE))
+  localStorage.setItem('nitroverse_backup_v1',JSON.stringify({stage:NV_STAGE,at:Date.now(),accounts:_rawA,legacy:_rawL}))}catch(e){}
 let save;try{let accts=JSON.parse(localStorage.getItem('nitroverse_accounts_v1'))||{};
  save=(NV_USER&&accts[NV_USER.toLowerCase()]&&accts[NV_USER.toLowerCase()].save)||JSON.parse(localStorage.getItem('nitroverse1'))||{}}catch(e){save={}}
+save=migrateSave(save);
 save.cash=Number.isFinite(save.cash)?save.cash:10830;save.score=Number.isFinite(save.score)?save.score:0;save.owned=save.owned||[0];save.car=save.car??0;save.score=save.score||0;save.name=save.name||"CHEZZ";save.stats=save.stats||{pickups:0,crashes:0,shocks:0};save.quests=save.quests||[];save.owned=[...new Set(save.owned.filter(i=>Number.isInteger(i)&&i>=0&&i<1000))];if(!save.owned.length)save.owned=[0];save.car=Number.isFinite(save.car)?clamp(Math.floor(save.car),0,999):0;/* expansions validate vs final roster; do not clamp to starter 24 */
-const persist=()=>{try{if(NV_USER){let accts=JSON.parse(localStorage.getItem('nitroverse_accounts_v1'))||{};
-  let k=NV_USER.toLowerCase();if(accts[k]){accts[k].save=save;localStorage.setItem('nitroverse_accounts_v1',JSON.stringify(accts))}}
- else localStorage.setItem('nitroverse1',JSON.stringify(save))}catch(e){}};
+const persist=()=>{try{save.v=NV_STAGE;
+ if(NV_USER){let accts=JSON.parse(localStorage.getItem('nitroverse_accounts_v1'))||{};
+  let k=NV_USER.toLowerCase();if(accts[k]){accts[k].save=save;localStorage.setItem('nitroverse_accounts_v1',JSON.stringify(accts));
+   localStorage.setItem('nitroverse_backup_'+k,JSON.stringify(save))}}
+ else{localStorage.setItem('nitroverse1',JSON.stringify(save));
+  localStorage.setItem('nitroverse_backup_legacy',JSON.stringify(save))}}catch(e){}};
+addEventListener('pagehide',()=>{if(NV_USER)persist()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&NV_USER)persist()});
+setInterval(()=>{if(NV_USER)persist()},10000); // autosave: progress survives updates/closes
+window.__saveKeep={stage:NV_STAGE,migrate:migrateSave,
+ backup:()=>{try{return JSON.parse(localStorage.getItem('nitroverse_backup_v1')||'null')}catch(e){return null}}};
 const P={x:0,y:0,a:-Math.PI/2,vx:0,vy:0,av:0,steer:0,abilityCd:0,shieldT:0,freezeT:0,nitro:100,hl:44,hw:18,mass:1.15,damage:0,squash:0,stuckT:0,kind:'player'};
 let playing=false,wanted=0,policeSpawnT=0,escapeT=0,score=save.score,bust=0,shake=0,time=0,last=performance.now(),driftCharge=0,driftBoost=0;
 const keys={},traffic=[],police=[],pickups=[],particles=[],skids=[];let camSX=0,camSY=0,camZoom=1.05;
@@ -2156,8 +2207,7 @@ adminClear.onclick=()=>{if(!adminGuard())return;
    Physics/save/multiplayer/admin systems above are untouched. */
 (function(){
 const gc=document.getElementById('gl');let gl=null;
-try{gl=gc.getContext('webgl',{antialias:true,powerPreference:'high-performance'})}catch(e){}
-if(gl)gl.getExtension('OES_standard_derivatives');
+try{gl=gc.getContext('webgl',{antialias:true,alpha:false,powerPreference:'high-performance'})}catch(e){} /* Stage41: opaque canvas, page can never show through blue */
 if(!gl){gc.style.display='none';document.getElementById('game').style.display='block';return}
 /* Stage29 real lighting: per-vertex smooth normals (no more flat
    derivative facets), directional sun shadow mapping with PCF, procedural
@@ -2174,23 +2224,11 @@ const VS='attribute vec3 p;attribute vec3 c;attribute float mt;attribute vec3 n;
    flake, tire tread, leaves, bark, water, fabric, chrome, emissive) sampled
    with world-space planar UVs per material, plus fresnel clearcoat/glass,
    Blinn specular, contact AO and the Stage20 color grade. Original code. */
-const FS='/* Stage37: no derivatives extension (unused since Stage29 smooth normals) */'+
+const FS='/* Stage41 definitive blue fix: no shadow sampling, no sky branch, unconditional texture sampling, no blue fog, neutral ambient */'+
 '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif'+
 'varying vec3 v;varying float d;varying float sy;varying vec3 wp;varying float vm;varying vec3 vn;'+
-'uniform sampler2D tex;uniform sampler2D texRoad;uniform sampler2D texShadow;'+
-'uniform vec3 eye;uniform float tm;uniform mat4 sm;uniform float shadowOn;'+
-'float unpackDepth(vec4 c){return dot(c,vec4(1.0,1.0/255.0,1.0/65025.0,1.0/16581375.0));}'+
-'float shadowFactor(vec3 n,vec3 sun){if(shadowOn<0.5)return 1.0;'+
-' vec4 sp=sm*vec4(wp+n*6.0,1.0);vec3 sc=sp.xyz/sp.w*0.5+0.5;'+
-' if(sc.x<0.0||sc.x>1.0||sc.y<0.0||sc.y>1.0||sc.z>1.0)return 1.0;'+
-' float bias=0.0018+0.004*(1.0-max(dot(n,sun),0.0));float acc=0.0;float tx=1.0/1024.0;'+
-' for(int i=0;i<2;i++)for(int j=0;j<2;j++){'+
-'  float sd=unpackDepth(texture2D(texShadow,sc.xy+(vec2(float(i),float(j))-0.5)*tx*1.6));'+
-'  acc+=(sd<0.001||sc.z-bias<=sd)?1.0:0.0;}return mix(0.58,1.0,acc/4.0);}'+
-'float hash21(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5453);}'+
-'float vnoise(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.0-2.0*f);'+
-' return mix(mix(hash21(i),hash21(i+vec2(1,0)),f.x),'+
-'            mix(hash21(i+vec2(0,1)),hash21(i+vec2(1,1)),f.x),f.y);}'+
+'uniform sampler2D tex;uniform sampler2D texRoad;'+
+'uniform vec3 eye;uniform float tm;'+
 'float mscale(float m){'+
 ' if(m<0.5)return 0.0; if(m<1.5)return 0.012; if(m<2.5)return 0.010; if(m<3.5)return 0.006;'+
 ' if(m<4.5)return 0.006; if(m<5.5)return 0.008; if(m<6.5)return 0.014; if(m<7.5)return 0.020;'+
@@ -2202,53 +2240,37 @@ const FS='/* Stage37: no derivatives extension (unused since Stage29 smooth norm
 ' if(m<8.5)return 0.75; if(m<9.5)return 0.9; if(m<10.5)return 0.8; if(m<11.5)return 0.5;'+
 ' if(m<12.5)return 0.95; if(m<13.5)return 0.9; if(m<14.5)return 0.45; return 0.6;}'+
 'void main(){vec3 n=normalize(vn);if(!gl_FrontFacing)n=-n;float m=floor(vm+0.5);'+
-'if(m>15.5){vec3 dir=normalize(wp-eye);vec3 sunD=normalize(vec3(-0.45,0.82,0.35));'+
-' float h=clamp(dir.y,-0.08,1.0);'+
-' vec3 sky=mix(vec3(0.92,0.96,1.0),vec3(0.16,0.48,0.96),pow(clamp(h*1.35,0.0,1.0),0.62));'+
-' sky=mix(sky,vec3(1.0,0.84,0.6),pow(clamp(1.0-abs(dir.y+0.02)*3.2,0.0,1.0),2.4)*0.4);'+
-' float sd=max(dot(dir,sunD),0.0);'+
-' sky+=vec3(1.0,0.9,0.7)*pow(sd,350.0)*3.0+vec3(1.0,0.85,0.6)*pow(sd,10.0)*0.22;'+
-' if(dir.y>0.015){vec2 cuv=dir.xz/(dir.y+0.18)*1.6+vec2(tm*0.006,tm*0.002);'+
-'  float cl=vnoise(cuv)*0.65+vnoise(cuv*2.3)*0.35;'+
-'  float cover=smoothstep(0.52,0.78,cl)*smoothstep(0.015,0.16,dir.y);'+
-'  vec3 cloudCol=mix(vec3(0.86,0.9,0.97),vec3(1.05,1.02,0.98),cl);'+
-'  sky=mix(sky,cloudCol,cover*0.85);}'+
-' gl_FragColor=vec4(clamp(sky,0.0,1.0),1.0);return;}'+
-'vec3 base=v;'+
-'if(m>0.5){vec2 puv=abs(n.y)>0.55?wp.xz:(abs(n.x)>abs(n.z)?wp.zy:wp.xy);'+
-' if(m>2.5&&m<3.5)puv+=vec2(tm*14.0,tm*5.0);'+ /* water drift */
-' vec2 tuv=fract(puv*mscale(m));'+
-' vec3 tx;'+
-' if(m>3.5&&m<4.5)tx=texture2D(texRoad,tuv).rgb;'+ /* dedicated 1024 road tex, repeat wrap, sharp mip bias */
-' else{vec2 tile=vec2(mod(m,4.0),floor(m/4.0));'+
-'  tx=texture2D(tex,(tile+0.02+tuv*0.96)/4.0).rgb;}'+
-' base*=mix(vec3(1.0),tx*1.55,mstrength(m));}'+
+'vec2 puv=abs(n.y)>0.55?wp.xz:(abs(n.x)>abs(n.z)?wp.zy:wp.xy);'+
+'puv+=vec2(tm*14.0,tm*5.0)*step(2.5,m)*step(m,3.5);'+ /* water drift */
+'vec2 tuv=fract(puv*mscale(m));'+
+'vec2 tile=vec2(mod(m,4.0),floor(m/4.0));'+
+'vec3 txA=texture2D(tex,(tile+0.02+tuv*0.96)/4.0).rgb;'+
+'vec3 txR=texture2D(texRoad,tuv).rgb;'+
+'vec3 tx=mix(txA,txR,step(3.5,m)*step(m,4.5));'+
+'vec3 base=v*mix(vec3(1.0),tx*1.55,mstrength(m)*step(0.5,m));'+
 'vec3 sun=normalize(vec3(-0.45,0.82,0.35));float dif=max(dot(n,sun),0.0);'+
-'float hemi=0.5+0.5*n.y;vec3 amb=mix(vec3(0.54,0.55,0.56),vec3(0.84,0.88,0.92),hemi);'+
-'float sh=(m>14.5)?1.0:shadowFactor(n,sun);'+
-'vec3 col=base*(amb*0.62+dif*sh*vec3(1.18,1.1,0.94));'+
+'float hemi=0.5+0.5*n.y;vec3 amb=mix(vec3(0.56,0.55,0.53),vec3(0.86,0.87,0.86),hemi);'+
+'vec3 col=base*(amb*0.62+dif*vec3(1.18,1.1,0.94));'+
 'vec3 vd=normalize(eye-wp);vec3 hv=normalize(vd+sun);'+
 'float fres=pow(1.0-max(dot(n,vd),0.0),3.0);'+
 'float gloss=(m>10.5&&m<11.5)?1.0:(m>6.5&&m<7.5)?0.9:(m>13.5&&m<14.5)?0.8:0.25;'+
-'col+=pow(max(dot(n,hv),0.0),90.0)*gloss*vec3(1.0,0.97,0.9);'+ /* tight sun glint */
+'col+=pow(max(dot(n,hv),0.0),90.0)*gloss*vec3(1.0,0.97,0.9);'+
 'vec3 rv=reflect(-vd,n);'+
-'vec3 env=mix(vec3(0.32,0.36,0.3),vec3(0.55,0.75,0.98),clamp(rv.y*1.6+0.45,0.0,1.0));'+
-'env+=pow(max(dot(rv,sun),0.0),24.0)*vec3(0.9,0.75,0.5);'+  /* sun disc in reflection */
-'if(m>10.5&&m<11.5)col+=env*(0.16+fres*0.75);'+             /* paint: sky/ground env reflection */
-'if(m>6.5&&m<7.5)col=mix(col,env*1.15,0.35+fres*0.55);'+    /* glass: real sky reflection */
-'if(m>13.5&&m<14.5)col+=env*(0.25+fres*0.6);'+              /* chrome */
-'if(m>14.5)col+=base*0.55;'+                              /* emissive lights/signs */
+'vec3 env=mix(vec3(0.34,0.36,0.32),vec3(0.62,0.74,0.88),clamp(rv.y*1.6+0.45,0.0,1.0));'+
+'env+=pow(max(dot(rv,sun),0.0),24.0)*vec3(0.9,0.75,0.5);'+
+'if(m>10.5&&m<11.5)col+=env*(0.16+fres*0.75);'+
+'if(m>6.5&&m<7.5)col=mix(col,env*1.15,0.35+fres*0.55);'+
+'if(m>13.5&&m<14.5)col+=env*(0.25+fres*0.6);'+
+'if(m>14.5)col+=base*0.55;'+
 'float ao=mix(0.72,1.0,clamp(wp.y/90.0,0.0,1.0));'+
-'if(abs(n.y)<0.55)col*=ao;'+                              /* contact AO at wall/car bases */
+'if(abs(n.y)<0.55)col*=ao;'+
 'float lum=dot(col,vec3(0.299,0.587,0.114));'+
-'col=mix(vec3(lum),col,1.13);col=(col-0.5)*1.05+0.5;'+ /* Stage23 natural grade */
+'col=mix(vec3(lum),col,1.13);col=(col-0.5)*1.05+0.5;'+
 'col*=vec3(1.05,1.02,0.98);'+
 'vec3 film=col*(2.51*col+0.03)/(col*(2.43*col+0.59)+0.14);'+
 'col=mix(col,clamp(film,0.0,1.0),0.55);col=pow(max(col,0.0),vec3(0.94));'+
-'float f=clamp((d-2700.0)/5200.0,0.0,0.42);'+
-'vec3 sky=mix(vec3(0.88,0.93,0.97),vec3(0.35,0.62,0.92),clamp(sy*1.5+0.28,0.0,1.0));'+
-'sky=mix(sky,vec3(1.0,0.82,0.58),pow(clamp(1.0-abs(sy+0.12)*2.6,0.0,1.0),2.0)*0.35);'+
-'col=mix(col,sky,f);'+
+'float f=clamp((d-4200.0)/6000.0,0.0,0.10);'+ /* faint neutral haze only, never a blue wash */
+'col=mix(col,vec3(0.82,0.86,0.88),f);'+
 'gl_FragColor=vec4(clamp(col,0.0,1.0),1.0);}';
 /* procedural 4x4 texture atlas, generated on a canvas (no external assets).
    Tiles are detail multipliers around mid-gray so vertex colors still rule. */
@@ -2420,19 +2442,25 @@ const FS_SIMPLE='#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#els
 'if(m>15.5){gl_FragColor=vec4(0.45,0.72,0.98,1.0);return;}'+
 'vec3 sun=normalize(vec3(-0.45,0.82,0.35));float dif=max(dot(n,sun),0.0);'+
 'vec3 col=v*(0.55+dif*0.75);if(m>14.5)col+=v*0.5;'+
-'float f=clamp((d-2700.0)/5200.0,0.0,0.42);col=mix(col,vec3(0.75,0.86,0.95),f);'+
+'float f=clamp((d-4200.0)/6000.0,0.0,0.10);col=mix(col,vec3(0.82,0.86,0.88),f);'+
 'gl_FragColor=vec4(clamp(col,0.0,1.0),1.0);}';
 let pr=makeProg(FS);const mainShaderOK=!!pr;
 if(!pr)pr=makeProg(FS_SIMPLE);
 window.__mainShaderOK=mainShaderOK;
-gl.useProgram(pr);
-const aP=gl.getAttribLocation(pr,'p'),aC=gl.getAttribLocation(pr,'c'),
- aMt=gl.getAttribLocation(pr,'mt'),aN=gl.getAttribLocation(pr,'n'),
- uM=gl.getUniformLocation(pr,'m'),uSM=gl.getUniformLocation(pr,'sm'),
- uShadowOn=gl.getUniformLocation(pr,'shadowOn'),
- uEye=gl.getUniformLocation(pr,'eye'),uTm=gl.getUniformLocation(pr,'tm'),
- uTex=gl.getUniformLocation(pr,'tex'),uTexRoad=gl.getUniformLocation(pr,'texRoad'),
+let aP,aC,aMt,aN,uM,uSM,uShadowOn,uEye,uTm,uTex,uTexRoad,uTexShadow;
+let atlasTex=null,roadTexObj=null,safeMode=!mainShaderOK,blueFrac=-1;
+function bindProgram(p){pr=p;gl.useProgram(pr);
+ aP=gl.getAttribLocation(pr,'p');aC=gl.getAttribLocation(pr,'c');
+ aMt=gl.getAttribLocation(pr,'mt');aN=gl.getAttribLocation(pr,'n');
+ uM=gl.getUniformLocation(pr,'m');uSM=gl.getUniformLocation(pr,'sm');
+ uShadowOn=gl.getUniformLocation(pr,'shadowOn');
+ uEye=gl.getUniformLocation(pr,'eye');uTm=gl.getUniformLocation(pr,'tm');
+ uTex=gl.getUniformLocation(pr,'tex');uTexRoad=gl.getUniformLocation(pr,'texRoad');
  uTexShadow=gl.getUniformLocation(pr,'texShadow');
+ if(atlasTex){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,atlasTex);gl.uniform1i(uTex,0)}
+ if(roadTexObj){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,roadTexObj);gl.uniform1i(uTexRoad,1)}
+ gl.activeTexture(gl.TEXTURE0)}
+bindProgram(pr);
 /* Stage29 shadow map: packed-depth RGBA (no extension needed), 2048px,
    PCF 3x3 in the main shader, texel-snapped ortho frustum on the player. */
 const SHADOW_SIZE=1024; // Stage32: was 2048 (4x depth fill)
@@ -2458,8 +2486,7 @@ gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,shTex,
 const shDepth=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,shDepth);
 gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,SHADOW_SIZE,SHADOW_SIZE);
 gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,shDepth);
-let shadowOK=mainShaderOK&&gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE&&
- gl.getProgramParameter(shPr,gl.LINK_STATUS);
+let shadowOK=false; /* Stage41: shadow mapping removed from the render path entirely (blue-screen suspect + perf) */
 gl.bindFramebuffer(gl.FRAMEBUFFER,null);
 window.__shadowOK=shadowOK;
 /* ortho sun MVP, texel-snapped so shadows don't shimmer while driving */
@@ -2483,10 +2510,9 @@ function sunMat(cx,cz){
   -A*(r[0]*eye[0]+r[1]*eye[1]+r[2]*eye[2]),
   -B*(u[0]*eye[0]+u[1]*eye[1]+u[2]*eye[2]),
   -C*(zx*eye[0]+zy*eye[1]+zz*eye[2])+D,1])}
-gl.activeTexture(gl.TEXTURE0);makeAtlas();gl.uniform1i(uTex,0);
-gl.activeTexture(gl.TEXTURE1);makeRoadTex();gl.uniform1i(uTexRoad,1);
-gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,shTex);gl.uniform1i(uTexShadow,2);
-gl.activeTexture(gl.TEXTURE0);
+gl.activeTexture(gl.TEXTURE0);atlasTex=makeAtlas();
+gl.activeTexture(gl.TEXTURE1);roadTexObj=makeRoadTex();
+bindProgram(pr);
 /* material ids: 0 flat 1 grass 2 concrete 3 water 4 asphalt 5 facade
    6 roof 7 glass 8 fabric 9 leaves 10 bark 11 paint 12 carbon 13 tire
    14 chrome 15 emissive */
@@ -3121,7 +3147,7 @@ render=function(){
  if(gc.width!==tw||gc.height!==th){gc.width=tw;gc.height=th;
   gc.style.width=innerWidth+'px';gc.style.height=innerHeight+'px'}
  gl.viewport(0,0,gc.width,gc.height);
- gl.clearColor(.35,.68,1,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ gl.clearColor(.45,.72,.96,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT); /* Stage41: sky = clear color only */
  const R=2100; // wider draw radius: ultrawide screens see buildings to the edges
  
 /* Stage32 perf: the city is deterministic/static, so build+upload it once
@@ -3245,13 +3271,7 @@ render=function(){
   gl.bindBuffer(gl.ARRAY_BUFFER,sbuf);
   gl.bufferData(gl.ARRAY_BUFFER,V.subarray(0,VN),gl.STATIC_DRAW)}
  VN=0;
- // Stage29 sky dome: gradient + sun disc + drifting procedural clouds
- setMat(16);let skyVerts=0;
- {const SR=4300,SEG=28,RINGS=10;skyVerts=SEG*RINGS*6;
-  for(let j=0;j<RINGS;j++){let ph1=j/RINGS*Math.PI,ph2=(j+1)/RINGS*Math.PI;
-   for(let i=0;i<SEG;i++){let a1=i/SEG*6.283,a2=(i+1)/SEG*6.283;
-    const SP=(ph,a)=>[P.x+Math.sin(ph)*Math.cos(a)*SR,Math.cos(ph)*SR*.62,P.y+Math.sin(ph)*Math.sin(a)*SR];
-    quad(SP(ph1,a1),SP(ph2,a1),SP(ph2,a2),SP(ph1,a2),[1,1,1],1)}}}
+ const skyVerts=0; /* Stage41: sky dome geometry removed (could paint over the map) */
  setMat(0);
  // ground: sunset grass + plaza disc + harbor water east
  setMat(1);flat(P.x,P.y,R*6,R*6,-2,zoneAt(P.x,P.y).grass,1); // Stage30 district grass tint
@@ -3360,6 +3380,18 @@ render=function(){
  gl.drawArrays(gl.TRIANGLES,0,staticCache.verts);     // city
  gl.bindBuffer(gl.ARRAY_BUFFER,buf);setAttribs();
  gl.drawArrays(gl.TRIANGLES,skyVerts,VN/10-skyVerts); // ground/cars/pickups
+ /* Stage41 blue self-check: sample the actual frame; if it is washed blue
+    on this GPU, switch to the simple vertex-color shader automatically. */
+ if(!safeMode&&(render._f===45||render._f===150)){try{
+  const px=new Uint8Array(gc.width*gc.height*4);
+  gl.readPixels(0,0,gc.width,gc.height,gl.RGBA,gl.UNSIGNED_BYTE,px);
+  let blue=0,tot=0;const stepPx=Math.max(4,Math.floor(gc.width/160))*4;
+  for(let i=0;i<px.length;i+=stepPx*7){tot++;
+   if(px[i+2]>px[i]+40&&px[i+2]>px[i+1]+25)blue++}
+  blueFrac=tot?blue/tot:0;
+  if(blueFrac>0.82){const sp=makeProg(FS_SIMPLE);
+   if(sp){bindProgram(sp);safeMode=true;window.__safeMode=true;
+    try{toast('🛠️ Graphics safe mode on')}catch(e){}}}}catch(e){}}
  if(P.damage>38&&Math.random()<.3)particles.push({x:P.x,y:P.y,vx:0,vy:0,life:.7,col:'#f97316'});
  if((render._f=(render._f||0)+1)%2===0)drawMinimap();
 };
@@ -3372,6 +3404,7 @@ window.__stage24={road:'2048-atlas/asphalt-HQ/aniso/wheel-wear/gutters/curbs/arr
 window.__stage26={road:'smooth-gray/clean-surface/crisp-white-edge/crisp-double-yellow/no-clutter',aa:'SSAA-2.0-start/1.25-2.25/cap3.25',roadTex:()=>window.__roadTex||0};
 window.__stage29={lighting:'smooth-normals/shadowmap-2048-PCF/sky-dome-sun-clouds/ACES-filmic',stride:10,shadowOK:()=>shadowOK,verts:()=>window.__totalVerts||0};
 window.__stage31={fix:'shadow-feedback-loop-unbind/black-map-guard/shadow-floor-0.38'};
+window.__stage41={blueFix:'no-shadow-sampling/no-sky-dome/unconditional-texture-sampling/no-blue-fog/opaque-canvas/blue-selfcheck-safe-mode',safeMode:()=>safeMode,blueFrac:()=>blueFrac,mainShaderOK:()=>mainShaderOK};
 window.__stage37={fix:'no-derivatives-extension/shader-link-check+fallback/sky-first-depthmask/shadow-readback-validate/shadow-floor-0.58/neutral-ambient/gentle-fog/no-tex-bias',ownerPass:'device-level-persists-after-login',mainShaderOK:()=>window.__mainShaderOK,shadowOK:()=>shadowOK};
 window.__stage33={abilities:17,perf:'dynres-1.0-start/0.8-1.3-cap1.6/shadow-1024-PCF4/static-city-cache/typed-verts/no-backdrop-blur/aniso8',aaScale:()=>window.__aaScale,shadowSize:SHADOW_SIZE};
 window.__stage30={map:'outer-districts-8/ring-7600/diagonal-avenues-11200/harbor-coast/zone-height-palette-parks',mapR:MAP_R,outerRing:OUTER_RING,zoneAt,cars:130};
@@ -3587,6 +3620,88 @@ document.querySelectorAll('#cmdHelp code').forEach(c=>c.onclick=()=>{
  $('cmdInput').value=c.textContent;$('cmdInput').focus()});
 window.__stage36=window.__stage36||{};window.__stage36.cmd=runCmd;window.__stage36.findPlayer=findPlayer;
 Object.assign(window.__stage36,{admin:'plain-tabs/home-quick/money-preview+chips/player-picker/grant-amount/switch-labels',refresh,preview});
+})();
+</script>
+<script>
+/* STAGE41 update log + save export/import */
+(function(){const $=id=>document.getElementById(id);
+const ENTRIES=[
+[41,'Dec 18, 2026','Blue Fix + Update Log + Your Stuff Is Kept',[
+ '🗺️ Map blue-screen fixed for good: shadow sampling, sky dome and blue fog removed from the renderer, plus an automatic graphics safe-mode check.',
+ '📰 This update log added — every update is listed here, newest first.',
+ '💾 Updates never wipe your stuff: cars, Custom Cash, abilities, quests, Battle Pass and settings stay saved, with an automatic backup + autosave.',
+ '⬇️ Export / import your save to move progress between devices or the offline file.']],
+[40,'Dec 18, 2026','Premium Backpack',['🎒 Ability backpack redesigned: hero card, rarity cards, collection progress and filters for all 17 abilities.']],
+[39,'Dec 18, 2026','Ability Wheel Fix + Road Gifts',[
+ '🎡 Wheel odds are now true and rare (Secret 0.2%), server-spun, 🎄 holiday price $1,788.',
+ '🎁 Road gift boxes give exactly $50 Custom Cash.']],
+[38,'Dec 18, 2026','RNG Redesign',[
+ '🎲 Cinematic RNG machine reveal with rarity effects and sounds.',
+ 'True rare odds shown in-game (Celestial 0.35%, Admin Only never from RNG), server-controlled rolls, no hidden pity.']],
+[37,'Dec 18, 2026','Owner Pass',['👑 Owner unlock now stays on the device after login, across accounts.']],
+[36,'Dec 18, 2026','Easy Admin + Slash Commands',[
+ '🛠️ Admin panel rewritten in plain language with tabs and money preview.',
+ '⌨️ Slash commands: /gift NAME AMOUNT, /cash, /announce, /kick, /ban, /tp and more.']],
+[35,'Dec 18, 2026','RNG Machine',['🎲 RNG opens a full machine page with trays, name bar and roll animation.']],
+[34,'Dec 18, 2026','RNG Luck Fix',['🎲 Fixed broken luck: rarity-weighted cars, fair cash prizes, no charge when you own everything.']],
+[33,'Dec 18, 2026','Performance + 17 Abilities',[
+ '⚡ Lag fixed: dynamic resolution, cached city, lighter shadows.',
+ '✨ 8 new abilities — 17 total, all working.']],
+[30,'Dec 18, 2026','Bigger Map',['🗺️ Map expanded with 8 outer districts, ring highway, diagonal avenues and harbor coast.']],
+[29,'Dec 18, 2026','Real Lighting',['☀️ Smooth lighting, shadows and sky added.']],
+[28,'Dec 18, 2026','Smooth Police + Hyper Cars',['🚔 Police car and hyper cars rebuilt smooth, no pixel blocks.']],
+[27,'Dec 18, 2026','Darker Road + Police Quality',['🛣️ Darker clear road, better police car.']],
+[25,'Dec 18, 2026','Clear Road + Tree Collision',['🌳 Trees now collide instead of driving through them.']],
+[23,'Dec 18, 2026','Realistic Cars',['🏎️ Lofted rounded car bodies with reflections.']],
+[22,'Dec 18, 2026','Texture Quality',['🎨 Procedural textures on roads, buildings and cars.']],
+[21,'Dec 18, 2026','130 Cars + Ability Fixes',['🚗 130 cars total, ability bugs fixed.']],
+[19,'Dec 18, 2026','Wide Roads + Escapable Police',['🛣️ Wider roads, smaller cars, police you can actually escape, backpack + gift buttons.']],
+[16,'Dec 18, 2026','Accounts + Full Admin',['👤 Login / sign-up accounts with separate saves, full admin controls.']],
+[15,'Dec 18, 2026','Owner Lock + Gift Redeem + Camera',['🔒 Admin locked to owner code, gift codes, adjustable camera with top-down view.']],
+[13,'Dec 18, 2026','City Rebuild',['🏙️ Denser city, storefronts, crosswalks, tapered cars.']],
+[11,'Dec 18, 2026','Toy City',['🧸 Bright stylized low-poly city and cars.']],
+[10,'Dec 18, 2026','True 3D Rebuild',['🎮 Real WebGL 3D renderer replaces the 2.5D world.']],
+[7,'Dec 18, 2026','Equal Speed',['⚖️ Every car has the same speed and handling — rarity is looks only.']],
+[5,'Dec 18, 2026','104 Cars + Premium Menu',['🚗 104 cars, districts, river and bridges.']],
+[4,'Dec 17, 2026','48 Cars + Battle Pass',['🎟️ Achievements, 50-level Battle Pass, Ability Wheel.']],
+[3,'Dec 17, 2026','Dealership + Quests',['🏪 Dealership rotates every 25 minutes, quests pay exactly $50.']],
+[2,'Dec 17, 2026','Multiplayer',['🌐 Create a room, share the code or invite link, drive with friends.']],
+[1,'Dec 17, 2026','Nitroverse Begins',['🏁 Independent original game: driving, traffic, police, garage, Custom Cash.']]];
+function renderLog(){$('updList').innerHTML=ENTRIES.map(([n,date,title,items],i)=>
+ '<div class="updEntry'+(i===0?' latest':'')+'"><div class="updDate">STAGE '+n+' · '+date+(i===0?' · LATEST':'')+'</div><h3>'+title+'</h3><ul>'+
+ items.map(t=>'<li>'+t+'</li>').join('')+'</ul></div>').join('')}
+const seenKey='nitroverse_seen_stage';
+const seen=()=>{try{return +localStorage.getItem(seenKey)||0}catch(e){return 0}};
+function openLog(){renderLog();$('updatesPanel').classList.add('open');
+ try{localStorage.setItem(seenKey,String(NV_STAGE))}catch(e){}
+ $('updatesBtn').classList.remove('hasNew')}
+if(seen()<NV_STAGE)$('updatesBtn').classList.add('hasNew');
+$('updatesBtn').onclick=openLog;
+$('closeUpdates').onclick=()=>$('updatesPanel').classList.remove('open');
+/* auto-show once per update, only after login so it never blocks sign-in */
+let user='';try{user=sessionStorage.getItem('nitroverse_user')||''}catch(e){}
+if(user&&seen()<NV_STAGE)setTimeout(()=>{if(!document.querySelector('.panel.open'))openLog()},1600);
+/* export / import save (move progress, never lose it) */
+$('exportSave').onclick=()=>{try{persist();
+ const blob=new Blob([JSON.stringify({game:'nitroverse',stage:NV_STAGE,user:NV_USER||save.name,save},null,2)],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+ a.download='nitroverse-save-'+(NV_USER||'player')+'.json';a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+ $('updMsg').textContent='⬇️ Save exported — keep that file safe.'}catch(e){$('updMsg').textContent='Export failed on this device.'}};
+$('importSaveBtn').onclick=()=>$('importSaveFile').click();
+$('importSaveFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;
+ f.text().then(t=>{try{const j=JSON.parse(t),sv=j&&j.save?j.save:j;
+  if(!sv||typeof sv!=='object'||!Array.isArray(sv.owned))throw 0;
+  if(!confirm('Import this save? It replaces your current progress on this account. A backup of your current save is kept.'))return;
+  try{localStorage.setItem('nitroverse_backup_before_import',JSON.stringify(save))}catch(err){}
+  const wasOwner=!!save.owner;
+  for(const k of Object.keys(save))delete save[k];
+  Object.assign(save,migrateSave(sv));
+  if(!wasOwner)save.owner=false; /* imported files cannot grant owner */
+  persist();$('updMsg').textContent='⬆️ Save imported! Reloading…';
+  setTimeout(()=>location.reload(),700)}
+ catch(err){$('updMsg').textContent='❌ That file is not a Nitroverse save.'}})});
+window.__updates={stage:NV_STAGE,entries:ENTRIES.length,open:openLog};
 })();
 </script>
 </body></html>
