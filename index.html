@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Nitroverse — Stage 33 · Performance + 17 Abilities</title>
+<title>Nitroverse — Stage 34 · RNG Luck Fix</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;height:100%;overflow:hidden;background:#070a18;color:#fff}
@@ -214,7 +214,7 @@ body{background:#7ec8f7}
 <div id="acctMsg"></div><button class="btn" id="acctLogin">▶ LOGIN</button>
 <button class="btn alt" id="acctSignup">✨ SIGN UP — NEW ACCOUNT</button>
 <p class="sub">First account imports your existing Stage 15 progress. Later accounts start fresh and stay separate.</p></div></div>
-<div id="loader"><div class="logo">NITROVERSE</div><div class="sub2">STAGE 33 · PERFORMANCE + 17 ABILITIES</div>
+<div id="loader"><div class="logo">NITROVERSE</div><div class="sub2">STAGE 34 · RNG LUCK FIX</div>
 <canvas id="loadCar" width="1120" height="380"></canvas>
 <div id="loadBarWrap"><div id="loadBar"></div></div>
 <div id="loadTip">Building the new city…</div><div class="spinRing"></div></div>
@@ -241,7 +241,7 @@ body{background:#7ec8f7}
 <div id="camHint">C switch view · scroll / pinch zoom · drag screen to orbit · R/F height · , . angle · − / = zoom · 0 reset. Saved automatically.</div>
 </div>
 <div class="hud" id="help">WASD drive · SPACE drift · SHIFT nitro · E ability · G garage · C camera · scroll zoom · drag orbit</div>
-<div id="title"><h1>NITROVERSE</h1><p>STAGE 33 · PERFORMANCE + 17 ABILITIES — smooth FPS · 17 abilities · 130 cars · C camera</p><button class="btn" id="playBtn">▶ DRIVE</button></div>
+<div id="title"><h1>NITROVERSE</h1><p>STAGE 34 · RNG LUCK FIX — fair rarity odds · pity guarantee · 130 cars · C camera</p><button class="btn" id="playBtn">▶ DRIVE</button></div>
 <div class="touch" id="touchL"><button data-k="left">◀</button><button data-k="right">▶</button></div>
 <div class="touch" id="touchR"><button data-k="up">▲</button><button data-k="down">▼</button></div>
 <div class="panel" id="mpPanel"><div class="card" style="width:min(640px,96vw)">
@@ -1343,11 +1343,40 @@ const garage=document.getElementById('garage');
 function openGarage(){buildGarage();garage.classList.add('open')}
 garageBtn.onclick=openGarage;closeGarage.onclick=()=>garage.classList.remove('open');
 garage.onclick=e=>{if(e.target===garage)garage.classList.remove('open')};
-rngBtn.onclick=()=>{if(save.cash<500){toast('Need $500 for RNG');return}
- addCash(-500,'RNG roll');let locked=CARS.map((c,i)=>i).filter(i=>!save.owned.includes(i));
- if(locked.length&&Math.random()<.42){let i=locked[Math.floor(Math.random()*locked.length)];
-  save.owned.push(i);save.car=i;persist();toast('🎲 RNG WIN: '+CARS[i].name+'!')}
- else{let win=[100,250,750,1500][Math.floor(Math.random()*4)];addCash(win,'RNG prize');toast('🎲 RNG prize $'+win)}
+/* Stage34 RNG luck fix. Bugs before: (1) car win picked UNIFORMLY from all
+   locked cars, so ADMIN ONLY was as likely as COMMON; (2) cash prizes were
+   uniform [100,250,750,1500] = $650 average on a $500 roll (infinite money);
+   (3) no pity, so long dry streaks felt broken; (4) still charged $500 when
+   every car was owned. Now: rarity-weighted tiers renormalized over tiers
+   that still have locked cars, weighted cash prizes, pity guarantees. */
+const RNG_TIER_W={COMMON:34,RARE:24,EPIC:16,LEGENDARY:10,MYTHIC:6,GODLY:3.5,
+ CELESTIAL:2.5,VOID:1.8,OMEGA:1.2,SECRET:.6,GLITCH:.25,EXE:.1,'ADMIN ONLY':.05}; // sums to 100
+const RNG_HI=['LEGENDARY','MYTHIC','GODLY','CELESTIAL','VOID','OMEGA','SECRET','GLITCH','EXE','ADMIN ONLY'];
+function rngPickCar(locked,hiOnly){
+ let pool=locked.filter(i=>!hiOnly||RNG_HI.includes(CARS[i].tier));
+ if(!pool.length)pool=locked; if(!pool.length)return -1;
+ let tiers=[...new Set(pool.map(i=>CARS[i].tier))];
+ let total=tiers.reduce((t,x)=>t+(RNG_TIER_W[x]||1),0),roll=Math.random()*total,tier=tiers[tiers.length-1];
+ for(const x of tiers){if(roll<(RNG_TIER_W[x]||1)){tier=x;break}roll-=(RNG_TIER_W[x]||1)}
+ let inTier=pool.filter(i=>CARS[i].tier===tier);
+ return inTier[Math.floor(Math.random()*inTier.length)]}
+function rngPrize(){let r=Math.random()*100; // weighted, avg $265 (was $650 uniform)
+ return r<50?100:r<80?250:r<95?500:r<99?1000:2500}
+window.__rng={weights:RNG_TIER_W,pick:rngPickCar,prize:rngPrize};
+rngBtn.onclick=()=>{let locked=CARS.map((c,i)=>i).filter(i=>!save.owned.includes(i));
+ if(!locked.length){toast('🎲 All '+CARS.length+' cars owned — no charge');return}
+ if(save.cash<500){toast('Need $500 for RNG');return}
+ addCash(-500,'RNG roll');
+ save.rngPity=Number.isFinite(save.rngPity)?save.rngPity:0;
+ save.rngRare=Number.isFinite(save.rngRare)?save.rngRare:0;
+ let pityCar=save.rngPity>=7, pityHi=save.rngRare>=39; // 8th roll car, 40th roll Legendary+
+ if(pityCar||pityHi||Math.random()<.40){
+  let i=rngPickCar(locked,pityHi);
+  save.owned.push(i);save.car=i;save.rngPity=0;
+  save.rngRare=RNG_HI.includes(CARS[i].tier)?0:save.rngRare+1;persist();
+  toast('🎲 RNG WIN: '+CARS[i].name+' · '+CARS[i].tier+'!'+(pityHi?' (rare pity)':pityCar?' (pity)':''))}
+ else{save.rngPity++;save.rngRare++;let win=rngPrize();addCash(win,'RNG prize');persist();
+  toast('🎲 RNG prize $'+win.toLocaleString()+' · car pity '+save.rngPity+'/8')}
  updateHud()};
 abilityBtn.onclick=useAbility;
 playBtn.onclick=()=>{playing=true;document.getElementById('title').style.display='none';toast('🏁 Drive! Collect 💵, dodge traffic')};
@@ -1649,11 +1678,14 @@ spinBtn.onclick=()=>{sanitizeAbilities();
  if(save.abilities.length>=ABIL.length){toast('🎒 All abilities owned — no charge');return}
  if(save.cash<2000){toast('Need $2,000');return}
  addCash(-2000,'Ability Wheel');
- let roll=Math.random()*100,a=ABIL[ABIL.length-1];
- for(const cand of ABIL){if(roll<cand[2]){a=cand;break}roll-=cand[2]}
+ /* Stage34: roll only among UNOWNED abilities (weights renormalized).
+    Before, duplicates got likelier the more you owned — late game most
+    $2,000 spins just refunded $1,000, which felt like broken luck. */
+ let pool=ABIL.filter(cand=>!save.abilities.includes(cand[0]));
+ let total=pool.reduce((t,cand)=>t+cand[2],0),roll=Math.random()*total,a=pool[pool.length-1];
+ for(const cand of pool){if(roll<cand[2]){a=cand;break}roll-=cand[2]}
  wheelOut.textContent='🎡 '+a[0]+' · '+a[1];
- if(save.abilities.includes(a[0])){addCash(1000,'duplicate refund');toast('Duplicate — $1,000 refunded')}
- else{save.abilities.push(a[0]);toast('🎒 New ability: '+a[0])}
+ save.abilities.push(a[0]);toast('🎒 New ability: '+a[0]+' · '+a[1])
  save.ability=a[0];persist();renderPack()};
 /* Owner admin: only after owner-code redeem (save.owner). Powers affect
    this device's own save and persist exactly; multiplayer moderation is
