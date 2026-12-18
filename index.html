@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Nitroverse — Stage 19 Wide Roads</title>
+<title>Nitroverse — Stage 20 Cooler Cars + Lighting</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;height:100%;overflow:hidden;background:#070a18;color:#fff}
@@ -212,7 +212,7 @@ body{background:#7ec8f7}
 <div id="acctMsg"></div><button class="btn" id="acctLogin">▶ LOGIN</button>
 <button class="btn alt" id="acctSignup">✨ SIGN UP — NEW ACCOUNT</button>
 <p class="sub">First account imports your existing Stage 15 progress. Later accounts start fresh and stay separate.</p></div></div>
-<div id="loader"><div class="logo">NITROVERSE</div><div class="sub2">STAGE 19 · WIDE ROADS</div>
+<div id="loader"><div class="logo">NITROVERSE</div><div class="sub2">STAGE 20 · COOLER CARS + LIGHTING</div>
 <canvas id="loadCar" width="1120" height="380"></canvas>
 <div id="loadBarWrap"><div id="loadBar"></div></div>
 <div id="loadTip">Building the new city…</div><div class="spinRing"></div></div>
@@ -239,7 +239,7 @@ body{background:#7ec8f7}
 <div id="camHint">C switch view · scroll / pinch zoom · drag screen to orbit · R/F height · , . angle · − / = zoom · 0 reset. Saved automatically.</div>
 </div>
 <div class="hud" id="help">WASD drive · SPACE drift · SHIFT nitro · E ability · G garage · C camera · scroll zoom · drag orbit</div>
-<div id="title"><h1>NITROVERSE</h1><p>STAGE 19 · WIDE ROADS — smaller cars · escapable police · 🎒 backpack / 🎁 gift · login · C camera</p><button class="btn" id="playBtn">▶ DRIVE</button></div>
+<div id="title"><h1>NITROVERSE</h1><p>STAGE 20 · COOLER CARS — underglow · aero · detailed wheels · sun-lit color · wide roads · C camera</p><button class="btn" id="playBtn">▶ DRIVE</button></div>
 <div class="touch" id="touchL"><button data-k="left">◀</button><button data-k="right">▶</button></div>
 <div class="touch" id="touchR"><button data-k="up">▲</button><button data-k="down">▼</button></div>
 <div class="panel" id="mpPanel"><div class="card" style="width:min(640px,96vw)">
@@ -1510,13 +1510,30 @@ adminClear.onclick=()=>{if(!adminGuard())return;
    Physics/save/multiplayer/admin systems above are untouched. */
 (function(){
 const gc=document.getElementById('gl');let gl=null;
-try{gl=gc.getContext('webgl',{antialias:true})}catch(e){}
+try{gl=gc.getContext('webgl',{antialias:true,powerPreference:'high-performance'})}catch(e){}
+if(gl)gl.getExtension('OES_standard_derivatives');
 if(!gl){gc.style.display='none';document.getElementById('game').style.display='block';return}
-const VS='attribute vec3 p;attribute vec3 c;uniform mat4 m;varying vec3 v;varying float d;varying float sy;'+
-'void main(){vec4 w=m*vec4(p,1.0);gl_Position=w;v=c;d=w.w;sy=w.y/w.w;}';
-const FS='precision mediump float;varying vec3 v;varying float d;varying float sy;'+
-'void main(){float f=clamp((d-2300.0)/4300.0,0.0,0.62);vec3 sky=mix(vec3(0.78,0.92,1.0),vec3(0.25,0.62,0.98),clamp(sy*1.4+0.25,0.0,1.0));'+
-'gl_FragColor=vec4(mix(v,sky,f),1.0);}';
+const VS='attribute vec3 p;attribute vec3 c;uniform mat4 m;varying vec3 v;varying float d;varying float sy;varying vec3 wp;'+
+'void main(){vec4 w=m*vec4(p,1.0);gl_Position=w;v=c;d=w.w;sy=w.y/w.w;wp=p;}';
+/* Stage20 lighting: per-face sun + hemisphere ambient + specular sheen from
+   screen-space derivatives, then saturation/contrast/vibrance grade,
+   warm horizon fog and a soft vignette. Original shader code. */
+const FS='#extension GL_OES_standard_derivatives : enable\n'+
+'precision mediump float;varying vec3 v;varying float d;varying float sy;varying vec3 wp;'+
+'void main(){vec3 n=normalize(cross(dFdx(wp),dFdy(wp)));if(n.y<0.0&&abs(n.y)>0.35)n=-n;'+
+'vec3 sun=normalize(vec3(-0.45,0.82,0.35));float dif=max(dot(n,sun),0.0);'+
+'float hemi=0.5+0.5*n.y;vec3 amb=mix(vec3(0.52,0.58,0.68),vec3(0.78,0.88,1.0),hemi);'+
+'vec3 col=v*(amb*0.62+dif*vec3(1.18,1.1,0.94));'+
+'float lum0=dot(v,vec3(0.299,0.587,0.114));'+
+'col+=pow(dif,7.0)*smoothstep(0.55,1.25,lum0)*vec3(0.55,0.6,0.68);'+ /* glossy paint / glass / lights sheen */
+'float lum=dot(col,vec3(0.299,0.587,0.114));'+
+'col=mix(vec3(lum),col,1.28);col=(col-0.5)*1.1+0.5;'+                 /* saturation + contrast */
+'col*=vec3(1.05,1.02,0.98);col=pow(max(col,0.0),vec3(0.94));'+       /* warm grade + gentle gamma lift */
+'float f=clamp((d-2100.0)/4600.0,0.0,0.6);'+
+'vec3 sky=mix(vec3(0.86,0.94,1.0),vec3(0.18,0.55,0.98),clamp(sy*1.5+0.28,0.0,1.0));'+
+'sky=mix(sky,vec3(1.0,0.82,0.58),pow(clamp(1.0-abs(sy+0.12)*2.6,0.0,1.0),2.0)*0.35);'+ /* warm horizon */
+'col=mix(col,sky,f);'+
+'gl_FragColor=vec4(clamp(col,0.0,1.0),1.0);}';
 function sh(t,src){let o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);return o}
 const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));
 gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);gl.useProgram(pr);
@@ -1555,28 +1572,63 @@ function tbox(cx,cy,cz,lx,ly,wF,wR,topShift,topInset,fx,col,shade){
  quad(t[0],t[1],t[2],t[3],col,shade*1.12);
  for(let i=0;i<4;i++){let j=(i+1)%4;quad(b[i],b[j],t[j],t[i],col,shade*(i===0?.96:i===2?.74:i===3?.9:.82))}}
 function wheel(cx,cy,cz,r,wd,fx,trim){
- const SEG=12;let ring=[];
- for(let i=0;i<SEG;i++){let a=i/SEG*Math.PI*2;ring.push([cx+Math.cos(a)*r,cy+Math.sin(a)*r])}
+ const SEG=18;let ring=[],inner=[];
+ for(let i=0;i<SEG;i++){let a=i/SEG*Math.PI*2;
+  ring.push([cx+Math.cos(a)*r,cy+Math.sin(a)*r]);
+  inner.push([cx+Math.cos(a)*r*.62,cy+Math.sin(a)*r*.62])}
  const P=(lx,ly,lz)=>[fx[0]+lx*fx[1]-lz*fx[2],ly,fx[3]+lx*fx[2]+lz*fx[1]];
  for(let i=0;i<SEG;i++){let j=(i+1)%SEG;
   quad(P(ring[i][0],ring[i][1],cz-wd/2),P(ring[j][0],ring[j][1],cz-wd/2),
-       P(ring[j][0],ring[j][1],cz+wd/2),P(ring[i][0],ring[i][1],cz+wd/2),[.13,.14,.17],1);
-  tri(P(cx,cy,cz+wd/2+.6),P(ring[i][0],ring[i][1],cz+wd/2+.6),P(ring[j][0],ring[j][1],cz+wd/2+.6),
-      i%2?rgb('#ffffff'):trim,1.05);
-  tri(P(cx,cy,cz-wd/2-.6),P(ring[j][0],ring[j][1],cz-wd/2-.6),P(ring[i][0],ring[i][1],cz-wd/2-.6),
-      i%2?rgb('#ffffff'):trim,.9)}}
-function car3D(x,y,a,car,sc,pol,steer){
+       P(ring[j][0],ring[j][1],cz+wd/2),P(ring[i][0],ring[i][1],cz+wd/2),
+       i%3?[.08,.09,.11]:[.16,.18,.22],1);                              // tread blocks
+  for(const sd of[1,-1]){let zo=cz+sd*(wd/2+.7);
+   quad(P(ring[i][0],ring[i][1],zo),P(ring[j][0],ring[j][1],zo),
+        P(inner[j][0],inner[j][1],zo),P(inner[i][0],inner[i][1],zo),[.1,.11,.14],1); // sidewall
+   quad(P(inner[i][0],inner[i][1],zo+sd*.5),P(inner[j][0],inner[j][1],zo+sd*.5),
+        P(cx+Math.cos((j)/SEG*6.283)*r*.5,cy+Math.sin((j)/SEG*6.283)*r*.5,zo+sd*.5),
+        P(cx+Math.cos((i)/SEG*6.283)*r*.5,cy+Math.sin((i)/SEG*6.283)*r*.5,zo+sd*.5),
+        i%2?[.82,.86,.92]:[.55,.6,.68],1.15)}                            // polished rim lip
+  if(i%3===0)for(const sd of[1,-1]){let zo=cz+sd*(wd/2+1.4),a=i/SEG*6.283;
+   quad(P(cx,cy,zo),P(cx+Math.cos(a+.16)*r*.6,cy+Math.sin(a+.16)*r*.6,zo),
+        P(cx+Math.cos(a)*r*.62,cy+Math.sin(a)*r*.62,zo),
+        P(cx+Math.cos(a-.16)*r*.6,cy+Math.sin(a-.16)*r*.6,zo),trim,1.25)}} // 6 trim spokes
+ for(const sd of[1,-1]){let zo=cz+sd*(wd/2+1.8);
+  for(let i=0;i<8;i++){let a1=i/8*6.283,a2=(i+1)/8*6.283;
+   tri(P(cx,cy,zo),P(cx+Math.cos(a1)*r*.24,cy+Math.sin(a1)*r*.24,zo),
+       P(cx+Math.cos(a2)*r*.24,cy+Math.sin(a2)*r*.24,zo),[.16,.18,.22],1.1)}
+  quad(P(cx+r*.3,cy-r*.22,zo),P(cx+r*.52,cy-r*.22,zo),P(cx+r*.52,cy+r*.22,zo),
+       P(cx+r*.3,cy+r*.22,zo),[.92,.16,.2],1.3)}}                       // red brake caliper
+function car3D(x,y,a,car,sc,pol,steer,detail){detail=detail===undefined?1:detail;
  // Stage13: longer, lower, tapered stylized proportions (original model)
  const T={suv:[132,60,30,24],f1:[150,62,14,9],wedge:[146,60,17,11],lux:[146,58,21,15],super:[142,60,18,12],gt:[140,58,21,15]}[car.body]||[140,58,21,15];
  const L=T[0]*sc,W=T[1]*sc,bh=T[2]*sc;
  const fx=[x,Math.cos(a),Math.sin(a),y];
  const c1=rgb(car.c1),c2=rgb(car.c2),trim=rgb(car.trim),glass=[.16,.32,.48],white=[.97,.98,1],dark=[.1,.12,.16];
- lbox(10*sc,1,8*sc,L*1.02,2,W*1.12,fx,0,[.18,.34,.28],1);              // offset soft shadow
+ lbox(7*sc,1,6*sc,L*.96,2,W*1.02,fx,0,[.2,.36,.28],1);               // offset soft shadow
+ if(detail){const hi=['GODLY','CELESTIAL','VOID','OMEGA','SECRET','GLITCH','EXE','ADMIN ONLY'].includes(car.tier);
+  for(const sd of[1,-1])lbox(0,2.4,sd*W*.56,L*.92,1.8,7*sc,fx,0,trim,hi?1.55:1); // neon underglow strips
+  lbox(L*.5,2.4,0,7*sc,1.8,W*.95,fx,0,trim,hi?1.4:.9);
+  lbox(-L*.5,2.4,0,7*sc,1.8,W*.95,fx,0,c2,hi?1.3:.85)}
  const by=15*sc+bh/2;
  tbox(0,by,0,L,bh,W*.9,W,4*sc,13*sc,fx,c1,1);                          // tapered main body
  tbox(L*.33,by-bh*.22,0,L*.36,bh*.62,W*.82,W*.94,2*sc,10*sc,fx,c1,1.04); // sloped hood
  tbox(-L*.4,by+bh*.02,0,L*.22,bh*.8,W*.96,W*.9,0,6*sc,fx,c1,.98);        // rear deck
  lbox(0,by-bh*.52,0,L*.94,7*sc,W*1.02,fx,0,dark,1);                     // lower skirt
+ if(detail){
+  lbox(-L*.02,by-bh*.3,0,L*.9,bh*.34,W*1.005,fx,0,c2,.92);               // two-tone lower body band
+  for(const sd of[1,-1]){                                                // racing stripes nose->roof->tail
+   lbox(L*.34,by+bh*.34,sd*W*.13,L*.34,3*sc,7*sc,fx,0,trim,1.3);
+   lbox(-L*.08,by+bh/2+T[3]*sc+4*sc,sd*W*.12,L*.36,2.5*sc,7*sc,fx,0,trim,1.3);
+   lbox(-L*.42,by+bh*.46,sd*W*.13,L*.2,3*sc,7*sc,fx,0,trim,1.3)}
+  lbox(L*.53,by-bh*.58,0,16*sc,4*sc,W*1.04,fx,0,[.07,.08,.1],1);         // carbon front splitter
+  for(let i=-2;i<=2;i++)lbox(-L*.55,by-bh*.52,i*W*.17,12*sc,13*sc,3*sc,fx,0,[.07,.08,.1],1); // diffuser fins
+  lbox(L*.3,by+bh*.42,0,L*.2,6*sc,W*.34,fx,0,dark,1);                    // hood scoop
+  lbox(L*.3,by+bh*.5,0,L*.14,3*sc,W*.24,fx,0,trim,1.25);
+  for(const sd of[1,-1]){                                                // fender flares + side blades
+   lbox(L*.34,by-bh*.12,sd*W*.53,42*sc,10*sc,5*sc,fx,0,c2,1.05);
+   lbox(-L*.34,by-bh*.12,sd*W*.53,42*sc,10*sc,5*sc,fx,0,c2,1.05);
+   lbox(-L*.08,by+bh*.02,sd*W*.52,L*.34,bh*.42,3*sc,fx,0,dark,.95);
+   lbox(-L*.08,by+bh*.24,sd*W*.535,L*.3,3*sc,2.5*sc,fx,0,trim,1.3)}}
  // glasshouse: raked windshield, narrower roof, B-pillar split
  const cabL=L*(car.body==='suv'?.62:.48),cabH=T[3]*sc,cabY=by+bh/2+cabH/2-2*sc;
  tbox(-L*.06,cabY,0,cabL,cabH,W*.72,W*.78,-9*sc,12*sc,fx,glass,1.08);
@@ -1587,12 +1639,18 @@ function car3D(x,y,a,car,sc,pol,steer){
  lbox(L*.51,by-bh*.34,0,8*sc,11*sc,W*.92,fx,0,dark,1);
  lbox(-L*.51,by-bh*.34,0,8*sc,11*sc,W*.94,fx,0,dark,1);
  lbox(L*.52,by+bh*.02,0,5*sc,10*sc,W*.4,fx,0,[.16,.2,.26],1);
- lbox(L*.52,by+bh*.2,W*.32,5*sc,9*sc,18*sc,fx,0,[1,.96,.78],1.4);
- lbox(L*.52,by+bh*.2,-W*.32,5*sc,9*sc,18*sc,fx,0,[1,.96,.78],1.4);
- lbox(-L*.52,by+bh*.2,0,5*sc,8*sc,W*.82,fx,0,[.95,.12,.2],1.35);         // full taillight bar
+ lbox(L*.52,by+bh*.2,W*.32,5*sc,9*sc,18*sc,fx,0,[1,.96,.78],1.55);
+ lbox(L*.52,by+bh*.2,-W*.32,5*sc,9*sc,18*sc,fx,0,[1,.96,.78],1.55);
+ if(detail)for(const sd of[1,-1]){                                       // LED DRL blades + projector dots
+  lbox(L*.535,by+bh*.34,sd*W*.32,4*sc,3.5*sc,20*sc,fx,0,[.65,.92,1],1.7);
+  lbox(L*.535,by+bh*.18,sd*W*.27,4*sc,5*sc,5*sc,fx,0,[.4,.8,1],1.7);
+  lbox(L*.535,by+bh*.18,sd*W*.38,4*sc,5*sc,5*sc,fx,0,[1,1,1],1.7)}
+ lbox(-L*.52,by+bh*.2,0,5*sc,8*sc,W*.82,fx,0,[.95,.12,.2],1.5);          // full taillight bar
+ if(detail)for(let i=-3;i<=3;i++)
+  lbox(-L*.535,by+bh*.2,i*W*.11,3*sc,4*sc,6*sc,fx,0,[1,.55,.6],1.7);     // segmented tail LEDs
  lbox(-L*.53,by-bh*.28,0,4*sc,9*sc,20*sc,fx,0,white,1);
- lbox(-L*.53,by-bh*.5,W*.3,7*sc,6*sc,9*sc,fx,0,[.55,.6,.68],1.1);
- lbox(-L*.53,by-bh*.5,-W*.3,7*sc,6*sc,9*sc,fx,0,[.55,.6,.68],1.1);
+ for(const sd of[1,-1])for(const off of[.24,.38])                        // quad exhaust tips
+  lbox(-L*.54,by-bh*.5,sd*W*off,9*sc,6*sc,8*sc,fx,0,[.72,.78,.86],1.35);
  // mirrors, door lines/handles, side stripe, wheel-arch shadow boxes
  lbox(L*.16,cabY+2*sc,W*.52,12*sc,8*sc,6*sc,fx,0,c2,1);
  lbox(L*.16,cabY+2*sc,-W*.52,12*sc,8*sc,6*sc,fx,0,c2,1);
@@ -1603,9 +1661,31 @@ function car3D(x,y,a,car,sc,pol,steer){
   lbox(L*.34,15*sc,sd*W*.5,38*sc,30*sc,4*sc,fx,0,dark,1);
   lbox(-L*.34,15*sc,sd*W*.5,38*sc,30*sc,4*sc,fx,0,dark,1)}
  if(car.body==='super'||car.body==='f1'||car.body==='wedge'){
-  lbox(-L*.5,cabY+7*sc,0,14*sc,5*sc,W*1.02,fx,0,c2,1.05);
-  lbox(-L*.5,by+bh*.65,W*.3,5*sc,22*sc,5*sc,fx,0,dark,1);
-  lbox(-L*.5,by+bh*.65,-W*.3,5*sc,22*sc,5*sc,fx,0,dark,1)}
+  lbox(-L*.52,cabY+10*sc,0,17*sc,5*sc,W*1.1,fx,0,c2,1.1);                // GT wing
+  lbox(-L*.52,cabY+13.5*sc,0,13*sc,2.5*sc,W*1.1,fx,0,trim,1.35);         // wing accent edge
+  for(const sd of[1,-1]){
+   lbox(-L*.52,cabY+7*sc,sd*W*.55,20*sc,15*sc,3*sc,fx,0,dark,1);         // endplates
+   lbox(-L*.5,by+bh*.68,sd*W*.3,5*sc,26*sc,5*sc,fx,0,dark,1)}}
+ if(detail){
+  lbox(-L*.2,cabY+cabH/2+11*sc,0,L*.22,11*sc,3*sc,fx,0,c2,1.1);          // shark-fin antenna
+  if(car.body==='suv'){for(const sd of[1,-1])                            // roof rails + bull bar
+    lbox(-L*.06,cabY+cabH/2+8*sc,sd*W*.3,cabL*.8,4*sc,4*sc,fx,0,trim,1.2);
+   lbox(L*.55,by-bh*.1,0,6*sc,bh*.8,W*.8,fx,0,[.2,.22,.26],1.1)}
+  if(car.body==='f1'){lbox(L*.52,10*sc,0,20*sc,5*sc,W*1.12,fx,0,c2,1.1); // front wing
+   lbox(-L*.04,cabY+cabH*.72,0,L*.3,5*sc,W*.5,fx,0,trim,1.3)}            // halo bar
+  if(car.body==='lux')lbox(L*.535,by+bh*.02,0,4*sc,13*sc,W*.46,fx,0,[.85,.88,.94],1.4); // chrome grille
+  /* tier identity effects (original) */
+  const t=car.tier,tt=typeof time==='number'?time:0;
+  if(t==='ADMIN ONLY'){for(let i=-2;i<=2;i++)                            // floating crown spikes
+    lbox(-L*.06+(i%2)*4*sc,cabY+cabH/2+(22-Math.abs(i)*4)*sc,i*W*.15,6*sc,12*sc,6*sc,fx,0,[1,.84,.2],1.6)}
+  if(t==='GLITCH')for(let i=0;i<7;i++){let ph=Math.sin(tt*7+i*2.4)*7*sc;
+    lbox(-L*.45+i*L*.15,by+bh+ph,(i%2?1:-1)*W*.58,11*sc,11*sc,11*sc,fx,0,i%2?[0,1,.85]:[1,.1,.65],1.6)}
+  if(t==='EXE')for(const sd of[1,-1])                                    // demon horns
+    lbox(L*.14,cabY+cabH/2+9*sc,sd*W*.3,15*sc,5*sc,5*sc,fx,0,[.85,.12,.16],1.45);
+  if(t==='CELESTIAL'||t==='GODLY'||t==='OMEGA'||t==='VOID'||t==='SECRET')
+   for(let i=0;i<5;i++){let aa=tt*1.7+i/5*6.283;                         // orbiting energy shards
+    lbox(Math.cos(aa)*L*.58,by+bh*.75+Math.sin(tt*3+i)*6*sc,Math.sin(aa)*W*.72,
+         6*sc,6*sc,6*sc,fx,0,trim,1.65)}}
  if(pol){let ph=Math.floor(time*6)%2;
   lbox(-L*.06,cabY+cabH/2+10*sc,W*.19,26*sc,10*sc,W*.34,fx,0,ph?[1,.12,.18]:[.5,.1,.14],1.5);
   lbox(-L*.06,cabY+cabH/2+10*sc,-W*.19,26*sc,10*sc,W*.34,fx,0,ph?[.15,.35,1]:[.1,.16,.5],1.5);
@@ -1613,7 +1693,7 @@ function car3D(x,y,a,car,sc,pol,steer){
  const wr=(car.body==='suv'?16:14.5)*sc,wx=L*.34,wz=W*.52;
  wheel(wx,wr,wz,wr,12*sc,fx,trim);wheel(wx,wr,-wz,wr,12*sc,fx,trim);
  wheel(-wx,wr,wz,wr,12*sc,fx,trim);wheel(-wx,wr,-wz,wr,12*sc,fx,trim)}
-const PAL=[[.96,.62,.42],[.98,.82,.55],[.45,.78,.72],[.42,.66,.94],[.94,.55,.62],[.62,.58,.92],[.98,.76,.34],[.52,.82,.58],[.94,.9,.82],[.78,.5,.42],[.35,.72,.86],[.9,.68,.78]];
+const PAL=[[.98,.55,.35],[1,.78,.42],[.3,.82,.74],[.32,.6,1],[.97,.42,.58],[.55,.48,1],[1,.7,.22],[.4,.88,.52],[.97,.92,.8],[.85,.42,.34],[.2,.74,.95],[.94,.58,.8],[.25,.85,.6],[.98,.62,.85]];
 function tower(bx,by,b){
  const cx=b.x+b.w/2,cz=b.y+b.h/2,h=b.ht,kind=hash(bx*13,by*7);
  const col=PAL[Math.floor(hash(bx*3,by*7)*PAL.length)];
@@ -1773,16 +1853,16 @@ function mat4(eye,look,aspect,fovIn){
   zx*eye[0]+zy*eye[1]+zz*eye[2]])}
 const oldRender=render;
 render=function(){
- const dpr=Math.min(devicePixelRatio||1,1.5);
+ const dpr=Math.min(devicePixelRatio||1,1.75); // Stage20 sharper edges, still Chromebook-safe
  const tw=Math.max(1,Math.floor(innerWidth*dpr)),th=Math.max(1,Math.floor(innerHeight*dpr));
  if(gc.width!==tw||gc.height!==th){gc.width=tw;gc.height=th;
   gc.style.width=innerWidth+'px';gc.style.height=innerHeight+'px'}
  gl.viewport(0,0,gc.width,gc.height);
- gl.clearColor(.55,.82,1,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ gl.clearColor(.35,.68,1,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  V=[];
  const R=2100; // wider draw radius: ultrawide screens see buildings to the edges
  // ground: sunset grass + plaza disc + harbor water east
- flat(P.x,P.y,R*6,R*6,-2,[.38,.76,.42],1);
+ flat(P.x,P.y,R*6,R*6,-2,[.3,.78,.38],1);
  flat(0,0,900,900,0,[.88,.86,.8],1);
  if(P.x>3200)flat(6100,P.y,2600,R*2.2,0,[.25,.75,.98],1.02);
  if(Math.hypot(P.x+3600,P.y-1800)<2600)flat(-3600,1800,1100,1100,0,[.3,.8,.98],1.02);
@@ -1790,13 +1870,13 @@ render=function(){
  const gx0=Math.floor((P.x-R)/ROAD),gx1=Math.ceil((P.x+R)/ROAD);
  const gy0=Math.floor((P.y-R)/ROAD),gy1=Math.ceil((P.y+R)/ROAD);
  for(let i=gx0;i<=gx1;i++){let x=i*ROAD;
-  for(let yy=P.y-R;yy<P.y+R;yy+=ROAD){flat(x,yy+ROAD/2,RW+44,ROAD+2,1,[.86,.85,.8],1);flat(x,yy+ROAD/2,RW,ROAD+2,3,[.3,.34,.42],1)}
+  for(let yy=P.y-R;yy<P.y+R;yy+=ROAD){flat(x,yy+ROAD/2,RW+44,ROAD+2,1,[.86,.85,.8],1);flat(x,yy+ROAD/2,RW,ROAD+2,3,[.24,.28,.38],1)}
   flat(x-RW/2+7,P.y,5,R*2.2,4,[.94,.94,.9],1);flat(x+RW/2-7,P.y,5,R*2.2,4,[.94,.94,.9],1);
   for(let y=Math.floor((P.y-R)/96)*96;y<P.y+R;y+=96){
    if(roadDist(y)<RW/2+26)continue;
    flat(x-5,y,5,54,5,[.98,.76,.18],1);flat(x+5,y,5,54,5,[.98,.76,.18],1)}}
  for(let i=gy0;i<=gy1;i++){let y=i*ROAD;
-  for(let xx=P.x-R;xx<P.x+R;xx+=ROAD){flat(xx+ROAD/2,y,ROAD+2,RW+44,1,[.86,.85,.8],1);flat(xx+ROAD/2,y,ROAD+2,RW,3,[.3,.34,.42],1)}
+  for(let xx=P.x-R;xx<P.x+R;xx+=ROAD){flat(xx+ROAD/2,y,ROAD+2,RW+44,1,[.86,.85,.8],1);flat(xx+ROAD/2,y,ROAD+2,RW,3,[.24,.28,.38],1)}
   flat(P.x,y-RW/2+7,R*2.2,5,4,[.94,.94,.9],1);flat(P.x,y+RW/2-7,R*2.2,5,4,[.94,.94,.9],1);
   for(let x=Math.floor((P.x-R)/96)*96;x<P.x+R;x+=96){
    if(roadDist(x)<RW/2+26)continue;
@@ -1837,7 +1917,7 @@ render=function(){
  for(const p of pickups){let bob=26+Math.sin(time*4+p.bob)*7;
   box(p.x,p.y,30,30,bob,20,[.1,.75,.35],[.5,1,.65])}
  // vehicles
- for(const t of traffic)car3D(t.x,t.y,t.a,t.car,TRAFFIC_SCALE,false,t.av||0);
+ for(const t of traffic)car3D(t.x,t.y,t.a,t.car,TRAFFIC_SCALE,false,t.av||0,0);
  for(const c of police)car3D(c.x,c.y,c.a,c.car||CARS[0],CAR_SCALE,true,0);
  for(const rp of MP.peers.values())car3D(rp.rx,rp.ry,rp.ra,CARS[rp.car]||CARS[0],CAR_SCALE,false,rp.steer||0);
  car3D(P.x,P.y,P.a,CARS[save.car],CAR_SCALE,false,P.steer);
@@ -1889,6 +1969,7 @@ window.__stage13={gl:true,verts:()=>V.length/6,carScale:CAR_SCALE,roadWidth:RW,b
 window.__stage18={carScale:CAR_SCALE,trafficScale:TRAFFIC_SCALE,roadWidth:RW,laneWidth:RW/2,carWidth:60*CAR_SCALE,carLength:142*CAR_SCALE};
 window.__stage19={roadWidth:RW,block:ROAD,laneWidth:RW/2,carScale:CAR_SCALE,policeTop:218+5*15,playerTop:368,escapeDist:620};
 window.__stage14={camera:true,views:CAMORDER};
+window.__stage20={lighting:'sun+hemi+spec+grade',cars:'underglow/stripes/aero/wheels/tier-fx',dprCap:1.75};
 // admin dashboard tabs + live stats
 document.getElementById('adminBtn').addEventListener('click',()=>setTimeout(()=>document.querySelector('[data-atab=ov]').click(),30));
 document.querySelectorAll('[data-atab]').forEach(b=>b.onclick=()=>{
