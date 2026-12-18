@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Nitroverse — Stage 48 · Homepage Safe + Commands + Garage Lag</title>
+<title>Nitroverse — Stage 49 · Cloud Save + Phone Login Fix</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;height:100%;overflow:hidden;background:#070a18;color:#fff}
@@ -448,9 +448,9 @@ body{background:#2b3440}
 @keyframes nvRainbow{to{filter:hue-rotate(360deg)}}
 .rainbowFx{animation:nvRainbow 3s linear infinite}
 </style></head><body>
-<div id="acct"><div class="acctCard"><h1>NITROVERSE</h1><p class="sub">☁️ Cloud account: same login + progress on every device. After login, enter the game pass to get in. Your cars, Custom Cash, quests, abilities and progress save to your account on this device.</p>
-<input id="acctUser" maxlength="24" placeholder="Username" autocomplete="username">
-<input id="acctPass" type="password" maxlength="64" placeholder="Password" autocomplete="current-password">
+<div id="acct"><div class="acctCard"><h1>NITROVERSE</h1><p class="sub">☁️ Cloud account: same login + progress on every device. After login, enter the game pass to get in. Your cars, Custom Cash, quests, abilities and progress sync to every device. First login can take up to a minute while the free server wakes up — wait for it.</p>
+<input id="acctUser" maxlength="24" placeholder="Username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
+<input id="acctPass" type="password" maxlength="64" placeholder="Password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false">
 <div id="acctMsg"></div><button class="btn" id="acctLogin">▶ LOGIN</button>
 <button class="btn alt" id="acctSignup">✨ SIGN UP — NEW ACCOUNT</button>
 <p class="sub">First account imports your existing Stage 15 progress. Later accounts start fresh and stay separate.</p></div></div>
@@ -459,7 +459,7 @@ body{background:#2b3440}
 <input id="passInput" type="password" inputmode="numeric" maxlength="24" placeholder="GAME PASS" autocomplete="off">
 <div id="passMsg"></div><button class="btn" id="passBtn">🔓 ENTER GAME</button>
 <button class="btn alt" id="passLogout">LOGOUT</button></div></div>
-<div id="loader"><div class="logo">NITROVERSE</div><div class="sub2">STAGE 48 · HOMEPAGE SAFE + COMMANDS + GARAGE LAG</div>
+<div id="loader"><div class="logo">NITROVERSE</div><div class="sub2">STAGE 49 · CLOUD SAVE + PHONE LOGIN FIX</div>
 <canvas id="loadCar" width="1120" height="380"></canvas>
 <div id="loadBarWrap"><div id="loadBar"></div></div>
 <div id="loadTip">Building the new city…</div><div class="spinRing"></div></div>
@@ -488,7 +488,7 @@ body{background:#2b3440}
 <div id="camHint">C switch view · scroll / pinch zoom · drag screen to orbit · R/F height · , . angle · − / = zoom · 0 reset. Saved automatically.</div>
 </div>
 <div class="hud" id="help">WASD drive/walk · SPACE tap = get out/in car/boat · hold SPACE drift · SHIFT nitro/run · E ability · M menu · H home · C camera</div>
-<div id="title"><h1>NITROVERSE</h1><p>STAGE 48 · HOMEPAGE SAFE + COMMANDS + GARAGE LAG — cars can't hit you on the homepage · slash commands work in your room · garage opens fast</p><button class="btn" id="playBtn">▶ DRIVE</button></div>
+<div id="title"><h1>NITROVERSE</h1><p>STAGE 49 · CLOUD SAVE + PHONE LOGIN FIX — login waits for the server to wake up · progress merges, never wipes · cloud restores itself</p><button class="btn" id="playBtn">▶ DRIVE</button></div>
 <div class="touch" id="touchL"><button data-k="left">◀</button><button data-k="right">▶</button></div>
 <div class="touch" id="touchR"><button data-k="up">▲</button><button data-k="down">▼</button></div>
 <div class="panel" id="profilePanel"><div class="card" style="width:min(860px,96vw)">
@@ -517,6 +517,9 @@ body{background:#2b3440}
 <div style="text-align:left;background:#0b1226;border:2px solid #2563eb;border-radius:16px;padding:14px;margin:12px 0">
 <b>☁️ CLOUD ACCOUNT</b><div id="cloudStatus" class="sub" style="margin:6px 0">Checking…</div>
 <div id="cloudDevices" style="font-weight:750;line-height:1.7"></div>
+<div id="cloudRestore" style="display:none;margin-top:10px">
+<input id="cloudRestorePass" type="password" maxlength="64" placeholder="Your account password" autocomplete="current-password" autocapitalize="none" autocorrect="off" style="width:100%;box-sizing:border-box;padding:11px;border-radius:11px;border:2px solid #2563eb;font-weight:800;margin-bottom:8px">
+<button class="btn" id="cloudRestoreBtn" style="width:100%;background:linear-gradient(120deg,#0284c7,#16a34a)">☁️ RESTORE MY CLOUD ACCOUNT + PROGRESS</button></div>
 <button class="btn" id="revokeOthersBtn" style="margin-top:10px;background:linear-gradient(120deg,#b45309,#dc2626)">🚪 LOG OUT OTHER DEVICES</button></div>
 <button class="btn" id="settingsLogout" style="width:100%;background:linear-gradient(120deg,#64748b,#334155)">👤 LOGOUT</button>
 <p class="sub" style="margin-top:12px">Menu hides while you drive — tap ☰ MENU (or press M) to bring it back. 🕊️ FREE ROAM = police patrol but never chase/bust you. 🚔 POLICE CHASE = wanted ★1–★7 that never clears below ★1 (only an ability resets to ★1); higher stars = interceptors, SWAT, armored trucks, military + tank.</p>
@@ -709,7 +712,7 @@ let NV_USER='';try{NV_USER=sessionStorage.getItem('nitroverse_user')||''}catch(e
    migration only ADDS missing fields, never deletes or resets any. A raw
    backup snapshot is taken before the first save of each stage, every
    persist also writes a per-account backup, and progress autosaves. */
-const NV_STAGE=48;
+const NV_STAGE=49;
 function migrateSave(s){if(!s||typeof s!=='object'||Array.isArray(s))s={};
  if(!Array.isArray(s.owned)||!s.owned.length)s.owned=[0];
  if(!Array.isArray(s.quests))s.quests=[];
@@ -4356,8 +4359,11 @@ function deviceLabel(){const ua=navigator.userAgent||'';
  if(/CrOS/.test(ua))return'Chromebook';if(/iPhone|iPad/.test(ua))return'iPhone/iPad';
  if(/Android/.test(ua))return'Android';if(/Windows/.test(ua))return'Windows PC';
  if(/Macintosh/.test(ua))return'Mac';return'Device'}
-async function cloudFetch(path,body){const ctl=new AbortController();
- const to=setTimeout(()=>ctl.abort(),7000);
+async function cloudFetch(path,body,timeoutMs){const ctl=new AbortController();
+ /* Stage49: Render free services sleep after ~15min and take 30-60s to
+    wake. The old 7s timeout aborted every cold phone login and the game
+    silently fell back to a local account ("no account" on the phone). */
+ const to=setTimeout(()=>ctl.abort(),timeoutMs||20000);
  try{const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},
    body:JSON.stringify(body),signal:ctl.signal});clearTimeout(to);
   const j=await r.json().catch(()=>null);
@@ -4375,6 +4381,29 @@ function localFallbackSave(user){let accts=loadAccts(),k=user.toLowerCase();
  if(Object.keys(accts).length===0){try{return JSON.parse(localStorage.getItem('nitroverse1'))||freshSave(user)}
   catch(e){return freshSave(user)}}
  return freshSave(user)}
+function localRealSave(user){let accts=loadAccts(),k=user.toLowerCase();
+ if(accts[k]&&accts[k].save)return accts[k].save;
+ if(Object.keys(accts).length===0){try{return JSON.parse(localStorage.getItem('nitroverse1'))||null}catch(e){return null}}
+ return null}
+/* Stage49 merge: progress from two devices combines, never wipes.
+   Cars/abilities/quests/achievements union; cash/score/stats keep the
+   higher value; owner + profile/title keep whichever side has them. */
+function mergeSave(a,b){if(!a)return migrateSave(b||{});if(!b)return migrateSave(a);
+ const A=migrateSave(JSON.parse(JSON.stringify(a))),B=migrateSave(JSON.parse(JSON.stringify(b)));
+ const uni=(x,y)=>[...new Set([...(x||[]),...(y||[])])];
+ const out=Object.assign({},A,B);
+ out.owned=uni(A.owned,B.owned);out.abilities=uni(A.abilities,B.abilities);
+ out.quests=uni(A.quests,B.quests);out.ach=uni(A.ach,B.ach);out.bp=uni(A.bp,B.bp);
+ out.redeemed=uni(A.redeemed,B.redeemed);out.secretFound=uni(A.secretFound,B.secretFound);
+ out.cash=Math.max(A.cash||0,B.cash||0);out.score=Math.max(A.score||0,B.score||0);
+ out.owner=!!(A.owner||B.owner);
+ out.car=out.owned.includes(B.car)?B.car:(out.owned.includes(A.car)?A.car:0);
+ if(!out.abilities.includes(out.ability))out.ability=out.abilities[0];
+ out.stats=Object.assign({},A.stats,B.stats);
+ for(const k of Object.keys(out.stats))out.stats[k]=Math.max(A.stats[k]||0,B.stats[k]||0);
+ out.profile=(B.profile&&B.profile.title&&B.profile.title!=='rookie')?B.profile:A.profile;
+ out.titlesSeen=uni(A.titlesSeen||[],B.titlesSeen||[]);if(!out.titlesSeen.length)out.titlesSeen=null;
+ out.name=B.name||A.name;return migrateSave(out)}
 async function localAuth(signup,user,pw,msg){
  let accts=loadAccts(),k=user.toLowerCase();
  if(signup){if(accts[k]){msg.textContent='That username already exists — login instead.';return false}
@@ -4384,37 +4413,70 @@ async function localAuth(signup,user,pw,msg){
  else{if(!accts[k]){msg.textContent='No account with that username — sign up first.';return false}
   if(await hashPw(accts[k].salt,pw)!==accts[k].hash){msg.textContent='Wrong password.';return false}}
  sessionStorage.setItem('nitroverse_user',accts[k].user);location.reload();return true}
-async function cloudFinish(user,pw,res,msg){
- const fallback=localFallbackSave(user);
- const sv=await mirrorLocal(user,pw,res.j.save||fallback);
- let updatedAt=res.j.updatedAt||0;
- if(!res.j.save){try{const up=await cloudFetch('/api/account/save',
-   {token:res.j.token,save:sv});if(up.ok)updatedAt=up.j.updatedAt||Date.now()}catch(e){}}
- cloudSet({user:res.j.user||user,token:res.j.token,syncedAt:updatedAt});
- sessionStorage.setItem('nitroverse_user',res.j.user||user);location.reload()}
+async function cloudFinish(user,pw,res,msg,reload){
+ /* Merge this device's progress with the cloud copy — a login must
+    never wipe either side (Stage49). Upload the merge if it differs. */
+ const local=localRealSave(user);
+ const merged=mergeSave(local,res.j.save);
+ const sv=await mirrorLocal(user,pw,merged);
+ let updatedAt=res.j.updatedAt||0,storage=res.j.storage||'';
+ if(JSON.stringify(sv)!==JSON.stringify(res.j.save||null)){
+  try{const up=await cloudFetch('/api/account/save',
+   {token:res.j.token,save:sv,baseUpdatedAt:updatedAt},30000);
+   if(up.ok){updatedAt=up.j.updatedAt||Date.now();storage=up.j.storage||storage}
+   else if(up.j.code==='conflict'&&up.j.save){
+    const again=mergeSave(sv,up.j.save);await mirrorLocal(user,pw,again);
+    const up2=await cloudFetch('/api/account/save',
+     {token:res.j.token,save:again,baseUpdatedAt:up.j.updatedAt||0},30000);
+    if(up2.ok)updatedAt=up2.j.updatedAt||Date.now()}}catch(e){}}
+ cloudSet({user:res.j.user||user,token:res.j.token,syncedAt:updatedAt,storage});
+ if(reload===false){renderCloud();return true}
+ sessionStorage.setItem('nitroverse_user',res.j.user||user);location.reload();return true}
 async function auth(signup){
  let user=$('acctUser').value.trim(),pw=$('acctPass').value,msg=$('acctMsg');
- if(!/^[A-Za-z0-9_]{3,24}$/.test(user)){msg.textContent='Username: 3-24 letters, numbers or _';return}
+ if(!/^[A-Za-z0-9_]{3,24}$/.test(user)){msg.textContent='Username: 3-24 letters, numbers or _ (no spaces).';return}
  if(pw.length<4){msg.textContent='Password needs at least 4 characters.';return}
- if(!cloudOnline()){msg.textContent='📁 Offline file — local account on this device.';
+ if(!cloudOnline()){msg.textContent='📁 Offline file — local account on this device only. Use the online link to sync to your phone.';
   return localAuth(signup,user,pw,msg)}
  msg.textContent='☁️ Contacting cloud account…';
+ const wake=setTimeout(()=>{msg.textContent='☁️ Waking the free server up — first login can take up to a minute. Keep waiting…'},3000);
  try{
   const res=await cloudFetch(signup?'/api/account/register':'/api/account/login',
-   {user,pass:pw,device:deviceLabel()});
+   {user,pass:pw,device:deviceLabel()},65000);
+  clearTimeout(wake);
   if(res.ok)return cloudFinish(user,pw,res,msg);
+  if(signup&&res.j.code==='exists'){
+   /* Already on the server (maybe restored from another device):
+      same password = just login and merge, never a dead end. */
+   msg.textContent='☁️ That account is already in the cloud — logging you in…';
+   const li=await cloudFetch('/api/account/login',{user,pass:pw,device:deviceLabel()},30000);
+   if(li.ok)return cloudFinish(user,pw,li,msg);
+   msg.textContent=li.j.code==='wrong-pass'
+    ?'That username exists in the cloud but the password is wrong. Use LOGIN with your real password.'
+    :(li.j.error||'Cloud login failed.');return}
   if(!signup&&res.j.code==='no-account'){
-   /* migrate an existing local account to the cloud automatically */
+   /* Server lost the account (ephemeral storage wipe) or it was only
+      ever local: if THIS device knows the account + password, restore
+      it to the cloud automatically with all local progress. */
    let accts=loadAccts(),k=user.toLowerCase();
    if(accts[k]&&await hashPw(accts[k].salt,pw)===accts[k].hash){
-    msg.textContent='☁️ Moving your account to the cloud…';
-    const reg=await cloudFetch('/api/account/register',{user,pass:pw,device:deviceLabel()});
+    msg.textContent='☁️ Cloud account was missing on the server — restoring yours + progress…';
+    const reg=await cloudFetch('/api/account/register',{user,pass:pw,device:deviceLabel()},30000);
     if(reg.ok)return cloudFinish(user,pw,reg,msg);
-    msg.textContent=reg.j.error||'Cloud sign-up failed.';return}
-   msg.textContent='No account with that username — sign up first.';return}
+    msg.textContent=reg.j.error||'Cloud restore failed — try again.';return}
+   if(accts[k]){msg.textContent='Wrong password for the account saved on this device.';return}
+   msg.textContent=res.j.error||('No cloud account named "'+user+'" on the server. Login once on the device where you made it to restore it — do not sign up again or you start fresh.');return}
   msg.textContent=res.j.error||'Cloud login failed.';return;
- }catch(e){msg.textContent='📁 Cloud unreachable — using local account on this device.';
-  return localAuth(signup,user,pw,msg)}}
+ }catch(e){clearTimeout(wake);
+  /* Server unreachable: only fall back to a local account that already
+     exists on THIS device with this password. Never silently create a
+     divergent local account on a phone (that was the Stage48 trap). */
+  let accts=loadAccts(),k=user.toLowerCase();
+  if(accts[k]&&await hashPw(accts[k].salt,pw)===accts[k].hash){
+   msg.textContent='📁 Server unreachable — playing your local account on this device. Cloud will restore next online login.';
+   sessionStorage.setItem('nitroverse_user',accts[k].user);
+   setTimeout(()=>location.reload(),900);return}
+  msg.textContent='📁 Server unreachable (it may still be waking up). Check your internet and tap LOGIN again — your account is not lost.';return}}
 $('acctLogin').onclick=()=>auth(false);$('acctSignup').onclick=()=>auth(true);
 $('acctPass').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')auth(false)});
 $('acctUser').addEventListener('keydown',e=>e.stopPropagation());
@@ -4442,7 +4504,15 @@ document.addEventListener('keydown',e=>{if(passLocked&&e.target!==$('passInput')
  e.preventDefault();e.stopPropagation();$('passInput').focus()}},true);
 window.__passGate={locked:()=>passLocked};
 if(!user||!loadAccts()[user.toLowerCase()]){$('acct').classList.add('open');
- setTimeout(()=>$('acctUser').focus(),80)}
+ try{const c=cloudGet(),ks=Object.keys(loadAccts());
+  $('acctUser').value=(c&&c.user)||(ks.length===1?loadAccts()[ks[0]].user:'')}catch(e){}
+ setTimeout(()=>$('acctUser').focus(),80);
+ /* Stage49: spot an old cached copy on the phone and say so plainly. */
+ if(cloudOnline())fetch('/health',{cache:'no-store'}).then(r=>r.json()).then(h=>{
+  if(h&&h.stage&&h.stage>NV_STAGE){const m=$('acctMsg');
+   m.textContent='⚠️ Old cached version (Stage '+NV_STAGE+'). Tap here to load Stage '+h.stage+'.';
+   m.style.cursor='pointer';m.onclick=()=>{try{sessionStorage.setItem('nv_bust','1')}catch(e){}
+    location.replace(location.pathname+'?v='+h.stage+'-'+Date.now())}}}).catch(()=>{})}
 else{passLocked=true;$('passGate').classList.add('open');
  setTimeout(()=>$('passInput').focus(),80);
  let b=document.createElement('button');b.className='btn';b.textContent='👤 '+user+' · LOGOUT';
@@ -4456,9 +4526,14 @@ window.__accounts={user:()=>user,count:()=>Object.keys(loadAccts()).length};
 let cloudDevices=[],lastSyncedJson='';
 function renderCloud(status){const st=$('cloudStatus'),dv=$('cloudDevices');
  const cloud=cloudGet();
- if(st)st.textContent=status||(cloud&&user&&cloud.user.toLowerCase()===user.toLowerCase()
-  ?'☁️ Signed in as '+cloud.user+' — progress syncs to every device.'
-  :'📁 Local account only on this device. Login online to sync everywhere.');
+ const signedIn=cloud&&cloud.token&&user&&cloud.user.toLowerCase()===user.toLowerCase();
+ if(st)st.textContent=status||(signedIn
+  ?'☁️ Signed in as '+cloud.user+' — progress syncs to every device.'+
+   (cloud.storage==='ephemeral'
+    ?' ⚠️ Server storage is TEMPORARY right now (resets when the game updates) — your progress is also kept on this device, and logging in here restores the cloud copy.'
+    :'')
+  :'📁 Cloud not connected on this device. Enter your password below to restore your cloud account + progress so your phone can login.');
+ const rs=$('cloudRestore');if(rs)rs.style.display=signedIn?'none':'block';
  if(dv)dv.innerHTML=cloudDevices.length?cloudDevices.map(d=>
   '📱 '+d.label+(d.current?' <b>(this device)</b>':'')+
   ' · last seen '+new Date(d.lastSeen).toLocaleString()).join('<br>'):''}
@@ -4466,29 +4541,52 @@ async function cloudSyncNow(force){const cloud=cloudGet();
  if(!cloud||!user||cloud.user.toLowerCase()!==user.toLowerCase()||!cloudOnline())return false;
  try{persist();const body=JSON.stringify(save);
   if(!force&&body===lastSyncedJson)return true;
-  const res=await cloudFetch('/api/account/save',{token:cloud.token,save});
-  if(res.ok){lastSyncedJson=body;cloud.syncedAt=res.j.updatedAt||Date.now();cloudSet(cloud);
+  const res=await cloudFetch('/api/account/save',
+   {token:cloud.token,save,baseUpdatedAt:cloud.syncedAt||0},30000);
+  if(res.ok){lastSyncedJson=body;cloud.syncedAt=res.j.updatedAt||Date.now();
+   if(res.j.storage)cloud.storage=res.j.storage;cloudSet(cloud);
    cloudDevices=res.j.devices||cloudDevices;renderCloud();return true}
-  if(res.j.code==='bad-token'){cloudSet(null);renderCloud('☁️ Cloud session expired — logout and login again to re-sync.')}
+  if(res.j.code==='conflict'&&res.j.save){
+   /* Another device saved newer progress: merge, keep both, re-push. */
+   const merged=mergeSave(save,res.j.save);
+   if(JSON.stringify(merged)!==JSON.stringify(save)){
+    let accts=loadAccts(),k=user.toLowerCase();
+    if(accts[k]){accts[k].save=merged;storeAccts(accts)}
+    try{localStorage.setItem('nitroverse_backup_before_cloud',JSON.stringify(save))}catch(e){}
+    cloud.syncedAt=res.j.updatedAt||0;cloudSet(cloud);
+    try{toast('☁️ Progress merged from your other device')}catch(e){}
+    setTimeout(()=>location.reload(),350);return true}
+   cloud.syncedAt=res.j.updatedAt||0;cloudSet(cloud);return cloudSyncNow(true)}
+  if(res.j.code==='bad-token'){cloudSet({user:cloud.user,dead:true});
+   renderCloud('☁️ Cloud account missing on the server (storage reset). Enter your password below to restore it with your progress.')}
  }catch(e){renderCloud('☁️ Cloud unreachable right now — progress is saved on this device and will sync later.')}
  return false}
 async function cloudInit(){const cloud=cloudGet();
- if(!cloud||!user||cloud.user.toLowerCase()!==user.toLowerCase()||!cloudOnline()){
+ if(!cloud||!cloud.token||!user||cloud.user.toLowerCase()!==user.toLowerCase()||!cloudOnline()){
   renderCloud();return}
- try{const res=await cloudFetch('/api/account/load',{token:cloud.token});
-  if(!res.ok){if(res.j.code==='bad-token')cloudSet(null);renderCloud();return}
+ try{const res=await cloudFetch('/api/account/load',{token:cloud.token},30000);
+  if(!res.ok){if(res.j.code==='bad-token'){cloudSet({user:cloud.user,dead:true});
+    renderCloud('☁️ Cloud account missing on the server (storage reset). Enter your password below to restore it with your progress.')}
+   else renderCloud();return}
   cloudDevices=res.j.devices||[];
-  const serverJson=res.j.save?JSON.stringify(migrateSave(res.j.save)):'';
-  if(res.j.save&&(res.j.updatedAt||0)>(cloud.syncedAt||0)&&serverJson!==JSON.stringify(save)){
+  if(res.j.storage){cloud.storage=res.j.storage;cloudSet(cloud)}
+  const merged=mergeSave(save,res.j.save);
+  if(res.j.save&&JSON.stringify(merged)!==JSON.stringify(save)){
+   /* Cloud/other device has progress this device lacks: merge in. */
    try{localStorage.setItem('nitroverse_backup_before_cloud',JSON.stringify(save))}catch(e){}
    let accts=loadAccts(),k=user.toLowerCase();
-   if(accts[k]){accts[k].save=migrateSave(res.j.save);storeAccts(accts)}
-   cloud.syncedAt=res.j.updatedAt;cloudSet(cloud);
+   if(accts[k]){accts[k].save=merged;storeAccts(accts)}
+   cloud.syncedAt=res.j.updatedAt||0;cloudSet(cloud);
    try{toast('☁️ Progress synced from cloud')}catch(e){}
    setTimeout(()=>location.reload(),350);return}
-  lastSyncedJson=JSON.stringify(save);
   renderCloud();
-  if(!res.j.save||(res.j.updatedAt||0)<(cloud.syncedAt||0))cloudSyncNow(true);
+  /* Stage49 fix: do NOT mark local progress as synced unless the server
+     already holds exactly it — the old code set lastSyncedJson here and
+     unsent progress then never uploaded ("cloud doesn't save"). */
+  if(!res.j.save||JSON.stringify(merged)!==JSON.stringify(res.j.save)){
+   cloud.syncedAt=res.j.updatedAt||0;cloudSet(cloud);cloudSyncNow(true)}
+  else{lastSyncedJson=JSON.stringify(save);
+   cloud.syncedAt=res.j.updatedAt||cloud.syncedAt||0;cloudSet(cloud)}
  }catch(e){renderCloud('☁️ Cloud unreachable right now — progress is saved on this device and will sync later.')}}
 if(user){cloudInit();setInterval(()=>cloudSyncNow(false),12000);
  addEventListener('pagehide',()=>{const cloud=cloudGet();
@@ -4496,6 +4594,20 @@ if(user){cloudInit();setInterval(()=>cloudSyncNow(false),12000);
    try{persist();fetch('/api/account/save',{method:'POST',keepalive:true,
     headers:{'Content-Type':'application/json'},
     body:JSON.stringify({token:cloud.token,save})}).catch(()=>{})}catch(e){}}})}
+const restoreBtn=$('cloudRestoreBtn');
+if(restoreBtn)restoreBtn.onclick=async()=>{const pw=$('cloudRestorePass').value;
+ if(!user){renderCloud('📁 Login first, then restore cloud.');return}
+ if(pw.length<4){renderCloud('☁️ Type your account password, then tap RESTORE.');return}
+ renderCloud('☁️ Restoring your cloud account… (server wake-up can take a minute)');
+ try{let res=await cloudFetch('/api/account/login',{user,pass:pw,device:deviceLabel()},65000);
+  if(!res.ok&&res.j.code==='no-account')
+   res=await cloudFetch('/api/account/register',{user,pass:pw,device:deviceLabel()},30000);
+  if(res.ok){await cloudFinish(user,pw,res,null,false);
+   $('cloudRestorePass').value='';
+   renderCloud('☁️ Cloud account restored — now login on your phone with the same username + password.');return}
+  renderCloud(res.j.code==='wrong-pass'?'☁️ Wrong password — cloud not restored. Nothing was changed.'
+   :('☁️ Restore failed: '+(res.j.error||'try again.')))}
+ catch(e){renderCloud('☁️ Server unreachable — wait a minute and tap RESTORE again. Your progress is safe on this device.')}};
 const revokeBtn=$('revokeOthersBtn');
 if(revokeBtn)revokeBtn.onclick=async()=>{const cloud=cloudGet();
  if(!cloud){renderCloud('📁 No cloud session on this device.');return}
@@ -4509,6 +4621,7 @@ for(const id of['settingsLogout','passLogout']){const b=$(id);
   if(cloud&&cloudOnline()){try{fetch('/api/account/logout',{method:'POST',keepalive:true,
    headers:{'Content-Type':'application/json'},
    body:JSON.stringify({token:cloud.token})}).catch(()=>{})}catch(e){}}})}
+window.__stage49={cloud:'wake-wait-65s/merge-never-wipe/self-heal-restore/conflict-guard/storage-warning',merge:mergeSave};
 window.__cloud={user:()=>{const c=cloudGet();return c?c.user:''},
  devices:()=>cloudDevices,syncNow:()=>cloudSyncNow(true),auth};
 /* full admin */
@@ -4724,7 +4837,11 @@ $('adminBtn').addEventListener('click',()=>setTimeout(()=>{refresh();
 <script>
 /* STAGE41 update log + save export/import */
 (function(){const $=id=>document.getElementById(id);
-const ENTRIES=[[48,'Dec 18, 2026','Homepage Safe + Commands + Garage Lag',[
+const ENTRIES=[[49,'Dec 18, 2026','Cloud Save + Phone Login Fix',[
+ '☁️ Phone login fixed: the game now waits up to a minute for the free server to wake up instead of giving up after 7 seconds and saying no account.',
+ '💾 Cloud progress merges between devices (cars, abilities, cash, score) instead of one device wiping the other.',
+ '🔁 If the server ever loses your cloud account, login on your original device restores it automatically with your progress. Settings → CLOUD ACCOUNT shows the real status.',
+ '📱 Login errors now say exactly what happened: no account on server, wrong password, server unreachable, or old cached version.']],[48,'Dec 18, 2026','Homepage Safe + Commands + Garage Lag',[
  '🏠 Homepage is SAFE now: cars cannot hit you on the homepage — traffic and police pause behind the title screen, nearby cars are cleared, and DRIVE starts with no instant ram.',
  '⌨️ Slash commands fixed: /gift, /giftcar, /kick, /ban and /announce now work in your room right away (no separate server login needed). Amounts like 5,000 work too.',
  '⚡ Garage lag fixed again: reopening reuses the built grid, thumbnails are half the pixels, off-screen cards skip rendering, and the detail picture is lighter.']],[47,'Dec 18, 2026','Wanted ★7 + Military + Home + Gift Cars',[

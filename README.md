@@ -1,1 +1,919 @@
-# Nitroverse
+# Nitroverse — independent original game
+
+100% original code/assets, no Escape Road files. Two versions, both kept:
+
+## 1) Offline solo (always works, incl. school Chromebook)
+Open `offline.html` (or Nitroverse-Stage1.html) in Chrome. No internet needed.
+Controls: WASD/arrows, SPACE drift, SHIFT nitro, E shockwave, G garage. Touch buttons on mobile.
+Driving physics (grip/drift), endless city, lane traffic AI, police chase/wanted/bust,
+Custom Cash pickups + crown score, RNG $500, garage with 10 ultra cars, localStorage save.
+
+## 2) Multiplayer (Stage 2)
+Open `index.html` (Nitroverse-Multiplayer.html) → 🌐 MULTIPLAYER → CREATE ROOM,
+then COPY INVITE LINK and send it to a friend — or share the 6-letter code.
+You see each other's cars, name tags, minimap dots and shockwaves live; player
+count + room code show at the top. LEAVE returns to solo instantly.
+
+Ways to connect, in order the game tries them:
+- **Own server (best):** `node server.js` (Node 18+, zero dependencies), then share
+  `http://<computer-ip>:8787/?room=CODE` — same WiFi works immediately.
+  For internet play, deploy this folder to any Node host and share that URL + `?room=CODE`.
+- **Public relay fallback:** if the page is opened as a file or static hosting,
+  the game connects to a public MQTT-over-WSS relay so the same join code works
+  across devices with no server. Only car position/name/car choice are sent.
+
+### School Chromebook / GoGuardian
+Publishing online does not bypass school filtering — GoGuardian blocks by site,
+so an online link may or may not load depending on the school's rules.
+If the online page is blocked or the relay can't connect, the game says so and
+falls back to solo; just play the offline file instead. Nothing breaks either way,
+and both versions stay available. Don't try to bypass school restrictions.
+
+## Files
+- `index.html` — multiplayer-capable game (also plays solo offline)
+- `offline.html` — Stage 1 offline solo build (untouched)
+- `server.js` — multiplayer server (static hosting + room state relay)
+
+Next stages: dealership 25-min rotation, quests/achievements/Battle Pass,
+more cars to 96+, districts/secret areas, abilities per rarity.
+
+## Stage 3 (Dec 17 night)
+24 cars total (added Omega x2, Secret x3, Glitch x3, EXE x3, Admin Only x3),
+🏪 Dealership with 6-car stock rotating every 25 minutes + live countdown
+(bought cars permanent), 🎯 Quests (6 quests, exactly $50 Custom Cash each,
+claim once), daily login +$250. Deploy: `package.json` + `render.yaml`
+included — push folder to Render/Railway/Fly, start `node server.js`,
+share the URL + `?room=CODE`. No public hosted link yet (needs host account).
+
+## Stage 7 (Dec 18)
+Equal speed: ALL 104 cars share identical max speed (360), acceleration (285),
+steering and grip — rarity changes looks/effects only, never speed. Overall pace
+reduced significantly and smoothed (calmer accel/braking/reverse, gentler nitro
+and drift boost, slower traffic/police). Bigger cars in gameplay with matching
+collision radii, taller extruded 3D-city buildings with ground shadows, smooth
+lookahead camera with speed zoom, animated premium menu. Live:
+https://nitroverse-emrg.onrender.com (push index.html to GitHub main to deploy).
+
+## Stage 8 (Dec 18) — collision physics foundation
+Root cause of stacking: traffic was kinematic (position-only, no velocity),
+only player↔traffic circle push existed. Now every vehicle (player, traffic,
+police) is an oriented-box rigid body: velocity + angular velocity + mass +
+inertia, SAT collision, normal/friction impulse at the contact point (offset
+hits spin cars), positional de-penetration, 3 solver iterations at 120Hz
+substeps — pileups settle instead of merging. Traffic brakes for cars ahead
+(gap + lead speed), recovers in reverse if stuck; police ram-then-pin;
+shockwave is an impulse, not a teleport; buildings are static OBBs; player
+anti-wedge assist. Map: sidewalks/curbs, storefronts, rooftop detail,
+parking lots, park paths, stop lines, manholes, elevated diagonal avenues
+with rails/pillars. Equal speed for all 104 cars kept (79 MPH top).
+Verified headless: head-on, offset spin, 6-car pileup (final overlap 0),
+queue braking (stops, gap 155), building impact, 0 page errors.
+Live deploy: push index.html to GitHub main (Render auto/manual deploy).
+
+## Stage 9 (Dec 18) — foundation rebuild + secure admin
+Renderer rebuilt: daylight oblique city (grass/sidewalk slabs, asphalt texture,
+lane dashes, double-yellow, crosswalks, traffic lights), buildings as extruded
+volumes (window-grid facades, storefronts, parapet roofs, long shadows),
+depth-sorted painter's algorithm (cars pass behind buildings), extruded car
+bodies with realistic shadows (no neon underglow), slimmer menu dock,
+frame-rate-independent smooth camera with lookahead. No new features.
+Secure admin dashboard at `/admin`: token ONLY in server env `ADMIN_TOKEN`
+(admin disabled/503 when unset), HMAC HttpOnly SameSite=Strict session,
+login rate-limit, audit log, kick/ban/unban/announce/grant, server-side
+anti-teleport + state validation. In-game ADMIN panel is locked without a
+server session (offline = locked). Set `ADMIN_TOKEN` on Render to enable.
+Verified: admin auth flow (401/403/clamps/audit), headless drive 0 errors,
+79 MPH equal speed, gameplay video stage9-gameplay.mp4.
+
+## Stage 10 (Dec 18) — MAJOR REBUILD (true 3D)
+Renderer replaced: original WebGL engine, perspective chase camera (menu
+orbit), sunset 3D city (podium towers with setbacks/annexes, emissive window
+grids, neon signs, parks, cone trees, lamps, diagonal avenues + ring
+highway ribbons, harbor/lake), detailed 3D car assemblies (sculpted body
+slabs, glass cabin, spoiler, mirrors, grille, head/taillights, exhausts,
+cylinder wheels with trim hubs, police light bar). New sunset-glass UI,
+animated road loading screen, tabbed Admin Command dashboard (Overview /
+Custom Cash / Vehicles / Server, live stats; still server-authoritative,
+locked offline). Physics (Stage 8 OBB), equal speed 104 cars, saves,
+multiplayer, economy unchanged. ~50k verts/frame, DPR cap 1.25, fog.
+Verified headless: 0 page errors, 104 cars, 79 MPH gameplay, side-by-side
+old/new + video stage10-*. Not live until parent pushes index.html to
+GitHub + Render deploy. Honest limit: stylized low-poly 3D, not photoreal
+meshes; Chromebook play-test final.
+
+## Stage 11 — Toy City (2026-12-18)
+Bright stylized low-poly restyle (original models/code): pastel block buildings,
+chunky short/wide cars with big wheels, white bumpers/roofs, clean flat colors,
+blue sky, green lawns, round trees, high chase camera. 104 cars, equal speed,
+Stage 8 OBB collision physics, secure admin. Live deploy is manual via
+GitHub + Render (auto-deploy off).
+
+## Stage 12 — Scale Fix
+- Cars ~45% narrower on screen: slimmer/lower proportions, smaller wheels, visual scale 1.22→0.88 (player), physics box 144x76→100x52 matching visuals.
+- Chase camera pulled back/raised (430/395→545/505), FOV 0.94→0.82; menu orbit widened. Buildings taller relative to cars.
+- Car width now ~53 world units vs 190 road width (~28%, one lane), vs ~98 (~52%) in Stage 11.
+
+## Stage 13 — City Rebuild (2026-12-18)
+Noticeable transformation, original code/assets: denser city (block spacing
+640→540, road width 190→154, lane centres ±38), narrower two-lane streets
+with curbs/edge lines/double-yellow/zebra crosswalks, three building types
+(storefronts with awnings/signs/glass, mid-rise apartments with balconies,
+setback towers), sidewalk slabs, parks with paths/benches, traffic lights,
+cones, smaller trees, sky-gradient + gentler fog. Cars rebuilt longer/lower
+with tapered bodies/hoods, raked glasshouse, door lines/handles, wheel-arch
+boxes, full taillight bar, plate/exhausts (visual length ~116, width ~49 =
+32% of road width). Lower chase camera (back 512/up 392, FOV .88), compact
+HUD. Driving calmer/grippier, identical for all 104 cars (max 332 ≈73 MPH,
+accel 262, grip 8.6, drift grip 1.35); Stage 8 OBB collision physics kept.
+Diagonal avenues removed (they sliced through blocks). Verified by running
+the real game script headless in Node with a WebGL capture stub and
+software-rasterizing its actual vertices (Chrome headless is blocked by the
+Hatch WebGL domain policy): 104 cars, top speed reached 332, ~76k
+verts/frame. Not live until parent pushes index.html to GitHub + Render
+manual deploy (auto-deploy off), then verify "STAGE 13 · CITY REBUILD".
+Chromebook play-test is final.
+
+## Stage 14 — Adjustable camera (2026-12-18)
+5 perspectives switchable while driving: CHASE / TOP-DOWN / HIGH / CLOSE /
+HOOD (C cycles, Shift+C reverse, 📷 panel buttons). Zoom (mouse wheel /
+pinch / - =), height (R/F), distance, orbit angle (drag screen or , .)
+via 📷 CAMERA panel sliders; smooth frame-rate-independent transitions,
+speed-sensitive chase pull-back, hood cam locked to heading. Settings
+saved in save.camera and restored on rejoin; corrupt values sanitized.
+?cam=top|high|close|hood|chase deep-links a view.
+
+## Stage 15 — Owner lock + gift redeem + house collision (2026-12-18)
+Admin is owner-only: 🔒 ADMIN opens 🎁 REDEEM for non-owners; redeeming
+the owner code (hash-verified, code not in file) unlocks 👑 OWNER badge,
+admin panel (exact add/remove Custom Cash, unlock all 104, clear wanted —
+all persist, work offline) and all cars on that device. 🔒 relock button
+for shared devices. Gift codes pay once: NITROVERSE +$500, TOYCITY +$250,
+CAMERA +$250; 5 wrong codes lock redeem 60s. Server moderation at /admin
+remains token-protected.
+House collision fixed: physics box now matches the visible car
+(116x49, was 100x52 so noses clipped into walls), full de-penetration
+against static houses with 3 solver passes (corners), and collision now
+mirrors rendering — plaza houses collide (previously layout-road
+exemption let cars drive through them), undrawn layout-road blocks are
+no longer invisible walls. Verified headless: head-on at top speed max
+penetration 0.2 units, speed 332->31 on impact, plaza + corner same.
+Not live until parent pushes index.html to GitHub + Render manual deploy
+(auto-deploy off), then verify "STAGE 15 · OWNER LOCK". Chromebook
+play-test final.
+
+## Stage 16 — Accounts
+Mandatory local login/sign-up (per-account saves; first account imports Stage 15 progress), full admin (cash set/add/remove, unlock cars/abilities, teleport, wanted, announce/kick/ban/unban/grant via secure server session, settings), collision shake decays smoothly, police spawn on roads facing player, equal speed slightly faster (368, all 104 cars).
+
+## Stage 17 — City Fix
+Fixes from Eason's ultrawide photo (bare green blocks, blue band at bottom):
+buildings/sidewalks/trees now render on EVERY block — layout zones (harbor
+x>5250, ring highway, lake loop) previously deleted whole districts, and
+house collision now matches rendering everywhere. Canvas resize syncs both
+width AND height (height-only resize/maximize previously left a stale canvas
+with blue body showing below), #gl is 100vw/100dvh, ground plane enlarged
+(R*6) so sky-blue never shows below the horizon, draw radius 1780->2100 for
+ultrawide edges. Verified headless: buildings present at spawn/harbor/ring/
+lake/far NE/SW, height-only resize syncs canvas. Not live until parent
+pushes index.html to GitHub + Render manual deploy, verify "STAGE 17 · CITY
+FIX". Chromebook/ultrawide play-test final.
+
+## Stage 18 — Smaller Cars (2026-12-18)
+Gameplay cars ~22% smaller: player/police/peers scale .82->.64, traffic
+.78->.61 (2D fallback and name tags shrunk too). Physics boxes shrunk to
+match visuals (player 112x48->88x36), traffic AI corridor, police pin/bust
+radii, pickup radius and hood camera adjusted. Verified headless: car
+width 38.4, drives to 368, crash with zero final overlap, 104 cars kept.
+
+## Stage 19 — Wide Roads (2026-12-18)
+Bigger roads: width 154->216, block spacing 540->620 (buildings keep their
+size), lane centres +-38->+-54, wider crosswalks; smaller Stage 18 cars
+kept, so a car is now ~36% of a lane. Police are escapable: police top
+speed 218+15/star (max ~293) vs player 368, spawns farther out
+(980-1300) with slower reinforcements (cap 5); breaking >620 from the
+nearest police drops wanted stars one by one (progress decays slowly,
+far police despawn). 🎒 BACKPACK menu button opens Ability Wheel/Backpack;
+the equipped ability now actually works (Turbo Boost, Quick Repair,
+Bubble Shield, Cash Magnet, Time Freeze, Ground Pound, Void Explosion,
+Reality Break, Shockwave) and the ability button shows its name.
+🎁 GIFT / REDEEM button kept (gift codes pay once, owner code unlocks
+admin). Verified headless: road 216, wanted drops when far, Turbo/Repair
+work, gift +$500 once, drives on wide road. Not live until parent pushes
+index.html to GitHub + Render manual deploy (auto-deploy off), then verify
+"STAGE 19 · WIDE ROADS". Chromebook play-test final.
+
+## Stage 20 — Cooler Cars + Lighting (2026-12-18)
+Higher graphics/color/lighting: WebGL shader now does per-face sun +
+hemisphere ambient + specular sheen (screen-space derivatives), saturation/
+contrast/vibrance grade, warm horizon fog, richer sky/building/road colors,
+DPR cap 1.5->1.75. Cooler cars (player/peers/police full detail, traffic
+lighter for perf): neon underglow strips (brighter Godly+), racing stripes
+nose/roof/tail, two-tone lower body, carbon splitter + diffuser fins, hood
+scoop, fender flares, side blades, LED DRL blades + projector dots,
+segmented tail LEDs, quad exhausts, bigger GT wing with endplates, shark
+fin, SUV roof rails/bull bar, F1 front wing/halo, lux chrome grille, tier
+effects (Admin crown spikes, Glitch pixel cubes, EXE horns, orbiting energy
+shards Celestial/Godly/Omega/Void/Secret). Wheels rebuilt: 18-seg tread
+blocks, sidewalls, polished rim lip, 6 trim spokes, hub, red calipers.
+Preserved: 104 cars, equal speed, wide roads, accounts, owner admin/redeem,
+camera, multiplayer, saves. Verified: JS/server syntax OK, local server
+/health OK serving Stage 20, actual car geometry rasterized headless
+(stage20-cars.png). Not live until parent pushes index.html to GitHub +
+Render manual deploy (auto-deploy off), verify "STAGE 20 · COOLER CARS".
+Chromebook play-test final (shader derivatives + DPR perf).
+
+## Stage 21 (Dec 18) — ability fixes + 130 cars + higher-detail models
+Ability bugs fixed: Shockwave back in wheel/backpack/admin-unlock (was
+unobtainable), weighted rarity odds (Common 60% … Secret 1.5%, was uniform),
+corrupt/unowned equipped ability sanitized to Shockwave, equip validates
+ownership, full-collection spin no longer charges, E no longer fires while
+typing in inputs or with panels open (and ignores key repeat), no-effect
+Quick Repair/Cash Magnet/Turbo no longer eat cooldown, Reality Break picks a
+clear destination (no teleport into buildings/traffic), blast hits exact-
+overlap cars and spins by offset, only blast abilities send multiplayer
+shockwave. Also fixed save sanitize clamping equipped/owned cars to the
+starter 24 (high-index cars were lost on reload).
++26 cars (2 per tier, indices 104-129 appended, old saves untouched) = 130
+total, equal speed all. Server car clamp 103 -> 129.
+Higher-detail gameplay car model: panel gaps, door handles, shoulder/hood
+creases, hood vents, grille mesh, intake fins, glasshouse pillars, interior
+seats/dash, mirror glass, arch lips, sill trim, badges, plate frame,
+reflectors, roof seam, rear louvres.
+Verified headless (Node harness, real game script): 130 unique cars, 13 tiers,
+equal stats, old save car 103 preserved, ability sanitize/equip/spin/repair/
+magnet/reality-break/panel-block, driving. Not Chromebook-tested.
+Deploy: push index.html AND server.js to GitHub main + Render manual deploy.
+
+## Stage 22 (Dec 18) — texture quality: cars + city
+Real procedural texture atlas (1024px, 16 materials, generated on canvas,
+no external assets): grass, concrete joints, animated water, asphalt with
+speckle+cracks, brick/panel facades, roof gravel, glass streaks, awning
+fabric, leaves/blossom, bark, metallic paint flake, carbon weave, tire
+tread chevrons, brushed chrome, emissive lens grid. Vertex format now
+pos+color+material; shader samples the atlas with world-space planar UVs
+per material + fresnel clearcoat (paint) / glass reflection, Blinn
+specular, contact AO, Stage 20 color grade/fog kept.
+Cars: carbon roof panel, pinstripe, chrome window surround, segmented
+wheel-arch trim arcs, front canards, skirt fins, headlight ribs, exhaust
+dark cores, tow hook, plate bars, steering-wheel rim, seat stitching,
+tire lettering dots. Garage 2D detail: paint flake sparkle, gloss band,
+carbon-weave skirt.
+City: window frames/mullions, AC units, balcony rails, stone base trim,
+entrance door+canopy, parapet, rooftop water tower/antenna+beacon, solar
+panels, sign letter blocks, asphalt patches, tar seams, manholes, lane
+reflector dots, sidewalk joints, red/white curb paint, hedges with
+flowers, hydrants, street signs, lamp arms, tree branches/second canopy.
+LOD: traffic wheels + far trees simplified; ~140k verts/frame headless.
+Verified: JS/server syntax OK, Node harness runs real script (130 cars,
+atlas 1024 + mipmaps, 16 materials in frame, texture+fresnel in shader),
+software-rasterized proof from actual geometry (stage22-gameplay/closeup/
+side-by-side; raster texture shading is an approximation of the shader).
+Not Chromebook-tested — play-test final (texture shader + vert count).
+Deploy: push index.html to GitHub main + Render manual deploy (server.js
+unchanged from Stage 21), verify "STAGE 22 · TEXTURE QUALITY".
+
+## Stage 23 (Dec 18) — Realistic Cars
+Lofted rounded body shells + glasshouse per body type (super/gt/lux/suv/
+wedge/f1: nose taper, hood slope, wide rear haunches, fastback tail),
+environment-reflection paint/glass/chrome in the shader (sky/ground env
++ sun glint), natural color grade, 28-segment tires with drilled brake
+discs, split spokes and lug nuts. Neon underglow/stripes/scoop toned
+down to high tiers / sporty bodies for a cleaner realistic look.
+130 cars, equal speed, accounts/admin/camera/multiplayer preserved.
+
+## Stage 24 (Dec 18) — Road Quality + Smooth AA
+Road: texture atlas 1024->2048 (512px tiles), anisotropic filtering
+(up to 16x, guarded) so asphalt stays sharp at grazing angles, richer
+asphalt tile (tonal blotches, fine aggregate + stone chips, oil stains,
+branching cracks, tar-snake sealant), larger texture period (less
+tiling), neutral asphalt tone (was dark blue), worn wheel-track lanes,
+gutter strips, raised concrete curbs, worn textured paint markings,
+stop lines, lane arrows, drain grates, crack polylines, oil discs,
+patch tar borders, detailed manholes.
+Car pixel smooth AA: adaptive supersampling (SSAA) on top of WebGL
+MSAA — renders 1.5x CSS pixels on DPR-1 screens, auto-scales
+1.0-1.75x by measured frame time (cap 2.6x total), browser downscales
+smoothly; garage car canvases 420x220->840x440 and detail canvas
+980x620->1470x930 for smooth 2D car art.
+130 cars, equal speed, accounts/admin/camera/multiplayer preserved.
+Verified headless: JS/server syntax OK, real script 130 cars, atlas
+2048+mipmaps, ~177k verts/frame, AA canvas 1920x1080 at 1280x720 CSS
+(1.5x), software-rasterized proof stage24-gameplay/side-by-side.
+Not Chromebook-tested — play-test final (SSAA perf auto-scales down).
+Deploy: push index.html to GitHub main + Render manual deploy
+(server.js unchanged), verify "STAGE 24 · ROAD QUALITY + SMOOTH AA".
+
+## Stage 25 (Dec 18) — Clear Road + Tree Collision
+Road clearer/sharper: dedicated 1024px asphalt texture drawn at native
+resolution (Stage 24 atlas tile was 256-detail stretched to 512) on its
+own texture unit with REPEAT wrap (no atlas inset/mip bleeding),
+anisotropic up to 16x, negative mip bias (-1.0 road / -0.45 atlas),
+highp fragment precision where available (world-space UVs were losing
+precision at mediump), finer asphalt grain (tile ~71u vs ~133u), darker
+asphalt for contrast, and crisp flat-material markings (edge lines,
+double-yellow, crosswalks, stop lines, arrows were concrete-textured
+and muddy) in brighter white/yellow, slightly wider. SSAA stronger:
+starts 1.75x, adaptive 1.25-2.0x, cap 3.0x total.
+Tree hit fix: trees were render-only — cars drove through trunks and
+canopy pixels clipped/disappeared. collideTrees() now collides player/
+traffic/police with trunk-sized static OBBs at the exact deterministic
+tree positions the renderer draws (park + corner trees), same solver
+as houses, green leaf burst on hit.
+130 cars, equal speed, accounts/admin/camera/multiplayer preserved.
+Verified headless: JS/server syntax OK, real script 130 cars, road
+texture 1024 + mipmaps, AA canvas 2240x1260 at 1280x720 CSS (1.75x),
+tree-collision grid test in a park block (hits push car out, finite),
+software-rasterized proof stage25-gameplay/side-by-side.
+Not Chromebook-tested — play-test final (SSAA auto-scales down).
+Deploy: push index.html to GitHub main + Render manual deploy
+(server.js unchanged), verify "STAGE 25 · CLEAR ROAD".
+
+## Stage 26 (Dec 18) — Smooth Gray Road
+Eason said Stage 25 looked "the exact same" and asked for a clear road
+like the photo: smooth gray with crisp lines. Road rebuilt visibly
+different: clean smooth light-gray asphalt (dedicated 1024 texture
+redrawn pale/uniform with fine subtle grain, no slab joints, cracks,
+oil, patches, manholes or drain clutter geometry), thick crisp white
+edge lines, crisp double-yellow center, wider crosswalk bars, arrows
+and stop lines kept. SSAA starts 2.0x (adaptive 1.25-2.25, cap 3.25)
+for sharp line edges. 130 cars, equal speed, accounts/admin/camera/
+multiplayer/tree collision preserved. Verified headless: real script
+130 cars, ~169k verts/frame, AA canvas 2560x1440 at 1280x720 CSS,
+side-by-side proof stage26-side-by-side.png (software-rasterized from
+actual geometry; texture shading approximates the shader).
+Not Chromebook-tested — play-test final.
+Deploy: push index.html to GitHub main + Render manual deploy
+(server.js unchanged), verify "STAGE 26 · SMOOTH GRAY ROAD".
+
+## Stage 27 (Dec 18) — Darker Road + Police Quality
+Road color darker (Eason: Stage 26 smooth gray was too light): dedicated
+1024 asphalt texture redrawn darker (#646b76 base, darker grain/chips/
+stones, was #9aa1ab) and road vertex color [.66,.69,.74] -> [.47,.50,.55],
+lane shading [.60,.63,.69] -> [.41,.44,.49]. Smooth clean surface and
+crisp white edge / double-yellow / crosswalk lines kept — they pop more
+on the darker asphalt. Title tag fixed (still said Stage 25).
+Police cars higher quality (was 2 light boxes + white band): segmented
+light bar (dark housing/mounts, 3 red + 3 blue alternating pods, clear
+takedown centre, flashing roof spill), white door panels with navy stripe
++ gold pinstripe, POLICE pixel letters on both doors (run-length merged),
+gold badge, A-pillar spotlights, front push bumper, rear red/yellow
+chevron panel + flashing rear strip, white roof, black hood/trunk,
+roof antenna. 130 cars, equal speed, accounts/admin/camera/multiplayer/
+tree collision preserved. Verified headless: real script 130 cars,
+~190k verts/frame with police on screen, stride-7 buffer, tree collision
+still passes, software-rasterized proof stage27-gameplay/police/
+side-by-side (texture shading approximates the shader).
+Not Chromebook-tested — play-test final.
+Deploy: push index.html to GitHub main + Render manual deploy
+(server.js unchanged), verify "STAGE 27 · DARK ROAD + POLICE".
+
+## Stage 28 (Dec 18) — Smooth Police (reference-style, original)
+Eason sent a Prison Life police-car reference and said no pixel, hyper
+smooth. Police rebuilt as an original black-and-white sedan (lux body,
+was SUV): black hood/trunk/fenders, white doors + roof, thin blue stripe,
+red/blue light bar, silver hub wheels, clean body (generic sporty detail
+clutter suppressed on police). POLICE door lettering is now smooth curved
+vector strokes with round joints (arc-segmented P/O/C bowls) — the Stage 27
+3x5 pixel-block letters and pixel chevrons are gone. Hyper-smooth bodies:
+loft() now Catmull-Rom interpolates sections (5 steps) with a 48-point
+rounded profile (was 15-point facets), tires 40 segments (was 28), so
+silhouettes curve instead of stepping. 130 cars, equal speed, accounts/
+admin/camera/multiplayer/tree collision/dark road preserved.
+Verified headless: real game script runs in Node harness, 130 cars,
+~205k verts/frame finite, JS + server.js syntax OK, software-rasterized
+proof stage28-police/gameplay (painter-sort approximates depth buffer;
+real WebGL + SSAA should look smoother). Not Chromebook-tested.
+Deploy: push index.html to GitHub main + Render manual deploy
+(server.js unchanged), verify "STAGE 28 · SMOOTH POLICE".
+
+## Stage 29 (Dec 18) — Real Lighting (engine work, no screenshots)
+Eason: stop sending low-graphic photos, put actual work in. Renderer
+upgraded at the engine level instead of more surface detail:
+- Per-vertex smooth normals (stride 7->10): lofted car bodies/glass,
+  wheel treads and tree canopies shade smoothly; flat derivative
+  normals (the faceted/pixel look) are gone.
+- Real directional sun shadow mapping: 2048px packed-depth shadow map
+  (no extension needed), PCF 3x3, slope bias + normal offset,
+  texel-snapped ortho frustum following the player. Buildings, trees
+  and cars cast real shadows on roads/grass; fake blob shadows removed.
+  Sky dome excluded from casters; link/FBO failure falls back to no
+  shadows instead of breaking.
+- Procedural sky dome: gradient, warm horizon, sun disc + glow,
+  drifting value-noise clouds.
+- ACES filmic tonemap shoulder blended into the color grade.
+- Perf: traffic loft LOD (24pt profile/2 steps vs hero 48/5) and
+  far-building window LOD cut geometry ~437k -> ~203k verts/frame,
+  so the shadow pass fits Chromebook budgets better.
+Verified: Node harness runs the real game script with stubbed DOM/WebGL:
+shadow+main draws alternate (sky excluded from depth pass), all verts
+finite, sampled normals unit length, shaders contain shadow/sky/smooth
+normal code and no derivative normals. JS + server.js syntax OK.
+Not Chromebook-tested; Eason's play-test is final, especially shadow
+acne/peter-panning and SSAA+shadow performance.
+Deploy: push index.html to GitHub main + Render manual deploy
+(server.js unchanged), verify "STAGE 29 · REAL LIGHTING".
+
+## Stage 30 (Dec 18) — Bigger Map
+Eason: "Way better now expand the map and how many storage". Named city
+expanded from districts ending ~4320 to about +/-12400: 8 new outer
+districts (Harbor City, Palm Coast, Summit Peaks, Neon Bay, Aurora
+Heights, Coral Bay, Eclipse City, Marina District) with district toasts,
+grass tints, building height/palette/park-density per zone, admin
+teleports to all of them, and minimap ring/diagonal/district markers.
+New drivable outer ring highway at radius 7600 and diagonal avenues
+from radius 3600 to +/-11200 — ribbons actually drawn now (the old
+ring/diagonal points were computed but never rendered), with buildings
+and park trees cleared from the corridors so there are no invisible
+walls. East harbor coast: sand + water blocks past x~10800, no
+buildings/trees there. Traffic/police/pickups already spawn around the
+player anywhere; server position clamp +/-20000 already covers the
+bigger map (server.js unchanged). 130 cars, equal speed, accounts/
+admin/camera/multiplayer/tree collision/shadows preserved.
+Verified headless: real game script in Node harness — 130 cars, all
+outer zones resolve, ring corridor blocks cleared 120/120, coast has
+no building, renders finite verts downtown/ring/diagonal/harbor/
+Palm Coast/Eclipse (~206k-236k verts), driving works in Harbor City,
+JS + server.js syntax OK. Not Chromebook-tested; play-test final.
+Storage: index.html/offline.html ~215KB each, Stage30 zip ~160KB,
+whole editable project under 0.5MB, browser save only a few KB.
+Deploy: push index.html to GitHub main + Render manual deploy
+(server.js unchanged), verify "STAGE 30 · BIGGER MAP".
+
+## Stage 31 — Blue Screen Fix
+- Root cause: shadow-map texture stayed bound to texture unit 2 while the
+  depth pass rendered into it (WebGL feedback loop). On Eason's Chromebook
+  the shadow map came back black, so the whole home screen was in shadow —
+  only blue hemisphere ambient + fog showed.
+- Fix: unbind shTex before the depth pass, rebind after; shader guards
+  against a black shadow map (sd<0.001 = lit) and shadows now have a
+  0.38 floor so they can never kill the sun entirely.
+
+## Stage 33 — Performance + 17 Abilities (includes un-deployed Stage 32 perf)
+- Why laggier: SSAA started at 2.0x (4x screen pixels + MSAA), 2048px
+  shadow map re-rendered every frame with 9-tap PCF, and ~216k verts
+  rebuilt in JS + re-uploaded every frame (triN push = 59% of frame JS),
+  plus backdrop-blur HUD over WebGL on a Chromebook GPU.
+- Fix: dynamic resolution starts native 1.0x, drops fast to 0.8x when
+  frames are slow, rises slowly to 1.3x cap (total cap 1.6x); shadow map
+  1024px + 4-tap PCF, casters only; static city geometry cached in its
+  own GPU buffer (rebuilt only after moving 520 units, +620 margin);
+  direct Float32Array vertex writes; no backdrop-filter; anisotropy 8;
+  police/peer hero detail only when near; minimap every 3rd frame.
+  Harness render JS: ~114ms -> ~11-18ms/frame (this VM). Visuals kept:
+  shadows, textures, 130 cars, bigger map.
+- 17 abilities (was 9): + Drift Master (5s slide), Lightning Storm
+  (zap/slow/spin nearest 5), Phase Shift (3s ghost through cars/
+  buildings/trees), Gravity Pull (pull cars+cash in), Meteor Strike
+  (blast ahead +$50), Divine Judgement (clear wanted+shield+repair
+  +$50), Shadow Mode (6s police lose you, wanted decays), Omega
+  Overdrive (5s top speed 540 + shield). Wheel weights sum to 100
+  (Common 46 / Rare 17 / Epic 15 / Legendary 8 / Mythic 4 / Godly 5 /
+  Void 3.5 / Omega 1 / Secret 0.5), backpack shows all 17 with locked
+  ones greyed, admin unlock-all covers all 17, old saves preserved.
+  No-effect uses (full repair, no targets, already active) don't eat
+  cooldown. Reality Break now tries side-step spots if forward is blocked.
+- Verified headless (real game script, Node harness): all 17 abilities
+  fire with real measured effects + cooldowns (21/21 checks incl.
+  no-cooldown-on-no-effect, phase no-collision, overdrive speed kept),
+  130 cars, renders finite verts in all districts, JS + server.js
+  syntax OK, index/offline identical. Not Chromebook-tested — Eason's
+  play-test is final for FPS feel.
+- Deploy: push index.html to GitHub main + Render manual deploy
+  (server.js unchanged), verify "STAGE 33 · PERFORMANCE + 17 ABILITIES".
+
+## Stage 34 — RNG Luck Fix
+- Car RNG bug: win picked uniformly from all locked cars (ADMIN ONLY as
+  likely as COMMON); cash prizes uniform [100,250,750,1500] averaged $650
+  on a $500 roll (infinite money); no pity; charged even when all owned.
+- Now: rarity-weighted tiers (Common 34 / Rare 24 / Epic 16 / Legendary 10 /
+  Mythic 6 / Godly 3.5 / Celestial 2.5 / Void 1.8 / Omega 1.2 / Secret 0.6 /
+  Glitch 0.25 / EXE 0.1 / Admin Only 0.05, renormalized over tiers with
+  locked cars), 40% car chance, weighted cash prizes (avg $265), pity:
+  car guaranteed by 8th roll, Legendary+ by 40th (counters saved per
+  account), no charge when all 130 owned. Toast shows tier + pity count.
+- Ability Wheel: rolls only among unowned abilities (weights renormalized)
+  — no more duplicate-refund spins late game.
+- Verified: 200k-roll Monte Carlo matches weights per tier, rare-pity pool
+  Legendary+ only, prize avg $265, JS + server.js syntax OK, local /health
+  OK serving Stage 34. Not Chromebook-tested.
+- Deploy: push index.html to GitHub main + Render manual deploy
+  (server.js unchanged), verify "STAGE 34 · RNG LUCK FIX".
+
+## Stage 35 — RNG Machine
+- Clicking 🎲 RNG now opens a full RNG machine page (original CSS machine,
+  inspired by Eason's photo): teal gift-pattern backdrop, blue/yellow
+  machine with two windows (tier + CAR/CASH), big red ROLL $500 button,
+  coin slot, two dispenser trays (car canvas / cash), yellow name bar
+  showing the player name, then the won car + tier.
+- Roll animation: windows cycle tiers, machine shakes ~1.5s, winning tray
+  lights up; car wins draw the actual car in the tray and equip it.
+- Exact Stage 34 odds/pity preserved (40% car, rarity weights, pity 8/40,
+  weighted cash prizes, no charge when all 130 owned or cash < $500).
+  Outcome is charged+granted at button press; double-clicks and closing
+  mid-animation can't dodge or double a roll. ?rng deep link opens it.
+- Verified headless: panel opens, pity roll charges exactly $500 once,
+  grants+equips car, double-click blocked, reveal lights car tray and
+  updates name bar, insufficient/all-owned charge nothing; Stage 34
+  Monte Carlo still matches weights; JS + server.js syntax OK.
+  Not Chromebook-tested — Eason's play-test final.
+- Deploy: push index.html to GitHub main + Render manual deploy
+  (server.js unchanged), verify "STAGE 35 · RNG MACHINE".
+
+## Stage 36 — Easy Admin + slash commands
+Admin panel rebuilt in plain language: HOME (stats + quick buttons + slash-command bar), MY MONEY (amount chips + live preview of ADD/TAKE AWAY/EXACTLY), UNLOCK, PLAYERS (tap-a-name player picker, own gift amount, kick/ban/unban explained), MY GAME (teleport, police stars, ON/OFF switch labels, repair). Slash commands: /gift NAME AMOUNT, /cash AMOUNT|set AMOUNT, /announce MSG, /kick|/ban|/unban NAME, /wanted 0-5, /clear, /unlock, /tp PLACE, /help. Player names resolve against current room peers. Owner-only as before; server actions still need /admin login.
+
+## Stage 37 — Blue Fix + Owner Pass
+- Blue map root fix (Stage 35 still all-blue on Eason's Chromebook): the main
+  fragment shader still enabled GL_OES_standard_derivatives even though
+  derivatives were unused since Stage 29 smooth normals, and the program was
+  never link-checked — a shader that fails on that GPU leaves an invalid
+  program and every frame is just the blue clear color. Extension removed;
+  program is now link-validated with a simple lit fallback shader (no
+  shadow/sky/texture-bias) so the map always renders.
+- Sky dome now draws first with depth-write off (was drawn after the city in
+  the dynamic buffer), so sky can never paint over the map.
+- Shadow map is read back once after the first depth pass; if it comes back
+  black (broken packed-depth FBO on that GPU) shadows disable themselves
+  instead of washing the scene. Shadow floor 0.38→0.58, neutral ambient
+  (was blue), fog starts farther (2700) with lower max (0.42) and less
+  saturated fog color, texture bias args removed (anisotropy keeps sharpness).
+- Owner pass after login: the owner unlock is now device-level
+  (localStorage `nitroverse_owner_device_v1`), matching the "on this device"
+  copy. Before it lived only in one account's save, so logging into another
+  account lost the pass. Redeem sets it, relock clears it, old per-account
+  owner saves still work.
+- Verified: both JS scripts + server.js syntax OK, owner-pass login/relock
+  simulation PASS, local server /health OK serving Stage 37. Not
+  Chromebook-tested — Eason's refresh is the final check. If still blue,
+  `__stage37.mainShaderOK()` / `__shadowBlackFrac` in console say which path.
+- Deploy: push index.html to GitHub main + Render manual deploy
+  (server.js unchanged), verify "STAGE 37 · BLUE FIX + OWNER PASS".
+
+## Stage 38 — RNG redesign (server rolls, true rare odds)
+- True per-roll odds displayed in-game and at GET /api/rng/odds: Cash 55%,
+  Common 22%, Rare 11%, Epic 6%, Legendary 3%, Mythic 1.5%, Godly 0.8%,
+  Celestial 0.35%, Void 0.2%, Omega 0.08%, Secret 0.04%, Glitch 0.02%,
+  EXE 0.01%, Admin Only 0% (never from RNG). No pity, no hidden boosts,
+  no renormalization — a rolled tier you already completed pays cash.
+- Online rolls are decided by the server: POST /api/rng/roll (crypto RNG,
+  idempotent rollId, 40/min/IP rate limit). $500 charged only when a result
+  arrives; reward granted + saved before the reveal animation. Offline file
+  rolls locally with the identical table and labels itself offline.
+- Cinematic reveal: decelerating rarity reel, suspense glow in the true
+  rarity color, particles, tier-specific reveal themes (Godly/Celestial/
+  Void/Omega/Secret/Glitch/EXE/Admin), WebAudio ticks + reveal chords.
+- Verified: 1,000,000-roll Monte Carlo matches the table (Admin 0 drops,
+  0 duplicates); exploit test (owns all but EXE) keeps EXE at ~0.01%.
+
+## Stage 39 — Ability Wheel fix + road gifts
+- Ability Wheel was broken like the old car RNG: base weights made high
+  tiers too easy (VOID 3.5%, OMEGA 1%, SECRET 0.5%) and Stage 34
+  renormalized over UNOWNED abilities, so odds secretly inflated as you
+  collected (own all but SECRET = 100% SECRET); displayed odds never
+  matched actual odds, and spins were client-side Math.random.
+- Now TRUE per-spin odds (sum 100%), displayed in the wheel panel and at
+  GET /api/wheel/odds: Common 40%, Rare 25%, Epic 16%, Legendary 9%,
+  Mythic 5.5%, Godly 2.8%, Void 1.1%, Omega 0.4%, Secret 0.2%. No pity,
+  no hidden boosts, no renormalization — a rolled tier already complete
+  pays a cash prize ($250–$5,000) instead. No duplicate grants.
+- Online spins are server-decided: POST /api/wheel/spin (crypto RNG,
+  idempotent spinId, 40/min/IP). Offline file rolls locally, same table,
+  labeled offline. Charged only when a result arrives; grant persisted
+  before the reveal animation; replayed spinId never double-charges.
+- Price: 🎄 HOLIDAY DISCOUNT $2,000 → $1,788 per spin (label in panel +
+  button; server price 1788).
+- 🎁 Road gifts: road pickups are now gift boxes (body/lid/gold ribbon/
+  bow, 4 colors) worth exactly $50 Custom Cash each (was $25/$50/$100
+  cash crates); collect toast "+$50 🎁 Road Gift".
+- Verified: 1,000,000-spin Monte Carlo of the real server function matches
+  the table; exploit test (owns all but SECRET) keeps SECRET at 0.206%
+  over 200k spins (was 100%); all-owned = 0 duplicate grants; live local
+  server odds/spin/replay-idempotency OK; both client scripts + server.js
+  syntax OK; index/offline identical. Not Chromebook-tested.
+- Deploy: push index.html AND server.js to GitHub main + Render manual
+  deploy, verify "STAGE 39 · ABILITY WHEEL + ROAD GIFTS".
+
+## Stage 40 — Premium backpack redesign
+- The backpack was plain margin-stacked buttons under the wheel. Now it is a
+  proper collection screen inside the same panel (🎡 WHEEL / 🎒 BACKPACK
+  tabs scroll between them; the BACKPACK menu button scrolls straight to it).
+- Equipped/selected hero card: big rarity-glow icon, rarity pill + true drop
+  %, plain-English description, cooldown / duration / power chips, E-key hint,
+  EQUIP button or "spin to unlock" for locked previews, ready/cooldown state.
+- All 17 abilities as rarity cards: icon ring in tier color, name, rarity +
+  drop %, description, power bar, cooldown/duration, equipped badge/glow,
+  locked cards greyed with 🔒 (tap to preview in the hero, never equips).
+- Collection header: owned count, gradient progress bar, per-tier completion
+  chips (e.g. VOID 1/2), filters ALL / OWNED / LOCKED / each rarity.
+- Ability metadata (icon/description/cooldown/duration) mirrors useAbility()
+  exactly; power is display-only. No gameplay, odds, price ($1,788 holiday),
+  server spin, or save-format changes — old saves load unchanged.
+- Verified: both client scripts + server.js syntax OK, no duplicate ids,
+  index/offline identical, DOM-stub test of the real renderPack/equip/filter/
+  locked-preview code 13/13 PASS, local server /health OK serving Stage 40.
+  Not Chromebook-tested — Eason's play-test is final for layout/feel.
+- Deploy: push index.html AND server.js (Stage 39 wheel endpoint) to GitHub
+  main + Render manual deploy, verify "STAGE 40 · PREMIUM BACKPACK".
+
+## Stage 41 (Dec 18) — Blue Fix + Update Log + Save Keeping
+Map still blue on Eason's Chromebook after Stage 31/37, so the risky render
+features were removed from the path entirely: no shadow-map sampling (depth
+pass disabled), no sky-dome geometry (sky = clear color), no blue fog (faint
+neutral haze only), texture samples unconditional (sampling inside
+non-uniform branches is undefined on some Chromebook GPUs), neutral ambient,
+opaque canvas (alpha:false). Runtime blue self-check samples the real frame
+at frames 45/150; if >82% blue-dominant it auto-switches to the simple
+vertex-color shader (graphics safe mode). Update log: 📰 UPDATES menu button
+with NEW badge, auto-shows once per update after login, entries Stage 41→1.
+Save keeping: storage keys never change, migration only adds missing fields,
+pre-update raw backup snapshot (nitroverse_backup_v1), per-account backup on
+every persist, autosave every 10s + pagehide/visibilitychange, export/import
+save JSON in the update log (import cannot grant owner). Server.js unchanged
+(still carries Stage 38/39 roll/spin endpoints — push both files).
+
+## Stage 42 (Dec 18) — Playable Map Fix
+Eason reported the map fully black on Stage 41 (blue before that). Playable
+first, root-cause hardening so no single GPU quirk can blank the map:
+fragment-shader preprocessor directive is now literally first (a leading
+comment before #ifdef can break compilation on strict drivers, silently
+dropping to fallback); texture multiplier floored at 0.62 so a black /
+incomplete texture can never blacken textured surfaces; normal-length guard
+(normalize of a zero normal is undefined and renders black/NaN on some
+GPUs) in both shaders; brightness floor (col >= base*0.42); atlas 2048->1024
+and road texture 1024->512 (less memory, safe sizes); WebGL context
+attribute fallback chain + context-lost/restored handling; frame self-check
+now triggers graphics safe mode on >82% blue OR >82% black; update log no
+longer auto-opens over the map (NEW badge only). Saves/accounts/odds/prices
+unchanged (NV_STAGE=42, migration still add-only). Server.js unchanged
+(still carries Stage 38/39 endpoints — push both files).
+Verified: 3 client scripts + server.js syntax OK, FS/FS_SIMPLE extracted and
+asserted (directive first, normal guard, texture/brightness floors), no
+duplicate ids, index/offline identical, local server /health + Stage 42 page
++ RNG odds OK. Not Chromebook-tested — Eason's refresh is the final check;
+console __stage42.mainShaderOK()/safeMode()/blackFrac()/maxTex() diagnose.
+Deploy: push index.html AND server.js to GitHub main + Render manual deploy,
+verify "STAGE 42 · PLAYABLE MAP FIX".
+
+## Stage 43 (Dec 18) — Pass + Exit Car + Police + Cloud Accounts
+Bundle of Eason's requests:
+- Game pass gate after login (hash only in file; wrong tries lock 30s after
+  5). Pass is entered every fresh entry; logout button on the gate.
+- Tap SPACE (or F / touch button) to get out of the car and walk (WASD,
+  SHIFT run); walk up to any car (own/traffic/police) and tap SPACE to
+  get in. Taking a traffic/police car adds a wanted star + siren chirp.
+  Holding SPACE while driving still drifts. Parked cars persist in-world
+  (cap 14), collide, show on minimap; pedestrian 3D model + enter hint.
+- Police noticeable: 2 patrol cars always drive the city even with 0
+  stars (join the chase when wanted; reinforcements closer/faster, cap
+  wanted+2 max 6, top speed still escapable). HUD pill with direction
+  arrow + distance (red pulsing when chasing), pulsing red/blue minimap
+  markers, flashing beacon pillar + roof/ground glow on police cars.
+  Bust only counts while wanted (patrols never bust you at 0 stars).
+- Dealership stretched fix: #dealerCars had no grid (cards full-width,
+  840x440 canvas squashed to 104px). Now grid + aspect-ratio thumbs;
+  detail canvas aspect fixed too.
+- Garage lag fix: cached 420x220 thumbnails (painted once, lazy on
+  scroll via IntersectionObserver), equip refreshes in place instead of
+  rebuilding all 130 cards, cached detail view (980x620), no
+  backdrop-blur, update+render paused behind any open panel/pass/login.
+- High tiers not buyable: GODLY..EXE are RNG-only, ADMIN ONLY is
+  owner-unlock only, in garage + detail + dealership (dealership stock
+  pool is COMMON..MYTHIC only). Already-owned high tiers stay owned.
+- Menu hides while driving (slides away on DRIVE; ☰ MENU button or M
+  brings it back; auto-hides after 4.5s when no panel is open).
+- Settings panel: HOME (teleport to spawn in own car), EXIT TO TITLE,
+  traffic/police/shake toggles, camera view, logout, cloud devices.
+- Cloud accounts (server.js changed — push BOTH files): register/login
+  from any device, scrypt password hash, random session token per device
+  (only token hash stored, 30-day expiry, max 10 devices), save sync
+  (pull newer on entry, push changes every 12s + on pagehide, last write
+  wins, pre-cloud backup kept), Settings lists logged-in devices +
+  "log out other devices", logout ends that device's session. Existing
+  local accounts auto-migrate to cloud on first online login; offline
+  file / unreachable server falls back to the local device account.
+  Storage: JSON file at NITROVERSE_DATA or ./nitroverse-data.json,
+  written synchronously (atomic rename). WARNING: Render free filesystem
+  is ephemeral — accounts reset on deploy/restart unless a persistent
+  disk is attached and NITROVERSE_DATA points to it.
+Verified: Node stub harness running the real client scripts against the
+real server — 30/30 (pass gate wrong/correct, patrols spawn + HUD, exit/
+walk/enter own, steal traffic +wanted, chase, SPACE-tap exit, dealer
+stock buyable-only, GODLY not buyable, garage 130 cards + ADMIN ONLY
+click does not buy + thumb cache + equip no-rebuild, menu hide/toggle,
+settings home/exit/drive, cloud signup + save uploaded + device label).
+Server endpoint test 10/10 (register, duplicate, save, wrong pass,
+2nd-device login gets save, sanitize, revoke others, revoked rejected,
+survives restart via data file, health). Not Chromebook-tested.
+Deploy: push index.html AND server.js to GitHub main + Render manual
+deploy, verify "STAGE 43 · PASS + EXIT CAR + POLICE".
+
+## Stage 44 — Menu + Traffic + Modes + Secrets + Boats (Dec 18, 2026)
+- Menu blocking fix: ☰ MENU pill overlapped the dock (both top-left),
+  covering GARAGE/RNG. Dock now starts below the pill (top:62px), scrolls
+  on short screens, slides straight left when hidden. 🏠 HOME pill beside
+  ☰ MENU while driving (or press H) -> back to spawn in your car.
+- Traffic spawn nowhere fix: far respawn put cars on a vertical road
+  heading east/west (drove through blocks into nowhere); no lane keeping
+  (intersection turns drifted off-road for good); stolen traffic never
+  replaced; turning traffic back ON spawned nothing. Now: lane-correct
+  spawn spots (road + lane side + matching heading, never ocean, never
+  on another car), lane-centre steering (traffic + patrol police),
+  off-road/far respawn to a proper lane, top-up to 14 near the player.
+- Grip fix: lateral-slide decay was swallowed by a comment
+  ("// Drift Master sliderSpeed*=..."), so sideways velocity never decayed
+  and the car slipped like ice. Restored, normal grip 8.6 -> 11.5,
+  planted turn-in; handbrake/Drift Master/boats still slide on purpose.
+- Police Chase / Free Roam toggle in Settings (save.settings.mode,
+  default chase, saved + cloud-synced). Free roam: wanted forced 0,
+  patrols only, no chase/bust, crashes/stealing earn no stars.
+  Admin SET STARS switches back to chase mode.
+- Secret hyper spots: 6 hidden parked hyper cars (Downtown south,
+  Neon, Sunset, Summit, Void, Marina districts), no minimap marker,
+  gold glow pillar within ~1050 units. Exit, walk up, SPACE to drive;
+  +$1,000 first find each (save.secretFound); driving does NOT unlock
+  the car in the garage. Spots refill while the player is far away.
+- Ocean boats: 5 enterable boats at the east harbor shore (speedboat,
+  sailboat, yacht, fishing boat, cruiser) + 3 ambient cruisers sailing
+  the ocean. Exit at shore, walk to boat, SPACE. Boats fast on water
+  (max 348), crawl beached; cars crawl in deep water (x>11500), swim
+  slow on foot; wake particles; ocean edge clamp. Boat 3D model
+  (lofted hull/deck/cabin/mast+sail/outboard, bobbing) + 2D fallback.
+  Parked-car cap never deletes secret/boat cars.
+Verified: Node DOM-stub harness running the real client scripts —
+19/19 (traffic 14 lane-correct spawns, heading matches lane, 100% on
+roads after 10s sim, top-up, grip vy 220 -> 0.7 in 0.5s, free-roam
+toggle clears/blocks wanted, chase back, secret enter +$1,000 not
+unlocked, boat enter + sail 334 speed on ocean, home pill -> spawn,
+dock CSS). All 3 client scripts + server.js syntax OK, no duplicate
+IDs, index/offline identical. Not Chromebook-tested.
+Deploy: push index.html AND server.js to GitHub main + Render manual
+deploy, verify "STAGE 44 · MENU + TRAFFIC + MODES + SECRETS + BOATS".
+
+## Stage 45 — 27 Abilities + EXE Event + Admin OP + Owner Car (Dec 18, 2026)
+- 27 abilities total (was 17): 5 new wheel powers — Nitro Sip (COMMON),
+  Oil Slick (RARE), EMP Pulse (EPIC), Rocket Ram (LEGENDARY),
+  Starfall Barrage (CELESTIAL, new wheel tier).
+- 2 EXE abilities are EVENT ONLY: Cursed.exe Rampage + Haunted.exe Scream
+  drop at 0.1% only during EXE events (Dec 18-31 + Oct 25-31, Los Angeles
+  dates, server-decided online); exactly 0% outside the event. Owned EXE
+  abilities are kept forever. Odds panel shows EVENT LIVE / EVENT ONLY.
+- 3 ADMIN ONLY OP abilities: Owner Wrath (mega-blast + clear wanted +
+  shield/repair +$500), God Mode (15s shield+ghost+invisible+overdrive+
+  freeze), Admin Black Hole (pull everything in, blast out, +$1,000).
+  Never from the wheel (0%, not in server table), granted on owner redeem,
+  stripped for non-owners and on admin relock.
+- Wheel odds rarer at the top, true + displayed, sum 100: COMMON 42
+  (41.9 during EXE event), RARE 25, EPIC 15.2, LEGENDARY 8, MYTHIC 5,
+  GODLY 2.6, CELESTIAL 0.9, VOID 0.8, OMEGA 0.35, SECRET 0.15, EXE 0.1
+  event-only. $1,788 holiday price kept; spin completion counts the 24
+  wheel/event abilities (admin abilities never block or charge a spin).
+- Dealership rare cars EXPENSIVE: buyable prices scale RARE x4, EPIC x6,
+  LEGENDARY x9, MYTHIC x14 (garage same prices, no bypass; owned cars
+  unaffected). GODLY+ still RNG only, never in dealership.
+- Owner-only car: EASON DEMON X appended as car 131 (index 130, ADMIN ONLY
+  tier). Owner redeem/admin unlock only; never RNG/dealership; stripped
+  for non-owners and on relock; setOwnCar refuses non-owners.
+- Server: wheel table/EXE event mirror the client, cloud-save limits
+  raised to 27 abilities / 131 cars (was truncating abilities to 17).
+Verified: Node DOM-stub harness on the real client scripts 39/39 (27
+abilities, table sums 100, EXE event on/off dates, 200k-spin Monte Carlo:
+EXE 179, SECRET ~0.15%, CELESTIAL ~0.9%, admin drops 0; every new/EXE/
+admin ability fires with measured effect; non-owner admin stripped, EXE
+kept; 131 cars, owner car not buyable/dealer-clean, rare x4/mythic x14
+prices). Live local server: /health, /api/wheel/odds (exeEvent:true),
+spin + replay idempotent, serves Stage 45. All 3 client scripts +
+server.js syntax OK, no duplicate IDs, index/offline identical.
+Not Chromebook-tested.
+Deploy: push index.html AND server.js to GitHub main + Render manual
+deploy, verify "STAGE 45 · 27 ABILITIES + EXE EVENT + ADMIN OP".
+
+## Stage 46 — Titles + Score + Leaderboard + Profile (Dec 18, 2026)
+- Score counts every second while playing: +1/sec base, +1/sec for every
+  wanted star, and smashing/colliding (closing speed 70+) pays an instant
+  bonus (10-100 by impact) plus a combo rate (+2/sec per smash, stacking
+  to +10/sec for 5s, 0.45s anti-farm cooldown). Speed-based score removed.
+  HUD pill shows the live rate (+X/sec · stars · combo).
+- 16 titles: Rookie Driver, Road Runner (500), Street Racer (2,500),
+  Wanted Legend (10,000), Nitro Legend (30,000), Crash King (25 smashes),
+  Demolition Expert (100), Cash Hunter (25 gifts), Gift Grabber (100),
+  Collector (10 cars), Garage King (50), Ability Master (10 abilities),
+  Secret Finder (1 spot), Shadow Finder (6 spots), EXE Survivor, and
+  👑 OWNER — owner-only, never earnable, auto-equipped for the owner,
+  stripped on relock/import/non-owner. Unlock toasts; equip in PROFILE.
+- Leaderboard in the empty right-side spot under the title badge: global
+  top scores from cloud accounts (GET /api/leaderboard) online, live room
+  players in multiplayer (score/title/profile ride in mp state), your row
+  highlighted and always shown. Offline/solo shows your row.
+- 👤 PROFILE menu: decorate avatar (14), avatar frame (7), banner (8) and
+  name color (8) with a live preview card; owner gold frame/banner are
+  owner-only. Decoration shows on the leaderboard + multiplayer state and
+  syncs in the cloud save (server sanitizes profile ids).
+- Server: /api/leaderboard endpoint, profile sanitizing in cloud saves,
+  multiplayer state carries score/title/avatar/frame/banner/color, car
+  clamp raised to 130 (owner car).
+Verified: Node DOM-stub harness on the real client scripts 24/24 (16
+titles, owner auto-equip + strip for non-owner, rate 1/sec base and
+4/sec at 3 stars, smash bonus + combo + cooldown, score ticking at rate,
+profile render/equip/locked-title refusal, owner frame, leaderboard self
+row, rate pill). Live local server 8/8 (health, serves Stage 46,
+register, cloud save, leaderboard row + profile, bad profile sanitized,
+multiplayer state accepted). All 4 client scripts + server.js syntax OK,
+no duplicate IDs, index/offline identical. Not Chromebook-tested.
+Deploy: push index.html AND server.js to GitHub main + Render manual
+deploy, verify "STAGE 46 · TITLES + SCORE + LEADERBOARD + PROFILE".
+
+## Stage 47 — Wanted ★7 + Military + Home + Gift Cars + Score Admin (Dec 18, 2026)
+- Wanted max ★7, floor ★1 in Police Chase (never clears to 0; free roam
+  floor 0). Escaping/bust/admin reset drop to ★1 only; in game only an
+  ability (Divine Judgement / Owner Wrath / God Mode / Admin Black Hole /
+  Reality Break step-down) resets toward ★1. HUD shows 7 star slots.
+- Upgraded units by stars: ★2 interceptors, ★3 SWAT, ★4 armored trucks,
+  ★6 military, ★7 military + tank (9 units). Per-unit top speed/turn/mass,
+  deployment toasts, HUD strongest-unit label, minimap icons, distinct 3D
+  visuals (SWAT/armored/military/tank with tracks + turret).
+- 🏠 HOME pill / H key / Settings HOME now return to the homepage/title
+  screen (not spawn); car position and wanted stars stay.
+- 🎁🏎️ Gift cars: server admin action `giftcar` (owner car rejected),
+  slash `/giftcar NAME #12` or `/giftcar NAME Comet Sovereign`, and
+  👥 PLAYERS → GIFT THEM THIS CAR. Recipient keeps the car forever;
+  duplicate gift converts to cash by tier.
+- 📣 Announcements show as a big banner on everyone's screen (server
+  broadcast to all rooms + relay-room peers), with delivered count.
+- ⌨️ Slash/unlock fixed: `/unlock` and UNLOCK EVERYTHING directly unlock
+  all 131 cars + 27 abilities with feedback (cross-script scope bug).
+- ⭐ Admin score control: 🎮 MY GAME → SET SCORE EXACTLY / ADD SCORE,
+  slash `/score 50000`, `/score +5000`, `/score -500`. Score stat card on
+  admin home. Admin hardening: no silent button failures — errors show in
+  the yellow result box; stats refresh on panel open.
+Verified: DOM-stub harness on real client scripts — wanted floor/max/
+ability reset, home homepage, /unlock 131/27, /wanted clamp, score
+set/add/slash exact, and every admin button click-tested with no throws
+(server actions report offline cleanly). Local server: health, Stage 47,
+admin login, giftcar delivered + owner-car rejected, announce delivered
+count. Not Chromebook-tested — Eason's play-test is the final check
+(★6/★7 military/tank, home, gift car to a friend, announce banner).
+Deploy: push index.html AND server.js to GitHub main + Render manual
+deploy, verify "STAGE 47 · WANTED ★7 + MILITARY + HOME".
+
+## Stage 48 — Homepage Safe + Commands + Garage Lag (Dec 18, 2026)
+- Homepage safe: the world PAUSES behind the title screen (stepGame
+  early-returns when not playing) — traffic/police no longer chase, ram,
+  bust or escape on the homepage, score/pickups don't tick, peer bump is
+  off, and the player is excluded from vehicle collisions. HOME and DRIVE
+  both run homepageSafeZone(): nearby police (<460) / traffic (<340) are
+  cleared, all momentum is killed, and police spawns get a grace period,
+  so DRIVE never starts with an instant hit. Wanted stars + car position
+  are kept.
+- Commands fixed: /gift, /giftcar, /kick, /ban and /announce now deliver
+  through the multiplayer room itself (peer events in state, whitelisted
+  + clamped server-side; works on server rooms AND relay rooms), so they
+  no longer fail with "Admin disabled / server login needed". Announce
+  also tries the server for a global banner (quietly, deduped). Unban
+  still needs the server login. Amounts parse commas/$ (/gift Friend
+  5,000, /cash 1,000, /score +2,500); /wanted validates; command errors
+  surface in the result box instead of failing silently. Note: room
+  commands are peer-delivered, so a forged client in the room could send
+  them too — server login remains the enforced path for ban/unban/global.
+- Garage lag: reopening reuses the built grid (only prices/equipped
+  refresh), one innerHTML build + delegated clicks (was 131 nodes with
+  per-card handlers every open), thumbnails 420x220 -> 300x157, detail
+  canvas 980x620 -> 720x456, and content-visibility:auto so off-screen
+  cards skip layout/paint.
+Verified: Node DOM-stub harness on the real client scripts 27/27
+(homepage frozen/no-hit/score paused, goHome clears nearby + keeps
+wanted, DRIVE safe start, /gift /giftcar /announce /kick peer packets,
+comma amounts, receive gift/giftcar + dedupe, garage 13 flagship cards,
+300px thumbs, reopen no-rebuild). Local server: health, serves Stage 48,
+gift/giftcar state events broadcast over SSE, unknown events stripped,
+amounts clamped. All 4 client scripts + server.js syntax OK, no
+duplicate IDs, index/offline identical. Not Chromebook-tested.
+Deploy: push index.html AND server.js to GitHub main + Render manual
+deploy, verify "STAGE 48 · HOMEPAGE SAFE + COMMANDS + GARAGE LAG".
+
+## Stage 49 (Dec 18) — Cloud Save + Phone Login Fix
+
+Root causes of "cloud doesn't save / can't login on phone":
+1. Render FREE filesystem is ephemeral and free services cannot attach
+   persistent disks — every deploy/restart wiped `nitroverse-data.json`
+   (all cloud accounts). Durable fix needs a paid instance (Starter
+   ~$7/mo) + 1 GB disk (~$0.25/mo) mounted at `/var/data`; declared in
+   `render.yaml` (`NITROVERSE_DATA=/var/data/nitroverse-data.json`).
+   Until that is attached, storage reports `ephemeral` in `/health` and
+   in Settings, and the client self-heals (below). Do not claim durable
+   cloud persistence before the disk is actually attached.
+2. Login fetch timed out after 7s, but a sleeping free Render service
+   takes 30-60s to wake — phone logins aborted and silently fell back
+   to a local account. Auth now waits 65s with a "waking server" note,
+   and never silently creates a divergent local account online.
+3. `cloudInit` marked local progress as synced without uploading it, so
+   unsent progress never reached the server. Fixed; pushes also carry
+   `baseUpdatedAt` and the server returns 409 conflict instead of
+   letting a stale device overwrite newer progress.
+4. Login overwrote local progress with the server copy. Now local +
+   cloud saves MERGE (union cars/abilities/quests/achievements, max
+   cash/score/stats) and the merge is uploaded.
+5. Dead cloud session (server wipe) was silent. Settings → CLOUD
+   ACCOUNT now shows the real status and a RESTORE button (password
+   once) that re-registers + re-uploads; login on the original device
+   restores automatically. Phone "no account" error explains this and
+   warns not to sign up fresh. Old cached stage is detected via
+   `/health` stage and offers a cache-busting reload.

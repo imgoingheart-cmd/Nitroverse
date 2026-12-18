@@ -238,21 +238,36 @@ function wheelSpin(owned) {
    Username + password accounts stored server-side: scrypt password hash,
    random session tokens (only their SHA-256 hash is stored), one session
    per device (max 10), save synced per account (last write wins).
-   Storage: JSON file at NITROVERSE_DATA or ./nitroverse-data.json.
-   NOTE: on hosts with an ephemeral filesystem (e.g. Render free) that
-   file resets on deploy/restart unless a persistent disk is attached
-   and NITROVERSE_DATA points at it. */
-const DATA_FILE = process.env.NITROVERSE_DATA || path.join(ROOT, "nitroverse-data.json");
+   Storage: JSON file at NITROVERSE_DATA, else /var/data/nitroverse-data.json
+   when a persistent disk is mounted there, else ./nitroverse-data.json.
+   NOTE (Stage49 root cause): Render FREE web services have an ephemeral
+   filesystem and cannot attach persistent disks, so the fallback file is
+   wiped on every deploy/restart and cloud accounts vanish. Durable fix:
+   paid instance + 1GB disk mounted at /var/data (see render.yaml), or set
+   NITROVERSE_DATA to a path on any persistent volume. Until then the
+   client self-heals: the original device re-registers + re-uploads its
+   local save on login, and Settings warns that storage is temporary. */
+const DATA_FILE = process.env.NITROVERSE_DATA ||
+  (fs.existsSync("/var/data") ? "/var/data/nitroverse-data.json"
+                              : path.join(ROOT, "nitroverse-data.json"));
+const STORAGE_MODE = (process.env.NITROVERSE_DATA || fs.existsSync("/var/data"))
+  ? "disk" : "ephemeral";
+try { fs.mkdirSync(path.dirname(DATA_FILE), { recursive: true }); } catch (e) {}
+console.log("[cloud] account storage:", STORAGE_MODE, DATA_FILE);
 let acctStore = { users: {} };
 try { const parsed = JSON.parse(fs.readFileSync(DATA_FILE, "utf8"));
   if (parsed && parsed.users && typeof parsed.users === "object") acctStore = parsed;
 } catch (e) { /* first run: no data file yet */ }
-function persistAccounts() { // synchronous: a deploy/restart right after
-  // a save must not lose the account (file is small, writes are rare)
+function persistAccounts() { // synchronous + fsync: a deploy/restart right
+  // after a save must not lose the account (file is small, writes are rare)
   try { const tmp = DATA_FILE + ".tmp";
-    fs.writeFileSync(tmp, JSON.stringify(acctStore));
+    const fd = fs.openSync(tmp, "w");
+    fs.writeSync(fd, JSON.stringify(acctStore)); fs.fsyncSync(fd); fs.closeSync(fd);
     fs.renameSync(tmp, DATA_FILE);
-  } catch (e) { console.log("[cloud] save failed:", e.message); }
+    try { const dfd = fs.openSync(path.dirname(DATA_FILE), "r");
+      fs.fsyncSync(dfd); fs.closeSync(dfd); } catch (e) {}
+    return true;
+  } catch (e) { console.log("[cloud] save failed:", e.message); return false; }
 }
 const acctRate = new Map(); // ip -> {n, until}
 function acctRateOk(ip) {
@@ -287,8 +302,8 @@ function newSession(acct, label) {
   acct.sessions = (acct.sessions || []).filter((x) => x.exp > Date.now());
   acct.sessions.push(sess);
   while (acct.sessions.length > 10) acct.sessions.shift();
-  persistAccounts();
-  return { token, sess };
+  const persisted = persistAccounts();
+  return { token, sess, persisted };
 }
 function authToken(token) {
   if (!token || typeof token !== "string" || token.length > 128) return null;
@@ -351,30 +366,44 @@ function handleAccount(req, res, u, ip) {
         const fresh = { user, salt, hash: hashPass(pass, salt), created: Date.now(),
           save: null, updatedAt: 0, sessions: [] };
         acctStore.users[k] = fresh;
-        const { token, sess } = newSession(fresh, deviceLabel(req, b.device));
+        const { token, sess, persisted } = newSession(fresh, deviceLabel(req, b.device));
         return json(res, 200, { ok: true, user, token, save: null, updatedAt: 0,
+          storage: STORAGE_MODE, persisted, stage: 49,
           devices: deviceList(fresh, sess.id) });
       }
-      if (!acct) return json(res, 404, { error: "No cloud account with that username — sign up first.", code: "no-account" });
+      if (!acct) return json(res, 404, { error: "No cloud account named \"" + user + "\" on the server. If you made it on another device, open the game there and login once to restore it — do not sign up again or you will start fresh.", code: "no-account", storage: STORAGE_MODE });
       const got = Buffer.from(hashPass(pass, acct.salt), "hex");
       const want = Buffer.from(acct.hash, "hex");
       if (got.length !== want.length || !crypto.timingSafeEqual(got, want))
-        return json(res, 401, { error: "Wrong password.", code: "wrong-pass" });
-      const { token, sess } = newSession(acct, deviceLabel(req, b.device));
+        return json(res, 401, { error: "Wrong password for \"" + acct.user + "\". Check caps lock and try again.", code: "wrong-pass" });
+      const { token, sess, persisted } = newSession(acct, deviceLabel(req, b.device));
       return json(res, 200, { ok: true, user: acct.user, token, save: acct.save,
-        updatedAt: acct.updatedAt || 0, devices: deviceList(acct, sess.id) });
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 49,
+        devices: deviceList(acct, sess.id) });
     }
     const auth = authToken(b.token);
     if (!auth) return json(res, 401, { error: "Session expired — login again.", code: "bad-token" });
     const { acct, sess } = auth;
     if (u.pathname === "/api/account/load")
       return json(res, 200, { ok: true, user: acct.user, save: acct.save,
-        updatedAt: acct.updatedAt || 0, devices: deviceList(acct, sess.id) });
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 49,
+        devices: deviceList(acct, sess.id) });
     if (u.pathname === "/api/account/save") {
       const clean = sanitizeSave(b.save);
       if (!clean) return json(res, 400, { error: "bad save" });
-      acct.save = clean; acct.updatedAt = Date.now(); persistAccounts();
+      // Conflict guard: another device saved newer progress since this
+      // device last synced — hand it back so the client merges instead
+      // of overwriting (Stage49: a stale phone must not wipe progress).
+      if (Number.isFinite(b.baseUpdatedAt) && acct.save &&
+          (acct.updatedAt || 0) > b.baseUpdatedAt &&
+          JSON.stringify(acct.save) !== JSON.stringify(clean))
+        return json(res, 409, { error: "Newer progress on another device.",
+          code: "conflict", save: acct.save, updatedAt: acct.updatedAt || 0,
+          storage: STORAGE_MODE });
+      acct.save = clean; acct.updatedAt = Date.now();
+      const persisted = persistAccounts();
       return json(res, 200, { ok: true, updatedAt: acct.updatedAt,
+        storage: STORAGE_MODE, persisted,
         devices: deviceList(acct, sess.id) });
     }
     if (u.pathname === "/api/account/logout") {
@@ -403,9 +432,10 @@ const server = http.createServer((req, res) => {
   if (u.pathname === "/offline" || u.pathname === "/offline.html") return sendFile(res, "offline.html", "text/html; charset=utf-8");
   if (u.pathname === "/favicon.ico") { res.writeHead(204); return res.end(); }
   if (u.pathname === "/health")
-    return json(res, 200, { ok: true, game: "nitroverse", rooms: rooms.size,
+    return json(res, 200, { ok: true, game: "nitroverse", stage: 49, rooms: rooms.size,
       players: [...rooms.values()].reduce((n, m) => n + m.size, 0), admin: !!ADMIN_TOKEN,
-      cloudAccounts: true });
+      cloudAccounts: true, cloudStorage: STORAGE_MODE,
+      cloudUsers: Object.keys(acctStore.users).length });
 
 
   if (handleAccount(req, res, u, ip)) return;

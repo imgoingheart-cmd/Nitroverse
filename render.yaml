@@ -1,0 +1,23 @@
+# Nitroverse on Render.
+# IMPORTANT (Stage 49): cloud accounts/saves live in a JSON file on the
+# server. Render FREE web services have an ephemeral filesystem and
+# CANNOT attach persistent disks, so on the free plan accounts are wiped
+# on every deploy/restart (the client self-heals from the original
+# device, but that is a workaround, not durability).
+# Durable setup: upgrade the web service to a PAID instance (Starter,
+# ~$7/mo) and attach the 1 GB disk below (~$0.25/GB/mo). Only then does
+# the disk/env below take effect. Do NOT apply this Blueprint blindly if
+# it would change the plan/billing without the owner agreeing first.
+services:
+  - type: web
+    name: nitroverse
+    runtime: node
+    buildCommand: echo ok
+    startCommand: node server.js
+    envVars:
+      - key: NITROVERSE_DATA
+        value: /var/data/nitroverse-data.json
+    disk:
+      name: nitroverse-data
+      mountPath: /var/data
+      sizeGB: 1
