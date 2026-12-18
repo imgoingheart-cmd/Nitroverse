@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Nitroverse — Stage 10 Rebuild</title>
+<title>Nitroverse — Stage 11 Toy City</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;height:100%;overflow:hidden;background:#070a18;color:#fff}
@@ -137,11 +137,43 @@ body{background:#1a1033}
 .adminStat{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:14px}
 .adminStat small{color:#ffd9a0;font-weight:900;letter-spacing:.14em}.adminStat b{display:block;font-size:24px;margin-top:4px}
 @media(max-width:760px){#title{padding-left:20px}#menuBtns{top:auto;bottom:12px;flex-direction:row;flex-wrap:wrap;max-width:96vw}#menuBtns .btn{min-width:0}.adminDash{grid-template-columns:1fr}.adminSide{flex-direction:row;flex-wrap:wrap}#minimap{display:none}}
+
+/* ===== STAGE11 TOY CITY: bright clean UI ===== */
+body{background:#7ec8f7}
+#menuBtns{background:rgba(255,255,255,.88);border:2px solid #fff;box-shadow:0 14px 34px rgba(30,80,140,.35)}
+#menuBtns .btn{background:linear-gradient(120deg,#38bdf8,#2563eb)!important;border:0;box-shadow:0 5px 0 rgba(0,0,0,.18)}
+#menuBtns .btn:nth-child(2){background:linear-gradient(120deg,#fbbf24,#f97316)!important}
+#menuBtns .btn:nth-child(3){background:linear-gradient(120deg,#22d3ee,#0891b2)!important}
+#menuBtns .btn:nth-child(4){background:linear-gradient(120deg,#4ade80,#16a34a)!important}
+#menuBtns .btn:nth-child(5){background:linear-gradient(120deg,#a78bfa,#7c3aed)!important}
+#menuBtns .btn:nth-child(6){background:linear-gradient(120deg,#facc15,#f59e0b)!important}
+#menuBtns .btn:nth-child(7){background:linear-gradient(120deg,#f472b6,#db2777)!important}
+#menuBtns .btn:nth-child(8){background:linear-gradient(120deg,#fb7185,#e11d48)!important}
+#menuBtns .btn:nth-child(9){background:linear-gradient(120deg,#64748b,#334155)!important}
+#menuBtns .btn:hover{filter:brightness(1.12)}
+#title{background:linear-gradient(0deg,rgba(20,80,140,.35),transparent 42%)}
+#title h1{background:linear-gradient(92deg,#fff 10%,#bae6fd 45%,#fde68a 80%);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 5px 0 rgba(14,90,160,.55))}
+#title p{background:rgba(255,255,255,.9);border:0;color:#155e8a}
+#playBtn{background:linear-gradient(120deg,#4ade80,#16a34a)!important;box-shadow:0 7px 0 #15803d,0 18px 34px rgba(20,120,60,.4)}
+#cash{background:rgba(255,255,255,.92);border:2px solid #4ade80}#cash b{color:#15803d}#cash small{color:#16a34a}
+#crown{background:rgba(255,255,255,.92);color:#b45309}
+#speed{background:rgba(255,255,255,.88);border:0;color:#0f4c81}#speed span{color:#0284c7}
+#help{background:rgba(255,255,255,.85);border:0;color:#155e8a}
+#minimap{border:3px solid #fff;background:#bfe8ffcc}
+#loader{background:linear-gradient(180deg,#38bdf8 0%,#7dd3fc 45%,#bbf7d0 100%)}
+#loader:before{background:repeating-linear-gradient(90deg,transparent 0 90px,rgba(255,255,255,.9) 90px 96px,transparent 96px 180px),linear-gradient(180deg,#5b6b7d,#3f4c5e)}
+#loader .logo{background:linear-gradient(92deg,#fff,#fef9c3 55%,#fda4af);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 6px 0 rgba(14,90,160,.5))}
+#loader .sub2{color:#fff}#loadTip{color:#0f4c81}
+.card{background:linear-gradient(160deg,#ffffff,#e0f2fe 60%,#fef9c3);border:2px solid #fff;color:#123a5c}
+.card h1{background:linear-gradient(90deg,#0284c7,#db2777);-webkit-background-clip:text;background-clip:text}
+.sub{color:#3d6a8f}.car{background:#fff;border-color:#bae6fd;color:#123a5c}.stat{color:#5b84a3}
+.adminStat{background:#fff;border-color:#bae6fd}.adminSide button{background:#e0f2fe;color:#123a5c;border-color:#bae6fd}
+.adminSide button.on{background:linear-gradient(120deg,#38bdf8,#2563eb);color:#fff}
 </style></head><body>
-<div id="loader"><div class="logo">NITROVERSE</div><div class="sub2">STAGE 10 · REBUILD</div>
+<div id="loader"><div class="logo">NITROVERSE</div><div class="sub2">STAGE 11 · TOY CITY</div>
 <canvas id="loadCar" width="1120" height="380"></canvas>
 <div id="loadBarWrap"><div id="loadBar"></div></div>
-<div id="loadTip">Building Sunset City — true 3D…</div><div class="spinRing"></div></div>
+<div id="loadTip">Building Toy City…</div><div class="spinRing"></div></div>
 <canvas id="gl"></canvas><canvas id="game"></canvas>
 <div class="hud" id="menuBtns"><button class="btn" id="garageBtn">🏎️ GARAGE</button><button class="btn" id="rngBtn">🎲 RNG $500</button><button class="btn" id="mpBtn">🌐 MULTIPLAYER</button><button class="btn" id="dealerBtn">🏪 DEALERSHIP</button><button class="btn" id="questBtn">🎯 QUESTS</button><button class="btn" id="achBtn">🏆 ACHIEVEMENTS</button><button class="btn" id="bpBtn">🎟️ BATTLE PASS</button><button class="btn" id="wheelBtn">🎡 ABILITY WHEEL</button><button class="btn" id="adminBtn">🛡️ ADMIN</button></div>
 <div class="hud" id="cash"><small>💵 CUSTOM CASH</small><b id="cashVal">$0</b></div>
@@ -151,7 +183,7 @@ body{background:#1a1033}
 <div class="hud" id="speed"><b id="speedVal">0</b> <span>MPH</span></div>
 <button class="hud btn" id="ability">⚡ ABILITY [E]</button>
 <div class="hud" id="help">WASD / Arrows drive · SPACE drift · SHIFT nitro · E ability · G garage</div>
-<div id="title"><h1>NITROVERSE</h1><p>STAGE 10 · REBUILD — true 3D sunset city · detailed 3D cars · chase camera · 104 cars, equal speed</p><button class="btn" id="playBtn">▶ DRIVE</button></div>
+<div id="title"><h1>NITROVERSE</h1><p>STAGE 11 · TOY CITY — bright toy city · chunky low-poly cars · chase camera · 104 cars, equal speed</p><button class="btn" id="playBtn">▶ DRIVE</button></div>
 <div class="touch" id="touchL"><button data-k="left">◀</button><button data-k="right">▶</button></div>
 <div class="touch" id="touchR"><button data-k="up">▲</button><button data-k="down">▼</button></div>
 <div class="panel" id="mpPanel"><div class="card" style="width:min(640px,96vw)">
@@ -1249,7 +1281,7 @@ updateHud();
 /* Stage 6 premium loading: real progress steps, then reveal menu */
 (function(){const bar=document.getElementById('loadBar'),tip=document.getElementById('loadTip'),
  loader=document.getElementById('loader'),lc=document.getElementById('loadCar');
- const steps=['Building Sunset City — true 3D…','Paving ring highway + avenues…','Polishing flagship cars…',
+ const steps=['Building Toy City…','Paving ring highway + avenues…','Polishing flagship cars…',
   'Loading your garage + Custom Cash…','Connecting multiplayer…','Ready to drive!'];
  if(q.has('garage')||q.has('drive')||q.has('crash')){loader.remove();return}
  let i=0;const drawLoad=()=>{if(lc&&CARS[detailIdx])drawDetail(lc.getContext('2d'),CARS[detailIdx],['side','front','rear','top'][i%4])};
@@ -1310,7 +1342,7 @@ const VS='attribute vec3 p;attribute vec3 c;uniform mat4 m;varying vec3 v;varyin
 'void main(){vec4 w=m*vec4(p,1.0);gl_Position=w;v=c;d=w.w;}';
 const FS='precision mediump float;varying vec3 v;varying float d;'+
 'void main(){float f=clamp((d-1400.0)/4200.0,0.0,0.82);'+
-'gl_FragColor=vec4(mix(v,vec3(0.98,0.62,0.45),f),1.0);}';
+'gl_FragColor=vec4(mix(v,vec3(0.62,0.85,1.0),f),1.0);}';
 function sh(t,src){let o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);return o}
 const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));
 gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);gl.useProgram(pr);
@@ -1326,11 +1358,11 @@ function quad(a,b,c,d,col,shade){tri(a,b,c,col,shade);tri(a,c,d,col,shade)}
 // axis-aligned box: center x,z ; width w (x), depth d (z), base y0, height h
 function box(x,z,w,d,y0,h,col,topCol){
  let x0=x-w/2,x1=x+w/2,z0=z-d/2,z1=z+d/2,y1=y0+h;
- quad([x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1],topCol||col,1.12);       // roof
- quad([x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],col,.92);               // south
- quad([x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0],col,.62);               // north
- quad([x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],col,.78);               // east
- quad([x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0],col,.7)}                // west
+ quad([x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1],topCol||col,1.1);        // roof
+ quad([x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],col,1.0);                // south
+ quad([x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0],col,.78);               // north
+ quad([x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],col,.9);                // east
+ quad([x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0],col,.84)}               // west
 function flat(x,z,w,d,y,col,shade){quad([x-w/2,y,z-d/2],[x+w/2,y,z-d/2],[x+w/2,y,z+d/2],[x-w/2,y,z+d/2],col,shade||1)}
 // rotated local box (car parts): local +x forward, +z right, y up
 function lbox(cx,cy,cz,lx,ly,lz,fx,fz,col,shade){
@@ -1346,86 +1378,88 @@ function wheel(cx,cy,cz,r,wd,fx,trim){
  const P=(lx,ly,lz)=>[fx[0]+lx*fx[1]-lz*fx[2],ly,fx[3]+lx*fx[2]+lz*fx[1]];
  for(let i=0;i<SEG;i++){let j=(i+1)%SEG;
   quad(P(ring[i][0],ring[i][1],cz-wd/2),P(ring[j][0],ring[j][1],cz-wd/2),
-       P(ring[j][0],ring[j][1],cz+wd/2),P(ring[i][0],ring[i][1],cz+wd/2),[.05,.05,.07],1);
+       P(ring[j][0],ring[j][1],cz+wd/2),P(ring[i][0],ring[i][1],cz+wd/2),[.13,.14,.17],1);
   tri(P(cx,cy,cz+wd/2+.6),P(ring[i][0],ring[i][1],cz+wd/2+.6),P(ring[j][0],ring[j][1],cz+wd/2+.6),
-      i%2?rgb('#cbd5e1'):trim,1);
+      i%2?rgb('#ffffff'):trim,1.05);
   tri(P(cx,cy,cz-wd/2-.6),P(ring[j][0],ring[j][1],cz-wd/2-.6),P(ring[i][0],ring[i][1],cz-wd/2-.6),
-      i%2?rgb('#cbd5e1'):trim,.8)}}
+      i%2?rgb('#ffffff'):trim,.9)}}
 function car3D(x,y,a,car,sc,pol,steer){
- const L=(car.body==='suv'?118:132)*sc,W=(car.body==='f1'?56:car.body==='suv'?72:68)*sc;
- const fx=[x,Math.cos(a),Math.sin(a),y]; // origin, cos,sin ; world=(x+lx*cos-lz*sin, , y+lx*sin+lz*cos)
- const c1=rgb(car.c1),c2=rgb(car.c2),trim=rgb(car.trim),glass=[.08,.16,.28];
- // soft shadow
- lbox(6*sc,1.2,6*sc,L*1.06,2,W*1.18,fx,0,[.16,.1,.22],1);
- const bh=(car.body==='suv'?34:24)*sc, by=14*sc+bh/2;
- // tapered main body: lower slab + upper sculpted slab + nose wedge
- lbox(0,by,0,L,bh,W,fx,0,c1,1);
- lbox(L*.06,by+bh*.62,0,L*.82,bh*.55,W*.92,fx,0,c2,1.02);
- lbox(L*.47,by-bh*.12,0,L*.2,bh*.62,W*.8,fx,0,c1,.96);            // nose
- lbox(-L*.46,by+bh*.1,0,L*.14,bh*.8,W*.94,fx,0,c2,.9);            // tail
- // glass cabin + roof + pillars
- const cabL=L*(car.body==='suv'?.58:.46),cabY=by+bh*.78+(car.body==='suv'?13:9)*sc;
- lbox(-L*.04,cabY,0,cabL,(car.body==='suv'?26:18)*sc,W*.74,fx,0,glass,1.25);
- lbox(-L*.04,cabY+(car.body==='suv'?15:11)*sc,0,cabL*.86,5*sc,W*.7,fx,0,c1,1.1);
- // racing stripe + side skirts + trim glow line
- lbox(0,by+bh*.92,0,L*.9,3*sc,W*.2,fx,0,trim,1.35);
- lbox(0,12*sc,W*.52,L*.86,7*sc,4*sc,fx,0,trim,1.2);
- lbox(0,12*sc,-W*.52,L*.86,7*sc,4*sc,fx,0,trim,1.2);
- // spoiler wing + struts (not suv)
- if(car.body!=='suv'){lbox(-L*.5,cabY+6*sc,0,16*sc,5*sc,W*1.02,fx,0,c2,1.05);
-  lbox(-L*.5,by+bh*.8,W*.3,6*sc,22*sc,6*sc,fx,0,[.1,.1,.14],1);
-  lbox(-L*.5,by+bh*.8,-W*.3,6*sc,22*sc,6*sc,fx,0,[.1,.1,.14],1)}
- // mirrors, grille, headlights, taillight bar, exhausts
- lbox(L*.16,cabY,W*.46,12*sc,8*sc,6*sc,fx,0,c1,1);
- lbox(L*.16,cabY,-W*.46,12*sc,8*sc,6*sc,fx,0,c1,1);
- lbox(L*.56,by-bh*.25,0,5*sc,10*sc,W*.5,fx,0,[.06,.06,.1],1);
- lbox(L*.56,by+bh*.18,W*.3,5*sc,8*sc,W*.3,fx,0,[1,.95,.75],1.6);
- lbox(L*.56,by+bh*.18,-W*.3,5*sc,8*sc,W*.3,fx,0,[1,.95,.75],1.6);
- lbox(-L*.54,by+bh*.25,0,5*sc,8*sc,W*.86,fx,0,[1,.12,.2],1.5);
- lbox(-L*.55,10*sc,W*.28,10*sc,7*sc,9*sc,fx,0,[.75,.78,.85],1.2);
- lbox(-L*.55,10*sc,-W*.28,10*sc,7*sc,9*sc,fx,0,[.75,.78,.85],1.2);
+ // chunky toy proportions: short, wide, tall, big wheels, bright flat colors
+ const T={suv:[104,80,44,34],f1:[126,82,20,12],wedge:[122,78,24,14],lux:[128,76,30,20],super:[120,80,26,16],gt:[118,78,30,20]}[car.body]||[118,78,30,20];
+ const L=T[0]*sc,W=T[1]*sc,bh=T[2]*sc;
+ const fx=[x,Math.cos(a),Math.sin(a),y];
+ const c1=rgb(car.c1),c2=rgb(car.c2),trim=rgb(car.trim),glass=[.62,.87,1],white=[.98,.99,1];
+ lbox(7*sc,1.2,7*sc,L*1.04,2,W*1.14,fx,0,[.2,.35,.3],1);              // soft shadow
+ const by=16*sc+bh/2;
+ lbox(0,by,0,L,bh,W,fx,0,c1,1);                                       // main body
+ lbox(L*.34,by-bh*.18,0,L*.34,bh*.72,W*.96,fx,0,c1,1.03);             // hood
+ lbox(-L*.38,by+bh*.06,0,L*.26,bh*.86,W*.98,fx,0,c2,.98);             // rear deck
+ // boxy glass cabin + white/color roof
+ const cabL=L*(car.body==='suv'?.66:.5),cabH=T[3]*sc,cabY=by+bh/2+cabH/2-3*sc;
+ lbox(-L*.05,cabY,0,cabL,cabH,W*.8,fx,0,glass,1.05);
+ lbox(-L*.05,cabY+cabH/2+3*sc,0,cabL*.92,7*sc,W*.84,fx,0,car.body==='suv'?c1:white,1.08);
+ lbox(-L*.05,cabY,W*.41,cabL*.9,cabH*.8,3*sc,fx,0,c1,1);              // pillars sides
+ lbox(-L*.05,cabY,-W*.41,cabL*.9,cabH*.8,3*sc,fx,0,c1,1);
+ // white bumpers + grille + big round-look lights
+ lbox(L*.52,by-bh*.3,0,9*sc,13*sc,W*.98,fx,0,white,1);
+ lbox(-L*.52,by-bh*.3,0,9*sc,13*sc,W*.98,fx,0,white,1);
+ lbox(L*.53,by+bh*.05,0,6*sc,12*sc,W*.42,fx,0,[.25,.3,.38],1);
+ lbox(L*.53,by+bh*.22,W*.33,6*sc,13*sc,17*sc,fx,0,[1,.97,.8],1.35);
+ lbox(L*.53,by+bh*.22,-W*.33,6*sc,13*sc,17*sc,fx,0,[1,.97,.8],1.35);
+ lbox(-L*.53,by+bh*.22,W*.32,6*sc,12*sc,19*sc,fx,0,[1,.16,.22],1.3);
+ lbox(-L*.53,by+bh*.22,-W*.32,6*sc,12*sc,19*sc,fx,0,[1,.16,.22],1.3);
+ // mirrors + door stripe (clean, no neon)
+ lbox(L*.18,cabY,W*.5,13*sc,9*sc,7*sc,fx,0,c2,1);
+ lbox(L*.18,cabY,-W*.5,13*sc,9*sc,7*sc,fx,0,c2,1);
+ lbox(0,by-bh*.28,W*.51,L*.8,6*sc,3*sc,fx,0,trim,1.1);
+ lbox(0,by-bh*.28,-W*.51,L*.8,6*sc,3*sc,fx,0,trim,1.1);
+ if(car.body==='super'||car.body==='f1'||car.body==='wedge'){
+  lbox(-L*.5,cabY+8*sc,0,15*sc,6*sc,W*1.04,fx,0,c2,1.05);
+  lbox(-L*.5,by+bh*.7,W*.3,6*sc,24*sc,6*sc,fx,0,[.2,.22,.28],1);
+  lbox(-L*.5,by+bh*.7,-W*.3,6*sc,24*sc,6*sc,fx,0,[.2,.22,.28],1)}
  if(pol){let ph=Math.floor(time*6)%2;
-  lbox(-L*.04,cabY+26*sc,W*.2,26*sc,9*sc,W*.34,fx,0,ph?[1,.1,.15]:[.35,.05,.08],1.7);
-  lbox(-L*.04,cabY+26*sc,-W*.2,26*sc,9*sc,W*.34,fx,0,ph?[.1,.25,1]:[.05,.08,.35],1.7);
-  lbox(0,by+bh*.35,0,L*.7,bh*.4,W*1.01,fx,0,[.95,.96,1],1)}
- const wr=(car.body==='suv'?19:17)*sc,wx=L*.34,wz=W*.5;
- wheel(wx,wr,wz,wr,13*sc,fx,trim);wheel(wx,wr,-wz,wr,13*sc,fx,trim);
- wheel(-wx,wr,wz,wr,14*sc,fx,trim);wheel(-wx,wr,-wz,wr,14*sc,fx,trim)}
-const PAL=[[0.36,0.30,0.52],[0.55,0.34,0.42],[0.30,0.42,0.55],[0.62,0.45,0.34],[0.42,0.36,0.60],[0.34,0.5,0.48],[0.58,0.38,0.3],[0.4,0.44,0.62]];
+  lbox(-L*.05,cabY+cabH/2+13*sc,W*.2,28*sc,11*sc,W*.36,fx,0,ph?[1,.12,.18]:[.5,.1,.14],1.5);
+  lbox(-L*.05,cabY+cabH/2+13*sc,-W*.2,28*sc,11*sc,W*.36,fx,0,ph?[.15,.35,1]:[.1,.16,.5],1.5);
+  lbox(0,by+bh*.1,0,L*.72,bh*.55,W*1.01,fx,0,white,1)}
+ const wr=(car.body==='suv'?23:21)*sc,wx=L*.33,wz=W*.53;
+ wheel(wx,wr,wz,wr,18*sc,fx,trim);wheel(wx,wr,-wz,wr,18*sc,fx,trim);
+ wheel(-wx,wr,wz,wr,18*sc,fx,trim);wheel(-wx,wr,-wz,wr,18*sc,fx,trim)}
+const PAL=[[.98,.85,.62],[.99,.72,.62],[.68,.9,.78],[.62,.83,.99],[.99,.75,.85],[.82,.78,.99],[.99,.92,.6],[.6,.92,.9],[.98,.98,.94],[.75,.88,.62]];
 function tower(bx,by,b){
- const cx=b.x+b.w/2,cz=b.y+b.h/2,h=b.ht*1.75;
+ const cx=b.x+b.w/2,cz=b.y+b.h/2,h=b.ht*.72;
  const col=PAL[Math.floor(hash(bx*3,by*7)*PAL.length)];
  const col2=PAL[Math.floor(hash(bx*11,by*5)*PAL.length)];
  // podium + main tower + setback crown + annex (genuinely varied silhouettes)
- box(cx,cz,b.w*.98,b.h*.98,0,26,[.32,.28,.4],[.42,.38,.5]);
+ box(cx,cz,b.w*1.02,b.h*1.02,0,20,[.93,.9,.84],[.97,.95,.9]);
  box(cx,cz,b.w*.8,b.h*.8,26,h,col);
  box(cx-b.w*.08,cz-b.h*.08,b.w*.52,b.h*.52,26+h,h*.34,col2);
  box(cx+b.w*.3,cz+b.h*.28,b.w*.34,b.h*.34,26,h*.55,col2);
- box(cx-b.w*.08,cz-b.h*.08,b.w*.3,b.h*.3,26+h*1.34,16,[.2,.18,.3]); // rooftop plant
+ box(cx-b.w*.08,cz-b.h*.08,b.w*.3,b.h*.3,26+h*1.34,14,[.95,.8,.62]); // roof cap
  // emissive window grids on south + east faces
  const cols=6,rows=Math.min(9,Math.max(4,Math.floor(h/64)));
  for(let r=0;r<rows;r++)for(let cI=0;cI<cols;cI++){
   if(hash(bx*31+cI,by*17+r)<.38)continue;
   let wx=cx-b.w*.32+cI*(b.w*.64/cols),wy=52+r*(h-70)/rows;
-  let lit=hash(bx+cI*7,by+r*13)>.5?[1,.82,.52]:[.62,.85,1];
+  let lit=hash(bx+cI*7,by+r*13)>.5?[.88,.96,1]:[.62,.85,1];
   quad([wx,wy,cz+b.h*.4+1.5],[wx+b.w*.64/cols-9,wy,cz+b.h*.4+1.5],
-       [wx+b.w*.64/cols-9,wy+26,cz+b.h*.4+1.5],[wx,wy+26,cz+b.h*.4+1.5],lit,1.25);
+       [wx+b.w*.64/cols-9,wy+26,cz+b.h*.4+1.5],[wx,wy+26,cz+b.h*.4+1.5],lit,1.02);
   let wz=cz-b.h*.32+cI*(b.h*.64/cols);
   quad([cx+b.w*.4+1.5,wy,wz+b.h*.64/cols-9],[cx+b.w*.4+1.5,wy,wz],
        [cx+b.w*.4+1.5,wy+26,wz],[cx+b.w*.4+1.5,wy+26,wz+b.h*.64/cols-9],lit,1.05)}
  // neon sign band
- const sign=[[1,.45,.3],[.2,.9,1],[1,.3,.65],[.45,1,.6],[1,.8,.25]][Math.floor(hash(bx,by*11)*5)];
+ const sign=[[.98,.45,.4],[.25,.75,.95],[.98,.55,.75],[.4,.85,.5],[.99,.8,.3]][Math.floor(hash(bx,by*11)*5)];
  box(cx,cz+b.h*.42,b.w*.62,6,34,13,sign,sign)}
-function tree(x,z,s){box(x,z,7*s,7*s,0,34*s,[.32,.2,.12]);
- // cone canopy (8 seg)
- let top=[x,118*s,z];for(let i=0;i<8;i++){let a1=i/8*6.283,a2=(i+1)/8*6.283;
-  tri([x+Math.cos(a1)*34*s,30*s,z+Math.sin(a1)*34*s],
-      [x+Math.cos(a2)*34*s,30*s,z+Math.sin(a2)*34*s],top,
-      i%2?[.14,.42,.24]:[.2,.55,.3],1)}}
-function lamp(x,z){box(x,z,5,5,0,86,[.16,.16,.22]);box(x,z,17,17,86,9,[1,.86,.55],[1,.9,.6])}
+function tree(x,z,s){box(x,z,9*s,9*s,0,36*s,[.55,.36,.22]);
+ // chunky round canopy: low-poly ball (8x4)
+ const greens=[[.25,.75,.38],[.35,.85,.42],[.18,.68,.34]];
+ for(let j=0;j<4;j++){let ph1=j/4*Math.PI,ph2=(j+1)/4*Math.PI;
+  for(let i=0;i<8;i++){let a1=i/8*6.283,a2=(i+1)/8*6.283,R=40*s,cy=78*s;
+   const P=(ph,a)=>[x+Math.sin(ph)*Math.cos(a)*R,cy+Math.cos(ph)*R*.92,z+Math.sin(ph)*Math.sin(a)*R];
+   quad(P(ph1,a1),P(ph1,a2),P(ph2,a2),P(ph2,a1),greens[(i+j)%3],j<2?1.08:.92)}}}
+function lamp(x,z){box(x,z,5,5,0,86,[.45,.52,.6]);box(x,z,17,17,86,9,[1,.98,.85],[1,1,.92])}
 let camA=-Math.PI/2;
 function mat4(eye,look,aspect){
- const fov=1.08,f=1/Math.tan(fov/2),near=8,far=7000;
+ const fov=.94,f=1/Math.tan(fov/2),near=8,far=7000;
  let zx=eye[0]-look[0],zy=eye[1]-look[1],zz=eye[2]-look[2];
  let zl=Math.hypot(zx,zy,zz);zx/=zl;zy/=zl;zz/=zl;
  let xx=zz,xy=0,xz=-zx;let xl=Math.hypot(xx,xy,xz)||1;xx/=xl;xz/=xl; // up=(0,1,0) x z
@@ -1444,44 +1478,44 @@ render=function(){
  if(gc.width!==Math.floor(innerWidth*dpr)){gc.width=innerWidth*dpr;gc.height=innerHeight*dpr;
   gc.style.width=innerWidth+'px';gc.style.height=innerHeight+'px'}
  gl.viewport(0,0,gc.width,gc.height);
- gl.clearColor(.99,.62,.45,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ gl.clearColor(.55,.82,1,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  V=[];
  const R=1950;
  // ground: sunset grass + plaza disc + harbor water east
- flat(P.x,P.y,R*2.2,R*2.2,-2,[.24,.42,.3],1);
- flat(0,0,900,900,0,[.4,.38,.46],1);
- if(P.x>3200)flat(6100,P.y,2600,R*2.2,0,[.12,.45,.75],1.05);
- if(Math.hypot(P.x+3600,P.y-1800)<2600)flat(-3600,1800,1100,1100,0,[.15,.5,.78],1.05);
+ flat(P.x,P.y,R*2.2,R*2.2,-2,[.42,.82,.45],1);
+ flat(0,0,900,900,0,[.88,.86,.8],1);
+ if(P.x>3200)flat(6100,P.y,2600,R*2.2,0,[.25,.75,.98],1.02);
+ if(Math.hypot(P.x+3600,P.y-1800)<2600)flat(-3600,1800,1100,1100,0,[.3,.8,.98],1.02);
  // roads: grid avenues with sidewalks, dashes, crosswalks
  const gx0=Math.floor((P.x-R)/ROAD),gx1=Math.ceil((P.x+R)/ROAD);
  const gy0=Math.floor((P.y-R)/ROAD),gy1=Math.ceil((P.y+R)/ROAD);
  for(let i=gx0;i<=gx1;i++){let x=i*ROAD;
-  flat(x,P.y,RW+56,R*2.2,0,[.62,.6,.62],1);flat(x,P.y,RW,R*2.2,1,[.16,.16,.2],1);
+  flat(x,P.y,RW+56,R*2.2,0,[.9,.9,.88],1);flat(x,P.y,RW,R*2.2,1,[.42,.45,.52],1);
   for(let y=Math.floor((P.y-R)/110)*110;y<P.y+R;y+=110){
    if(roadDist(y)<RW/2+24)continue;
    flat(x-46,y,7,52,2,[.95,.95,.92],1);flat(x+46,y,7,52,2,[.95,.95,.92],1);
    flat(x,y,6,110,2,[.98,.78,.2],1)}}
  for(let i=gy0;i<=gy1;i++){let y=i*ROAD;
-  flat(P.x,y,R*2.2,RW+56,0,[.62,.6,.62],1);flat(P.x,y,R*2.2,RW,1,[.16,.16,.2],1);
+  flat(P.x,y,R*2.2,RW+56,0,[.9,.9,.88],1);flat(P.x,y,R*2.2,RW,1,[.42,.45,.52],1);
   for(let x=Math.floor((P.x-R)/110)*110;x<P.x+R;x+=110){
    if(roadDist(x)<RW/2+24)continue;
    flat(x,y-46,52,7,2,[.95,.95,.92],1);flat(x,y+46,52,7,2,[.95,.95,.92],1);
    flat(x,y,110,6,2,[.98,.78,.2],1)}}
  // diagonal avenues + ring highway (segmented ribbons)
- const ribbon=(pts,w,col)=>{for(let i=0;i<pts.length-1;i++){
+ const ribbon=(pts,w,col,yy)=>{for(let i=0;i<pts.length-1;i++){
   let [ax,az]=pts[i],[bx2,bz]=pts[i+1];let dx=bx2-ax,dz=bz-az,l=Math.hypot(dx,dz)||1;
   let nx=-dz/l*w/2,nz=dx/l*w/2;
-  quad([ax+nx,2,az+nz],[ax-nx,2,az-nz],[bx2-nx,2,bz-nz],[bx2+nx,2,bz+nz],col,1)}};
+  quad([ax+nx,yy||2,az+nz],[ax-nx,yy||2,az-nz],[bx2-nx,yy||2,bz-nz],[bx2+nx,yy||2,bz+nz],col,1)}};
  let dpts=[],dpts2=[],ring=[];
  for(let t=-3200;t<=3200;t+=400){dpts.push([t,t]);dpts2.push([t,-t])}
  for(let i=0;i<=40;i++){let a=i/40*6.283;ring.push([Math.cos(a)*2600,Math.sin(a)*2600])}
- ribbon(dpts,205,[.18,.17,.22]);ribbon(dpts2,205,[.18,.17,.22]);ribbon(ring,225,[.18,.17,.22]);
+ ribbon(ring,235,[.9,.9,.88],1.4);ribbon(ring,225,[.42,.45,.52],2.6);
  // blocks: towers / parks, trees, lamps
  for(let bx=gx0;bx<=gx1;bx++)for(let by=gy0;by<=gy1;by++){
   let b=buildingAt(bx,by),cx=bx*ROAD+ROAD/2,cz=by*ROAD+ROAD/2;
   if(Math.hypot(cx-P.x,cz-P.y)>R+500)continue;
   if(isLayoutRoad(cx,cz)&&Math.hypot(cx,cz)>700)continue;
-  if(!b){flat(cx,cz,ROAD-RW-30,ROAD-RW-30,1,[.2,.5,.3],1);
+  if(!b){flat(cx,cz,ROAD-RW-30,ROAD-RW-30,1,[.45,.85,.48],1);
    for(let i=0;i<7;i++)tree(cx+(hash(bx+i,by)-.5)*330,cz+(hash(bx,by+i)-.5)*330,.9+hash(i,bx+by)*.7);
    continue}
   tower(bx,by,b);
@@ -1500,12 +1534,12 @@ render=function(){
  // camera: menu orbit / chase cam with smoothed heading + shake
  let eye,look;
  if(!playing){let a=time*.22;
-  eye=[P.x+Math.cos(a)*560,270,P.y+Math.sin(a)*560];look=[P.x,40,P.y]}
+  eye=[P.x+Math.cos(a)*520,470,P.y+Math.sin(a)*520];look=[P.x,30,P.y]}
  else{let da=((P.a-camA+Math.PI*3)%(Math.PI*2))-Math.PI;camA+=da*.055;
-  let sp=Math.hypot(P.vx,P.vy),back=470+sp*.55,up=255+sp*.16;
+  let sp=Math.hypot(P.vx,P.vy),back=430+sp*.45,up=395+sp*.13;
   eye=[P.x-Math.cos(camA)*back+(Math.random()-.5)*shake*2,up,
        P.y-Math.sin(camA)*back+(Math.random()-.5)*shake*2];
-  look=[P.x+Math.cos(camA)*300,26,P.y+Math.sin(camA)*300]}
+  look=[P.x+Math.cos(camA)*190,20,P.y+Math.sin(camA)*190]}
  gl.uniformMatrix4fv(uM,false,mat4(eye,look,gc.width/gc.height));
  gl.bindBuffer(gl.ARRAY_BUFFER,buf);
  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(V),gl.DYNAMIC_DRAW);
@@ -1516,7 +1550,7 @@ render=function(){
  if(P.damage>38&&Math.random()<.3)particles.push({x:P.x,y:P.y,vx:0,vy:0,life:.7,col:'#f97316'});
  if((render._f=(render._f||0)+1)%2===0)drawMinimap();
 };
-window.__stage10={gl:true,verts:()=>V.length/6};
+window.__stage11={gl:true,verts:()=>V.length/6};
 // admin dashboard tabs + live stats
 document.getElementById('adminBtn').addEventListener('click',()=>setTimeout(()=>document.querySelector('[data-atab=ov]').click(),30));
 document.querySelectorAll('[data-atab]').forEach(b=>b.onclick=()=>{
