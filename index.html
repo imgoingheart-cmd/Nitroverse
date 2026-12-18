@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Nitroverse — Stage 34 · RNG Luck Fix</title>
+<title>Nitroverse — Stage 35 · RNG Machine</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;height:100%;overflow:hidden;background:#070a18;color:#fff}
@@ -207,6 +207,38 @@ body{background:#7ec8f7}
 .adminRow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.adminRow input,.adminRow select{padding:12px;border:2px solid #bae6fd;border-radius:12px;font-weight:800;min-width:130px}
 /* Stage32 perf: no backdrop blur over the WebGL canvas (Chromebook compositor cost) */
 *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+
+/* ===== STAGE35 RNG machine page (original CSS machine) ===== */
+#rngPanel{background:radial-gradient(900px 600px at 50% 30%,#2dd4bf55,transparent),linear-gradient(160deg,#0f766e,#115e59 55%,#134e4a);overflow:hidden}
+#rngPanel:before{content:"";position:absolute;inset:-40px;opacity:.16;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cg fill='none' stroke='%23052e2b' stroke-width='7'%3E%3Crect x='35' y='70' width='110' height='80' rx='8'/%3E%3Cpath d='M90 70v80M35 95h110'/%3E%3Ccircle cx='72' cy='52' r='18'/%3E%3Ccircle cx='108' cy='52' r='18'/%3E%3C/g%3E%3C/svg%3E");background-size:180px;transform:rotate(-8deg)}
+#rngWrap{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:14px;width:min(680px,96vw);max-height:96vh;overflow:auto;padding:8px}
+#rngClose{position:absolute;top:14px;right:14px;z-index:5}
+#rngMachine{position:relative;width:min(520px,88vw);aspect-ratio:.86;filter:drop-shadow(0 34px 34px rgba(0,0,0,.45))}
+#rngMachine.shake{animation:rngshake .12s linear infinite}
+@keyframes rngshake{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(2px,-1px) rotate(.4deg)}50%{transform:translate(-2px,1px) rotate(-.4deg)}75%{transform:translate(1px,2px)}100%{transform:translate(0,0)}}
+.rngTop{position:absolute;left:9%;top:0;width:82%;height:9%;background:linear-gradient(90deg,#1d4ed8,#38bdf8);clip-path:polygon(7% 100%,16% 0,100% 0,93% 100%);border-radius:6px}
+.rngSide{position:absolute;left:0;top:7.5%;width:11%;height:88%;background:linear-gradient(180deg,#1e40af,#172554);clip-path:polygon(100% 0,0 4%,0 96%,100% 100%)}
+.rngFront{position:absolute;left:9%;top:7.5%;width:82%;height:88%;background:linear-gradient(165deg,#38bdf8,#0284c7 55%,#0369a1);border:7px solid #facc15;border-radius:18px;box-shadow:inset 0 0 0 4px #0c4a6e,inset 0 -28px 40px rgba(0,0,0,.25);padding:6% 6% 5%;display:flex;flex-direction:column;gap:4%}
+.rngWins{display:grid;grid-template-columns:1fr 1fr;gap:5%}
+.rngWin{background:linear-gradient(180deg,#111827,#1f2937);border:5px solid #facc15;border-radius:10px;min-height:74px;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px 4px;overflow:hidden;position:relative}
+.rngWin:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 5px,rgba(255,255,255,.07) 5px 7px);pointer-events:none}
+.rngWin b{font-size:clamp(17px,4.6vw,30px);letter-spacing:.06em;color:#5eead4;text-shadow:0 0 14px currentColor;line-height:1.05;word-break:break-word}
+#rngType b{color:#c4b5fd}
+.rngMid{display:flex;align-items:center;justify-content:center;gap:6%}
+#rngRoll{pointer-events:auto;cursor:pointer;width:31%;aspect-ratio:1.25;border:0;border-radius:16px;background:linear-gradient(180deg,#f87171,#dc2626 60%,#991b1b);color:#fff;font-weight:1000;font-size:clamp(14px,3.4vw,20px);box-shadow:0 9px 0 #7f1d1d,0 16px 26px rgba(0,0,0,.4),inset 0 2px 0 #fecaca;transition:transform .08s,box-shadow .08s}
+#rngRoll:active:not(:disabled){transform:translateY(7px);box-shadow:0 2px 0 #7f1d1d}
+#rngRoll:disabled{filter:grayscale(.35) brightness(.85);cursor:wait}
+.rngSlotCoin{width:15%;aspect-ratio:.72;background:#0c4a6e;border:4px solid #facc15;border-radius:9px;display:flex;align-items:center;justify-content:center;color:#fde68a;font-weight:1000;font-size:clamp(16px,4vw,26px)}
+.rngBar{height:7%;background:linear-gradient(90deg,#0ea5e9,#38bdf8);border:4px solid #facc15;border-radius:8px}
+.rngDispense{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:5%;background:#082f49;border:5px solid #fde68a;border-radius:12px;padding:4%;box-shadow:inset 0 14px 24px #000}
+.rngTray{background:linear-gradient(180deg,#7f1d1d,#991b1b);border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#fecaca;font-weight:1000;letter-spacing:.1em;font-size:12px;opacity:.45;transition:.25s;overflow:hidden;padding:4px}
+.rngTray canvas{width:100%;height:78%;display:block}
+.rngTray .big{font-size:clamp(26px,7vw,44px);letter-spacing:0}
+.rngTray.win{opacity:1;box-shadow:0 0 26px #facc15,inset 0 0 18px #facc1566;transform:scale(1.03)}
+#rngNameBar{width:min(620px,94vw);background:linear-gradient(180deg,#fde047,#facc15);color:#713f12;border-radius:14px;padding:14px 18px;text-align:center;font-weight:1000;font-size:clamp(18px,4.5vw,30px);letter-spacing:.05em;box-shadow:0 10px 0 #a16207,0 22px 34px rgba(0,0,0,.35);word-break:break-word}
+#rngMeta{color:#ccfbf1;font-weight:850;text-align:center;text-shadow:0 2px 8px #000;line-height:1.5;font-size:14px}
+#rngMeta b{color:#fde68a}
+@media(max-height:760px){#rngMachine{width:min(430px,80vw)}#rngNameBar{padding:9px 14px}}
 </style></head><body>
 <div id="acct"><div class="acctCard"><h1>NITROVERSE</h1><p class="sub">Login or sign up to play. Your cars, Custom Cash, quests, abilities and progress save to your account on this device.</p>
 <input id="acctUser" maxlength="24" placeholder="Username" autocomplete="username">
@@ -214,7 +246,7 @@ body{background:#7ec8f7}
 <div id="acctMsg"></div><button class="btn" id="acctLogin">▶ LOGIN</button>
 <button class="btn alt" id="acctSignup">✨ SIGN UP — NEW ACCOUNT</button>
 <p class="sub">First account imports your existing Stage 15 progress. Later accounts start fresh and stay separate.</p></div></div>
-<div id="loader"><div class="logo">NITROVERSE</div><div class="sub2">STAGE 34 · RNG LUCK FIX</div>
+<div id="loader"><div class="logo">NITROVERSE</div><div class="sub2">STAGE 35 · RNG MACHINE</div>
 <canvas id="loadCar" width="1120" height="380"></canvas>
 <div id="loadBarWrap"><div id="loadBar"></div></div>
 <div id="loadTip">Building the new city…</div><div class="spinRing"></div></div>
@@ -241,7 +273,7 @@ body{background:#7ec8f7}
 <div id="camHint">C switch view · scroll / pinch zoom · drag screen to orbit · R/F height · , . angle · − / = zoom · 0 reset. Saved automatically.</div>
 </div>
 <div class="hud" id="help">WASD drive · SPACE drift · SHIFT nitro · E ability · G garage · C camera · scroll zoom · drag orbit</div>
-<div id="title"><h1>NITROVERSE</h1><p>STAGE 34 · RNG LUCK FIX — fair rarity odds · pity guarantee · 130 cars · C camera</p><button class="btn" id="playBtn">▶ DRIVE</button></div>
+<div id="title"><h1>NITROVERSE</h1><p>STAGE 35 · RNG MACHINE — press the red button · fair rarity odds · pity guarantee · 130 cars</p><button class="btn" id="playBtn">▶ DRIVE</button></div>
 <div class="touch" id="touchL"><button data-k="left">◀</button><button data-k="right">▶</button></div>
 <div class="touch" id="touchR"><button data-k="up">▲</button><button data-k="down">▼</button></div>
 <div class="panel" id="mpPanel"><div class="card" style="width:min(640px,96vw)">
@@ -264,6 +296,20 @@ body{background:#7ec8f7}
 <div class="filterBtns"><button class="btn on" id="filterFlag">⭐ FLAGSHIP 13</button><button class="btn" id="filterAll">ALL 130 CARS</button></div>
 <div id="cars"></div></div></div>
 
+
+<div class="panel" id="rngPanel"><button class="btn close" id="rngClose">✕</button>
+<div id="rngWrap"><div id="rngMachine"><div class="rngTop"></div><div class="rngSide"></div>
+<div class="rngFront">
+<div class="rngWins"><div class="rngWin" id="rngTier"><b>READY</b></div><div class="rngWin" id="rngType"><b>CAR?</b></div></div>
+<div class="rngMid"><button id="rngRoll">ROLL<br>$500</button><div class="rngSlotCoin">$</div></div>
+<div class="rngBar"></div>
+<div class="rngDispense">
+<div class="rngTray" id="rngTrayCar"><canvas id="rngCarCv" width="420" height="220"></canvas><span>CAR</span></div>
+<div class="rngTray" id="rngTrayCash"><span class="big" id="rngCashBig">💵</span><span>CASH</span></div>
+</div></div></div>
+<div id="rngNameBar">CHEZZ</div>
+<div id="rngMeta"></div>
+</div></div>
 <div class="panel" id="dealer"><div class="card"><button class="btn close" id="closeDealer">✕</button><h1>🏪 DEALERSHIP</h1><p class="sub">Stock refreshes every 25 minutes · <b id="dealerTimer"></b> · bought cars stay yours forever</p><div id="dealerCars"></div></div></div>
 <div class="panel" id="quests"><div class="card"><button class="btn close" id="closeQuests">✕</button><h1>🎯 QUESTS & REWARDS</h1><p class="sub">Every quest pays exactly $50 Custom Cash · daily login $250</p><div id="questList"></div></div></div>
 <div class="panel" id="ach"><div class="card"><button class="btn close" data-close="ach">✕</button><h1>🏆 ACHIEVEMENTS</h1><p class="sub">Rewards pay Custom Cash into your one wallet</p><div id="achList"></div></div></div>
@@ -1363,21 +1409,66 @@ function rngPickCar(locked,hiOnly){
 function rngPrize(){let r=Math.random()*100; // weighted, avg $265 (was $650 uniform)
  return r<50?100:r<80?250:r<95?500:r<99?1000:2500}
 window.__rng={weights:RNG_TIER_W,pick:rngPickCar,prize:rngPrize};
-rngBtn.onclick=()=>{let locked=CARS.map((c,i)=>i).filter(i=>!save.owned.includes(i));
- if(!locked.length){toast('🎲 All '+CARS.length+' cars owned — no charge');return}
- if(save.cash<500){toast('Need $500 for RNG');return}
+/* Stage35 RNG machine page: click RNG opens the machine; the red button
+   rolls with the exact Stage34 odds/pity. Outcome is charged+granted at
+   press time (closing mid-animation can't dodge or double it), then the
+   windows cycle and the dispenser tray reveals the prize. */
+const rngPanel=document.getElementById('rngPanel'),rngRollBtn=document.getElementById('rngRoll');
+const TIER_COLOR={COMMON:'#5eead4',RARE:'#60a5fa',EPIC:'#c084fc',LEGENDARY:'#fbbf24',MYTHIC:'#f472b6',GODLY:'#fde047',CELESTIAL:'#a5f3fc',VOID:'#a78bfa',OMEGA:'#fb7185',SECRET:'#f0abfc',GLITCH:'#4ade80',EXE:'#f87171','ADMIN ONLY':'#facc15'};
+let rngBusy=false,rngTimer=null;
+function rngMeta(msg){let locked=CARS.filter((c,i)=>!save.owned.includes(i)).length;
+ document.getElementById('rngMeta').innerHTML=(msg?msg+'<br>':'')+
+ '💵 Balance <b>$'+save.cash.toLocaleString()+'</b> · Cars owned <b>'+save.owned.length+'/'+CARS.length+'</b> · Car pity <b>'+(save.rngPity||0)+'/8</b> · Legendary+ pity <b>'+(save.rngRare||0)+'/40</b><br>'+
+ '40% car · Common 34% → Admin Only 0.05% · cash prizes $100–$2,500'}
+function rngSetWin(tier,type,color){let a=document.querySelector('#rngTier b'),b=document.querySelector('#rngType b');
+ a.textContent=tier;a.style.color=color||TIER_COLOR[tier]||'#5eead4';b.textContent=type}
+function openRng(){rngPanel.style.display='';rngPanel.classList.add('open');
+ document.getElementById('rngNameBar').textContent=(save.name||'CHEZZ').toUpperCase();
+ rngSetWin('READY','CAR?');document.getElementById('rngTrayCar').classList.remove('win');
+ document.getElementById('rngTrayCash').classList.remove('win');rngMeta('Press the red button — $500 a roll.')}
+rngBtn.onclick=openRng;
+document.getElementById('rngClose').onclick=()=>{if(!rngBusy)rngPanel.classList.remove('open')};
+rngPanel.onclick=e=>{if(e.target===rngPanel&&!rngBusy)rngPanel.classList.remove('open')};
+rngRollBtn.onclick=()=>{if(rngBusy)return;
+ let locked=CARS.map((c,i)=>i).filter(i=>!save.owned.includes(i));
+ if(!locked.length){rngSetWin('ALL','OWNED','#facc15');rngMeta('🎲 All '+CARS.length+' cars owned — no charge.');return}
+ if(save.cash<500){rngSetWin('NEED','$500','#f87171');rngMeta('Need $500 for RNG — go grab some cash pickups!');return}
+ rngBusy=true;rngRollBtn.disabled=true;rngRollBtn.innerHTML='ROLLING…';
+ document.getElementById('rngTrayCar').classList.remove('win');
+ document.getElementById('rngTrayCash').classList.remove('win');
  addCash(-500,'RNG roll');
  save.rngPity=Number.isFinite(save.rngPity)?save.rngPity:0;
  save.rngRare=Number.isFinite(save.rngRare)?save.rngRare:0;
- let pityCar=save.rngPity>=7, pityHi=save.rngRare>=39; // 8th roll car, 40th roll Legendary+
+ let pityCar=save.rngPity>=7,pityHi=save.rngRare>=39,result;
  if(pityCar||pityHi||Math.random()<.40){
   let i=rngPickCar(locked,pityHi);
   save.owned.push(i);save.car=i;save.rngPity=0;
   save.rngRare=RNG_HI.includes(CARS[i].tier)?0:save.rngRare+1;persist();
-  toast('🎲 RNG WIN: '+CARS[i].name+' · '+CARS[i].tier+'!'+(pityHi?' (rare pity)':pityCar?' (pity)':''))}
+  result={car:i,pity:pityHi?'rare pity':pityCar?'pity':''}}
  else{save.rngPity++;save.rngRare++;let win=rngPrize();addCash(win,'RNG prize');persist();
-  toast('🎲 RNG prize $'+win.toLocaleString()+' · car pity '+save.rngPity+'/8')}
- updateHud()};
+  result={cash:win}}
+ updateHud();
+ const tiers=Object.keys(RNG_TIER_W),machine=document.getElementById('rngMachine');
+ machine.classList.add('shake');let ticks=0;
+ clearInterval(rngTimer);
+ rngTimer=setInterval(()=>{ticks++;
+  rngSetWin(tiers[Math.floor(Math.random()*tiers.length)],Math.random()<.5?'CAR':'CASH');
+  if(ticks>=16){clearInterval(rngTimer);machine.classList.remove('shake');
+   rngBusy=false;rngRollBtn.disabled=false;rngRollBtn.innerHTML='ROLL<br>$500';
+   if(result.car!=null){let car=CARS[result.car];
+    rngSetWin(car.tier,'CAR');
+    drawSide(document.getElementById('rngCarCv').getContext('2d'),car);
+    document.getElementById('rngTrayCar').classList.add('win');
+    document.getElementById('rngNameBar').textContent=car.name.toUpperCase()+' · '+car.tier;
+    rngMeta('🎉 RNG WIN: <b>'+car.name+'</b> ('+car.tier+')'+(result.pity?' — '+result.pity+'!':'')+' Equipped now. Roll again?');
+    toast('🎲 RNG WIN: '+car.name+' · '+car.tier+'!')}
+   else{rngSetWin('CASH','+$'+result.cash.toLocaleString(),'#4ade80');
+    document.getElementById('rngCashBig').textContent='$'+result.cash.toLocaleString();
+    document.getElementById('rngTrayCash').classList.add('win');
+    document.getElementById('rngNameBar').textContent=(save.name||'CHEZZ').toUpperCase()+' +$'+result.cash.toLocaleString();
+    rngMeta('💵 Cash prize <b>$'+result.cash.toLocaleString()+'</b> — car pity '+(save.rngPity)+'/8. Roll again?')}
+   updateHud()}},95)};
+window.__rngMachine={open:openRng,busy:()=>rngBusy};
 abilityBtn.onclick=useAbility;
 playBtn.onclick=()=>{playing=true;document.getElementById('title').style.display='none';toast('🏁 Drive! Collect 💵, dodge traffic')};
 /* input */
@@ -1555,6 +1646,7 @@ window.__nitro={P,save,MP,useAbility,pickups,mpJoin,mpLeave,peers:()=>[...MP.pee
 
 /* demo / screenshot modes */
 const q=new URLSearchParams(location.search);
+if(q.has('rng')){playing=true;document.getElementById('title').style.display='none';openRng()}
 if(q.has('garage')){playing=true;document.getElementById('title').style.display='none';
  if(q.get('view'))detailView=q.get('view');if(q.get('car')!==null)detailIdx=+q.get('car');
  if(q.get('filter'))garageFilter=q.get('filter');openGarage()}
