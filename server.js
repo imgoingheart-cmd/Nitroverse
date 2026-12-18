@@ -151,6 +151,61 @@ async function load(){const r=await j('/api/admin/stats');if(!r.ok)return;
 load();setInterval(load,8000);
 </script></body></html>`;
 
+
+/* ---------- Stage38 RNG: server-controlled rolls ----------
+   The server decides every online roll with crypto RNG from the TRUE
+   per-roll table below (sums to 100). No pity, no hidden boosts, no
+   renormalization: claiming to own more cars can never raise a tier's
+   odds — a rolled tier with no unowned cars pays a cash prize instead.
+   ADMIN ONLY is 0%: never obtainable through RNG. rollId idempotency:
+   a retried request returns the stored result, never a second grant.
+   Note: accounts/cash live in the browser save, so the server controls
+   the OUTCOME; it cannot see or debit the wallet. */
+const RNG_TABLE = [["CASH",55],["COMMON",22],["RARE",11],["EPIC",6],["LEGENDARY",3],
+  ["MYTHIC",1.5],["GODLY",0.8],["CELESTIAL",0.35],["VOID",0.2],["OMEGA",0.08],
+  ["SECRET",0.04],["GLITCH",0.02],["EXE",0.01],["ADMIN ONLY",0]];
+const CAR_TIERS = ["GODLY", "GODLY", "GODLY", "CELESTIAL", "VOID", "CELESTIAL", "CELESTIAL", "VOID", "VOID", "OMEGA", "OMEGA", "OMEGA", "SECRET", "SECRET", "SECRET", "GLITCH", "GLITCH", "GLITCH", "EXE", "EXE", "EXE", "ADMIN ONLY", "ADMIN ONLY", "ADMIN ONLY", "COMMON", "COMMON", "COMMON", "COMMON", "COMMON", "RARE", "RARE", "RARE", "RARE", "RARE", "EPIC", "EPIC", "EPIC", "EPIC", "EPIC", "LEGENDARY", "LEGENDARY", "LEGENDARY", "LEGENDARY", "LEGENDARY", "MYTHIC", "MYTHIC", "MYTHIC", "MYTHIC", "COMMON", "COMMON", "COMMON", "COMMON", "COMMON", "RARE", "RARE", "RARE", "RARE", "EPIC", "EPIC", "EPIC", "EPIC", "EPIC", "LEGENDARY", "LEGENDARY", "LEGENDARY", "LEGENDARY", "MYTHIC", "MYTHIC", "MYTHIC", "MYTHIC", "GODLY", "GODLY", "GODLY", "GODLY", "GODLY", "CELESTIAL", "CELESTIAL", "CELESTIAL", "CELESTIAL", "VOID", "VOID", "VOID", "VOID", "VOID", "OMEGA", "OMEGA", "OMEGA", "OMEGA", "SECRET", "SECRET", "SECRET", "SECRET", "GLITCH", "GLITCH", "GLITCH", "GLITCH", "GLITCH", "EXE", "EXE", "EXE", "EXE", "ADMIN ONLY", "ADMIN ONLY", "ADMIN ONLY", "COMMON", "COMMON", "RARE", "RARE", "EPIC", "EPIC", "LEGENDARY", "LEGENDARY", "MYTHIC", "MYTHIC", "GODLY", "GODLY", "CELESTIAL", "CELESTIAL", "VOID", "VOID", "OMEGA", "OMEGA", "SECRET", "SECRET", "GLITCH", "GLITCH", "EXE", "EXE", "ADMIN ONLY", "ADMIN ONLY"];
+const rngResults = new Map();   // rollId -> result (idempotency, bounded)
+const rngRate = new Map();      // ip -> {n, until}
+function rngPrize() { const r = crypto.randomInt(0, 10000) / 100;
+  return r < 50 ? 100 : r < 80 ? 250 : r < 95 ? 500 : r < 99 ? 1000 : 2500; }
+function rngRoll(owned) {
+  let roll = crypto.randomInt(0, 1000000) / 10000, tier = "EXE"; // 0..99.9999
+  for (const [t, w] of RNG_TABLE) { if (roll < w) { tier = t; break; } roll -= w; }
+  if (tier === "CASH") return { outcome: "cash", tier, cash: rngPrize() };
+  const pool = CAR_TIERS.map((t, i) => i).filter((i) => CAR_TIERS[i] === tier && !owned.has(i));
+  if (!pool.length) return { outcome: "cash", tier, cash: rngPrize(), converted: true };
+  return { outcome: "car", tier, car: pool[crypto.randomInt(0, pool.length)] };
+}
+
+/* ---------- Stage39 Ability Wheel: server-controlled spins ----------
+   Same fix as the Stage38 car RNG. The old wheel renormalized over
+   UNOWNED abilities, so rare odds secretly inflated as you collected
+   (own all but SECRET = 100% SECRET). Now TRUE per-spin odds from the
+   full table below (sums to 100), crypto RNG, no pity, no boosts, no
+   renormalization: a rolled tier already complete pays a cash prize.
+   spinId idempotency: a retried request returns the stored result. */
+const WHEEL_TABLE = [["COMMON",40],["RARE",25],["EPIC",16],["LEGENDARY",9],
+  ["MYTHIC",5.5],["GODLY",2.8],["VOID",1.1],["OMEGA",0.4],["SECRET",0.2]];
+const ABILITIES = [["Shockwave","COMMON"],["Turbo Boost","COMMON"],["Quick Repair","COMMON"],
+  ["Drift Master","RARE"],["Bubble Shield","RARE"],
+  ["Cash Magnet","EPIC"],["Lightning Storm","EPIC"],["Phase Shift","EPIC"],
+  ["Gravity Pull","LEGENDARY"],["Meteor Strike","LEGENDARY"],
+  ["Time Freeze","MYTHIC"],["Ground Pound","GODLY"],["Divine Judgement","GODLY"],
+  ["Void Explosion","VOID"],["Shadow Mode","VOID"],
+  ["Omega Overdrive","OMEGA"],["Reality Break","SECRET"]];
+const wheelResults = new Map();  // spinId -> result (idempotency, bounded)
+const wheelRate = new Map();     // ip -> {n, until}
+function wheelPrize() { const r = crypto.randomInt(0, 10000) / 100;
+  return r < 50 ? 250 : r < 80 ? 500 : r < 95 ? 1000 : r < 99 ? 2000 : 5000; }
+function wheelSpin(owned) {
+  let roll = crypto.randomInt(0, 1000000) / 10000, tier = "SECRET";
+  for (const [t, w] of WHEEL_TABLE) { if (roll < w) { tier = t; break; } roll -= w; }
+  const pool = ABILITIES.filter((a) => a[1] === tier && !owned.has(a[0]));
+  if (!pool.length) return { outcome: "cash", tier, cash: wheelPrize(), converted: true };
+  return { outcome: "ability", tier, ability: pool[crypto.randomInt(0, pool.length)][0] };
+}
+
 const server = http.createServer((req, res) => {
   const u = new URL(req.url, "http://x");
   const room = cleanRoom(u.searchParams.get("room"));
@@ -163,6 +218,60 @@ const server = http.createServer((req, res) => {
   if (u.pathname === "/health")
     return json(res, 200, { ok: true, game: "nitroverse", rooms: rooms.size,
       players: [...rooms.values()].reduce((n, m) => n + m.size, 0), admin: !!ADMIN_TOKEN });
+
+
+  /* ----- RNG rolls (server decides) ----- */
+  if (u.pathname === "/api/rng/odds" && req.method === "GET")
+    return json(res, 200, { ok: true, price: 500, table: RNG_TABLE,
+      note: "True per-roll odds. No pity. Admin Only never drops from RNG." });
+  if (u.pathname === "/api/rng/roll" && req.method === "POST") {
+    const now = Date.now(), rate = rngRate.get(ip);
+    if (rate && rate.until > now && rate.n >= 40)
+      return json(res, 429, { error: "Too many rolls. Wait a minute." });
+    if (!rate || rate.until <= now) rngRate.set(ip, { n: 1, until: now + 60000 });
+    else rate.n++;
+    return readBody(req, 8192, (b, err) => {
+      if (err) return json(res, err, { error: "bad request" });
+      const rollId = String(b.rollId || "");
+      if (!/^[A-Za-z0-9-]{8,64}$/.test(rollId))
+        return json(res, 400, { error: "bad rollId" });
+      if (rngResults.has(rollId))
+        return json(res, 200, Object.assign({ ok: true, replay: true }, rngResults.get(rollId)));
+      const owned = new Set((Array.isArray(b.owned) ? b.owned : [])
+        .filter((i) => Number.isInteger(i) && i >= 0 && i < CAR_TIERS.length).slice(0, 130));
+      const result = Object.assign({ rollId, price: 500, server: true }, rngRoll(owned));
+      rngResults.set(rollId, result);
+      if (rngResults.size > 5000) rngResults.delete(rngResults.keys().next().value);
+      return json(res, 200, Object.assign({ ok: true }, result));
+    });
+  }
+
+  /* ----- Ability Wheel spins (server decides) ----- */
+  if (u.pathname === "/api/wheel/odds" && req.method === "GET")
+    return json(res, 200, { ok: true, price: 1788, table: WHEEL_TABLE,
+      note: "True per-spin odds. No pity, no renormalization. Completed tier pays cash." });
+  if (u.pathname === "/api/wheel/spin" && req.method === "POST") {
+    const now = Date.now(), rate = wheelRate.get(ip);
+    if (rate && rate.until > now && rate.n >= 40)
+      return json(res, 429, { error: "Too many spins. Wait a minute." });
+    if (!rate || rate.until <= now) wheelRate.set(ip, { n: 1, until: now + 60000 });
+    else rate.n++;
+    return readBody(req, 8192, (b, err) => {
+      if (err) return json(res, err, { error: "bad request" });
+      const spinId = String(b.spinId || "");
+      if (!/^[A-Za-z0-9-]{8,64}$/.test(spinId))
+        return json(res, 400, { error: "bad spinId" });
+      if (wheelResults.has(spinId))
+        return json(res, 200, Object.assign({ ok: true, replay: true }, wheelResults.get(spinId)));
+      const known = new Set(ABILITIES.map((a) => a[0]));
+      const owned = new Set((Array.isArray(b.owned) ? b.owned : [])
+        .filter((a) => known.has(a)).slice(0, 17));
+      const result = Object.assign({ spinId, price: 1788, server: true }, wheelSpin(owned));
+      wheelResults.set(spinId, result);
+      if (wheelResults.size > 5000) wheelResults.delete(wheelResults.keys().next().value);
+      return json(res, 200, Object.assign({ ok: true }, result));
+    });
+  }
 
   /* ----- admin dashboard + API ----- */
   if (u.pathname === "/admin") {

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Nitroverse — Stage 35 · RNG Machine</title>
+<title>Nitroverse — Stage 39 · Ability Wheel + Road Gifts</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;height:100%;overflow:hidden;background:#070a18;color:#fff}
@@ -205,6 +205,36 @@ body{background:#7ec8f7}
 .acctCard h1{font-size:42px;font-style:italic}.acctCard input{width:100%;padding:15px;margin:8px 0;border:2px solid #bae6fd;border-radius:14px;font-size:17px;font-weight:750}
 .acctCard .btn{width:100%;margin:7px 0}.acctCard .alt{background:linear-gradient(120deg,#64748b,#334155)}#acctMsg{font-weight:900;min-height:24px;color:#dc2626}
 .adminRow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.adminRow input,.adminRow select{padding:12px;border:2px solid #bae6fd;border-radius:12px;font-weight:800;min-width:130px}
+
+/* ===== STAGE36 easy admin panel ===== */
+#admin .card{text-align:left}
+#admin h1{text-align:center}
+.aIntro{text-align:center;font-size:14px;margin-bottom:14px}
+.adminSide button{font-size:14px;padding:14px}
+.aHelp{font-size:13.5px;color:#3d6a8f;font-weight:700;line-height:1.5;margin:6px 0 12px}
+.aStep{background:#f0f9ff;border:2px solid #bae6fd;border-radius:16px;padding:14px;margin:12px 0}
+.aStep h4{font-size:15px;margin-bottom:8px;color:#123a5c}
+.aStep .aHelp{margin:0 0 10px}
+.aLabel{display:block;font-size:12px;font-weight:900;letter-spacing:.08em;color:#0284c7;margin:10px 0 5px}
+.aChips{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}
+.aChips button{pointer-events:auto;cursor:pointer;border:2px solid #bae6fd;background:#fff;color:#155e8a;border-radius:999px;padding:7px 14px;font-weight:900;font-size:13px}
+.aChips button:hover{background:#e0f2fe}
+#adminPreview{background:#052e16;color:#bbf7d0;border-radius:14px;padding:12px 14px;font-weight:850;font-size:14px;line-height:1.6;margin:12px 0}
+#adminOut{background:#fef9c3;border:2px solid #facc15;color:#713f12;border-radius:14px;padding:12px 14px;font-size:15px;min-height:52px;margin-top:16px}
+#adminOut:empty:before{content:"👆 Pick something above — the result will show here.";color:#a16207}
+.aQuick{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:12px 0}
+.aQuick .btn{padding:16px 12px;font-size:14px;line-height:1.4}
+.aQuick small{display:block;font-weight:750;opacity:.85;font-size:12px;margin-top:3px}
+#adminPlayers{display:flex;flex-direction:column;gap:7px;margin:8px 0}
+#adminPlayers button{pointer-events:auto;cursor:pointer;text-align:left;border:2px solid #bae6fd;background:#fff;color:#123a5c;border-radius:12px;padding:10px 13px;font-weight:850;font-size:13.5px}
+#adminPlayers button:hover{background:#e0f2fe}
+#admin .btn.danger{background:linear-gradient(120deg,#ef4444,#b91c1c)}
+
+#cmdBar{display:flex;gap:8px;margin:8px 0}
+#cmdInput{flex:1;padding:14px;border:2px solid #7c3aed;border-radius:14px;font-size:16px;font-weight:800;font-family:ui-monospace,Menlo,monospace}
+#cmdHelp{background:#1e1b4b;color:#e0e7ff;border-radius:14px;padding:12px 14px;font-size:13.5px;line-height:1.9;font-weight:700}
+#cmdHelp code{background:#312e81;color:#fde68a;padding:2px 8px;border-radius:7px;font-family:ui-monospace,Menlo,monospace;cursor:pointer}
+#admin .btn.good{background:linear-gradient(120deg,#22c55e,#15803d)}
 /* Stage32 perf: no backdrop blur over the WebGL canvas (Chromebook compositor cost) */
 *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 
@@ -239,6 +269,32 @@ body{background:#7ec8f7}
 #rngMeta{color:#ccfbf1;font-weight:850;text-align:center;text-shadow:0 2px 8px #000;line-height:1.5;font-size:14px}
 #rngMeta b{color:#fde68a}
 @media(max-height:760px){#rngMachine{width:min(430px,80vw)}#rngNameBar{padding:9px 14px}}
+
+/* ===== STAGE38 RNG redesign: cinematic reveal + true odds ===== */
+#rngPanel{transition:background .6s}
+#rngFx{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:3}
+.rngParticle{position:absolute;width:8px;height:8px;border-radius:2px;opacity:0;animation:rngburst 1.15s ease-out forwards}
+@keyframes rngburst{0%{opacity:1;transform:translate(0,0) rotate(0) scale(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(540deg) scale(.2)}}
+#rngMachine{transition:filter .5s}
+#rngMachine.glow{filter:drop-shadow(0 0 55px var(--glow,#facc15)) drop-shadow(0 34px 34px rgba(0,0,0,.45))}
+.rngWin b.reel{filter:blur(1.2px);transform:scale(1.06)}
+#rngOdds{width:min(620px,94vw);background:rgba(2,6,23,.72);border:2px solid #facc1566;border-radius:14px;padding:10px 14px;color:#e2e8f0;font-weight:800;font-size:12.5px;line-height:1.55}
+#rngOdds h4{margin:0 0 6px;color:#fde68a;letter-spacing:.08em;font-size:13px}
+#rngOdds .oddsGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:2px 14px}
+#rngOdds .oddsGrid span{display:flex;justify-content:space-between;gap:8px}
+#rngOdds .note{margin-top:6px;color:#94a3b8;font-weight:700}
+#rngPanel.reveal-godly{background:radial-gradient(700px 500px at 50% 38%,#facc1577,transparent),linear-gradient(160deg,#713f12,#451a03)}
+#rngPanel.reveal-celestial{background:radial-gradient(700px 500px at 50% 30%,#a5f3fc88,transparent),linear-gradient(160deg,#1e1b4b,#0f172a)}
+#rngPanel.reveal-void{background:radial-gradient(600px 460px at 50% 42%,#7c3aed66,transparent),linear-gradient(160deg,#09090b,#1e1b4b)}
+#rngPanel.reveal-omega{background:radial-gradient(700px 500px at 50% 38%,#fb718588,transparent),linear-gradient(160deg,#450a0a,#111827);animation:rngpulse .5s ease-in-out 6 alternate}
+#rngPanel.reveal-secret{background:linear-gradient(160deg,#701a75,#164e63);animation:rnghue 1.6s linear infinite}
+#rngPanel.reveal-glitch{animation:rngglitch .18s steps(2) 14}
+#rngPanel.reveal-exe{background:radial-gradient(800px 600px at 50% 45%,transparent 40%,#450a0acc),linear-gradient(160deg,#180404,#000);animation:rngflicker .12s steps(2) 20}
+#rngPanel.reveal-admin{background:radial-gradient(700px 500px at 50% 35%,#fde04799,transparent),linear-gradient(160deg,#713f12,#111827)}
+@keyframes rngpulse{from{filter:brightness(1)}to{filter:brightness(1.35)}}
+@keyframes rnghue{to{filter:hue-rotate(360deg)}}
+@keyframes rngglitch{0%{transform:translate(0)}25%{transform:translate(-6px,2px) skewX(-2deg)}50%{transform:translate(6px,-2px)}75%{transform:translate(-3px,-3px) skewX(2deg)}100%{transform:translate(0)}}
+@keyframes rngflicker{from{filter:brightness(.75)}to{filter:brightness(1.15)}}
 </style></head><body>
 <div id="acct"><div class="acctCard"><h1>NITROVERSE</h1><p class="sub">Login or sign up to play. Your cars, Custom Cash, quests, abilities and progress save to your account on this device.</p>
 <input id="acctUser" maxlength="24" placeholder="Username" autocomplete="username">
@@ -246,7 +302,7 @@ body{background:#7ec8f7}
 <div id="acctMsg"></div><button class="btn" id="acctLogin">▶ LOGIN</button>
 <button class="btn alt" id="acctSignup">✨ SIGN UP — NEW ACCOUNT</button>
 <p class="sub">First account imports your existing Stage 15 progress. Later accounts start fresh and stay separate.</p></div></div>
-<div id="loader"><div class="logo">NITROVERSE</div><div class="sub2">STAGE 35 · RNG MACHINE</div>
+<div id="loader"><div class="logo">NITROVERSE</div><div class="sub2">STAGE 39 · ABILITY WHEEL + ROAD GIFTS</div>
 <canvas id="loadCar" width="1120" height="380"></canvas>
 <div id="loadBarWrap"><div id="loadBar"></div></div>
 <div id="loadTip">Building the new city…</div><div class="spinRing"></div></div>
@@ -273,7 +329,7 @@ body{background:#7ec8f7}
 <div id="camHint">C switch view · scroll / pinch zoom · drag screen to orbit · R/F height · , . angle · − / = zoom · 0 reset. Saved automatically.</div>
 </div>
 <div class="hud" id="help">WASD drive · SPACE drift · SHIFT nitro · E ability · G garage · C camera · scroll zoom · drag orbit</div>
-<div id="title"><h1>NITROVERSE</h1><p>STAGE 35 · RNG MACHINE — press the red button · fair rarity odds · pity guarantee · 130 cars</p><button class="btn" id="playBtn">▶ DRIVE</button></div>
+<div id="title"><h1>NITROVERSE</h1><p>STAGE 39 · ABILITY WHEEL + ROAD GIFTS — server spins · 🎁 $50 road gifts · 130 cars</p><button class="btn" id="playBtn">▶ DRIVE</button></div>
 <div class="touch" id="touchL"><button data-k="left">◀</button><button data-k="right">▶</button></div>
 <div class="touch" id="touchR"><button data-k="up">▲</button><button data-k="down">▼</button></div>
 <div class="panel" id="mpPanel"><div class="card" style="width:min(640px,96vw)">
@@ -297,7 +353,7 @@ body{background:#7ec8f7}
 <div id="cars"></div></div></div>
 
 
-<div class="panel" id="rngPanel"><button class="btn close" id="rngClose">✕</button>
+<div class="panel" id="rngPanel"><div id="rngFx"></div><button class="btn close" id="rngClose">✕</button>
 <div id="rngWrap"><div id="rngMachine"><div class="rngTop"></div><div class="rngSide"></div>
 <div class="rngFront">
 <div class="rngWins"><div class="rngWin" id="rngTier"><b>READY</b></div><div class="rngWin" id="rngType"><b>CAR?</b></div></div>
@@ -308,13 +364,13 @@ body{background:#7ec8f7}
 <div class="rngTray" id="rngTrayCash"><span class="big" id="rngCashBig">💵</span><span>CASH</span></div>
 </div></div></div>
 <div id="rngNameBar">CHEZZ</div>
-<div id="rngMeta"></div>
+<div id="rngMeta"></div><div id="rngOdds"></div>
 </div></div>
 <div class="panel" id="dealer"><div class="card"><button class="btn close" id="closeDealer">✕</button><h1>🏪 DEALERSHIP</h1><p class="sub">Stock refreshes every 25 minutes · <b id="dealerTimer"></b> · bought cars stay yours forever</p><div id="dealerCars"></div></div></div>
 <div class="panel" id="quests"><div class="card"><button class="btn close" id="closeQuests">✕</button><h1>🎯 QUESTS & REWARDS</h1><p class="sub">Every quest pays exactly $50 Custom Cash · daily login $250</p><div id="questList"></div></div></div>
 <div class="panel" id="ach"><div class="card"><button class="btn close" data-close="ach">✕</button><h1>🏆 ACHIEVEMENTS</h1><p class="sub">Rewards pay Custom Cash into your one wallet</p><div id="achList"></div></div></div>
 <div class="panel" id="bp"><div class="card"><button class="btn close" data-close="bp">✕</button><h1>🎟️ BATTLE PASS</h1><p class="sub">50 levels · XP from driving, pickups and quests · free track</p><div id="bpList"></div></div></div>
-<div class="panel" id="wheel"><div class="card"><button class="btn close" data-close="wheel">✕</button><h1>🎡 ABILITY WHEEL / 🎒 BACKPACK</h1><p class="sub">Spin $2,000 Custom Cash · tap an ability in your backpack to equip it · press E in game to use the equipped ability</p><div id="wheelOut" style="font-size:28px;font-weight:950;margin:18px 0">🎡</div><button class="btn" id="spinBtn">SPIN $2,000</button><div id="backpack" style="margin-top:18px"></div></div></div>
+<div class="panel" id="wheel"><div class="card"><button class="btn close" data-close="wheel">✕</button><h1>🎡 ABILITY WHEEL / 🎒 BACKPACK</h1><p class="sub">🎄 <b style="color:#4ade80">HOLIDAY DISCOUNT</b> <s>$2,000</s> → <b>$1,788</b> Custom Cash · tap an ability in your backpack to equip it · press E in game to use the equipped ability</p><div id="wheelOut" style="font-size:30px;font-weight:950;margin:18px 0;min-height:44px;transition:transform .15s">🎡</div><button class="btn" id="spinBtn">🎄 SPIN <s>$2,000</s> $1,788</button><div id="wheelMeta" class="sub" style="margin-top:12px"></div><div id="wheelOdds" style="margin-top:10px;text-align:left"></div><div id="backpack" style="margin-top:18px"></div></div></div>
 <div class="panel" id="redeem"><div class="card" style="width:min(560px,96vw)">
 <button class="btn close" data-close="redeem">✕</button>
 <h1>🎁 REDEEM CODE</h1><p class="sub">Gift codes pay Custom Cash once. The <b>owner code</b> unlocks 👑 OWNER + the admin panel on this device — admin is owner-only.</p>
@@ -323,47 +379,86 @@ body{background:#7ec8f7}
 <p class="sub" style="margin-top:10px">Free gift to try: <b>NITROVERSE</b> (+$500, once). Owner code is never shown in game.</p>
 </div></div>
 <div class="panel" id="admin"><div class="card" style="width:min(920px,96vw)"><button class="btn close" data-close="admin">✕</button>
-<h1>🛡️ ADMIN COMMAND</h1><p class="sub">👑 Owner unlocked on this device · exact cash / unlock / clear work offline and save instantly · server moderation (kick/ban) still needs the <b>/admin</b> login</p>
+<h1>👑 ADMIN PANEL</h1><p class="sub aIntro">Only you can open this. Pick a section on the left — everything saves by itself.</p>
 <div class="adminDash"><div class="adminSide">
-<button class="on" data-atab="ov">📊 OVERVIEW</button><button data-atab="cash">💵 CUSTOM CASH</button>
-<button data-atab="veh">🏎️ VEHICLES</button><button data-atab="srv">🌐 SERVER</button><button data-atab="set">⚙️ SETTINGS</button></div>
+<button class="on" data-atab="ov">🏠 HOME</button><button data-atab="cash">💵 MY MONEY</button>
+<button data-atab="veh">🔓 UNLOCK</button><button data-atab="srv">👥 PLAYERS</button><button data-atab="set">🎮 MY GAME</button></div>
 <div>
 <div class="adminSec on" id="atab-ov"><div class="adminGrid">
-<div class="adminStat"><small>BALANCE</small><b id="adminBal">—</b></div>
-<div class="adminStat"><small>CARS OWNED</small><b id="adminOwned">—</b></div>
-<div class="adminStat"><small>WANTED</small><b id="adminWant">—</b></div>
-<div class="adminStat"><small>MODE</small><b id="adminMode">—</b></div></div>
-<p class="sub">Pick a tab. Cash / unlock / clear actions are approved by the server session — nothing runs client-side, offline stays locked.</p></div>
-<div class="adminSec" id="atab-cash"><h3>💵 Exact Custom Cash</h3>
-<div class="mpRow"><input id="adminAmt" type="number" value="10000"><button class="btn" id="adminAdd">➕ ADD</button><button class="btn" id="adminSub">➖ REMOVE</button><button class="btn" id="adminSet">🎯 SET EXACT</button></div>
-<p class="sub">Exact amount, saved immediately, survives rejoin.</p></div>
-<div class="adminSec" id="atab-veh"><h3>🏎️ Vehicles</h3>
-<div class="mpRow"><button class="btn" id="adminUnlock">🔓 UNLOCK ALL 130 CARS</button><button class="btn" id="adminAbilities">🎡 UNLOCK ALL ABILITIES</button></div>
-<p class="sub">Every rarity including Admin Only. Ownership persists in your save.</p></div>
-<div class="adminSec" id="atab-srv"><h3>🌐 Server &amp; moderation</h3>
-<div class="adminRow"><input id="adminAnn" maxlength="140" placeholder="Announcement"><button class="btn" id="adminAnnounce">📣 ANNOUNCE</button></div>
-<div class="adminRow"><input id="adminRoom" placeholder="Room code"><input id="adminPid" placeholder="Player ID">
-<button class="btn" id="adminKick">👢 KICK</button><button class="btn" id="adminBan">🚫 BAN</button><button class="btn" id="adminUnban">✅ UNBAN</button>
-<button class="btn" id="adminGrant">💵 GRANT $ TO PLAYER</button></div>
-<div class="adminRow"><label>Wanted <select id="adminWanted"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
-<button class="btn" id="adminSetWanted">⭐ SET WANTED</button><button class="btn" id="adminClear">⭐ CLEAR WANTED + POLICE</button></div>
+<div class="adminStat"><small>💵 MY MONEY</small><b id="adminBal">—</b></div>
+<div class="adminStat"><small>🏎️ CARS I OWN</small><b id="adminOwned">—</b></div>
+<div class="adminStat"><small>⭐ POLICE STARS</small><b id="adminWant">—</b></div>
+<div class="adminStat"><small>🌐 WHERE I AM</small><b id="adminMode">—</b></div></div>
+
+<div class="aStep" style="border-color:#c4b5fd;background:#f5f3ff"><h4>⌨️ Slash commands</h4>
+<p class="aHelp">Type a command and press <b>RUN</b> (or Enter). Tap any purple example to fill it in.</p>
+<div id="cmdBar"><input id="cmdInput" placeholder="/gift FriendName 5000" autocomplete="off" spellcheck="false"><button class="btn" id="cmdRun">▶ RUN</button></div>
+<div id="cmdHelp">
+🎁 <code>/gift NAME 5000</code> give a player $5,000<br>
+💵 <code>/cash 10000</code> add money to me · <code>/cash set 50000</code> exact balance<br>
+📣 <code>/announce hello everyone</code> message the room<br>
+👢 <code>/kick NAME</code> · 🚫 <code>/ban NAME</code> · ✅ <code>/unban NAME</code><br>
+⭐ <code>/wanted 0</code> set police stars (0–5) · 🔓 <code>/unlock</code> everything<br>
+🌀 <code>/tp downtown</code> teleport (try: neon, harbor, palm, eclipse…)</div></div>
+<p class="aHelp">⚡ <b>Quick buttons</b> — the stuff you use most:</p>
+<div class="aQuick">
+<button class="btn good" id="quickCash">💵 +$10,000<small>add money to me</small></button>
+<button class="btn" id="quickUnlock">🔓 UNLOCK EVERYTHING<small>all 130 cars + all abilities</small></button>
+<button class="btn" id="quickClear">⭐ CLEAR POLICE<small>stars gone, police stop</small></button>
+</div>
+<p class="aHelp">Need something else? <b>💵 MY MONEY</b> = exact amounts · <b>🔓 UNLOCK</b> = cars/abilities · <b>👥 PLAYERS</b> = message/kick/ban/give money · <b>🎮 MY GAME</b> = teleport, stars, traffic/police on-off.</p></div>
+
+<div class="adminSec" id="atab-cash"><h3>💵 My Money</h3>
+<p class="aHelp">Type an amount, then press <b>one</b> button. The green box shows exactly what will happen before you press.</p>
+<label class="aLabel" for="adminAmt">AMOUNT ($)</label>
+<div class="mpRow"><input id="adminAmt" type="number" value="10000" min="0"></div>
+<div class="aChips"><button data-amt="1000">$1,000</button><button data-amt="10000">$10,000</button><button data-amt="100000">$100,000</button><button data-amt="1000000">$1,000,000</button></div>
+<div id="adminPreview">—</div>
+<div class="mpRow"><button class="btn good" id="adminAdd">➕ ADD to my money</button><button class="btn danger" id="adminSub">➖ TAKE AWAY</button><button class="btn" id="adminSet">🎯 MAKE IT EXACTLY this</button></div>
+<p class="aHelp">Example: you have $5,000 and type 10000 → <b>ADD</b> makes $15,000 · <b>TAKE AWAY</b> makes $0 · <b>EXACTLY</b> makes $10,000. Saved instantly, still there when you rejoin.</p></div>
+
+<div class="adminSec" id="atab-veh"><h3>🔓 Unlock</h3>
+<div class="aStep"><h4>🏎️ All cars</h4><p class="aHelp">Every car in the game, including Admin Only. They stay unlocked forever.</p>
+<button class="btn" id="adminUnlock">🔓 UNLOCK ALL 130 CARS</button></div>
+<div class="aStep"><h4>🎡 All abilities</h4><p class="aHelp">Every ability for your backpack (press E in game to use the equipped one).</p>
+<button class="btn" id="adminAbilities">🎡 UNLOCK ALL ABILITIES</button></div></div>
+
+<div class="adminSec" id="atab-srv"><h3>👥 Players</h3>
+<div class="aStep"><h4>📣 Message everyone</h4><p class="aHelp">Type a message — every player in your room sees it pop up.</p>
+<div class="adminRow"><input id="adminAnn" maxlength="140" placeholder="Type message here" style="flex:1"><button class="btn" id="adminAnnounce">📣 SEND MESSAGE</button></div></div>
+<div class="aStep"><h4>👤 Pick a player</h4>
+<p class="aHelp">Join a multiplayer room first. Players in your room show up here — <b>tap a name</b> to pick them, no typing needed.</p>
+<div id="adminPlayers"><p class="aHelp">No room yet — open 🌐 MULTIPLAYER and join/create a room.</p></div>
+<label class="aLabel" for="adminRoom">ROOM CODE</label><div class="adminRow"><input id="adminRoom" placeholder="e.g. ABC123"></div>
+<label class="aLabel" for="adminPid">PLAYER ID (filled in when you tap a name)</label><div class="adminRow"><input id="adminPid" placeholder="Tap a player above" style="flex:1"></div></div>
+<div class="aStep"><h4>⚡ Do something to that player</h4>
+<label class="aLabel" for="adminGrantAmt">MONEY TO GIVE THEM ($)</label>
+<div class="adminRow"><input id="adminGrantAmt" type="number" value="5000" min="0"><button class="btn good" id="adminGrant">💵 GIVE THEM MONEY</button></div>
+<div class="adminRow"><button class="btn" id="adminKick">👢 KICK (remove once)</button><button class="btn danger" id="adminBan">🚫 BAN (block forever)</button><button class="btn" id="adminUnban">✅ UNBAN (let back in)</button></div>
+<p class="aHelp">⚠️ These need the server login: if it says "login needed", press the blue button below, log in once, then come back.</p>
+<a class="btn" href="/admin" target="_blank" style="text-decoration:none">🖥️ OPEN SERVER LOGIN</a></div></div>
+
+<div class="adminSec" id="atab-set"><h3>🎮 My Game</h3>
+<div class="aStep"><h4>🌀 Teleport me</h4><p class="aHelp">Pick a place, press the button, you're there.</p>
 <div class="adminRow"><select id="adminTp"><option value="0,0">🏙️ Downtown</option><option value="4320,0">🌌 Void District</option>
 <option value="-4320,0">🏖️ Sunset District</option><option value="0,4320">🏔️ Summit District</option><option value="0,-4320">🌃 Neon District</option><option value="9920,0">⚓ Harbor City</option>
 <option value="-9920,0">🌴 Palm Coast</option><option value="0,9920">🏔️ Summit Peaks</option>
 <option value="0,-9920">🌆 Neon Bay</option><option value="8680,8680">🌅 Aurora Heights</option>
 <option value="-8680,8680">🪸 Coral Bay</option><option value="8680,-8680">🌑 Eclipse City</option>
 <option value="-8680,-8680">⛵ Marina District</option></select>
-<button class="btn" id="adminTeleport">🌀 TELEPORT ME</button>
-<a class="btn" href="/admin" target="_blank" style="text-decoration:none">🖥️ SERVER DASHBOARD</a></div>
-<p class="sub">Kick/ban/announce/grant need the secure /admin server login in this browser. Teleport/wanted work in game.</p></div>
-<div class="adminSec" id="atab-set"><h3>⚙️ Game settings</h3>
-<div class="adminRow"><button class="btn" id="setTraffic">🚗 TRAFFIC ON/OFF</button>
-<button class="btn" id="setPolice">🚔 POLICE ON/OFF</button><button class="btn" id="setShake">📳 SHAKE ON/OFF</button></div>
-<div class="adminRow"><button class="btn" id="setRepair">🔧 REPAIR + NITRO</button>
-<button class="btn" id="setResetCar">↺ RESET CAR TO ROAD</button></div>
-<p class="sub">Settings save to your account.</p></div>
-<div id="adminOut" style="margin-top:14px;font-weight:850"></div>
-<div class="mpRow"><button class="btn" id="adminRelock" style="background:#475569">🔒 LOCK ADMIN (shared device)</button></div>
+<button class="btn" id="adminTeleport">🌀 TELEPORT ME THERE</button></div></div>
+<div class="aStep"><h4>⭐ Police stars</h4><p class="aHelp">0 = no police. 5 = maximum chase.</p>
+<div class="adminRow"><label>Stars <select id="adminWanted"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+<button class="btn" id="adminSetWanted">⭐ SET STARS</button><button class="btn good" id="adminClear">✅ CLEAR STARS + POLICE</button></div></div>
+<div class="aStep"><h4>⚙️ On / off switches</h4><p class="aHelp">Each button shows if it's ON or OFF right now. Tap to flip it. Saved to your account.</p>
+<div class="adminRow"><button class="btn" id="setTraffic">🚗 TRAFFIC</button>
+<button class="btn" id="setPolice">🚔 POLICE</button><button class="btn" id="setShake">📳 SCREEN SHAKE</button></div></div>
+<div class="aStep"><h4>🔧 Fix my car</h4>
+<div class="adminRow"><button class="btn" id="setRepair">🔧 REPAIR + FULL NITRO</button>
+<button class="btn" id="setResetCar">↺ PUT CAR BACK ON ROAD</button></div></div></div>
+
+<div id="adminOut"></div>
+<div class="mpRow" style="margin-top:12px"><button class="btn" id="adminRelock" style="background:#475569">🔒 LOCK ADMIN (if someone else uses this device)</button></div>
 </div></div></div></div>
 <script>
 "use strict";
@@ -708,7 +803,7 @@ function spawnTraffic(n){for(let i=0;i<n;i++){
  t.vx=Math.cos(t.a)*t.speed;t.vy=Math.sin(t.a)*t.speed;ensurePhys(t,'traffic');
  if(Math.hypot(t.x-P.x,t.y-P.y)>460&&traffic.every(o=>Math.hypot(o.x-t.x,o.y-t.y)>200))traffic.push(t);}}
 function spawnPickups(){while(pickups.length<26){let x=P.x+(Math.random()-.5)*2400,y=P.y+(Math.random()-.5)*2400;
- if(isRoad(x,y)&&Math.hypot(x-P.x,y-P.y)>260)pickups.push({x,y,v:[25,50,100][Math.floor(Math.random()*3)],bob:Math.random()*7})}}
+ if(isRoad(x,y)&&Math.hypot(x-P.x,y-P.y)>260)pickups.push({x,y,v:50,gift:true,c:Math.floor(Math.random()*4),bob:Math.random()*7}) /* Stage39: road gifts, exactly $50 */}}
 spawnTraffic(16);spawnPickups();
 function isHighwayBlock(cx,cy){ // Stage30 cleared corridor: ring + diagonals
  const r=Math.hypot(cx,cy);
@@ -971,7 +1066,7 @@ function stepGame(dt){
   else escapeT=Math.max(0,escapeT-dt*.5)}else escapeT=0;
  // pickups
  for(let i=pickups.length-1;i>=0;i--){let p=pickups[i];
-  if(Math.hypot(p.x-P.x,p.y-P.y)<58){save.stats.pickups++;addCash(p.v,'Custom Cash');burst(p.x,p.y,'#4ade80',14);pickups.splice(i,1)}}
+  if(Math.hypot(p.x-P.x,p.y-P.y)<58){save.stats.pickups++;addCash(50,'🎁 Road Gift');burst(p.x,p.y,'#f472b6',16);pickups.splice(i,1)}}
  spawnPickups();
  for(let i=particles.length-1;i>=0;i--){let p=particles[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;if(p.life<=0)particles.splice(i,1)}
  for(let i=skids.length-1;i>=0;i--){skids[i].life-=dt;if(skids[i].life<=0)skids.splice(i,1)}
@@ -1233,10 +1328,10 @@ function render(){
  ctx.globalAlpha=1;
  for(const p of pickups){let bob=Math.sin(time*4+p.bob)*4;
   ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(X(p.x),Y(p.y)+14*S,22*S,7*S,0,0,7);ctx.fill();
-  ctx.fillStyle='#16a34a';roundRect(ctx,X(p.x)-23*S,Y(p.y)-14*S+bob,46*S,28*S,7*S);ctx.fill();
-  ctx.strokeStyle='#bbf7d0';ctx.lineWidth=2;ctx.stroke();
-  ctx.fillStyle='#fff';ctx.font='950 '+15*S+'px Arial';ctx.textAlign='center';
-  ctx.fillText('$'+p.v,X(p.x),Y(p.y)+5*S+bob)}
+  ctx.fillStyle=['#dc2626','#2563eb','#9333ea','#059669'][p.c||0];roundRect(ctx,X(p.x)-20*S,Y(p.y)-16*S+bob,40*S,32*S,5*S);ctx.fill();
+  ctx.fillStyle='#fde047';ctx.fillRect(X(p.x)-4*S,Y(p.y)-16*S+bob,8*S,32*S);ctx.fillRect(X(p.x)-20*S,Y(p.y)-4*S+bob,40*S,8*S);
+  ctx.fillStyle='#fff';ctx.font='950 '+13*S+'px Arial';ctx.textAlign='center';
+  ctx.fillText('$50',X(p.x),Y(p.y)+30*S+bob)}
  // ---- depth-sorted world: buildings, trees, cars ----
  const ents=[];
  for(let bx=bx0;bx<=bx1;bx++)for(let by=by0;by<=by1;by++){
@@ -1389,85 +1484,134 @@ const garage=document.getElementById('garage');
 function openGarage(){buildGarage();garage.classList.add('open')}
 garageBtn.onclick=openGarage;closeGarage.onclick=()=>garage.classList.remove('open');
 garage.onclick=e=>{if(e.target===garage)garage.classList.remove('open')};
-/* Stage34 RNG luck fix. Bugs before: (1) car win picked UNIFORMLY from all
-   locked cars, so ADMIN ONLY was as likely as COMMON; (2) cash prizes were
-   uniform [100,250,750,1500] = $650 average on a $500 roll (infinite money);
-   (3) no pity, so long dry streaks felt broken; (4) still charged $500 when
-   every car was owned. Now: rarity-weighted tiers renormalized over tiers
-   that still have locked cars, weighted cash prizes, pity guarantees. */
-const RNG_TIER_W={COMMON:34,RARE:24,EPIC:16,LEGENDARY:10,MYTHIC:6,GODLY:3.5,
- CELESTIAL:2.5,VOID:1.8,OMEGA:1.2,SECRET:.6,GLITCH:.25,EXE:.1,'ADMIN ONLY':.05}; // sums to 100
-const RNG_HI=['LEGENDARY','MYTHIC','GODLY','CELESTIAL','VOID','OMEGA','SECRET','GLITCH','EXE','ADMIN ONLY'];
-function rngPickCar(locked,hiOnly){
- let pool=locked.filter(i=>!hiOnly||RNG_HI.includes(CARS[i].tier));
- if(!pool.length)pool=locked; if(!pool.length)return -1;
- let tiers=[...new Set(pool.map(i=>CARS[i].tier))];
- let total=tiers.reduce((t,x)=>t+(RNG_TIER_W[x]||1),0),roll=Math.random()*total,tier=tiers[tiers.length-1];
- for(const x of tiers){if(roll<(RNG_TIER_W[x]||1)){tier=x;break}roll-=(RNG_TIER_W[x]||1)}
- let inTier=pool.filter(i=>CARS[i].tier===tier);
- return inTier[Math.floor(Math.random()*inTier.length)]}
-function rngPrize(){let r=Math.random()*100; // weighted, avg $265 (was $650 uniform)
- return r<50?100:r<80?250:r<95?500:r<99?1000:2500}
-window.__rng={weights:RNG_TIER_W,pick:rngPickCar,prize:rngPrize};
-/* Stage35 RNG machine page: click RNG opens the machine; the red button
-   rolls with the exact Stage34 odds/pity. Outcome is charged+granted at
-   press time (closing mid-animation can't dodge or double it), then the
-   windows cycle and the dispenser tray reveals the prize. */
+/* Stage38 RNG complete redesign. TRUE per-roll odds (sum 100%): cash is
+   the most likely outcome and high tiers are genuinely rare — Celestial
+   0.35% (was ~1% effective), EXE 0.01%, ADMIN ONLY 0% (never from RNG).
+   NO pity, NO hidden boosts, NO renormalization: the tier is rolled from
+   the full table every time; if that tier is already complete the roll
+   pays a cash prize instead (shown in the odds panel). Online, the SERVER
+   decides the outcome (POST /api/rng/roll, crypto RNG, idempotent rollId
+   so retries/double-clicks can't double-grant); the offline file rolls
+   locally with the identical table and says so. $500/roll, charged only
+   when a result is received, granted+persisted before the reveal plays. */
+const RNG_TABLE=[['CASH',55],['COMMON',22],['RARE',11],['EPIC',6],['LEGENDARY',3],
+ ['MYTHIC',1.5],['GODLY',0.8],['CELESTIAL',0.35],['VOID',0.2],['OMEGA',0.08],
+ ['SECRET',0.04],['GLITCH',0.02],['EXE',0.01],['ADMIN ONLY',0]];
+const RNG_RANK={CASH:0,COMMON:1,RARE:2,EPIC:3,LEGENDARY:4,MYTHIC:5,GODLY:6,
+ CELESTIAL:7,VOID:8,OMEGA:9,SECRET:10,GLITCH:11,EXE:12,'ADMIN ONLY':13};
+function rngPrize(){let r=Math.random()*100;return r<50?100:r<80?250:r<95?500:r<99?1000:2500}
+function rngLocalRoll(owned){let roll=Math.random()*100,tier='EXE';
+ for(const [t,w] of RNG_TABLE){if(roll<w){tier=t;break}roll-=w}
+ if(tier==='CASH')return{outcome:'cash',tier:'CASH',cash:rngPrize()};
+ let pool=CARS.map((c,i)=>i).filter(i=>CARS[i].tier===tier&&!owned.includes(i));
+ if(!pool.length)return{outcome:'cash',tier,cash:rngPrize(),converted:true};
+ return{outcome:'car',tier,car:pool[Math.floor(Math.random()*pool.length)]}}
+window.__rng={table:RNG_TABLE,localRoll:rngLocalRoll,prize:rngPrize};
 const rngPanel=document.getElementById('rngPanel'),rngRollBtn=document.getElementById('rngRoll');
-const TIER_COLOR={COMMON:'#5eead4',RARE:'#60a5fa',EPIC:'#c084fc',LEGENDARY:'#fbbf24',MYTHIC:'#f472b6',GODLY:'#fde047',CELESTIAL:'#a5f3fc',VOID:'#a78bfa',OMEGA:'#fb7185',SECRET:'#f0abfc',GLITCH:'#4ade80',EXE:'#f87171','ADMIN ONLY':'#facc15'};
-let rngBusy=false,rngTimer=null;
-function rngMeta(msg){let locked=CARS.filter((c,i)=>!save.owned.includes(i)).length;
- document.getElementById('rngMeta').innerHTML=(msg?msg+'<br>':'')+
- '💵 Balance <b>$'+save.cash.toLocaleString()+'</b> · Cars owned <b>'+save.owned.length+'/'+CARS.length+'</b> · Car pity <b>'+(save.rngPity||0)+'/8</b> · Legendary+ pity <b>'+(save.rngRare||0)+'/40</b><br>'+
- '40% car · Common 34% → Admin Only 0.05% · cash prizes $100–$2,500'}
+const TIER_COLOR={CASH:'#4ade80',COMMON:'#5eead4',RARE:'#60a5fa',EPIC:'#c084fc',LEGENDARY:'#fbbf24',MYTHIC:'#f472b6',GODLY:'#fde047',CELESTIAL:'#a5f3fc',VOID:'#a78bfa',OMEGA:'#fb7185',SECRET:'#f0abfc',GLITCH:'#4ade80',EXE:'#f87171','ADMIN ONLY':'#facc15'};
+let rngBusy=false,rngPendingId=null,rngAudio=null;
+const rngOnline=()=>/^https?:$/.test(location.protocol);
+function rngSound(freq,dur,type,vol){try{rngAudio=rngAudio||new (window.AudioContext||window.webkitAudioContext)();
+ let o=rngAudio.createOscillator(),g=rngAudio.createGain();o.type=type||'sine';o.frequency.value=freq;
+ g.gain.setValueAtTime(vol||.06,rngAudio.currentTime);g.gain.exponentialRampToValueAtTime(.0001,rngAudio.currentTime+(dur||.12));
+ o.connect(g);g.connect(rngAudio.destination);o.start();o.stop(rngAudio.currentTime+(dur||.12))}catch(e){}}
+function rngRevealSound(rank){let base=220*Math.pow(1.059,Math.min(rank,12));
+ [0,4,7,12].slice(0,rank>=6?4:rank>=4?3:2).forEach((n,i)=>
+  setTimeout(()=>rngSound(base*Math.pow(1.059,n),.5,rank>=9?'sawtooth':'triangle',.07),i*110))}
+function rngOddsHtml(){return '<h4>🎲 TRUE DROP RATES — every $500 roll</h4><div class="oddsGrid">'+
+ RNG_TABLE.map(([t,w])=>'<span><i style="color:'+TIER_COLOR[t]+';font-style:normal">'+t+'</i><b>'+
+  (w===0?'0% — never':w+'%')+'</b></span>').join('')+'</div>'+
+ '<div class="note">No pity, no hidden boosts. If you already own every car in the rolled tier, '+
+ 'that roll pays a cash prize ($100–$2,500) instead. Admin Only cars are admin-exclusive.</div>'}
+function rngMeta(msg){document.getElementById('rngMeta').innerHTML=(msg?msg+'<br>':'')+
+ '💵 Balance <b>$'+save.cash.toLocaleString()+'</b> · Cars owned <b>'+save.owned.length+'/'+CARS.length+'</b> · '+
+ (rngOnline()?'🌐 Server decides every roll':'📁 Offline roll (same odds)')}
 function rngSetWin(tier,type,color){let a=document.querySelector('#rngTier b'),b=document.querySelector('#rngType b');
  a.textContent=tier;a.style.color=color||TIER_COLOR[tier]||'#5eead4';b.textContent=type}
-function openRng(){rngPanel.style.display='';rngPanel.classList.add('open');
+function rngClearFx(){rngPanel.className='panel open';document.getElementById('rngFx').innerHTML='';
+ document.getElementById('rngMachine').classList.remove('glow','shake')}
+function openRng(){rngPanel.style.display='';rngPanel.classList.add('open');rngClearFx();
  document.getElementById('rngNameBar').textContent=(save.name||'CHEZZ').toUpperCase();
+ document.getElementById('rngOdds').innerHTML=rngOddsHtml();
  rngSetWin('READY','CAR?');document.getElementById('rngTrayCar').classList.remove('win');
  document.getElementById('rngTrayCash').classList.remove('win');rngMeta('Press the red button — $500 a roll.')}
 rngBtn.onclick=openRng;
 document.getElementById('rngClose').onclick=()=>{if(!rngBusy)rngPanel.classList.remove('open')};
 rngPanel.onclick=e=>{if(e.target===rngPanel&&!rngBusy)rngPanel.classList.remove('open')};
-rngRollBtn.onclick=()=>{if(rngBusy)return;
- let locked=CARS.map((c,i)=>i).filter(i=>!save.owned.includes(i));
- if(!locked.length){rngSetWin('ALL','OWNED','#facc15');rngMeta('🎲 All '+CARS.length+' cars owned — no charge.');return}
+function rngParticles(color,n){let fx=document.getElementById('rngFx');
+ for(let i=0;i<n;i++){let d=document.createElement('div');d.className='rngParticle';
+  d.style.background=i%3?color:'#ffffff';d.style.left=(38+Math.random()*24)+'%';d.style.top=(34+Math.random()*22)+'%';
+  let a=Math.random()*Math.PI*2,dist=140+Math.random()*340;
+  d.style.setProperty('--dx',Math.cos(a)*dist+'px');d.style.setProperty('--dy',Math.sin(a)*dist-120+'px');
+  d.style.animationDelay=(Math.random()*.25)+'s';fx.appendChild(d)}
+ setTimeout(()=>fx.innerHTML='',2200)}
+async function rngFetchResult(){if(!rngOnline())return rngLocalRoll(save.owned);
+ rngPendingId=rngPendingId||(window.crypto&&crypto.randomUUID?crypto.randomUUID():
+  'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,10));
+ let ctl=new AbortController();let to=setTimeout(()=>ctl.abort(),7000);
+ try{let r=await fetch('/api/rng/roll',{method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({rollId:rngPendingId,owned:save.owned}),signal:ctl.signal});
+  clearTimeout(to);let b=await r.json().catch(()=>({}));
+  if(!r.ok||!b.ok)throw new Error(b.error||'server error');return b}
+ catch(e){clearTimeout(to);throw e}}
+rngRollBtn.onclick=async()=>{if(rngBusy)return;
  if(save.cash<500){rngSetWin('NEED','$500','#f87171');rngMeta('Need $500 for RNG — go grab some cash pickups!');return}
- rngBusy=true;rngRollBtn.disabled=true;rngRollBtn.innerHTML='ROLLING…';
+ rngBusy=true;rngRollBtn.disabled=true;rngRollBtn.innerHTML='ROLLING…';rngClearFx();
  document.getElementById('rngTrayCar').classList.remove('win');
  document.getElementById('rngTrayCash').classList.remove('win');
- addCash(-500,'RNG roll');
- save.rngPity=Number.isFinite(save.rngPity)?save.rngPity:0;
- save.rngRare=Number.isFinite(save.rngRare)?save.rngRare:0;
- let pityCar=save.rngPity>=7,pityHi=save.rngRare>=39,result;
- if(pityCar||pityHi||Math.random()<.40){
-  let i=rngPickCar(locked,pityHi);
-  save.owned.push(i);save.car=i;save.rngPity=0;
-  save.rngRare=RNG_HI.includes(CARS[i].tier)?0:save.rngRare+1;persist();
-  result={car:i,pity:pityHi?'rare pity':pityCar?'pity':''}}
- else{save.rngPity++;save.rngRare++;let win=rngPrize();addCash(win,'RNG prize');persist();
-  result={cash:win}}
- updateHud();
- const tiers=Object.keys(RNG_TIER_W),machine=document.getElementById('rngMachine');
- machine.classList.add('shake');let ticks=0;
- clearInterval(rngTimer);
- rngTimer=setInterval(()=>{ticks++;
-  rngSetWin(tiers[Math.floor(Math.random()*tiers.length)],Math.random()<.5?'CAR':'CASH');
-  if(ticks>=16){clearInterval(rngTimer);machine.classList.remove('shake');
+ rngSetWin('···','···');rngMeta('🌐 Asking the server…');
+ let result;
+ try{result=await rngFetchResult()}
+ catch(e){rngBusy=false;rngRollBtn.disabled=false;rngRollBtn.innerHTML='ROLL<br>$500';
+  rngSetWin('ERROR','RETRY','#f87171');
+  rngMeta('⚠️ Roll server unreachable — <b>no charge</b>. Press ROLL to retry the same roll.');return}
+ /* charge + grant + persist BEFORE the animation: closing mid-reveal
+    can neither dodge the $500 nor lose/duplicate the reward. */
+ save.rngApplied=Array.isArray(save.rngApplied)?save.rngApplied:[];
+ let already=result.rollId&&save.rngApplied.includes(result.rollId);
+ if(!already){save.cash-=500;
+  if(result.outcome==='car'&&CARS[result.car]&&!save.owned.includes(result.car)){
+   save.owned.push(result.car);save.car=result.car}
+  else{result={outcome:'cash',tier:result.tier,cash:result.cash||rngPrize(),
+    converted:result.outcome==='car'};save.cash+=result.cash}
+  if(result.rollId)save.rngApplied=[...save.rngApplied.slice(-49),result.rollId];
+  persist();updateHud()}
+ rngPendingId=null;
+ const rank=RNG_RANK[result.tier]||0,color=TIER_COLOR[result.tier]||'#facc15';
+ const machine=document.getElementById('rngMachine');
+ const dur=rank>=10?4400:rank>=6?3600:rank>=4?2800:rank>=2?2200:1800;
+ const reelTiers=RNG_TABLE.filter(([t,w])=>w>0).map(([t])=>t);
+ let start=performance.now(),step=0;
+ document.querySelector('#rngTier b').classList.add('reel');
+ const tickFn=()=>{let t=(performance.now()-start)/dur;
+  if(t<.82){let tier=reelTiers[Math.floor(Math.random()*reelTiers.length)];
+   rngSetWin(tier,Math.random()<.45?'CAR':'CASH');rngSound(500+t*900,.05,'square',.025);step++;
+   setTimeout(tickFn,55+Math.pow(t,2.2)*330);return}
+  /* suspense beat: glow builds in the true rarity color */
+  rngSetWin('???','???',color);machine.style.setProperty('--glow',color);
+  machine.classList.add('glow');if(rank>=6)machine.classList.add('shake');
+  rngSound(160,.5,'sine',.08);
+  setTimeout(()=>{machine.classList.remove('shake');
+   document.querySelector('#rngTier b').classList.remove('reel');
+   if(rank>=6)rngPanel.classList.add('reveal-'+result.tier.toLowerCase().replace(' ','-'));
+   rngParticles(color,rank>=10?130:rank>=6?90:rank>=4?55:28);
+   rngRevealSound(rank);
    rngBusy=false;rngRollBtn.disabled=false;rngRollBtn.innerHTML='ROLL<br>$500';
-   if(result.car!=null){let car=CARS[result.car];
-    rngSetWin(car.tier,'CAR');
-    drawSide(document.getElementById('rngCarCv').getContext('2d'),car);
+   if(result.outcome==='car'){let car=CARS[result.car];
+    rngSetWin(car.tier,'CAR');drawSide(document.getElementById('rngCarCv').getContext('2d'),car);
     document.getElementById('rngTrayCar').classList.add('win');
     document.getElementById('rngNameBar').textContent=car.name.toUpperCase()+' · '+car.tier;
-    rngMeta('🎉 RNG WIN: <b>'+car.name+'</b> ('+car.tier+')'+(result.pity?' — '+result.pity+'!':'')+' Equipped now. Roll again?');
+    rngMeta('🎉 RNG WIN: <b>'+car.name+'</b> ('+car.tier+', '+
+     (RNG_TABLE.find(([x])=>x===car.tier)||[])[1]+'% drop) — equipped + saved forever. Roll again?');
     toast('🎲 RNG WIN: '+car.name+' · '+car.tier+'!')}
-   else{rngSetWin('CASH','+$'+result.cash.toLocaleString(),'#4ade80');
+   else{rngSetWin(result.converted?result.tier:'CASH','+$'+result.cash.toLocaleString(),color);
     document.getElementById('rngCashBig').textContent='$'+result.cash.toLocaleString();
     document.getElementById('rngTrayCash').classList.add('win');
     document.getElementById('rngNameBar').textContent=(save.name||'CHEZZ').toUpperCase()+' +$'+result.cash.toLocaleString();
-    rngMeta('💵 Cash prize <b>$'+result.cash.toLocaleString()+'</b> — car pity '+(save.rngPity)+'/8. Roll again?')}
-   updateHud()}},95)};
+    rngMeta('💵 Cash prize <b>$'+result.cash.toLocaleString()+'</b>'+
+     (result.converted?' — '+result.tier+' tier already complete':'')+'. Roll again?')}
+   updateHud()},rank>=6?750:420)};
+ tickFn()};
 window.__rngMachine={open:openRng,busy:()=>rngBusy};
 abilityBtn.onclick=useAbility;
 playBtn.onclick=()=>{playing=true;document.getElementById('title').style.display='none';toast('🏁 Drive! Collect 💵, dodge traffic')};
@@ -1702,6 +1846,13 @@ achBtn.onclick=()=>{renderAch();open('ach')};bpBtn.onclick=()=>{renderBp();open(
    device. Gift codes pay Custom Cash once each. Server moderation at
    /admin stays token-protected as before. */
 save.owner=!!save.owner;save.redeemed=Array.isArray(save.redeemed)?save.redeemed:[];
+/* Stage37 owner pass after login: the pass is a device unlock, stored outside
+   any single account, so it stays unlocked after logout/login on this device. */
+const OWNER_DEVICE_KEY='nitroverse_owner_device_v1';
+const deviceOwner=()=>{try{return localStorage.getItem(OWNER_DEVICE_KEY)==='1'}catch(e){return false}};
+const setDeviceOwner=v=>{try{if(v)localStorage.setItem(OWNER_DEVICE_KEY,'1');
+ else localStorage.removeItem(OWNER_DEVICE_KEY)}catch(e){}};
+if(deviceOwner()&&!save.owner){save.owner=true;persist()}
 function ownerHash(str){var h1=0xdeadbeef,h2=0x41c6ce57;for(var i=0;i<str.length;i++){var ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677);}h1=Math.imul(h1^(h1>>>16),2246822507);h1^=h1>>>13;h2=Math.imul(h2^(h2>>>16),3266489909);h2^=h2>>>13;return (h2>>>0).toString(16).padStart(8,'0')+(h1>>>0).toString(16).padStart(8,'0')}
 const OWNER_HASH='b653fb48582ff5a1';
 const GIFT_CODES={NITROVERSE:500,TOYCITY:250,CAMERA:250};
@@ -1719,7 +1870,7 @@ function redeemCode(raw){
  if(Date.now()<redeemLockUntil){redeemOut.textContent='⏳ Too many wrong codes — wait '+
   Math.ceil((redeemLockUntil-Date.now())/1000)+'s.';return false}
  if(ownerHash(code)===OWNER_HASH){
-  redeemFails=0;save.owner=true;
+  redeemFails=0;save.owner=true;setDeviceOwner(true);
   save.owned=CARS.map((c,i)=>i);persist();ownerUI();updateHud();
   redeemOut.textContent='👑 OWNER unlocked! Admin panel + all '+CARS.length+' cars on this device.';
   toast('👑 OWNER unlocked');return true}
@@ -1737,7 +1888,7 @@ function redeemCode(raw){
 redeemBtn.onclick=()=>{if(redeemCode(redeemInput.value))redeemInput.value=''};
 redeemInput.addEventListener('keydown',e=>{e.stopPropagation();
  if(e.key==='Enter'){e.preventDefault();redeemBtn.click()}});
-adminRelock.onclick=()=>{save.owner=false;persist();ownerUI();
+adminRelock.onclick=()=>{save.owner=false;setDeviceOwner(false);persist();ownerUI();
  document.getElementById('admin').style.display='none';
  toast('🔒 Admin locked')};
 ownerUI();
@@ -1746,13 +1897,42 @@ window.__owner={isOwner:()=>!!save.owner,redeem:redeemCode,
 const ACH=[['drive','First Drive',100,()=>score>100],['pick25','Cash Hunter 25',250,()=>save.stats.pickups>=25],['shock10','Shock Master',500,()=>save.stats.shocks>=10],['cars10','Collector 10',1000,()=>save.owned.length>=10],['score10k','Legend 10,000',1000,()=>score>=10000]];
 function renderAch(){achList.innerHTML='';ACH.forEach(([id,label,amt,done])=>{let d=document.createElement('div');d.className='car';let claimed=save.ach.includes(id);d.innerHTML=`<h3>${label}</h3><p>Reward $${amt} Custom Cash</p>`;let b=document.createElement('button');b.className='btn';b.textContent=claimed?'CLAIMED':done()?'CLAIM $'+amt:'LOCKED';b.disabled=claimed||!done();b.onclick=()=>{save.ach.push(id);addCash(amt,'achievement');renderAch()};d.appendChild(b);achList.appendChild(d)})}
 function renderBp(){let xp=score+save.stats.pickups*50+save.quests.length*200;bpList.innerHTML=`<p class="sub">XP ${xp}</p>`;for(let lv=1;lv<=50;lv++){let need=lv*300,claimed=save.bp.includes(lv);let d=document.createElement('div');d.className='car';d.innerHTML=`<h3>Level ${lv}</h3><p>${need} XP · reward $${100+lv*10}</p>`;let b=document.createElement('button');b.className='btn';b.textContent=claimed?'CLAIMED':xp>=need?'CLAIM':'LOCKED';b.disabled=claimed||xp<need;b.onclick=()=>{save.bp.push(lv);addCash(100+lv*10,'Battle Pass');renderBp()};d.appendChild(b);bpList.appendChild(d)}}
-const ABIL=[["Shockwave","COMMON",17],["Turbo Boost","COMMON",15],["Quick Repair","COMMON",14],
-["Drift Master","RARE",9],["Bubble Shield","RARE",8],
-["Cash Magnet","EPIC",6],["Lightning Storm","EPIC",5],["Phase Shift","EPIC",4],
-["Gravity Pull","LEGENDARY",4],["Meteor Strike","LEGENDARY",4],
-["Time Freeze","MYTHIC",4],["Ground Pound","GODLY",3],["Divine Judgement","GODLY",2],
-["Void Explosion","VOID",2],["Shadow Mode","VOID",1.5],
-["Omega Overdrive","OMEGA",1],["Reality Break","SECRET",0.5]]; // Stage33: 17 abilities, weights=100
+const ABIL=[["Shockwave","COMMON"],["Turbo Boost","COMMON"],["Quick Repair","COMMON"],
+["Drift Master","RARE"],["Bubble Shield","RARE"],
+["Cash Magnet","EPIC"],["Lightning Storm","EPIC"],["Phase Shift","EPIC"],
+["Gravity Pull","LEGENDARY"],["Meteor Strike","LEGENDARY"],
+["Time Freeze","MYTHIC"],["Ground Pound","GODLY"],["Divine Judgement","GODLY"],
+["Void Explosion","VOID"],["Shadow Mode","VOID"],
+["Omega Overdrive","OMEGA"],["Reality Break","SECRET"]]; // 17 abilities
+/* Stage39 Ability Wheel fix. The old wheel was broken the same way the car
+   RNG was: base weights made high tiers too easy (VOID 3.5%, OMEGA 1%,
+   SECRET 0.5%) AND Stage34 renormalized over UNOWNED abilities only, so
+   odds secretly inflated as you collected — own everything but SECRET and
+   it was 100% guaranteed. Displayed odds never matched actual odds.
+   Now TRUE per-spin odds (sum 100%), rolled from the full table every spin:
+   no pity, no hidden boosts, no renormalization. If the rolled tier is
+   already complete, the spin pays a cash prize instead (shown below).
+   Online the SERVER decides (POST /api/wheel/spin, crypto RNG, idempotent
+   spinId); offline rolls locally with the identical table and says so.
+   $1,788/spin, charged only when a result arrives, granted+persisted
+   before the reveal animation. */
+const WHEEL_TABLE=[['COMMON',40],['RARE',25],['EPIC',16],['LEGENDARY',9],
+ ['MYTHIC',5.5],['GODLY',2.8],['VOID',1.1],['OMEGA',0.4],['SECRET',0.2]];
+function wheelPrize(){let r=Math.random()*100;return r<50?250:r<80?500:r<95?1000:r<99?2000:5000}
+function wheelLocalSpin(owned){let roll=Math.random()*100,tier='SECRET';
+ for(const [t,w] of WHEEL_TABLE){if(roll<w){tier=t;break}roll-=w}
+ let pool=ABIL.filter(a=>a[1]===tier&&!owned.includes(a[0]));
+ if(!pool.length)return{outcome:'cash',tier,cash:wheelPrize(),converted:true};
+ let a=pool[Math.floor(Math.random()*pool.length)];
+ return{outcome:'ability',tier,ability:a[0]}}
+window.__wheel={table:WHEEL_TABLE,localSpin:wheelLocalSpin,prize:wheelPrize};
+function wheelOddsHtml(){return '<h4>🎡 TRUE DROP RATES — every $1,788 spin</h4><div class="oddsGrid">'+
+ WHEEL_TABLE.map(([t,w])=>'<span><i style="color:'+(TIER_COLOR[t]||'#5eead4')+';font-style:normal">'+t+'</i><b>'+w+'%</b></span>').join('')+'</div>'+
+ '<div class="note">No pity, no hidden boosts, odds never change as you collect. '+
+ 'If you already own every ability in the rolled tier, that spin pays a cash prize ($250–$5,000) instead.</div>'}
+function wheelMeta(msg){let el=document.getElementById('wheelMeta');if(!el)return;
+ el.innerHTML=(msg?msg+'<br>':'')+'💵 Balance <b>$'+save.cash.toLocaleString()+'</b> · Abilities <b>'+
+ save.abilities.length+'/'+ABIL.length+'</b> · '+(rngOnline()?'🌐 Server decides every spin':'📁 Offline spin (same odds)')}
 window.__abilities=()=>ABIL.map(a=>a[0]);
 function sanitizeAbilities(){const known=ABIL.map(a=>a[0]);save.abilities=Array.isArray(save.abilities)?[...new Set(save.abilities.filter(a=>known.includes(a)))]:[];if(!save.abilities.includes("Shockwave"))save.abilities.unshift("Shockwave");if(!save.abilities.includes(save.ability))save.ability="Shockwave";return save.abilities}
 sanitizeAbilities();persist();
@@ -1761,24 +1941,68 @@ function renderPack(){sanitizeAbilities();
  +ABIL.map(([a,r])=>save.abilities.includes(a)
   ?`<button class="btn" style="margin:4px" onclick="window.__equipAb('${a}')">${a} · ${r}${a===save.ability?' ✓':''}</button>`
   :`<button class="btn" style="margin:4px;opacity:.45" disabled>🔒 ${a} · ${r}</button>`).join('')
- +'<p class="sub">Wheel odds: '+[...new Set(ABIL.map(a=>a[1]))].map(r=>r+' '+ABIL.filter(a=>a[1]===r).reduce((t,a)=>t+a[2],0)+'%').join(' · ')+'</p>';
+ +'';let wo=document.getElementById('wheelOdds');if(wo)wo.innerHTML=wheelOddsHtml();wheelMeta();
  abilityBtn.textContent=P.abilityCd>0?'⚡ '+P.abilityCd.toFixed(0)+'s':'⚡ '+save.ability+' [E]'}
 window.__equipAb=a=>{sanitizeAbilities();
  if(!save.abilities.includes(a)){toast('🔒 Ability not owned');renderPack();return}
  save.ability=a;persist();renderPack();toast('🎒 Equipped '+a+' — press E')};
-spinBtn.onclick=()=>{sanitizeAbilities();
- if(save.abilities.length>=ABIL.length){toast('🎒 All abilities owned — no charge');return}
- if(save.cash<2000){toast('Need $2,000');return}
- addCash(-2000,'Ability Wheel');
- /* Stage34: roll only among UNOWNED abilities (weights renormalized).
-    Before, duplicates got likelier the more you owned — late game most
-    $2,000 spins just refunded $1,000, which felt like broken luck. */
- let pool=ABIL.filter(cand=>!save.abilities.includes(cand[0]));
- let total=pool.reduce((t,cand)=>t+cand[2],0),roll=Math.random()*total,a=pool[pool.length-1];
- for(const cand of pool){if(roll<cand[2]){a=cand;break}roll-=cand[2]}
- wheelOut.textContent='🎡 '+a[0]+' · '+a[1];
- save.abilities.push(a[0]);toast('🎒 New ability: '+a[0]+' · '+a[1])
- save.ability=a[0];persist();renderPack()};
+let wheelBusy=false,wheelPendingId=null;
+async function wheelFetchResult(){if(!rngOnline())return wheelLocalSpin(save.abilities);
+ wheelPendingId=wheelPendingId||(window.crypto&&crypto.randomUUID?crypto.randomUUID():
+  'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,10));
+ let ctl=new AbortController();let to=setTimeout(()=>ctl.abort(),7000);
+ try{let r=await fetch('/api/wheel/spin',{method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({spinId:wheelPendingId,owned:save.abilities}),signal:ctl.signal});
+  clearTimeout(to);let b=await r.json().catch(()=>({}));
+  if(!r.ok||!b.ok)throw new Error(b.error||'server error');return b}
+ catch(e){clearTimeout(to);throw e}}
+spinBtn.onclick=async()=>{if(wheelBusy)return;sanitizeAbilities();
+ if(save.abilities.length>=ABIL.length){toast('🎒 All abilities owned — no charge');wheelMeta('🎒 All '+ABIL.length+' abilities owned — no charge.');return}
+ if(save.cash<1788){toast('Need $1,788');wheelMeta('Need $1,788 — go grab some cash pickups!');return}
+ wheelBusy=true;spinBtn.disabled=true;spinBtn.textContent='SPINNING…';
+ wheelOut.style.color='';wheelOut.textContent='🎡 ···';wheelMeta('🌐 Asking the server…');
+ let result;
+ try{result=await wheelFetchResult()}
+ catch(e){wheelBusy=false;spinBtn.disabled=false;spinBtn.innerHTML='🎄 SPIN <s>$2,000</s> $1,788';
+  wheelOut.textContent='⚠️ ERROR';wheelOut.style.color='#f87171';
+  wheelMeta('⚠️ Spin server unreachable — <b>no charge</b>. Press SPIN to retry the same spin.');return}
+ /* charge + grant + persist BEFORE the reveal: closing mid-animation can
+    neither dodge the $1,788 nor lose/duplicate the reward. A replayed
+    spinId (retry after a lost response) is never charged/granted twice. */
+ save.wheelApplied=Array.isArray(save.wheelApplied)?save.wheelApplied:[];
+ let already=result.spinId&&save.wheelApplied.includes(result.spinId);
+ if(!already){save.cash-=1788;
+  if(result.outcome==='ability'&&ABIL.some(a=>a[0]===result.ability)&&!save.abilities.includes(result.ability)){
+   save.abilities.push(result.ability);save.ability=result.ability}
+  else{result={outcome:'cash',tier:result.tier,cash:result.cash||wheelPrize(),
+    converted:result.outcome==='ability'};save.cash+=result.cash}
+  if(result.spinId)save.wheelApplied=[...save.wheelApplied.slice(-49),result.spinId];
+  persist();updateHud()}
+ wheelPendingId=null;renderPack();
+ const rank=RNG_RANK[result.tier]||1,color=TIER_COLOR[result.tier]||'#facc15';
+ const dur=rank>=10?4200:rank>=6?3400:rank>=4?2600:1900;
+ let start=performance.now();
+ const tickFn=()=>{let t=(performance.now()-start)/dur;
+  if(t<.82){let a=ABIL[Math.floor(Math.random()*ABIL.length)];
+   wheelOut.textContent='🎡 '+a[0]+' · '+a[1];
+   wheelOut.style.color=TIER_COLOR[a[1]]||'#5eead4';
+   wheelOut.style.transform='scale('+(1+Math.sin(t*22)*.05)+')';
+   rngSound(520+t*880,.05,'square',.025);
+   setTimeout(tickFn,55+Math.pow(t,2.2)*330);return}
+  wheelOut.textContent='🎡 ???';wheelOut.style.color=color;
+  wheelOut.style.transform='scale(1.12)';rngSound(160,.5,'sine',.08);
+  setTimeout(()=>{wheelOut.style.transform='scale(1.18)';rngRevealSound(rank);
+   wheelBusy=false;spinBtn.disabled=false;spinBtn.innerHTML='🎄 SPIN <s>$2,000</s> $1,788';
+   if(result.outcome==='ability'){
+    wheelOut.textContent='🎡 '+result.ability+' · '+result.tier;
+    wheelMeta('🎉 NEW ABILITY: <b>'+result.ability+'</b> ('+result.tier+', '+
+     (WHEEL_TABLE.find(([x])=>x===result.tier)||[])[1]+'% drop) — equipped + saved forever. Spin again?');
+    toast('🎒 New ability: '+result.ability+' · '+result.tier+'!')}
+   else{wheelOut.textContent='🎡 '+result.tier+' → +$'+result.cash.toLocaleString();
+    wheelMeta('💵 Cash prize <b>$'+result.cash.toLocaleString()+'</b> — '+
+     result.tier+' tier already complete. Spin again?')}
+   renderPack();updateHud()},rank>=6?750:420)};
+ tickFn()};
 /* Owner admin: only after owner-code redeem (save.owner). Powers affect
    this device's own save and persist exactly; multiplayer moderation is
    still server-token only at /admin. */
@@ -1826,7 +2050,7 @@ const VS='attribute vec3 p;attribute vec3 c;attribute float mt;attribute vec3 n;
    flake, tire tread, leaves, bark, water, fabric, chrome, emissive) sampled
    with world-space planar UVs per material, plus fresnel clearcoat/glass,
    Blinn specular, contact AO and the Stage20 color grade. Original code. */
-const FS='#extension GL_OES_standard_derivatives : enable\n'+
+const FS='/* Stage37: no derivatives extension (unused since Stage29 smooth normals) */'+
 '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif'+
 'varying vec3 v;varying float d;varying float sy;varying vec3 wp;varying float vm;varying vec3 vn;'+
 'uniform sampler2D tex;uniform sampler2D texRoad;uniform sampler2D texShadow;'+
@@ -1838,7 +2062,7 @@ const FS='#extension GL_OES_standard_derivatives : enable\n'+
 ' float bias=0.0018+0.004*(1.0-max(dot(n,sun),0.0));float acc=0.0;float tx=1.0/1024.0;'+
 ' for(int i=0;i<2;i++)for(int j=0;j<2;j++){'+
 '  float sd=unpackDepth(texture2D(texShadow,sc.xy+(vec2(float(i),float(j))-0.5)*tx*1.6));'+
-'  acc+=(sd<0.001||sc.z-bias<=sd)?1.0:0.0;}return mix(0.38,1.0,acc/4.0);}'+
+'  acc+=(sd<0.001||sc.z-bias<=sd)?1.0:0.0;}return mix(0.58,1.0,acc/4.0);}'+
 'float hash21(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5453);}'+
 'float vnoise(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.0-2.0*f);'+
 ' return mix(mix(hash21(i),hash21(i+vec2(1,0)),f.x),'+
@@ -1871,12 +2095,12 @@ const FS='#extension GL_OES_standard_derivatives : enable\n'+
 ' if(m>2.5&&m<3.5)puv+=vec2(tm*14.0,tm*5.0);'+ /* water drift */
 ' vec2 tuv=fract(puv*mscale(m));'+
 ' vec3 tx;'+
-' if(m>3.5&&m<4.5)tx=texture2D(texRoad,tuv,-0.75).rgb;'+ /* dedicated 1024 road tex, repeat wrap, sharp mip bias */
+' if(m>3.5&&m<4.5)tx=texture2D(texRoad,tuv).rgb;'+ /* dedicated 1024 road tex, repeat wrap, sharp mip bias */
 ' else{vec2 tile=vec2(mod(m,4.0),floor(m/4.0));'+
-'  tx=texture2D(tex,(tile+0.02+tuv*0.96)/4.0,-0.45).rgb;}'+
+'  tx=texture2D(tex,(tile+0.02+tuv*0.96)/4.0).rgb;}'+
 ' base*=mix(vec3(1.0),tx*1.55,mstrength(m));}'+
 'vec3 sun=normalize(vec3(-0.45,0.82,0.35));float dif=max(dot(n,sun),0.0);'+
-'float hemi=0.5+0.5*n.y;vec3 amb=mix(vec3(0.5,0.56,0.66),vec3(0.8,0.9,1.0),hemi);'+
+'float hemi=0.5+0.5*n.y;vec3 amb=mix(vec3(0.54,0.55,0.56),vec3(0.84,0.88,0.92),hemi);'+
 'float sh=(m>14.5)?1.0:shadowFactor(n,sun);'+
 'vec3 col=base*(amb*0.62+dif*sh*vec3(1.18,1.1,0.94));'+
 'vec3 vd=normalize(eye-wp);vec3 hv=normalize(vd+sun);'+
@@ -1897,8 +2121,8 @@ const FS='#extension GL_OES_standard_derivatives : enable\n'+
 'col*=vec3(1.05,1.02,0.98);'+
 'vec3 film=col*(2.51*col+0.03)/(col*(2.43*col+0.59)+0.14);'+
 'col=mix(col,clamp(film,0.0,1.0),0.55);col=pow(max(col,0.0),vec3(0.94));'+
-'float f=clamp((d-2100.0)/4600.0,0.0,0.6);'+
-'vec3 sky=mix(vec3(0.86,0.94,1.0),vec3(0.18,0.55,0.98),clamp(sy*1.5+0.28,0.0,1.0));'+
+'float f=clamp((d-2700.0)/5200.0,0.0,0.42);'+
+'vec3 sky=mix(vec3(0.88,0.93,0.97),vec3(0.35,0.62,0.92),clamp(sy*1.5+0.28,0.0,1.0));'+
 'sky=mix(sky,vec3(1.0,0.82,0.58),pow(clamp(1.0-abs(sy+0.12)*2.6,0.0,1.0),2.0)*0.35);'+
 'col=mix(col,sky,f);'+
 'gl_FragColor=vec4(clamp(col,0.0,1.0),1.0);}';
@@ -2059,8 +2283,25 @@ function makeRoadTex(){
    window.__anisoRoad=mx}}catch(e){window.__anisoRoad=0}
  window.__roadTex=1024;return tx}
 function sh(t,src){let o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);return o}
-const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));
-gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);gl.useProgram(pr);
+function makeProg(fsSrc){const q=gl.createProgram();
+ gl.attachShader(q,sh(gl.VERTEX_SHADER,VS));gl.attachShader(q,sh(gl.FRAGMENT_SHADER,fsSrc));
+ gl.linkProgram(q);return gl.getProgramParameter(q,gl.LINK_STATUS)?q:null}
+/* Stage37: validate the main program. Before, a shader that failed to compile
+   on the Chromebook GPU left an invalid program and every frame was just the
+   blue clear color. Now fall back to a simple lit shader (no shadow/sky/bias)
+   so the map always renders. */
+const FS_SIMPLE='#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif'+
+'varying vec3 v;varying float d;varying float sy;varying vec3 wp;varying float vm;varying vec3 vn;'+
+'void main(){vec3 n=normalize(vn);if(!gl_FrontFacing)n=-n;float m=floor(vm+0.5);'+
+'if(m>15.5){gl_FragColor=vec4(0.45,0.72,0.98,1.0);return;}'+
+'vec3 sun=normalize(vec3(-0.45,0.82,0.35));float dif=max(dot(n,sun),0.0);'+
+'vec3 col=v*(0.55+dif*0.75);if(m>14.5)col+=v*0.5;'+
+'float f=clamp((d-2700.0)/5200.0,0.0,0.42);col=mix(col,vec3(0.75,0.86,0.95),f);'+
+'gl_FragColor=vec4(clamp(col,0.0,1.0),1.0);}';
+let pr=makeProg(FS);const mainShaderOK=!!pr;
+if(!pr)pr=makeProg(FS_SIMPLE);
+window.__mainShaderOK=mainShaderOK;
+gl.useProgram(pr);
 const aP=gl.getAttribLocation(pr,'p'),aC=gl.getAttribLocation(pr,'c'),
  aMt=gl.getAttribLocation(pr,'mt'),aN=gl.getAttribLocation(pr,'n'),
  uM=gl.getUniformLocation(pr,'m'),uSM=gl.getUniformLocation(pr,'sm'),
@@ -2093,7 +2334,7 @@ gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,shTex,
 const shDepth=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,shDepth);
 gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,SHADOW_SIZE,SHADOW_SIZE);
 gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,shDepth);
-const shadowOK=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE&&
+let shadowOK=mainShaderOK&&gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE&&
  gl.getProgramParameter(shPr,gl.LINK_STATUS);
 gl.bindFramebuffer(gl.FRAMEBUFFER,null);
 window.__shadowOK=shadowOK;
@@ -2736,7 +2977,8 @@ render=function(){
  /* Stage24 smooth AA: supersample above CSS pixels (browser downscales =
     SSAA on top of WebGL MSAA), adaptive so Chromebooks stay smooth.
     Stage25: starts 1.75x on DPR-1 screens, scales 1.25-2.0 by frame time. */
- /* Stage32 perf: dynamic resolution. Was SSAA starting at 2.0x = 4x the
+ 
+/* Stage32 perf: dynamic resolution. Was SSAA starting at 2.0x = 4x the
     pixels of the screen (+MSAA+shadows) on a Chromebook GPU, adapting down
     only .15 every 45 frames. Now start at native 1.0x, drop fast when frames
     are slow (floor .8x), rise slowly only with real headroom (cap 1.3x). */
@@ -2757,7 +2999,8 @@ render=function(){
  gl.viewport(0,0,gc.width,gc.height);
  gl.clearColor(.35,.68,1,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  const R=2100; // wider draw radius: ultrawide screens see buildings to the edges
- /* Stage32 perf: the city is deterministic/static, so build+upload it once
+ 
+/* Stage32 perf: the city is deterministic/static, so build+upload it once
     and reuse until the player moves 520 units (built with +620 margin).
     Was: ~216k verts rebuilt in JS and re-uploaded every single frame. */
  if(!staticCache||Math.hypot(P.x-staticCache.x,P.y-staticCache.y)>520){
@@ -2896,9 +3139,15 @@ render=function(){
  setMat(0);
  // roads: narrower two-lane streets, curbs, edge lines, crosswalks
  const dynShadowStart=VN/10; // pickups+vehicles cast shadows
- // pickups: spinning cash crates
- for(const p of pickups){let bob=26+Math.sin(time*4+p.bob)*7;
-  box(p.x,p.y,30,30,bob,20,[.1,.75,.35],[.5,1,.65])}
+ // pickups: 🎁 road gifts, exactly $50 each (Stage39)
+ const GIFT_COL=[[.86,.15,.15],[.15,.39,.92],[.58,.2,.92],[.02,.59,.41]];
+ for(const p of pickups){let bob=18+Math.sin(time*4+p.bob)*6,col=GIFT_COL[p.c||0];
+  box(p.x,p.y,34,34,bob,26,col,col);                       // gift body
+  box(p.x,p.y,40,40,bob+26,8,col,col);                    // lid
+  box(p.x,p.y,9,41,bob-1,36,[.99,.85,.25],[1,.9,.35]);    // ribbon
+  box(p.x,p.y,41,9,bob-1,36,[.99,.85,.25],[1,.9,.35]);    // ribbon cross
+  box(p.x-8,p.y,12,12,bob+34,8,[.99,.85,.25],[1,.9,.35]);// bow
+  box(p.x+8,p.y,12,12,bob+34,8,[.99,.85,.25],[1,.9,.35])}
  // vehicles
  for(const t of traffic)car3D(t.x,t.y,t.a,t.car,TRAFFIC_SCALE,false,t.av||0,0);
  for(const c of police)car3D(c.x,c.y,c.a,c.car||CARS[0],CAR_SCALE,true,0,Math.hypot(c.x-P.x,c.y-P.y)<750?1:0);
@@ -2958,6 +3207,12 @@ render=function(){
   gl.bindBuffer(gl.ARRAY_BUFFER,buf);
   gl.vertexAttribPointer(shAP,3,gl.FLOAT,false,40,0);
   gl.drawArrays(gl.TRIANGLES,dynShadowStart,VN/10-dynShadowStart);
+  if(!window.__shadowChecked){window.__shadowChecked=true;
+   try{const px=new Uint8Array(64*64*4);
+    gl.readPixels(SHADOW_SIZE/2-32,SHADOW_SIZE/2-32,64,64,gl.RGBA,gl.UNSIGNED_BYTE,px);
+    let black=0;for(let i=0;i<px.length;i+=4)if(px[i]<8&&px[i+1]<8&&px[i+2]<8)black++;
+    window.__shadowBlackFrac=black/(64*64);
+    if(black>64*64*0.98){shadowOK=false;window.__shadowOK=false}}catch(e){shadowOK=false;window.__shadowOK=false}}
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);
   gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,shTex);
   gl.activeTexture(gl.TEXTURE0);
@@ -2973,10 +3228,14 @@ render=function(){
   gl.vertexAttribPointer(aC,3,gl.FLOAT,false,40,12);
   gl.vertexAttribPointer(aMt,1,gl.FLOAT,false,40,24);
   gl.vertexAttribPointer(aN,3,gl.FLOAT,false,40,28)};
- gl.bindBuffer(gl.ARRAY_BUFFER,sbuf);setAttribs();
- gl.drawArrays(gl.TRIANGLES,0,staticCache.verts);
  gl.bindBuffer(gl.ARRAY_BUFFER,buf);setAttribs();
- gl.drawArrays(gl.TRIANGLES,0,VN/10);
+ gl.depthMask(false);gl.depthFunc(gl.LEQUAL);
+ gl.drawArrays(gl.TRIANGLES,0,skyVerts);              // sky first, no depth write
+ gl.depthMask(true);gl.depthFunc(gl.LESS);
+ gl.bindBuffer(gl.ARRAY_BUFFER,sbuf);setAttribs();
+ gl.drawArrays(gl.TRIANGLES,0,staticCache.verts);     // city
+ gl.bindBuffer(gl.ARRAY_BUFFER,buf);setAttribs();
+ gl.drawArrays(gl.TRIANGLES,skyVerts,VN/10-skyVerts); // ground/cars/pickups
  if(P.damage>38&&Math.random()<.3)particles.push({x:P.x,y:P.y,vx:0,vy:0,life:.7,col:'#f97316'});
  if((render._f=(render._f||0)+1)%2===0)drawMinimap();
 };
@@ -2989,6 +3248,7 @@ window.__stage24={road:'2048-atlas/asphalt-HQ/aniso/wheel-wear/gutters/curbs/arr
 window.__stage26={road:'smooth-gray/clean-surface/crisp-white-edge/crisp-double-yellow/no-clutter',aa:'SSAA-2.0-start/1.25-2.25/cap3.25',roadTex:()=>window.__roadTex||0};
 window.__stage29={lighting:'smooth-normals/shadowmap-2048-PCF/sky-dome-sun-clouds/ACES-filmic',stride:10,shadowOK:()=>shadowOK,verts:()=>window.__totalVerts||0};
 window.__stage31={fix:'shadow-feedback-loop-unbind/black-map-guard/shadow-floor-0.38'};
+window.__stage37={fix:'no-derivatives-extension/shader-link-check+fallback/sky-first-depthmask/shadow-readback-validate/shadow-floor-0.58/neutral-ambient/gentle-fog/no-tex-bias',ownerPass:'device-level-persists-after-login',mainShaderOK:()=>window.__mainShaderOK,shadowOK:()=>shadowOK};
 window.__stage33={abilities:17,perf:'dynres-1.0-start/0.8-1.3-cap1.6/shadow-1024-PCF4/static-city-cache/typed-verts/no-backdrop-blur/aniso8',aaScale:()=>window.__aaScale,shadowSize:SHADOW_SIZE};
 window.__stage30={map:'outer-districts-8/ring-7600/diagonal-avenues-11200/harbor-coast/zone-height-palette-parks',mapR:MAP_R,outerRing:OUTER_RING,zoneAt,cars:130};
 window.__stage28={police:'smooth-sedan/black-white/smooth-vector-POLICE/no-pixel-letters/red-blue-lightbar',loft:'catmull-sections+48pt-profile+40seg-wheels',cars:130};
@@ -3104,7 +3364,7 @@ for(const[id,type]of[['adminKick','kick'],['adminBan','ban'],['adminUnban','unba
  if($(id))$(id).onclick=()=>guard()&&serverAct({type,room:$('adminRoom').value.trim().toUpperCase(),id:$('adminPid').value.trim()});
 if($('adminGrant'))$('adminGrant').onclick=()=>guard()&&serverAct({type:'grant',
  room:$('adminRoom').value.trim().toUpperCase(),id:$('adminPid').value.trim(),
- amount:Math.abs(Math.round(+$('adminAmt').value||0))});
+ amount:Math.abs(Math.round(+($('adminGrantAmt')||$('adminAmt')).value||0))});
 if($('adminSetWanted'))$('adminSetWanted').onclick=()=>{if(!guard())return;
  wanted=clamp(+$('adminWanted').value||0,0,5);policeSpawnT=0;updateHud();out('⭐ Wanted set to '+wanted)};
 if($('adminTeleport'))$('adminTeleport').onclick=()=>{if(!guard())return;
@@ -3117,6 +3377,92 @@ if($('setRepair'))$('setRepair').onclick=()=>{if(!guard())return;P.damage=0;P.sq
 if($('setResetCar'))$('setResetCar').onclick=()=>{if(!guard())return;
  P.x=Math.round(P.x/ROAD)*ROAD;P.vx=P.vy=P.av=0;P.a=-Math.PI/2;shake=0;out('↺ Car reset to road')};
 window.__admin16={serverAct,settings:()=>save.settings};
+})();
+
+/* STAGE36 easy admin helpers */
+(function(){const $=id=>document.getElementById(id);
+const money=n=>'$'+Math.round(n).toLocaleString();
+function preview(){const el=$('adminPreview');if(!el)return;
+ const amt=Math.abs(Math.round(+$('adminAmt').value||0)),bal=save.cash;
+ el.innerHTML='💵 You have <b>'+money(bal)+'</b> now<br>➕ ADD → <b>'+money(bal+amt)+'</b> &nbsp;·&nbsp; ➖ TAKE AWAY → <b>'+money(Math.max(0,bal-amt))+'</b> &nbsp;·&nbsp; 🎯 EXACTLY → <b>'+money(amt)+'</b>';}
+if($('adminAmt'))$('adminAmt').addEventListener('input',preview);
+document.querySelectorAll('.aChips [data-amt]').forEach(b=>b.onclick=()=>{$('adminAmt').value=b.dataset.amt;preview()});
+function setLabels(){const st=save.settings||{};
+ const L=[['setTraffic','🚗 TRAFFIC',st.traffic],['setPolice','🚔 POLICE',st.police],['setShake','📳 SCREEN SHAKE',st.shake]];
+ for(const[id,label,on]of L){const e=$(id);if(e)e.textContent=label+': '+(on?'✅ ON':'❌ OFF')}}
+['setTraffic','setPolice','setShake'].forEach(id=>{const e=$(id);if(e)e.addEventListener('click',()=>setTimeout(setLabels,0))});
+function playerList(){const box=$('adminPlayers');if(!box)return;
+ if(!MP.room){box.innerHTML='<p class="aHelp">No room yet — open 🌐 MULTIPLAYER and join/create a room.</p>';return}
+ $('adminRoom').value=MP.room;
+ if(!MP.peers.size){box.innerHTML='<p class="aHelp">You are in room <b>'+MP.room+'</b>. Nobody else here yet — share the room code with a friend.</p>';return}
+ box.innerHTML='';for(const[id,rp]of MP.peers){const b=document.createElement('button');
+  b.textContent='👤 '+(rp.name||'Player')+'  ·  tap to pick';
+  b.onclick=()=>{$('adminPid').value=id;$('adminRoom').value=MP.room;
+   $('adminOut').textContent='👤 Picked '+(rp.name||'player')+'. Now press GIVE MONEY / KICK / BAN below.'};
+  box.appendChild(b)}}
+function refresh(){preview();setLabels();playerList()}
+document.querySelectorAll('[data-atab]').forEach(b=>b.addEventListener('click',refresh));
+$('adminBtn').addEventListener('click',()=>setTimeout(refresh,60));
+if($('quickCash'))$('quickCash').onclick=()=>{if(!save.owner)return;addCash(10000,'admin grant');
+ $('adminOut').textContent='✅ +$10,000 · You now have '+money(save.cash)+' (saved)';refresh()};
+if($('quickUnlock'))$('quickUnlock').onclick=()=>{if(!save.owner)return;
+ $('adminUnlock').click();$('adminAbilities').click();
+ $('adminOut').textContent='✅ Everything unlocked: all '+CARS.length+' cars + all abilities (saved)'};
+if($('quickClear'))$('quickClear').onclick=()=>{if(!save.owner)return;$('adminClear').click();refresh()};
+
+/* slash commands incl. /gift */
+const cmdOut=t=>{$('adminOut').textContent=t};
+function findPlayer(name){name=(name||'').toLowerCase();
+ for(const[id,rp]of MP.peers){if(id.toLowerCase()===name)return{id,rp}}
+ for(const[id,rp]of MP.peers){if((rp.name||'').toLowerCase()===name)return{id,rp}}
+ for(const[id,rp]of MP.peers){if((rp.name||'').toLowerCase().includes(name)&&name)return{id,rp}}
+ return null}
+function needPlayer(name){if(!MP.room){cmdOut('🌐 Join a multiplayer room first (🌐 MULTIPLAYER), then /gift works.');return null}
+ const f=findPlayer(name);
+ if(!f)cmdOut('❓ No player called "'+name+'" in room '+MP.room+'. Check the 👥 PLAYERS tab for names.');
+ return f}
+async function runCmd(raw){if(!save.owner){cmdOut('🔒 Owner only.');return}
+ const parts=(raw||'').trim().split(/\s+/).filter(Boolean);
+ if(!parts.length){cmdOut('⌨️ Type a command first, like /gift FriendName 5000');return}
+ const cmd=parts[0].toLowerCase().replace(/^\//,''),args=parts.slice(1);
+ const srv=window.__admin16&&window.__admin16.serverAct;
+ if(cmd==='gift'||cmd==='give'){const amt=Math.abs(Math.round(+args[args.length-1]||0));
+  const name=args.slice(0,-1).join(' ');
+  if(!name||!amt){cmdOut('🎁 Use: /gift NAME AMOUNT — example: /gift Alex 5000');return}
+  const f=needPlayer(name);if(!f)return;
+  $('adminRoom').value=MP.room;$('adminPid').value=f.id;$('adminGrantAmt').value=amt;
+  cmdOut('🎁 Gifting '+money(amt)+' to '+(f.rp.name||name)+'…');
+  if(srv&&await srv({type:'grant',room:MP.room,id:f.id,amount:amt}))
+   cmdOut('🎁✅ Gifted '+money(amt)+' to '+(f.rp.name||name)+'!');return}
+ if(cmd==='cash'||cmd==='money'){if(args[0]==='set'){const amt=Math.abs(Math.round(+args[1]||0));
+   save.cash=amt;persist();updateHud();cmdOut('💵 Balance set to '+money(amt)+' (saved)');}
+  else{const amt=Math.round(+args[0]||0);if(!amt){cmdOut('💵 Use: /cash 10000  or  /cash set 50000');return}
+   addCash(amt,'admin grant');cmdOut('💵 '+(amt>0?'+':'')+money(amt)+' · You now have '+money(save.cash)+' (saved)')}
+  refresh();return}
+ if(cmd==='announce'||cmd==='say'){const msg=args.join(' ');
+  if(!msg){cmdOut('📣 Use: /announce your message');return}
+  $('adminAnn').value=msg;if(srv)await srv({type:'announce',message:msg});return}
+ if(cmd==='kick'||cmd==='ban'||cmd==='unban'){const f=needPlayer(args.join(' '));if(!f)return;
+  $('adminRoom').value=MP.room;$('adminPid').value=f.id;
+  if(srv&&await srv({type:cmd,room:MP.room,id:f.id}))
+   cmdOut((cmd==='kick'?'👢 Kicked ':cmd==='ban'?'🚫 Banned ':'✅ Unbanned ')+(f.rp.name||args.join(' ')));return}
+ if(cmd==='wanted'||cmd==='stars'){const n=clamp(Math.round(+args[0]||0),0,5);
+  $('adminWanted').value=n;$('adminSetWanted').click();return}
+ if(cmd==='clear'){$('adminClear').click();refresh();return}
+ if(cmd==='unlock'){$('quickUnlock').click();return}
+ if(cmd==='tp'||cmd==='teleport'){const q=args.join(' ').toLowerCase(),sel=$('adminTp');
+  const opt=[...sel.options].find(o=>o.textContent.toLowerCase().includes(q));
+  if(!q||!opt){cmdOut('🌀 Use: /tp downtown (or neon, harbor, palm, eclipse, marina…)');return}
+  sel.value=opt.value;$('adminTeleport').click();
+  cmdOut('🌀 Teleported to '+opt.textContent.trim());return}
+ if(cmd==='help'){cmdOut('⌨️ Commands: /gift NAME AMOUNT · /cash AMOUNT · /announce MSG · /kick NAME · /ban NAME · /wanted 0-5 · /unlock · /tp PLACE');return}
+ cmdOut('❓ Unknown command "/'+cmd+'". Try /help');}
+if($('cmdRun'))$('cmdRun').onclick=()=>runCmd($('cmdInput').value);
+if($('cmdInput'))$('cmdInput').addEventListener('keydown',e=>{if(e.key==='Enter')runCmd(e.target.value)});
+document.querySelectorAll('#cmdHelp code').forEach(c=>c.onclick=()=>{
+ $('cmdInput').value=c.textContent;$('cmdInput').focus()});
+window.__stage36=window.__stage36||{};window.__stage36.cmd=runCmd;window.__stage36.findPlayer=findPlayer;
+Object.assign(window.__stage36,{admin:'plain-tabs/home-quick/money-preview+chips/player-picker/grant-amount/switch-labels',refresh,preview});
 })();
 </script>
 </body></html>
