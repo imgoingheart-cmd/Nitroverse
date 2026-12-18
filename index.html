@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Nitroverse — Stage 20 Cooler Cars + Lighting</title>
+<title>Nitroverse — Stage 21 · 130 Cars</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;height:100%;overflow:hidden;background:#070a18;color:#fff}
@@ -212,7 +212,7 @@ body{background:#7ec8f7}
 <div id="acctMsg"></div><button class="btn" id="acctLogin">▶ LOGIN</button>
 <button class="btn alt" id="acctSignup">✨ SIGN UP — NEW ACCOUNT</button>
 <p class="sub">First account imports your existing Stage 15 progress. Later accounts start fresh and stay separate.</p></div></div>
-<div id="loader"><div class="logo">NITROVERSE</div><div class="sub2">STAGE 20 · COOLER CARS + LIGHTING</div>
+<div id="loader"><div class="logo">NITROVERSE</div><div class="sub2">STAGE 21 · 130 CARS + ABILITY FIX</div>
 <canvas id="loadCar" width="1120" height="380"></canvas>
 <div id="loadBarWrap"><div id="loadBar"></div></div>
 <div id="loadTip">Building the new city…</div><div class="spinRing"></div></div>
@@ -239,7 +239,7 @@ body{background:#7ec8f7}
 <div id="camHint">C switch view · scroll / pinch zoom · drag screen to orbit · R/F height · , . angle · − / = zoom · 0 reset. Saved automatically.</div>
 </div>
 <div class="hud" id="help">WASD drive · SPACE drift · SHIFT nitro · E ability · G garage · C camera · scroll zoom · drag orbit</div>
-<div id="title"><h1>NITROVERSE</h1><p>STAGE 20 · COOLER CARS — underglow · aero · detailed wheels · sun-lit color · wide roads · C camera</p><button class="btn" id="playBtn">▶ DRIVE</button></div>
+<div id="title"><h1>NITROVERSE</h1><p>STAGE 21 · 130 CARS — higher-detail models · ability bugs fixed · wide roads · C camera</p><button class="btn" id="playBtn">▶ DRIVE</button></div>
 <div class="touch" id="touchL"><button data-k="left">◀</button><button data-k="right">▶</button></div>
 <div class="touch" id="touchR"><button data-k="up">▲</button><button data-k="down">▼</button></div>
 <div class="panel" id="mpPanel"><div class="card" style="width:min(640px,96vw)">
@@ -255,11 +255,11 @@ body{background:#7ec8f7}
 </div></div>
 <div class="panel" id="garage"><div class="card">
 <button class="btn close" id="closeGarage">✕</button>
-<h1>GARAGE — FLAGSHIP QUALITY</h1><p class="sub">13 properly finished flagship cars first (one per tier, detailed front / side / rear / top) · full 104-car collection kept below · equip instantly, no reload · Custom Cash only</p>
+<h1>GARAGE — FLAGSHIP QUALITY</h1><p class="sub">13 properly finished flagship cars first (one per tier, detailed front / side / rear / top) · full 130-car collection kept below · equip instantly, no reload · Custom Cash only</p>
 <div id="detailBox"><div><canvas id="detailCanvas" width="980" height="620"></canvas>
 <div class="viewBtns"><button class="btn on" data-view="side">SIDE</button><button class="btn" data-view="front">FRONT</button><button class="btn" data-view="rear">REAR</button><button class="btn" data-view="top">TOP</button></div></div>
 <div id="detailInfo"></div></div>
-<div class="filterBtns"><button class="btn on" id="filterFlag">⭐ FLAGSHIP 13</button><button class="btn" id="filterAll">ALL 104 CARS</button></div>
+<div class="filterBtns"><button class="btn on" id="filterFlag">⭐ FLAGSHIP 13</button><button class="btn" id="filterAll">ALL 130 CARS</button></div>
 <div id="cars"></div></div></div>
 
 <div class="panel" id="dealer"><div class="card"><button class="btn close" id="closeDealer">✕</button><h1>🏪 DEALERSHIP</h1><p class="sub">Stock refreshes every 25 minutes · <b id="dealerTimer"></b> · bought cars stay yours forever</p><div id="dealerCars"></div></div></div>
@@ -290,7 +290,7 @@ body{background:#7ec8f7}
 <div class="mpRow"><input id="adminAmt" type="number" value="10000"><button class="btn" id="adminAdd">➕ ADD</button><button class="btn" id="adminSub">➖ REMOVE</button><button class="btn" id="adminSet">🎯 SET EXACT</button></div>
 <p class="sub">Exact amount, saved immediately, survives rejoin.</p></div>
 <div class="adminSec" id="atab-veh"><h3>🏎️ Vehicles</h3>
-<div class="mpRow"><button class="btn" id="adminUnlock">🔓 UNLOCK ALL 104 CARS</button><button class="btn" id="adminAbilities">🎡 UNLOCK ALL ABILITIES</button></div>
+<div class="mpRow"><button class="btn" id="adminUnlock">🔓 UNLOCK ALL 130 CARS</button><button class="btn" id="adminAbilities">🎡 UNLOCK ALL ABILITIES</button></div>
 <p class="sub">Every rarity including Admin Only. Ownership persists in your save.</p></div>
 <div class="adminSec" id="atab-srv"><h3>🌐 Server &amp; moderation</h3>
 <div class="adminRow"><input id="adminAnn" maxlength="140" placeholder="Announcement"><button class="btn" id="adminAnnounce">📣 ANNOUNCE</button></div>
@@ -350,7 +350,7 @@ const CARS=[
 let NV_USER='';try{NV_USER=sessionStorage.getItem('nitroverse_user')||''}catch(e){}
 let save;try{let accts=JSON.parse(localStorage.getItem('nitroverse_accounts_v1'))||{};
  save=(NV_USER&&accts[NV_USER.toLowerCase()]&&accts[NV_USER.toLowerCase()].save)||JSON.parse(localStorage.getItem('nitroverse1'))||{}}catch(e){save={}}
-save.cash=Number.isFinite(save.cash)?save.cash:10830;save.score=Number.isFinite(save.score)?save.score:0;save.owned=save.owned||[0];save.car=save.car??0;save.score=save.score||0;save.name=save.name||"CHEZZ";save.stats=save.stats||{pickups:0,crashes:0,shocks:0};save.quests=save.quests||[];save.owned=[...new Set(save.owned.filter(i=>i<CARS.length))];if(!save.owned.length)save.owned=[0];save.car=clamp(save.car,0,CARS.length-1);
+save.cash=Number.isFinite(save.cash)?save.cash:10830;save.score=Number.isFinite(save.score)?save.score:0;save.owned=save.owned||[0];save.car=save.car??0;save.score=save.score||0;save.name=save.name||"CHEZZ";save.stats=save.stats||{pickups:0,crashes:0,shocks:0};save.quests=save.quests||[];save.owned=[...new Set(save.owned.filter(i=>Number.isInteger(i)&&i>=0&&i<1000))];if(!save.owned.length)save.owned=[0];save.car=Number.isFinite(save.car)?clamp(Math.floor(save.car),0,999):0;/* expansions validate vs final roster; do not clamp to starter 24 */
 const persist=()=>{try{if(NV_USER){let accts=JSON.parse(localStorage.getItem('nitroverse_accounts_v1'))||{};
   let k=NV_USER.toLowerCase();if(accts[k]){accts[k].save=save;localStorage.setItem('nitroverse_accounts_v1',JSON.stringify(accts))}}
  else localStorage.setItem('nitroverse1',JSON.stringify(save))}catch(e){}};
@@ -864,27 +864,59 @@ function stepGame(dt){
  abilityBtn.textContent=P.abilityCd>0?'⚡ '+P.abilityCd.toFixed(0)+'s':'⚡ '+(save.ability||'Shockwave')+' [E]';
 }
 const speedVal=document.getElementById('speedVal'),abilityBtn=document.getElementById('ability');
-function useAbility(){if(P.abilityCd>0||!playing)return;
- const ab=save.ability||'Shockwave';save.stats.shocks++;
+function panelOpen(){return document.querySelector('.panel.open')||
+ [...document.querySelectorAll('.panel')].some(el=>el.style.display==='flex')||
+ garage.classList.contains('open')||mpPanel.classList.contains('open')}
+function useAbility(){if(P.abilityCd>0||!playing||panelOpen())return false;
+ const KNOWN=['Shockwave','Turbo Boost','Quick Repair','Bubble Shield','Cash Magnet',
+  'Time Freeze','Ground Pound','Void Explosion','Reality Break'];
+ if(!Array.isArray(save.abilities))save.abilities=['Shockwave'];
+ save.abilities=[...new Set(save.abilities.filter(a=>KNOWN.includes(a)))];
+ if(!save.abilities.includes('Shockwave'))save.abilities.unshift('Shockwave');
+ let ab=save.ability;
+ if(!KNOWN.includes(ab)||!save.abilities.includes(ab)){ab='Shockwave';save.ability=ab;persist()}
  const fx=Math.cos(P.a),fy=Math.sin(P.a);
- const blast=(radius,power)=>{for(const t of[...traffic,...police]){ensurePhys(t,t.kind||'traffic');
+ const blast=(radius,power)=>{let hits=0;
+  for(const t of[...traffic,...police]){ensurePhys(t,t.kind||'traffic');
    let dx=t.x-P.x,dy=t.y-P.y,d=Math.hypot(dx,dy);
-   if(d<radius&&d>1){let f=(1-d/radius)*power;t.vx+=dx/d*f;t.vy+=dy/d*f;
-    t.av+=(Math.random()-.5)*1.6;t.squash=.7}}};
- if(ab==='Turbo Boost'){P.abilityCd=8;P.vx+=fx*240;P.vy+=fy*240;P.nitro=100;shake=2;toast('🚀 Turbo Boost!')}
- else if(ab==='Quick Repair'){P.abilityCd=14;P.damage=0;P.squash=0;toast('🔧 Quick Repair!')}
- else if(ab==='Bubble Shield'){P.abilityCd=18;P.shieldT=8;toast('🛡️ Bubble Shield 8s — no wanted/bust')}
- else if(ab==='Cash Magnet'){P.abilityCd=16;let got=0;
-  for(let i=pickups.length-1;i>=0;i--){let p=pickups[i];
-   if(Math.hypot(p.x-P.x,p.y-P.y)<460){got+=p.v;save.stats.pickups++;pickups.splice(i,1)}}
-  if(got)addCash(got,'Cash Magnet');toast('🧲 Cash Magnet +$'+got)}
+   if(d<radius){hits++;let ux=d>1?dx/d:fx,uy=d>1?dy/d:fy;
+    let f=(1-Math.max(d,40)/radius)*power;
+    t.vx+=ux*f;t.vy+=uy*f;t.av+=clamp((ux*fy-uy*fx)*1.4,-1.6,1.6);t.squash=.7}}
+  return hits};
+ let used=true,blastFx=false;
+ if(ab==='Turbo Boost'){let fwd=P.vx*fx+P.vy*fy,add=clamp(470-fwd,0,240);
+  if(add<25&&P.nitro>=99){toast('🚀 Already at full boost');return false}
+  P.abilityCd=8;P.vx+=fx*add;P.vy+=fy*add;P.nitro=100;shake=2;toast('🚀 Turbo Boost!')}
+ else if(ab==='Quick Repair'){if(P.damage<=0&&P.squash<=0){toast('🔧 Car already perfect');return false}
+  P.abilityCd=14;P.damage=0;P.squash=0;toast('🔧 Quick Repair!')}
+ else if(ab==='Bubble Shield'){P.abilityCd=18;P.shieldT=8;bust=0;
+  toast('🛡️ Bubble Shield 8s — no wanted/bust')}
+ else if(ab==='Cash Magnet'){let near=pickups.filter(q=>Math.hypot(q.x-P.x,q.y-P.y)<460);
+  if(!near.length){toast('🧲 No cash in range');return false}
+  P.abilityCd=16;let got=0;
+  for(const q of near){got+=q.v;save.stats.pickups++;pickups.splice(pickups.indexOf(q),1)}
+  addCash(got,'Cash Magnet');spawnPickups();toast('🧲 Cash Magnet +$'+got)}
  else if(ab==='Time Freeze'){P.abilityCd=20;P.freezeT=4;toast('⏳ Time Freeze 4s!')}
- else if(ab==='Ground Pound'){P.abilityCd=14;shake=7;blast(430,620);addCash(50,'Ground Pound');toast('💥 Ground Pound +$50!')}
- else if(ab==='Void Explosion'){P.abilityCd=22;shake=8;blast(560,820);toast('🕳️ Void Explosion!')}
- else if(ab==='Reality Break'){P.abilityCd=24;P.x+=fx*300;P.y+=fy*300;
-  P.x=Math.round(P.x/ROAD)*ROAD;if(wanted>0){wanted--;updateHud()}shake=5;toast('👑 Reality Break!')}
- else{P.abilityCd=9;shake=4.5;blast(340,430);toast('⚡ Shockwave!')}
- burst(P.x,P.y,CARS[save.car].trim,42);mpSend('shock')}
+ else if(ab==='Ground Pound'){P.abilityCd=14;shake=7;blastFx=true;
+  let hits=blast(430,620);addCash(50,'Ground Pound');
+  toast('💥 Ground Pound +$50'+(hits?' · hit '+hits:''))}
+ else if(ab==='Void Explosion'){P.abilityCd=22;shake=8;blastFx=true;
+  let hits=blast(560,820);toast('🕳️ Void Explosion!'+(hits?' Hit '+hits:''))}
+ else if(ab==='Reality Break'){let dest=null;
+  for(let d=300;d>=120;d-=45){let nx=P.x+fx*d,ny=P.y+fy*d;
+   let clear=[...traffic,...police].every(t=>Math.hypot(t.x-nx,t.y-ny)>120);
+   let bx=Math.floor(nx/ROAD),by=Math.floor(ny/ROAD),wall=false;
+   for(let i=bx-1;i<=bx+1&&!wall;i++)for(let j=by-1;j<=by+1;j++){
+    let b=buildingAt(i,j);if(b&&nx>b.x-55&&nx<b.x+b.w+55&&ny>b.y-55&&ny<b.y+b.h+55)wall=true}
+   if(clear&&!wall){dest=[nx,ny];break}}
+  if(!dest){toast('👑 Reality Break blocked');return false}
+  P.abilityCd=24;P.x=dest[0];P.y=dest[1];
+  if(wanted>0){wanted--;updateHud()}shake=5;toast('👑 Reality Break!')}
+ else{P.abilityCd=9;shake=4.5;blastFx=true;
+  let hits=blast(340,430);toast('⚡ Shockwave!'+(hits?' Hit '+hits:''))}
+ if(used){save.stats.shocks++;persist();
+  burst(P.x,P.y,CARS[save.car].trim,42);if(blastFx)mpSend('shock')}
+ return used}
 /* ---------- render ---------- */
 /* ===== Stage 9 foundation renderer: daylight oblique city, depth-sorted =====
    Ground/roads first, then buildings+cars+trees sorted by base-Y (painter's
@@ -1204,10 +1236,10 @@ rngBtn.onclick=()=>{if(save.cash<500){toast('Need $500 for RNG');return}
 abilityBtn.onclick=useAbility;
 playBtn.onclick=()=>{playing=true;document.getElementById('title').style.display='none';toast('🏁 Drive! Collect 💵, dodge traffic')};
 /* input */
-addEventListener('keydown',e=>{let k=e.key.toLowerCase();keys[k]=true;keys[e.key.replace('Arrow','').toLowerCase()]=true;
+addEventListener('keydown',e=>{let k=e.key.toLowerCase();let tg=e.target;if(tg&&(tg.tagName==='INPUT'||tg.tagName==='TEXTAREA'||tg.tagName==='SELECT'||tg.isContentEditable))return;keys[k]=true;keys[e.key.replace('Arrow','').toLowerCase()]=true;
  if([' ','arrowup','arrowdown'].includes(k))e.preventDefault();
  if(k==='g')garage.classList.contains('open')?garage.classList.remove('open'):openGarage();
- if(k==='e')useAbility();if(k==='escape'){garage.classList.remove('open');mpPanel.classList.remove('open');document.querySelectorAll('.panel').forEach(el=>{el.classList.remove('open');el.style.display='none'})}
+ if(k==='e'&&!e.repeat)useAbility();if(k==='escape'){garage.classList.remove('open');mpPanel.classList.remove('open');document.querySelectorAll('.panel').forEach(el=>{el.classList.remove('open');el.style.display='none'})}
  if(!playing&&['w','arrowup'].includes(k))playBtn.onclick()});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;keys[e.key.replace('Arrow','').toLowerCase()]=false;
  if(e.key===' '&&driftCharge>.35&&playing){driftBoost=.55+driftCharge*.7;toast('🔥 Drift boost!')}driftCharge=0});
@@ -1477,10 +1509,28 @@ window.__owner={isOwner:()=>!!save.owner,redeem:redeemCode,
 const ACH=[['drive','First Drive',100,()=>score>100],['pick25','Cash Hunter 25',250,()=>save.stats.pickups>=25],['shock10','Shock Master',500,()=>save.stats.shocks>=10],['cars10','Collector 10',1000,()=>save.owned.length>=10],['score10k','Legend 10,000',1000,()=>score>=10000]];
 function renderAch(){achList.innerHTML='';ACH.forEach(([id,label,amt,done])=>{let d=document.createElement('div');d.className='car';let claimed=save.ach.includes(id);d.innerHTML=`<h3>${label}</h3><p>Reward $${amt} Custom Cash</p>`;let b=document.createElement('button');b.className='btn';b.textContent=claimed?'CLAIMED':done()?'CLAIM $'+amt:'LOCKED';b.disabled=claimed||!done();b.onclick=()=>{save.ach.push(id);addCash(amt,'achievement');renderAch()};d.appendChild(b);achList.appendChild(d)})}
 function renderBp(){let xp=score+save.stats.pickups*50+save.quests.length*200;bpList.innerHTML=`<p class="sub">XP ${xp}</p>`;for(let lv=1;lv<=50;lv++){let need=lv*300,claimed=save.bp.includes(lv);let d=document.createElement('div');d.className='car';d.innerHTML=`<h3>Level ${lv}</h3><p>${need} XP · reward $${100+lv*10}</p>`;let b=document.createElement('button');b.className='btn';b.textContent=claimed?'CLAIMED':xp>=need?'CLAIM':'LOCKED';b.disabled=claimed||xp<need;b.onclick=()=>{save.bp.push(lv);addCash(100+lv*10,'Battle Pass');renderBp()};d.appendChild(b);bpList.appendChild(d)}}
-const ABIL=[["Turbo Boost","COMMON"],["Quick Repair","COMMON"],["Bubble Shield","RARE"],["Cash Magnet","EPIC"],["Time Freeze","MYTHIC"],["Ground Pound","GODLY"],["Void Explosion","VOID"],["Reality Break","SECRET"]];
-function renderPack(){backpack.innerHTML='<h3>🎒 Ability Backpack — equipped: '+save.ability+'</h3>'+save.abilities.map(a=>`<button class="btn" style="margin:4px" onclick="window.__equipAb('${a}')">${a}${a===save.ability?' ✓':''}</button>`).join('')}
-window.__equipAb=a=>{save.ability=a;persist();renderPack();toast('🎒 Equipped '+a+' — press E')};
-spinBtn.onclick=()=>{if(save.cash<2000){toast('Need $2,000');return}addCash(-2000,'Ability Wheel');let a=ABIL[Math.floor(Math.random()*ABIL.length)];wheelOut.textContent='🎡 '+a[0]+' · '+a[1];if(save.abilities.includes(a[0])){addCash(1000,'duplicate refund');toast('Duplicate — $1,000 refunded')}else save.abilities.push(a[0]);save.ability=a[0];persist();renderPack()};
+const ABIL=[["Shockwave","COMMON",22],["Turbo Boost","COMMON",20],["Quick Repair","COMMON",18],["Bubble Shield","RARE",14],["Cash Magnet","EPIC",10],["Time Freeze","MYTHIC",7],["Ground Pound","GODLY",5],["Void Explosion","VOID",2.5],["Reality Break","SECRET",1.5]];
+function sanitizeAbilities(){const known=ABIL.map(a=>a[0]);save.abilities=Array.isArray(save.abilities)?[...new Set(save.abilities.filter(a=>known.includes(a)))]:[];if(!save.abilities.includes("Shockwave"))save.abilities.unshift("Shockwave");if(!save.abilities.includes(save.ability))save.ability="Shockwave";return save.abilities}
+sanitizeAbilities();persist();
+function renderPack(){sanitizeAbilities();
+ backpack.innerHTML='<h3>🎒 Ability Backpack ('+save.abilities.length+'/'+ABIL.length+') — equipped: '+save.ability+'</h3>'
+ +save.abilities.map(a=>{let r=(ABIL.find(x=>x[0]===a)||[])[1]||'';
+  return `<button class="btn" style="margin:4px" onclick="window.__equipAb('${a}')">${a} · ${r}${a===save.ability?' ✓':''}</button>`}).join('')
+ +'<p class="sub">Wheel odds: Common 60% · Rare 14% · Epic 10% · Mythic 7% · Godly 5% · Void 2.5% · Secret 1.5%</p>';
+ abilityBtn.textContent=P.abilityCd>0?'⚡ '+P.abilityCd.toFixed(0)+'s':'⚡ '+save.ability+' [E]'}
+window.__equipAb=a=>{sanitizeAbilities();
+ if(!save.abilities.includes(a)){toast('🔒 Ability not owned');renderPack();return}
+ save.ability=a;persist();renderPack();toast('🎒 Equipped '+a+' — press E')};
+spinBtn.onclick=()=>{sanitizeAbilities();
+ if(save.abilities.length>=ABIL.length){toast('🎒 All abilities owned — no charge');return}
+ if(save.cash<2000){toast('Need $2,000');return}
+ addCash(-2000,'Ability Wheel');
+ let roll=Math.random()*100,a=ABIL[ABIL.length-1];
+ for(const cand of ABIL){if(roll<cand[2]){a=cand;break}roll-=cand[2]}
+ wheelOut.textContent='🎡 '+a[0]+' · '+a[1];
+ if(save.abilities.includes(a[0])){addCash(1000,'duplicate refund');toast('Duplicate — $1,000 refunded')}
+ else{save.abilities.push(a[0]);toast('🎒 New ability: '+a[0])}
+ save.ability=a[0];persist();renderPack()};
 /* Owner admin: only after owner-code redeem (save.owner). Powers affect
    this device's own save and persist exactly; multiplayer moderation is
    still server-token only at /admin. */
@@ -1686,6 +1736,50 @@ function car3D(x,y,a,car,sc,pol,steer,detail){detail=detail===undefined?1:detail
    for(let i=0;i<5;i++){let aa=tt*1.7+i/5*6.283;                         // orbiting energy shards
     lbox(Math.cos(aa)*L*.58,by+bh*.75+Math.sin(tt*3+i)*6*sc,Math.sin(aa)*W*.72,
          6*sc,6*sc,6*sc,fx,0,trim,1.65)}}
+ if(detail){ /* Stage21 high-detail pass */
+  // sculpted shoulder + hood creases + door panel gaps/handles (both sides)
+  for(const sd of[1,-1]){
+   lbox(L*.05,by+bh*.34,sd*W*.515,L*.86,3*sc,2.5*sc,fx,0,c2,1.18);
+   lbox(L*.18,by+bh*.02,sd*W*.52,3*sc,bh*.78,2.5*sc,fx,0,dark,.9);
+   lbox(-L*.24,by+bh*.02,sd*W*.52,3*sc,bh*.78,2.5*sc,fx,0,dark,.9);
+   lbox(L*.1,by+bh*.2,sd*W*.53,16*sc,3.5*sc,3*sc,fx,0,[.85,.88,.94],1.3);
+   lbox(-L*.32,by+bh*.2,sd*W*.53,16*sc,3.5*sc,3*sc,fx,0,[.85,.88,.94],1.3);
+   // side intake blades + sill trim + fuel/charge flap
+   lbox(-L*.3,by-bh*.08,sd*W*.535,L*.2,bh*.3,3*sc,fx,0,dark,1);
+   for(let i=0;i<3;i++)lbox(-L*.36+i*L*.06,by-bh*.08,sd*W*.55,3*sc,bh*.26,2*sc,fx,0,trim,1.25);
+   lbox(0,by-bh*.46,sd*W*.53,L*.72,4*sc,3*sc,fx,0,trim,1.3);
+   lbox(-L*.44,by+bh*.28,sd*W*.525,10*sc,10*sc,2.5*sc,fx,0,c2,1.1);
+   // mirror glass + stalk
+   lbox(L*.16,cabY+2*sc,sd*W*.56,10*sc,6*sc,2.5*sc,fx,0,[.75,.9,1],1.45);
+   lbox(L*.13,cabY-3*sc,sd*W*.5,10*sc,3*sc,7*sc,fx,0,dark,1);
+   // wheel-arch lip highlight
+   lbox(L*.34,by-bh*.42,sd*W*.545,44*sc,5*sc,3*sc,fx,0,c2,1.15);
+   lbox(-L*.34,by-bh*.42,sd*W*.545,44*sc,5*sc,3*sc,fx,0,c2,1.15)}
+  // hood vents + centre crease + front badge
+  for(const sd of[1,-1])for(let i=0;i<3;i++)
+   lbox(L*.38-i*L*.045,by+bh*.47,sd*W*.26,12*sc,2.5*sc,8*sc,fx,0,dark,1);
+  lbox(L*.36,by+bh*.48,0,L*.3,2.5*sc,3*sc,fx,0,trim,1.3);
+  lbox(L*.545,by+bh*.02,0,3*sc,10*sc,10*sc,fx,0,trim,1.6);
+  // grille mesh bars + lower intake fins
+  for(let i=-3;i<=3;i++)lbox(L*.535,by+bh*.02,i*W*.055,3*sc,10*sc,2.5*sc,fx,0,[.6,.68,.78],1.25);
+  for(let i=-2;i<=2;i++)lbox(L*.53,by-bh*.42,i*W*.16,4*sc,10*sc,3*sc,fx,0,trim,1.2);
+  // glasshouse: windshield header, A/C pillars, interior seats/dash/wheel hint
+  lbox(L*.13,cabY+cabH*.42,0,8*sc,5*sc,W*.7,fx,0,c1,1.12);
+  for(const sd of[1,-1]){
+   lbox(L*.15,cabY,sd*W*.385,5*sc,cabH*.9,3*sc,fx,0,c1,1.05);
+   lbox(-L*.27,cabY,sd*W*.385,6*sc,cabH*.9,3*sc,fx,0,c1,1.05);
+   lbox(-L*.1,cabY-cabH*.18,sd*W*.18,L*.16,cabH*.55,W*.2,fx,0,[.16,.14,.2],1);
+   lbox(-L*.18,cabY+cabH*.22,sd*W*.18,10*sc,cabH*.34,W*.18,fx,0,[.22,.18,.26],1)}
+  lbox(L*.1,cabY-cabH*.3,0,L*.12,6*sc,W*.58,fx,0,[.12,.13,.18],1);
+  lbox(L*.13,cabY-cabH*.12,0,3*sc,7*sc,W*.3,fx,0,trim,1.5);
+  // roof panel seam + rear window louvres (non-SUV)
+  lbox(-L*.09,cabY+cabH/2+6*sc,0,cabL*.7,2*sc,3*sc,fx,0,dark,1);
+  if(car.body!=='suv')for(let i=0;i<3;i++)
+   lbox(-L*.3-i*L*.035,cabY+cabH*.28-i*4*sc,0,8*sc,3*sc,W*.56,fx,0,dark,1);
+  // rear badge + plate frame + reflector strip
+  lbox(-L*.545,by+bh*.38,0,3*sc,8*sc,W*.3,fx,0,trim,1.5);
+  lbox(-L*.54,by-bh*.28,0,3*sc,12*sc,24*sc,fx,0,dark,1);
+  lbox(-L*.535,by-bh*.12,0,3*sc,4*sc,W*.7,fx,0,[1,.3,.35],1.45)}
  if(pol){let ph=Math.floor(time*6)%2;
   lbox(-L*.06,cabY+cabH/2+10*sc,W*.19,26*sc,10*sc,W*.34,fx,0,ph?[1,.12,.18]:[.5,.1,.14],1.5);
   lbox(-L*.06,cabY+cabH/2+10*sc,-W*.19,26*sc,10*sc,W*.34,fx,0,ph?[.15,.35,1]:[.1,.16,.5],1.5);
@@ -1992,6 +2086,34 @@ CARS.forEach(c=>{c.speed=80;c.accel=80;c.grip=80});window.__carCount=CARS.length
  if(!CARS[save.car])save.car=0;save.owned=[...new Set(save.owned.filter(i=>CARS[i]))];
  if(!save.owned.includes(save.car))save.owned.push(save.car);persist();updateHud();
  if(document.getElementById('garage').classList.contains('open'))buildGarage();})();
+// Stage21: +26 cars (2 per tier) -> 130 total, appended so old save indices never move
+(function(){const T=[["COMMON",750],["RARE",1800],["EPIC",3800],["LEGENDARY",7500],
+["MYTHIC",12500],["GODLY",18500],["CELESTIAL",25000],["VOID",34000],["OMEGA",47000],
+["SECRET",64000],["GLITCH",82000],["EXE",105000],["ADMIN ONLY",160000]];
+const N=[["Pebble Hatch","gt","#38bdf8","#e0f2fe","#facc15"],["Sunny Pickup","suv","#f59e0b","#fff7ed","#0369a1"],
+["Scarlet Sprint","super","#dc2626","#fca5a5","#f8fafc"],["Mint Cruiser","lux","#34d399","#ecfdf5","#065f46"],
+["Violet Venom","wedge","#7c3aed","#ddd6fe","#22d3ee"],["Copper Cobra","gt","#b45309","#fde68a","#111827"],
+["Aurum GT","gt","#facc15","#fef3c7","#92400e"],["Sapphire Phantom","lux","#1d4ed8","#bfdbfe","#e0e7ff"],
+["Ember Wyvern","super","#ea580c","#7c2d12","#fde047"],["Frost Leviathan","suv","#e0f2fe","#38bdf8","#1e3a8a"],
+["Halo Seraph","f1","#fef9c3","#facc15","#ffffff"],["Aegis Titan","suv","#f8fafc","#f59e0b","#7c3aed"],
+["Comet Sovereign","wedge","#312e81","#818cf8","#f0abfc"],["Starlight Empress","lux","#fdf4ff","#e879f9","#facc15"],
+["Umbra Reaper","wedge","#09090b","#3b0764","#a855f7"],["Abyss Emperor","suv","#022c22","#0f766e","#2dd4bf"],
+["Omega Zenith","f1","#7f1d1d","#f97316","#ffffff"],["Omega Infinity","super","#581c87","#db2777","#facc15"],
+["Whisper Ghost","gt","#134e4a","#5eead4","#ecfeff"],["Nameless King","lux","#1c1917","#78716c","#facc15"],
+["NULL_POINTER","f1","#052e16","#22c55e","#00ffcc"],["SEGFAULT_X","wedge","#500724","#ec4899","#22d3ee"],
+["CURSED.EXE","super","#450a0a","#991b1b","#fca5a5"],["HAUNTED.EXE","suv","#111827","#374151","#ef4444"],
+["Crown Sovereign","lux","#fffbeb","#facc15","#b45309"],["Nitroverse Prime X","f1","#0f172a","#facc15","#22d3ee"]];
+N.forEach((c,i)=>{let t=T[Math.floor(i/2)];
+ CARS.push({name:c[0],tier:t[0],body:c[1],c1:c[2],c2:c[3],trim:c[4],
+  price:t[1]+(i%2)*900,speed:85,accel:85,grip:80})});
+window.__carCount=CARS.length;
+if(!CARS[save.car])save.car=0;
+save.owned=[...new Set(save.owned.filter(i=>CARS[i]))];
+if(!save.owned.includes(save.car))save.owned.push(save.car);
+persist();updateHud();
+const fa=document.getElementById('filterAll');if(fa)fa.textContent='ALL '+CARS.length+' CARS';
+const au=document.getElementById('adminUnlock');if(au)au.textContent='🔓 UNLOCK ALL '+CARS.length+' CARS';
+window.__stage21={cars:CARS.length,abilities:9};})();
 </script>
 <script>
 /* STAGE16 accounts + full admin controls (local accounts, per-account saves) */
@@ -2042,7 +2164,7 @@ if($('adminSet'))$('adminSet').onclick=()=>{if(!guard())return;
  save.cash=Math.max(0,Math.round(+$('adminAmt').value||0));persist();updateHud();
  out('✅ Balance set to $'+save.cash.toLocaleString()+' (saved)')};
 if($('adminAbilities'))$('adminAbilities').onclick=()=>{if(!guard())return;
- save.abilities=ABIL.map(a=>a[0]);persist();out('✅ All abilities unlocked (saved)')};
+ save.abilities=ABIL.map(a=>a[0]);if(!save.abilities.includes(save.ability))save.ability='Shockwave';persist();try{renderPack()}catch(e){}out('✅ All '+ABIL.length+' abilities unlocked (saved)')};
 if($('adminAnnounce'))$('adminAnnounce').onclick=()=>guard()&&serverAct({type:'announce',message:$('adminAnn').value});
 for(const[id,type]of[['adminKick','kick'],['adminBan','ban'],['adminUnban','unban']])
  if($(id))$(id).onclick=()=>guard()&&serverAct({type,room:$('adminRoom').value.trim().toUpperCase(),id:$('adminPid').value.trim()});

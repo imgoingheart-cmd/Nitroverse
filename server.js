@@ -289,7 +289,7 @@ const server = http.createServer((req, res) => {
       const state = {
         id, name: String(s.name || "PLAYER").replace(/[<>&"']/g, "").slice(0, 14) || "PLAYER",
         x, y, a: num(s.a, 0),
-        car: Math.max(0, Math.min(103, num(s.car, 0) | 0)),
+        car: Math.max(0, Math.min(129, num(s.car, 0) | 0)),
         wheel: num(s.wheel, 0), steer: Math.max(-1, Math.min(1, num(s.steer, 0))),
         ev: s.ev === "shock" ? "shock" : undefined, evT: num(s.evT, 0), t: Date.now(),
       };
