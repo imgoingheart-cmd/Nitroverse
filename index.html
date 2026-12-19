@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Nitroverse Demo — Stage 69</title>
+<title>Nitroverse Demo — Stage 70</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;height:100%;overflow:hidden;background:#070a18;color:#fff}
@@ -568,7 +568,7 @@ body{background:#2b3440}
 <input id="passInput" type="password" inputmode="numeric" maxlength="24" placeholder="GAME PASS" autocomplete="off">
 <div id="passMsg"></div><button class="btn" id="passBtn">🔓 ENTER GAME</button>
 <button class="btn alt" id="passLogout">LOGOUT</button></div></div>
-<div id="loader"><div class="logo">NITROVERSE</div><div class="sub2">Nitroverse Demo — Stage 69</div>
+<div id="loader"><div class="logo">NITROVERSE</div><div class="sub2">Nitroverse Demo — Stage 70</div>
 <canvas id="loadCar" width="1120" height="380"></canvas>
 <div id="loadBarWrap"><div id="loadBar"></div></div>
 <div id="loadTip">Building the new city…</div><div class="spinRing"></div></div>
@@ -597,7 +597,7 @@ body{background:#2b3440}
 <div id="camHint">C switch view · scroll / pinch zoom · drag screen to orbit · R/F height · , . angle · − / = zoom · 0 reset. Saved automatically.</div>
 </div>
 <div class="hud" id="help">WASD drive/walk · SPACE tap = get out/in car · on foot = FIRST PERSON (mouse look, V = third person) · click/X shoot gun · R reload · SHIFT nitro/run · E ability · M menu · H home · C camera</div>
-<div id="title"><h1>Nitroverse Demo — Stage 69</h1><p>Nitroverse Demo — Stage 69 · 🔐 LOGIN / PASS REFRESH FIX · 🛡️ ADMIN PANEL · 🎄 CHRISTMAS EVENT</p><div id="cloudPill" style="margin:10px auto;max-width:min(680px,94vw);padding:10px 16px;border-radius:999px;background:#0b1226cc;border:2px solid #38bdf8;color:#e0f2fe;font-weight:900;cursor:pointer">☁️ Checking cloud account…</div><button class="btn" id="playBtn">▶ DRIVE</button></div>
+<div id="title"><h1>Nitroverse Demo — Stage 70</h1><p>Nitroverse Demo — Stage 70 · 👑 OWNER RECOGNITION FIX · 🛡️ ADMIN PANEL · 🎄 CHRISTMAS EVENT</p><div id="cloudPill" style="margin:10px auto;max-width:min(680px,94vw);padding:10px 16px;border-radius:999px;background:#0b1226cc;border:2px solid #38bdf8;color:#e0f2fe;font-weight:900;cursor:pointer">☁️ Checking cloud account…</div><button class="btn" id="playBtn">▶ DRIVE</button></div>
 <div class="touch" id="touchL"><button data-k="left">◀</button><button data-k="right">▶</button></div>
 <div id="nitroCd">🔥</div><div class="touch" id="touchR"><button data-k="shift" title="Nitro">🔥</button><button data-k="up">▲</button><button data-k="down">▼</button></div>
 <div class="panel" id="profilePanel"><div class="card" style="width:min(860px,96vw)">
@@ -656,7 +656,7 @@ body{background:#2b3440}
 </div></div>
 <div class="panel" id="garage"><div class="card">
 <button class="btn close" id="closeGarage">✕</button>
-<h1>GARAGE — ALL CARS DETAILED</h1><p class="sub">Stage 69: stable login + pass, smoother on Chromebook · every car detailed in garage + gameplay + 2D · 🎄 LIMITED Santa's Sleigh is a golden open sleigh (curled runners, red seat, no wheels) · equip instantly, no reload · Custom Cash only</p>
+<h1>GARAGE — ALL CARS DETAILED</h1><p class="sub">Stage 70: owner recognized everywhere — all 132 cars + 28 abilities, no RNG ONLY locks for the owner · every car detailed in garage + gameplay + 2D · 🎄 LIMITED Santa's Sleigh is a golden open sleigh (curled runners, red seat, no wheels) · equip instantly, no reload · Custom Cash only</p>
 <div id="detailBox"><div><canvas id="detailCanvas" width="720" height="456"></canvas>
 <div class="viewBtns"><button class="btn on" data-view="side">SIDE</button><button class="btn" data-view="front">FRONT</button><button class="btn" data-view="rear">REAR</button><button class="btn" data-view="top">TOP</button></div></div>
 <div id="detailInfo"></div></div>
@@ -886,7 +886,7 @@ let NV_USER='';try{NV_USER=sessionStorage.getItem('nitroverse_user')||''}catch(e
    migration only ADDS missing fields, never deletes or resets any. A raw
    backup snapshot is taken before the first save of each stage, every
    persist also writes a per-account backup, and progress autosaves. */
-const NV_STAGE=69;
+const NV_STAGE=70;
 /* Stage64 vehicle speed by rarity (base MPH before nitro; MPH=u/s*.22) */
 const TIER_MPH={COMMON:85,RARE:87,EPIC:90,LEGENDARY:93,MYTHIC:96,GODLY:100,
  CELESTIAL:104,VOID:108,OMEGA:112,SECRET:116,GLITCH:120,EXE:125,LIMITED:118,'ADMIN ONLY':109};
@@ -928,8 +928,15 @@ function migrateSave(s){if(!s||typeof s!=='object'||Array.isArray(s))s={};
  if(!s.xmas||typeof s.xmas!=='object')s.xmas={gifts:0,claimed:[]};
  if(!Number.isFinite(s.xmas.gifts))s.xmas.gifts=0;
  if(!Array.isArray(s.xmas.claimed))s.xmas.claimed=[];
- if(s.owner)for(const a of['Owner Everything','Owner Wrath','God Mode','Admin Black Hole'])
-  if(!s.abilities.includes(a))s.abilities.push(a);
+ if(s.owner){/* Stage70 owner recognition: owner ALWAYS owns all 132
+   cars (incl. Admin + LIMITED sleigh) + owner abilities + owner
+   character. Before, only redeem/unlock granted the full garage, so
+   an owner whose account/cloud save lacked the cars saw RNG ONLY /
+   OWNER ONLY locks in his own garage. Every path funnels here. */
+  s.owned=[...new Set([...s.owned,...Array.from({length:132},(_,i)=>i)])];
+  if(!s.characters.includes(14))s.characters.push(14);
+  for(const a of['Owner Everything','Owner Wrath','God Mode','Admin Black Hole'])
+   if(!s.abilities.includes(a))s.abilities.push(a)}
  if(!s.ability)s.ability=s.abilities[0];
  if(!Array.isArray(s.redeemed))s.redeemed=[];
  if(!Array.isArray(s.redeemedCodes))s.redeemedCodes=[]; // Stage51 generated-code claims
@@ -1068,7 +1075,19 @@ function zoneAt(x,y){
 const onRoadX=x=>Math.abs(((x%ROAD)+ROAD)%ROAD-ROAD/2)>ROAD/2-RW/2; // near vertical road center line x=k*ROAD
 function roadDist(v){let m=((v%ROAD)+ROAD)%ROAD;return Math.min(m,ROAD-m)}
 const isRoad=(x,y)=>x<COAST_X&&(roadDist(x)<RW/2||roadDist(y)<RW/2); // Stage51: no roads over the ocean
-function toast(t){let e=document.getElementById('toast');e.textContent=t;e.style.opacity=1;clearTimeout(e._t);e._t=setTimeout(()=>e.style.opacity=0,2200)}
+function toast(t){let e=document.getElementById('toast');if(!e)return;e.textContent=t;e.style.opacity=1;clearTimeout(e._t);e._t=setTimeout(()=>e.style.opacity=0,2200)}
+/* Stage70 stability: error boundary — a stray crash shows a toast and
+   the game keeps running instead of freezing/bugging out. Throttled so
+   a repeating error cannot spam; count kept for diagnosis. */
+window.__nvErrors=0;let _nvErrAt=0;
+function nvErrorBoundary(msg){window.__nvErrors++;
+ const now=Date.now();if(now-_nvErrAt<8000)return;_nvErrAt=now;
+ try{toast('⚠️ Glitch caught — game kept running. '+
+  String(msg||'').slice(0,80))}catch(e){}}
+addEventListener('error',e=>{if(e&&/ResizeObserver/.test(e.message||''))return;
+ nvErrorBoundary(e&&e.message)});
+addEventListener('unhandledrejection',e=>nvErrorBoundary(
+ e&&e.reason&&(e.reason.message||e.reason)));
 let lastAnnounceKey='',lastAnnounceAt=0;
 const announceSeen=new Set(),announceQueue=[];let announceBusy=false;
 function showAnnounce(msg,from,id){const b=document.getElementById('announceBanner');if(!b)return;
@@ -2692,7 +2711,7 @@ function renderDetail(){
  <button class="btn" id="detailEquip" style="margin-top:12px">${save.car===detailIdx?'EQUIPPED':owned?'EQUIP THIS CAR':isBuyable(car)?'BUY + EQUIP':lockLabel(car)}</button>
  <div id="nitroUpBox" style="margin-top:14px;background:#fff7ed;border:2px solid #fdba74;border-radius:14px;padding:10px"></div>`;
  if(window.__nitroUp)window.__nitroUp.render(detailIdx);
- const b=document.getElementById('detailEquip');
+ const b=document.getElementById('detailEquip');if(!b)return;
  b.onclick=()=>{if(owned){setOwnCar(detailIdx);persist();toast('🏎️ '+car.name+' equipped')}
   else if(!isBuyable(car)){lockToast(car);return}
   else if(save.cash>=car.price){addCash(-car.price,car.name);save.owned.push(detailIdx);setOwnCar(detailIdx);persist();toast('🎉 Unlocked '+car.name)}
@@ -4061,7 +4080,7 @@ let _mmCtx=null;function drawMinimap(){if(!_mmCtx)_mmCtx=document.getElementById
  c.save();c.translate(150,150);c.rotate(P.a);c.fillStyle='#facc15';c.beginPath();c.moveTo(13,0);c.lineTo(-9,-8);c.lineTo(-9,8);c.closePath();c.fill();c.restore()}
 /* ---------- garage / RNG ---------- */
 let garageBuiltFilter=null;
-function buildGarage(){const box=document.getElementById('cars');renderDetail();
+function buildGarage(){const box=document.getElementById('cars');if(!box)return;try{renderDetail()}catch(e){nvErrorBoundary(e&&e.message)}
  document.getElementById('filterFlag').classList.toggle('on',garageFilter==='flagship');
  document.getElementById('filterAll').classList.toggle('on',garageFilter==='all');
  document.getElementById('filterLimited').classList.toggle('on',garageFilter==='limited');
@@ -4290,7 +4309,7 @@ function buildDealer(){let left=1500000-(Date.now()%1500000);dealerTimer.textCon
   box.appendChild(d)}}
 dealerBtn.onclick=()=>{buildDealer();openPanelEl(dealerEl)};
 closeDealer.onclick=()=>closePanelEl(dealerEl);dealerEl.onclick=e=>{if(e.target===dealerEl)closePanelEl(dealerEl)};
-setInterval(()=>{if(dealerEl.classList.contains('open')){let left=1500000-(Date.now()%1500000);dealerTimer.textContent='next stock in '+Math.floor(left/60000)+'m '+String(Math.floor(left/1000)%60).padStart(2,'0')+'s'}},1000);
+setInterval(()=>{if(document.hidden||!dealerTimer)return;if(dealerEl.classList.contains('open')){let left=1500000-(Date.now()%1500000);dealerTimer.textContent='next stock in '+Math.floor(left/60000)+'m '+String(Math.floor(left/1000)%60).padStart(2,'0')+'s'}},1000);
 /* Stage56 QUEST REFRESH every 1h30m: rotating set of 6 from a 12-quest
    pool, seeded by cycle. Progress is delta vs questBase snapshot at
    cycle start, so progress + claimed reset each cycle. Reward exactly
@@ -4341,7 +4360,7 @@ function questTick(){const before=save.questCycle;ensureQuestCycle();
   if(questsEl.classList.contains('open'))buildQuests();
   if(typeof renderBpQuests==='function'&&document.getElementById('bpQuestsView')&&
      document.getElementById('bpQuestsView').style.display!=='none')renderBpQuests()}}
-ensureQuestCycle();setInterval(questTick,1000);
+ensureQuestCycle();setInterval(()=>{if(document.hidden)return;try{questTick()}catch(e){nvErrorBoundary(e&&e.message)}},1000);
 if(location.protocol.startsWith('http'))
  fetch('/health').then(r=>r.json()).then(j=>{if(j&&Number.isFinite(j.now)){
   questTimeOffset=j.now-Date.now();questServerTime=true;questTick()}}).catch(()=>{});
@@ -4501,13 +4520,13 @@ function mpJoinServer(room){MP.mode='server';
    else if(s.admin==='score'){score=s.add?Math.max(0,score+(s.amount||0)):Math.max(0,s.amount||0);
     save.bestScore=Math.max(save.bestScore||0,score);save.score=save.bestScore;persist();updateHud();
     toast('🛡️ Admin set score '+score.toLocaleString())}
-   else if(s.admin==='unlock'){if(s.owner)save.owner=true;
+   else if(s.admin==='unlock'){if(s.owner){save.owner=true;try{localStorage.setItem('nitroverse_owner_device_v1','1')}catch(e){}try{ownerUI()}catch(e){}}
     save.owned=[...new Set([...(save.owned||[]),
      ...Array.from({length:save.owner?132:130},(_,i)=>i)])];persist();updateHud();
     toast(save.owner?'🛡️ Admin unlocked ALL 132 cars incl. sleigh!':'🛡️ Admin unlocked all cars (except owner/LIMITED)!')}
    else if(s.admin==='cashset'){save.cash=Math.max(0,Math.min(999999999,Math.round(+s.cash||0)));
     persist();updateHud();toast('🛡️ Admin set your money to $'+save.cash.toLocaleString())}
-   else if(s.admin==='unlockall'){if(s.owner)save.owner=true;const top=save.owner?132:130; // Stage68 owner 132 incl sleigh131, friend 130
+   else if(s.admin==='unlockall'){if(s.owner){save.owner=true;try{localStorage.setItem('nitroverse_owner_device_v1','1')}catch(e){}try{ownerUI()}catch(e){}}const top=save.owner?132:130; // Stage68 owner 132 incl sleigh131, friend 130
     if(s.what!=='abilities')save.owned=[...new Set([...(save.owned||[]),
      ...Array.from({length:top},(_,i)=>i)])];
     if(s.what!=='cars'){const ALL=['Shockwave','Turbo Boost','Quick Repair','Nitro Sip','Drift Master','Bubble Shield','Oil Slick','Cash Magnet','Lightning Storm','Phase Shift','EMP Pulse','Gravity Pull','Meteor Strike','Rocket Ram','Time Freeze','Ground Pound','Divine Judgement','Starfall Barrage','Void Explosion','Shadow Mode','Omega Overdrive','Reality Break','Cursed.exe Rampage','Haunted.exe Scream','Owner Wrath','God Mode','Admin Black Hole','Owner Everything'];
@@ -4689,7 +4708,9 @@ function loop(now){let rawMs=now-last;let dt=Math.min(.033,rawMs/1000);last=now;
    !!document.querySelector('.panel.open')||
    document.getElementById('passGate').classList.contains('open')||
    document.getElementById('acct').classList.contains('open')}
- if(!_uiOpenCache){update(dt);render()}mpTick(dt);requestAnimationFrame(loop)}
+ try{if(!_uiOpenCache){update(dt);render()}mpTick(dt)}
+ catch(e){nvErrorBoundary(e&&e.message)} // Stage70: frame error != freeze
+ requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 
 // Stage 4 overnight: 104 cars, achievements, battle pass, ability wheel/backpack, admin, districts
@@ -4734,6 +4755,7 @@ function redeemCode(raw){
  if(ownerHash(code)===OWNER_HASH){
   redeemFails=0;save.owner=true;setDeviceOwner(true);
   save.owned=CARS.map((c,i)=>i);
+  save.characters=[...new Set([...(save.characters||[0]),...Array.from({length:15},(_,i)=>i)])];
   save.abilities=Array.isArray(save.abilities)?save.abilities:['Shockwave'];
   for(const a of['Owner Wrath','God Mode','Admin Black Hole','Owner Everything'])
    if(!save.abilities.includes(a))save.abilities.push(a);
@@ -7115,7 +7137,8 @@ function mergeSave(a,b){if(!a)return migrateSave(b||{});if(!b)return migrateSave
  out.bestScore=Math.max(A.bestScore||A.score||0,B.bestScore||B.score||0);out.score=out.bestScore; // Stage51 best merges by max, never sums
  out.redeemedCodes=[...new Set([...(A.redeemedCodes||[]),...(B.redeemedCodes||[])])];
  out.owner=!!(A.owner||B.owner);
- if(out.owner)for(const i of[130,131])if(!out.owned.includes(i))out.owned.push(i); // Stage68 owner car + LIMITED sleigh survive merge
+ try{if(localStorage.getItem('nitroverse_owner_device_v1')==='1')out.owner=true}catch(e){} // Stage70 device owner proof survives cloud merge
+ if(out.owner)out.owned=[...new Set([...out.owned,...Array.from({length:132},(_,i)=>i)])]; // Stage70 owner merge = all 132
  if(out.owner)for(const a of['Owner Everything','Owner Wrath','God Mode','Admin Black Hole'])
   if(!out.abilities.includes(a))out.abilities.push(a); // Stage63 cloud merge keeps owner 28/28
  const _carPick=(B.carAt||0)>(A.carAt||0)?B:A; // Stage58 newest equip wins; cloud default never overwrites
@@ -7144,6 +7167,15 @@ function mergeSave(a,b){if(!a)return migrateSave(b||{});if(!b)return migrateSave
 let passDone=false,cloudStarted=false,authBusy=false;
 function applySaveInPlace(sv){try{const m=migrateSave(JSON.parse(JSON.stringify(sv||{})));
   for(const k of Object.keys(save))delete save[k];Object.assign(save,m);
+  /* Stage70 ROOT FIX: owner-code redeem marks THIS DEVICE as owner,
+     but login/cloud used to replace the whole save with the account
+     copy (owner:false) and wipe it — garage locked RNG ONLY again.
+     Device proof re-applies on every save swap; migrateSave then
+     grants all 132 cars + 28 abilities. Username alone never does. */
+  try{if(localStorage.getItem('nitroverse_owner_device_v1')==='1'&&!save.owner){
+   save.owner=true;migrateSave(save)}}catch(e){}
+  try{ownerUI()}catch(e){}
+  try{if(document.getElementById('garage').classList.contains('open'))buildGarage()}catch(e){}
   save.cash=Number.isFinite(save.cash)?save.cash:500;
   save.owned=[...new Set((save.owned||[STARTER_CAR]).filter(i=>Number.isInteger(i)&&i>=0&&i<1000))];
   if(!save.owned.length)save.owned=[STARTER_CAR];
@@ -7318,7 +7350,10 @@ function renderCloud(status){const st=$('cloudStatus'),dv=$('cloudDevices');
  if(dv)dv.innerHTML=cloudDevices.length?cloudDevices.map(d=>
   '📱 '+d.label+(d.current?' <b>(this device)</b>':'')+
   ' · last seen '+new Date(d.lastSeen).toLocaleString()).join('<br>'):''}
-async function cloudSyncNow(force){const cloud=cloudGet();
+let cloudSyncBusy=false;
+async function cloudSyncNow(force){if(cloudSyncBusy&&!force)return false;cloudSyncBusy=true;
+ try{return await cloudSyncInner(force)}finally{cloudSyncBusy=false}}
+async function cloudSyncInner(force){const cloud=cloudGet();
  if(!cloud||!user||cloud.user.toLowerCase()!==user.toLowerCase()||!cloudOnline())return false;
  try{persist();const body=JSON.stringify(save);
   if(!force&&body===lastSyncedJson)return true;
@@ -7369,7 +7404,10 @@ async function forceCloudRelogin(why){
  $('acctMsg').textContent='☁️ '+(why||'Cloud account needs restoring after the update.')+
   ' Login with your username + password once — your cloud account + all progress restore automatically. Then enter the game pass.';
  setTimeout(()=>$('acctPass').focus(),80);return true}
-async function cloudInit(){const cloud=cloudGet();
+let cloudInitBusy=false;
+async function cloudInit(){if(cloudInitBusy)return;cloudInitBusy=true;
+ try{return await cloudInitInner()}finally{cloudInitBusy=false}}
+async function cloudInitInner(){const cloud=cloudGet();
  if(!cloud||!cloud.token||!user||cloud.user.toLowerCase()!==user.toLowerCase()||!cloudOnline()){
   renderCloud();
   if(user&&cloudOnline())forceCloudRelogin('Your cloud session ended (game update reset server storage).');
@@ -7673,7 +7711,7 @@ $('adminBtn').addEventListener('click',()=>setTimeout(()=>{refresh();
 <script>
 /* STAGE41 update log + save export/import */
 (function(){const $=id=>document.getElementById(id);
-const ENTRIES=[[69,'Dec 18, 2026','Nitroverse Demo — Stage 69',['🔐 Login + game pass refresh/glitch fix: one stable flow — login once, enter the pass, homepage. No more page refreshing or screens swapping while you type.','☁️ Cloud sync now starts after the pass is accepted, merged progress applies instantly without reloading, and the cloud-restore login only asks once. Remembered session goes straight to the pass.','Everything else from Stage 68 unchanged: performance fixes, owner unlock 132/132, sleigh, Christmas event.']],[68,'Dec 18, 2026','Nitroverse Demo — Stage 69',['⚡ Performance/glitch fix for Chromebook: smoother frame rate, fewer lag spikes and glitches while driving.','⚡ Dynamic resolution tuned for Chromebook, HUD/leaderboard/minimap updates throttled, snow/particles scale with frame rate, far cars use lighter detail. No features removed, saves unchanged.','👑 Owner unlock-all now includes the LIMITED Santa sleigh + owner car: owner account 132/132.']],[67,'Dec 18, 2026','Nitroverse Demo — Stage 67',['☁️ Cloud restore fix: after a game update resets server storage, opening the game now asks for your username + password again (once) and automatically recreates your cloud account with all your progress — no more “No cloud account” in the admin panel.','☁️ Homepage shows your cloud status (signed in as … / not connected — tap to fix). Settings RESTORE retries automatically. Logout always needs your password again; the game pass is still asked every fresh entry.','🛡️ Admin panel: HOME lists every cloud account (tap one to fill the boxes), lookup works with partial names and any capital letters, and errors now list the accounts that exist.']],[66,'Dec 18, 2026','Nitroverse Demo — Stage 66',['🛡️ EMERGENCY /admin login fix: a script error on the admin page killed the whole page script, so LOGIN did nothing with no error. Login now runs in its own small script — plain button + Enter, always shows checking / wrong-code / lockout / HTTP errors, success loads the full panel.','Everything else from Stage 65 unchanged: golden Santa sleigh, quality pass, rarity speeds, Christmas event, police combat + first person.']],[65,'Dec 18, 2026','Nitroverse Demo — Stage 65',['🎅 LIMITED Santa\'s Sleigh redesigned: golden/red illuminated open sleigh with curled runners, high red seat, gold scroll side panels, lights and gift sack — no wheels, spoiler or car roof in garage, gameplay or 2D. Still LIMITED 118 MPH, Christmas-event only.','🧹 Quality + performance pass: dead code removed, garage image caches bounded so memory stays flat, faster garage first paint, less per-frame allocation in rendering. Every feature from Stage 64 preserved.']],[64,'Dec 18, 2026','Nitroverse Demo — Stage 64',['🛡️ /admin LOGIN really fixed: clicking LOGIN no longer reloads the page and clears your code. Wrong code shows a clear error and keeps the code in the box, lockout shows a countdown timer, and browser autofill no longer pops up over the code box.','🏎️ Speed by rarity: Common 85 · Rare 87 · Epic 90 · Legendary 93 · Mythic 96 · Godly 100 · Celestial 104 · Void 108 · Omega 112 · Secret 116 · Glitch 120 · EXE 125 · LIMITED sleigh 118 MPH. Admin Only speed is owner-controlled in Admin → MY GAME (default 109). Nitro adds on top, garage shows real MPH.','🔥 Garage nitro upgrades locked for cars you do not own — Own this car first.','🎄 Proper decorated Christmas tree (tapered layers, ornaments, lights, star, gifts) sized right and moved off spawn so it no longer blocks the homepage. Game name centered and responsive on Chromebook.','Everything else from Stage 63 unchanged: all cars detailed, police combat + first person, RNG characters, Christmas event, Owner Everything 10s.']],[63,'Dec 18, 2026','Nitroverse Demo — Stage 63',['👑 Owner Everything cooldown 30s → 10s, and owner grant fixed: owner always 28/28 abilities.','🏎️ ALL cars detailed bodies + unique silhouettes/colors, garage opens on ALL cars + 🎄 LIMITED filter.','🚔 On-foot police combat: officers get out, chase and shoot; ram them, grab their weapon, shoot back (ammo/reload).','👁️ First person on foot: mouse/drag look, crosshair + hands/weapon with gun, V = third person, car restores your driving camera.','🎲 RNG now CAR / CASH / CHARACTER (40/15/45 true odds). Character tiers COMMON→MYTHIC in RNG; LIMITED Santa event-only, ADMIN ONLY owner character never drops.','🎄 Christmas event Dec 18–31: collect 100 Christmas gifts for cash, ability, title, LIMITED Santa\'s Sleigh car and LIMITED Santa Claus. Snow, plaza tree and lights in the city.','🛡️ /admin LOGIN fixed with loading + clear errors. Bug audit fixes across menus/garage/commands/camera keys.']],[62,'Dec 18, 2026','Full Admin Panel on /admin',[
+const ENTRIES=[[70,'Dec 18, 2026','Nitroverse Demo — Stage 70',['👑 Owner recognition fix: the owner is now recognized everywhere — owner badge, admin panel, ALL 132 cars (incl. Admin + LIMITED sleigh) and all 28 abilities in the garage, no more RNG ONLY / OWNER ONLY locks for the owner.','🔐 Root cause: logging in replaced your save with the account copy and wiped the owner-device unlock. Device owner proof now re-applies on every login/cloud sync. Normal players stay locked — username alone never grants owner.','🛡️ Stability pass: error boundary toast instead of freeze, main loop survives frame errors, garage/panel null guards, cloud sync timers cannot overlap.','Everything else from Stage 69 unchanged: stable login + pass, performance fixes, Christmas event.']],[69,'Dec 18, 2026','Nitroverse Demo — Stage 69',['🔐 Login + game pass refresh/glitch fix: one stable flow — login once, enter the pass, homepage. No more page refreshing or screens swapping while you type.','☁️ Cloud sync now starts after the pass is accepted, merged progress applies instantly without reloading, and the cloud-restore login only asks once. Remembered session goes straight to the pass.','Everything else from Stage 68 unchanged: performance fixes, owner unlock 132/132, sleigh, Christmas event.']],[68,'Dec 18, 2026','Nitroverse Demo — Stage 68',['⚡ Performance/glitch fix for Chromebook: smoother frame rate, fewer lag spikes and glitches while driving.','⚡ Dynamic resolution tuned for Chromebook, HUD/leaderboard/minimap updates throttled, snow/particles scale with frame rate, far cars use lighter detail. No features removed, saves unchanged.','👑 Owner unlock-all now includes the LIMITED Santa sleigh + owner car: owner account 132/132.']],[67,'Dec 18, 2026','Nitroverse Demo — Stage 67',['☁️ Cloud restore fix: after a game update resets server storage, opening the game now asks for your username + password again (once) and automatically recreates your cloud account with all your progress — no more “No cloud account” in the admin panel.','☁️ Homepage shows your cloud status (signed in as … / not connected — tap to fix). Settings RESTORE retries automatically. Logout always needs your password again; the game pass is still asked every fresh entry.','🛡️ Admin panel: HOME lists every cloud account (tap one to fill the boxes), lookup works with partial names and any capital letters, and errors now list the accounts that exist.']],[66,'Dec 18, 2026','Nitroverse Demo — Stage 66',['🛡️ EMERGENCY /admin login fix: a script error on the admin page killed the whole page script, so LOGIN did nothing with no error. Login now runs in its own small script — plain button + Enter, always shows checking / wrong-code / lockout / HTTP errors, success loads the full panel.','Everything else from Stage 65 unchanged: golden Santa sleigh, quality pass, rarity speeds, Christmas event, police combat + first person.']],[65,'Dec 18, 2026','Nitroverse Demo — Stage 65',['🎅 LIMITED Santa\'s Sleigh redesigned: golden/red illuminated open sleigh with curled runners, high red seat, gold scroll side panels, lights and gift sack — no wheels, spoiler or car roof in garage, gameplay or 2D. Still LIMITED 118 MPH, Christmas-event only.','🧹 Quality + performance pass: dead code removed, garage image caches bounded so memory stays flat, faster garage first paint, less per-frame allocation in rendering. Every feature from Stage 64 preserved.']],[64,'Dec 18, 2026','Nitroverse Demo — Stage 64',['🛡️ /admin LOGIN really fixed: clicking LOGIN no longer reloads the page and clears your code. Wrong code shows a clear error and keeps the code in the box, lockout shows a countdown timer, and browser autofill no longer pops up over the code box.','🏎️ Speed by rarity: Common 85 · Rare 87 · Epic 90 · Legendary 93 · Mythic 96 · Godly 100 · Celestial 104 · Void 108 · Omega 112 · Secret 116 · Glitch 120 · EXE 125 · LIMITED sleigh 118 MPH. Admin Only speed is owner-controlled in Admin → MY GAME (default 109). Nitro adds on top, garage shows real MPH.','🔥 Garage nitro upgrades locked for cars you do not own — Own this car first.','🎄 Proper decorated Christmas tree (tapered layers, ornaments, lights, star, gifts) sized right and moved off spawn so it no longer blocks the homepage. Game name centered and responsive on Chromebook.','Everything else from Stage 63 unchanged: all cars detailed, police combat + first person, RNG characters, Christmas event, Owner Everything 10s.']],[63,'Dec 18, 2026','Nitroverse Demo — Stage 63',['👑 Owner Everything cooldown 30s → 10s, and owner grant fixed: owner always 28/28 abilities.','🏎️ ALL cars detailed bodies + unique silhouettes/colors, garage opens on ALL cars + 🎄 LIMITED filter.','🚔 On-foot police combat: officers get out, chase and shoot; ram them, grab their weapon, shoot back (ammo/reload).','👁️ First person on foot: mouse/drag look, crosshair + hands/weapon with gun, V = third person, car restores your driving camera.','🎲 RNG now CAR / CASH / CHARACTER (40/15/45 true odds). Character tiers COMMON→MYTHIC in RNG; LIMITED Santa event-only, ADMIN ONLY owner character never drops.','🎄 Christmas event Dec 18–31: collect 100 Christmas gifts for cash, ability, title, LIMITED Santa\'s Sleigh car and LIMITED Santa Claus. Snow, plaza tree and lights in the city.','🛡️ /admin LOGIN fixed with loading + clear errors. Bug audit fixes across menus/garage/commands/camera keys.']],[62,'Dec 18, 2026','Full Admin Panel on /admin',[
  '🛡️ The /admin web page is now the FULL admin panel: HOME, MY MONEY, UNLOCK, PLAYERS, SERVERS, CODES, MY GAME, COMMANDS and AUDIT tabs — everything from the in-game panel, on the page.',
  '💵 Money / unlock / score / settings by username apply to the cloud account and appear in game on next login/sync (online room players get them live too).',
  '🎟️ Full code generator on the page: GLOBAL signed codes (type owner code once to sign, never stored) + server codes, custom/random names, limits, expiry, edit/disable/delete/copy.']],[61,'Dec 18, 2026','Owner Car Side Cleanup',[

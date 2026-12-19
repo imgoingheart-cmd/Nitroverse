@@ -1472,3 +1472,25 @@ error (exactly the video). Stage 59/62 used a `<div id="login">`
   remembered session goes straight to the pass; double-click/Enter
   during login is guarded; errors stay inline.
 - Naming: "Nitroverse Demo — Stage 69" everywhere; health 69.
+
+## Nitroverse Demo — Stage 70 (Dec 18) — owner recognition fix
+
+- Root cause: owner-code redeem marked the device + granted all cars on
+  the then-current save, but login/cloud `applySaveInPlace` replaced the
+  whole save with the account copy (owner:false, few cars) and wiped it —
+  garage showed RNG ONLY / OWNER ONLY locks for the owner. Owner grant
+  also only auto-added cars 130/131, never the full garage.
+- Fix: device owner proof re-applies on every save swap + cloud merge;
+  `migrateSave` (client) and `sanitizeSave` (server) grant an owner ALL
+  132 cars + 4 owner abilities (28/28) + owner character on every path
+  (redeem/login/cloud/import/admin unlock). Admin unlock events mark the
+  device owner + refresh badge/garage. Slash `/unlock` owner = 132.
+- Non-owners unchanged: locked normal, unlock-all = 130 (no owner car /
+  LIMITED sleigh), username alone never grants owner (only owner code
+  redeem on the device, owner flag in save, or owner-authenticated
+  admin grant).
+- Naming: "Nitroverse Demo — Stage 70" everywhere; health 70.
+- Stability: global error boundary (toast, throttled, no freeze), main
+  loop survives frame errors and always re-queues rAF, garage/detail/
+  dealer/quest null guards, cloud sync/init overlap guards, hidden-tab
+  timer skips.
