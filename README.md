@@ -1,4 +1,40 @@
-# Nitroverse Demo — Stage 656
+# Nitroverse Demo — Stage 666
+
+## Nitroverse Demo — Stage 666
+- ☁️ Account safety: SIGN UP with your existing username+password now logs you in and keeps progress (never a fresh-start trap after server restart).
+- 🎨 Cars untouched. MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 664
+- 🌉 Map: highway sign gantries + tunnel portals, parking-garage signage/edge paint, park ponds + playgrounds.
+- 🎨 Cars untouched. MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 663
+- 🌳 Map: lamps/traffic lights face the road with mast arms, sunlit tree canopies, stone tree pits.
+- 🎨 Cars untouched. MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 662
+- 🛣️ Map: dark premium asphalt, raised medians, dark intersection aprons, corner islands + tactile pads.
+- 🎨 Cars untouched. MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 661
+- ⚡ PERFORMANCE FIX: MAX native resolution + MSAA (removed 1.35x supersampling), 1024 shadows, leaner shader/LOD/minimap. MAX detail kept, far less GPU work.
+- 🎨 Cars untouched. MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 660
+- ⚡ PERFORMANCE: MAX now native resolution + MSAA (no 1.35x supersampling tax), leaner shader/shadows/LOD/minimap — same MAX detail, far less GPU work.
+- 🎨 Cars untouched. MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 659
+- ☁️ LOGIN BUTTON FIXED: LOGIN — EXISTING ACCOUNT + SIGN UP both clearly visible (LOGIN was white-on-white). Title/menu LOGIN / ACCOUNT buttons kept.
+- 🎨 Cars untouched. MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 658
+- ☁️ LOGIN FIX: visible LOGIN / ACCOUNT buttons on the title screen + menu, account panel always on top, cloud pill opens login. Accounts/cloud restore preserved, no game password.
+- 🎨 Cars untouched. MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 657
+- 🏙️ Skyline upgrade: taller downtown core + district towers, deeper stone/glass facades, lit crowns/spires, horizon skyline beyond draw distance.
+- 🎨 Cars untouched. MAX default, Free Roam no score, saves preserved.
 
 ## Nitroverse Demo — Stage 656
 - 🛣️ Highway finish: edge lines + lane dashes on ring highway, grass-blend shoulders, per-district park tint.
