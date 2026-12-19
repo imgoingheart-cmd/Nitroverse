@@ -963,3 +963,60 @@ Root causes of "cloud doesn't save / can't login on phone":
 - Deploy: push index.html + server.js (+ README) to GitHub main +
   Render manual deploy, verify "STAGE 50 · OWNER STREAMLINER + REAL
   ABILITIES + NITRO". Server stage bumped to 50 (health/auth/save).
+
+## Stage 51 (Dec 18) — Road Fix + Destructibles + Codes + Battle Pass + Every Button Fixed
+- Road root cause: road grid rendered/counted as road east over the harbor
+  ocean; deep-water crawl made fake ocean roads run ~29 MPH and blocks
+  rendered turquoise with no buildings. Roads now end at the coast
+  (COAST_X); every real road (downtown/harbor/marina/coast) is full speed,
+  deep-water crawl only in actual deep ocean, boats unchanged.
+- Owner abilities pinned gold at top of Backpack (Owner Wrath / God Mode /
+  Admin Black Hole), one-tap equip; non-owners never see them.
+- Anti-pin: crawl-speed steering, rock-free shove, police back off close;
+  traffic slower turns + drives back to lanes from parks.
+- Destructible city: traffic lights/streetlights bend→break+fall+sparks,
+  trees vaporize into colorful pixels, signs/trash/benches/hydrants/hedges
+  react; speed/mass thresholds (light touch only bumps), sounds, debris
+  never blocks, respawn 45–120s, lightweight MP prop events, particle caps.
+  Buildings stay solid.
+- Admin Panel 🎟️ CODES: owner-authorized code generator (cash or any
+  non-Admin-Only car incl. EXE), custom/random codes, max redemptions,
+  expiry/permanent, list/edit/disable/delete/copy, counts. Server codes
+  hashed at rest, atomic one-per-player claims, rate-limited guessing;
+  offline LOCAL codes labeled device-only. Render free storage is
+  ephemeral — server codes can vanish on deploy/restart like cloud
+  accounts; recreate or add persistent disk. Admin Only/owner car codes
+  are rejected on create and redeem, client and server.
+- Score = personal best only: run starts on DRIVE, ends on HOME/bust;
+  bestScore merges by max (local+cloud), leaderboard ranks best, room
+  shows run too. Existing score migrated as best. Admin set/add = run.
+- Owner car top speed 107 MPH measured (nitro above); all other cars keep
+  equal ~81 MPH baseline.
+- Battle Pass redesign: full-screen purple, season card, REWARDS/QUESTS
+  tabs, XP bar + level badge, horizontal track, premium locked-preview row
+  above level nodes, free claimable row below, auto-scroll to current
+  level. Same 50 levels/XP/rewards/claimed state; no real-money paywall.
+  Quests tab claims the same exactly-$50 quests.
+- Achievements expanded to 47 (distance/speed/nitro/smashes/props/stars/
+  escapes/gifts/car tiers/abilities/secrets/boats/quests/pass/RNG/wheel/
+  multiplayer/best/cash) + 34 new earnable titles in Profile; OWNER title
+  stays owner-only; claim-once, cloud merge union/max.
+- EVERY BUTTON FIXED root cause: Escape/HOME set inline display:none on
+  all panels; class-opened panels (garage/RNG/MP/dealer/quests/settings/
+  updates/profile) could never reopen. Unified open/close clears inline
+  state; title text no longer intercepts clicks; dock z-index below
+  panels, never auto-hides on homepage; camera button works even if
+  WebGL falls back. Harness click-tested all dock buttons + DRIVE/MENU/
+  HOME/camera/ability/nitro touch, open→close→reopen.
+- Verified: DOM-stub harness on real client scripts 103 pass (roads
+  downtown 82/harbor 82/deep 28 MPH, owner 106.9, nitro 130.7, traffic
+  14/14 on road, pin recovery, prop light-vs-hard, BP/quest/achievement
+  claim-once, best-score 5000→5000→8000, local codes) + real server
+  integration 26 pass (auth/create/redeem/duplicate/maxed/expired/
+  disabled/Admin-Only rejection/rate-limit/hashed-at-rest; test copy with
+  swapped owner hash — shipped hash untouched). Syntax, duplicate IDs,
+  index/offline identical. Headless only — Eason's Chromebook/phone
+  play-test is final.
+- Deploy: push index.html + server.js + README.md to GitHub main, Render
+  manual deploy (no plan/disk change), verify Stage 51 banner. Free cloud
+  wipes on deploy: login on Chromebook first to restore, then phone.

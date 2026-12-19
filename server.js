@@ -254,9 +254,10 @@ const STORAGE_MODE = (process.env.NITROVERSE_DATA || fs.existsSync("/var/data"))
   ? "disk" : "ephemeral";
 try { fs.mkdirSync(path.dirname(DATA_FILE), { recursive: true }); } catch (e) {}
 console.log("[cloud] account storage:", STORAGE_MODE, DATA_FILE);
-let acctStore = { users: {} };
+let acctStore = { users: {}, codes: {} };
 try { const parsed = JSON.parse(fs.readFileSync(DATA_FILE, "utf8"));
   if (parsed && parsed.users && typeof parsed.users === "object") acctStore = parsed;
+  if (!acctStore.codes || typeof acctStore.codes !== "object") acctStore.codes = {};
 } catch (e) { /* first run: no data file yet */ }
 function persistAccounts() { // synchronous + fsync: a deploy/restart right
   // after a save must not lose the account (file is small, writes are rare)
@@ -327,6 +328,12 @@ function sanitizeSave(s) {
   if (JSON.stringify(out).length > 250000) return null;
   out.cash = Number.isFinite(out.cash) ? Math.max(0, Math.min(999999999, Math.round(out.cash))) : 500;
   out.score = Number.isFinite(out.score) ? Math.max(0, Math.min(1e12, Math.round(out.score))) : 0;
+  // Stage51 personal best: score field IS the best (leaderboard), never summed
+  out.bestScore = Math.max(out.score,
+    Number.isFinite(out.bestScore) ? Math.max(0, Math.min(1e12, Math.round(out.bestScore))) : 0);
+  out.score = out.bestScore;
+  out.redeemedCodes = [...new Set((Array.isArray(out.redeemedCodes) ? out.redeemedCodes : [])
+    .filter((c) => typeof c === "string" && c.length <= 40))].slice(0, 500);
   out.owned = [...new Set((Array.isArray(out.owned) ? out.owned : [0])
     .filter((i) => Number.isInteger(i) && i >= 0 && i < 131))];
   if (!out.owned.length) out.owned = [0];
@@ -347,6 +354,140 @@ function sanitizeSave(s) {
       ? Math.max(0, Math.min(1e9, Math.round(out.stats.smashes))) : 0;
   return out;
 }
+
+/* ----- Stage51 redeemable codes (owner-generated) -----
+   Codes are stored HASHED (sha256 of normalized code) in the same data
+   file as cloud accounts — plaintext never touches disk. Redemption is
+   atomic (single-threaded check+increment+claim+persist before reply),
+   one claim per identity (cloud account, else device id), guessing is
+   rate-limited per IP, and ADMIN ONLY / owner cars can never be coded
+   or redeemed. Owner authorization: owner code verified against the
+   same hash the client uses, exchanged for a short-lived HMAC token.
+   NOTE: on Render FREE the data file is ephemeral, so server codes can
+   vanish on deploy/restart exactly like cloud accounts (panel says so). */
+const OWNER_HASH = "b653fb48582ff5a1";
+function ownerHash(str) { let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for (let i = 0; i < str.length; i++) { const ch = str.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507); h1 ^= h1 >>> 13;
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 3266489909); h2 ^= h2 >>> 13;
+  return (h2 >>> 0).toString(16).padStart(8, "0") + (h1 >>> 0).toString(16).padStart(8, "0"); }
+const normCode = (c) => String(c || "").replace(/[^A-Za-z0-9]/g, "").toUpperCase();
+const codeId = (c) => crypto.createHash("sha256").update("nv-code:" + normCode(c)).digest("hex");
+const CODE_SECRET = crypto.randomBytes(32).toString("hex");
+function codeToken() { const exp = Date.now() + 30 * 60000;
+  const sig = crypto.createHmac("sha256", CODE_SECRET).update("codes:" + exp).digest("hex");
+  return exp + "." + sig; }
+function codeTokenOk(t) { if (!t || typeof t !== "string") return false;
+  const [exp, sig] = t.split("."); if (!exp || !sig || +exp < Date.now()) return false;
+  const want = crypto.createHmac("sha256", CODE_SECRET).update("codes:" + exp).digest("hex");
+  const a = Buffer.from(sig), b = Buffer.from(want);
+  return a.length === b.length && crypto.timingSafeEqual(a, b); }
+const codeRate = new Map(); // ip -> {n, until} for auth + redeem guessing
+function codeRateOk(ip, max) { const now = Date.now(), r = codeRate.get(ip);
+  if (r && r.until > now && r.n >= max) return false;
+  if (!r || r.until <= now) codeRate.set(ip, { n: 1, until: now + 60000 });
+  else r.n++;
+  return true; }
+function codePublic(id, c) { return { id, type: c.type, amount: c.amount || 0,
+  car: Number.isInteger(c.car) ? c.car : -1, max: c.max, used: c.used,
+  expiresAt: c.expiresAt || null, disabled: !!c.disabled, created: c.created }; }
+function handleCodes(req, res, u, ip) {
+  if (!u.pathname.startsWith("/api/codes/") || req.method !== "POST") return false;
+  readBody(req, 8192, (b, err) => {
+    if (err) return json(res, err, { error: "bad request" });
+    if (u.pathname === "/api/codes/auth") {
+      if (!codeRateOk(ip, 10)) return json(res, 429, { error: "Too many tries. Wait a minute." });
+      if (ownerHash(normCode(b.ownerCode)) !== OWNER_HASH)
+        return json(res, 401, { error: "Wrong owner code." });
+      return json(res, 200, { ok: true, token: codeToken(), storage: STORAGE_MODE });
+    }
+    if (u.pathname === "/api/codes/redeem") {
+      if (!codeRateOk(ip, 20)) return json(res, 429, { error: "Too many tries. Wait a minute." });
+      const code = normCode(b.code);
+      if (code.length < 4 || code.length > 24)
+        return json(res, 400, { error: "Wrong code." });
+      const id = codeId(code), c = acctStore.codes[id];
+      if (!c) return json(res, 404, { error: "Wrong code." });
+      if (c.disabled) return json(res, 400, { error: "That code is disabled." });
+      if (c.expiresAt && c.expiresAt < Date.now())
+        return json(res, 400, { error: "That code expired." });
+      if (c.type === "car" && (!Number.isInteger(c.car) || c.car < 0 ||
+          c.car >= CAR_TIERS.length || CAR_TIERS[c.car] === "ADMIN ONLY"))
+        return json(res, 400, { error: "Admin Only cars can never come from a code." });
+      let who = null;
+      const auth = b.cloudToken ? authToken(b.cloudToken) : null;
+      if (auth) who = "user:" + userKey(auth.acct.user);
+      else if (b.deviceId && typeof b.deviceId === "string" && b.deviceId.length <= 64)
+        who = "dev:" + crypto.createHash("sha256").update(b.deviceId).digest("hex").slice(0, 24);
+      if (!who) return json(res, 400, { error: "Missing player identity." });
+      c.claims = Array.isArray(c.claims) ? c.claims : [];
+      if (c.claims.includes(who))
+        return json(res, 400, { error: "You already redeemed that code." });
+      if (c.used >= c.max)
+        return json(res, 400, { error: "That code is maxed out." });
+      c.used++; c.claims.push(who); // atomic: no await between check + claim
+      persistAccounts();
+      return json(res, 200, { ok: true, reward: { type: c.type,
+        amount: c.amount || 0, car: Number.isInteger(c.car) ? c.car : -1 } });
+    }
+    // everything below is owner-only management
+    if (!codeTokenOk(b.token))
+      return json(res, 401, { error: "Not authorized — enter the owner code first." });
+    if (u.pathname === "/api/codes/list")
+      return json(res, 200, { ok: true, storage: STORAGE_MODE,
+        codes: Object.keys(acctStore.codes).map((id) => codePublic(id, acctStore.codes[id])) });
+    if (u.pathname === "/api/codes/create") {
+      const code = normCode(b.code);
+      if (code.length < 4 || code.length > 24)
+        return json(res, 400, { error: "Code must be 4-24 letters/numbers." });
+      const type = b.type === "car" ? "car" : "cash";
+      const amount = Math.round(+b.amount || 0);
+      const car = Math.round(+b.car);
+      const max = Math.max(1, Math.min(100000, Math.round(+b.max || 1)));
+      const expiresAt = Number.isFinite(b.expiresAt) && b.expiresAt > Date.now()
+        ? Math.round(b.expiresAt) : null;
+      if (type === "cash" && (amount < 1 || amount > 10000000))
+        return json(res, 400, { error: "Cash amount must be $1-$10,000,000." });
+      if (type === "car") {
+        if (!Number.isInteger(car) || car < 0 || car >= CAR_TIERS.length)
+          return json(res, 400, { error: "Pick a valid car." });
+        if (CAR_TIERS[car] === "ADMIN ONLY")
+          return json(res, 400, { error: "Admin Only / owner cars can never be put in a code." });
+      }
+      const id = codeId(code);
+      if (acctStore.codes[id])
+        return json(res, 409, { error: "That code already exists." });
+      acctStore.codes[id] = { type, amount: type === "cash" ? amount : 0,
+        car: type === "car" ? car : -1, max, used: 0, claims: [],
+        expiresAt, disabled: false, created: Date.now() };
+      persistAccounts();
+      return json(res, 200, { ok: true, id, code: codePublic(id, acctStore.codes[id]) });
+    }
+    if (u.pathname === "/api/codes/update") {
+      const c = acctStore.codes[String(b.id || "")];
+      if (!c) return json(res, 404, { error: "Code not found (server may have reset — recreate it)." });
+      if (Number.isFinite(b.max))
+        c.max = Math.max(c.used, Math.min(100000, Math.round(b.max)));
+      if ("expiresAt" in b)
+        c.expiresAt = Number.isFinite(b.expiresAt) && b.expiresAt > Date.now()
+          ? Math.round(b.expiresAt) : null;
+      if ("disabled" in b) c.disabled = !!b.disabled;
+      persistAccounts();
+      return json(res, 200, { ok: true, code: codePublic(String(b.id), c) });
+    }
+    if (u.pathname === "/api/codes/delete") {
+      if (!acctStore.codes[String(b.id || "")])
+        return json(res, 404, { error: "Code not found." });
+      delete acctStore.codes[String(b.id)];
+      persistAccounts();
+      return json(res, 200, { ok: true });
+    }
+    return json(res, 404, { error: "not found" });
+  });
+  return true;
+}
+
 function handleAccount(req, res, u, ip) {
   if (!u.pathname.startsWith("/api/account/") || req.method !== "POST") return false;
   if (!acctRateOk(ip)) { json(res, 429, { error: "Too many tries. Wait a minute." }); return true; }
@@ -368,7 +509,7 @@ function handleAccount(req, res, u, ip) {
         acctStore.users[k] = fresh;
         const { token, sess, persisted } = newSession(fresh, deviceLabel(req, b.device));
         return json(res, 200, { ok: true, user, token, save: null, updatedAt: 0,
-          storage: STORAGE_MODE, persisted, stage: 50,
+          storage: STORAGE_MODE, persisted, stage: 51,
           devices: deviceList(fresh, sess.id) });
       }
       if (!acct) return json(res, 404, { error: "No cloud account named \"" + user + "\" on the server. If you made it on another device, open the game there and login once to restore it — do not sign up again or you will start fresh.", code: "no-account", storage: STORAGE_MODE });
@@ -378,7 +519,7 @@ function handleAccount(req, res, u, ip) {
         return json(res, 401, { error: "Wrong password for \"" + acct.user + "\". Check caps lock and try again.", code: "wrong-pass" });
       const { token, sess, persisted } = newSession(acct, deviceLabel(req, b.device));
       return json(res, 200, { ok: true, user: acct.user, token, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 50,
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 51,
         devices: deviceList(acct, sess.id) });
     }
     const auth = authToken(b.token);
@@ -386,7 +527,7 @@ function handleAccount(req, res, u, ip) {
     const { acct, sess } = auth;
     if (u.pathname === "/api/account/load")
       return json(res, 200, { ok: true, user: acct.user, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 50,
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 51,
         devices: deviceList(acct, sess.id) });
     if (u.pathname === "/api/account/save") {
       const clean = sanitizeSave(b.save);
@@ -432,13 +573,14 @@ const server = http.createServer((req, res) => {
   if (u.pathname === "/offline" || u.pathname === "/offline.html") return sendFile(res, "offline.html", "text/html; charset=utf-8");
   if (u.pathname === "/favicon.ico") { res.writeHead(204); return res.end(); }
   if (u.pathname === "/health")
-    return json(res, 200, { ok: true, game: "nitroverse", stage: 50, rooms: rooms.size,
+    return json(res, 200, { ok: true, game: "nitroverse", stage: 51, rooms: rooms.size,
       players: [...rooms.values()].reduce((n, m) => n + m.size, 0), admin: !!ADMIN_TOKEN,
       cloudAccounts: true, cloudStorage: STORAGE_MODE,
       cloudUsers: Object.keys(acctStore.users).length });
 
 
   if (handleAccount(req, res, u, ip)) return;
+  if (handleCodes(req, res, u, ip)) return;
 
   /* ----- Stage46 leaderboard: global top scores from cloud accounts ----- */
   if (u.pathname === "/api/leaderboard" && req.method === "GET") {
@@ -655,7 +797,10 @@ const server = http.createServer((req, res) => {
         /* Stage48 owner room commands ride in state (gift/giftcar/kick/ban/
            announce) so they work without a separate admin-token login.
            Whitelisted + clamped; target/amount/car validated here. */
-        ev: ["shock","announce","gift","giftcar","kick","ban"].includes(s.ev) ? s.ev : undefined,
+        ev: ["shock","announce","gift","giftcar","kick","ban","prop"].includes(s.ev) ? s.ev : undefined,
+        prop: /^[a-z]+:-?\d+,-?\d+(,[a-z0-9])?$/.test(String(s.prop || "")) ? String(s.prop).slice(0, 40) : undefined,
+        mode: ["falling","gone","bent"].includes(s.mode) ? s.mode : undefined,
+        dx: Math.max(-1, Math.min(1, num(s.dx, 0))), dy: Math.max(-1, Math.min(1, num(s.dy, 0))),
         msg: s.ev === "announce" ? String(s.msg || "").replace(/[<>&"']/g, "").slice(0, 140) : undefined,
         target: /^[A-Za-z0-9_-]{1,32}$/.test(String(s.target || "")) ? String(s.target) : undefined,
         amt: Math.max(0, Math.min(10000000, Math.round(num(s.amt, 0)))),
