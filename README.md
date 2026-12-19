@@ -1,4 +1,61 @@
-# Nitroverse Demo — Stage 95
+# Nitroverse Demo — Stage 114
+
+## Nitroverse Demo — Stage 114
+- Stage114 comment bug fix.
+
+## Nitroverse Demo — Stage 113
+- Stage113 shader env/glass/fog.
+
+## Nitroverse Demo — Stage 112
+- Stage112 FP tap-to-shoot fix.
+
+## Nitroverse Demo — Stage 111
+- Stage111 save merge fixes treasure/character/daily.
+
+## Nitroverse Demo — Stage 110
+- Stage110 rounder tree canopies.
+
+## Nitroverse Demo — Stage 109
+- Stage109 shader octave + rim light.
+
+## Nitroverse Demo — Stage 108
+- Stage108 building pilasters/cornices.
+
+## Nitroverse Demo — Stage 107
+- Stage107 texture resolution doubled.
+
+## Nitroverse Demo — Stage 106
+- Stage106 smoother car loft/wheels.
+
+## Nitroverse Demo — Stage 105
+- Stage105 rooftop detail.
+
+## Nitroverse Demo — Stage 104
+- Stage104 shop awnings.
+
+## Nitroverse Demo — Stage 103
+- Stage103 HUD ability/speedo overlap fix.
+
+## Nitroverse Demo — Stage 102
+- Stage102 ability cooldown HUD.
+
+## Nitroverse Demo — Stage 101
+- Stage101 vault traffic/police guard.
+
+## Nitroverse Demo — Stage 100
+- Stage100 8th secret hyper spot Aurora Heights.
+
+## Nitroverse Demo — Stage 99
+- Stage99 ability ring identity colors.
+
+## Nitroverse Demo — Stage 98
+- Stage98 street furniture detail.
+
+## Nitroverse Demo — Stage 97
+- Stage97 car premium trim detail.
+
+## Nitroverse Demo — Stage 96
+- Stage96 stability finite guards + pedestrian dodge.
 
 ## Nitroverse Demo — Stage 95
 - 🌧️ Rain overlay canvas + settings toggle, save.settings.rain local+cloud.
