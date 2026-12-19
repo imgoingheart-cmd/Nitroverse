@@ -1,4 +1,30 @@
-# Nitroverse Demo — Stage 153
+# Nitroverse Demo — Stage 158
+
+## Nitroverse Demo — Stage 158
+- 🛡️ Server: bad JSON body returns 400 instead of hanging; admin settings keep your graphics choice.
+- 🔫 Switching weapons/abilities needs a fresh press — never auto-fires.
+- 🕊️ Admin score respects Free Roam (best only, never lowers).
+- 💥 NaN physics body can no longer poison collisions; camera keys stay out of panels.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 157
+- 🏢 Stone bay towers + darker window glass — buildings read with depth, not flat colour.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 156
+- 🚶 Pedestrians: jacket stripe, zipper, backpack with straps.
+- 🌳 Tree canopy underside shading, lamp light pools, slatted benches.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 155
+- 🏎️ Deep glass, sky-reflection windshield, chrome window surround.
+- 🏎️ Hood power bulge + crease lines, chrome side skirt.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 154
+- 🏢 Buildings get real massing: floor-band materials, rounded bay-window towers, sloped mansard roofs.
+- 🎨 Facade colours softened — colourful, less neon-flat.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
 
 ## Nitroverse Demo — Stage 153
 - 🏎️ Side markers slimmed, A-pillars slimmer — cleaner car sides.
