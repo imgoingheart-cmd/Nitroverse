@@ -1617,3 +1617,20 @@ error (exactly the video). Stage 59/62 used a `<div id="login">`
   nvLogin wraps load() in try/catch with reload fallback (session cookie
   persists, panel auto-loads on refresh via load() at script end).
 - Owner hash/pubkeys unchanged from Stage 75. Naming Stage 76 everywhere.
+
+
+## Nitroverse Demo — Stage 77 (Dec 18) — Officers Get Out
+
+- Root cause officers never deployed: anti-pin police AI reversed away
+  from a near-stopped player, so police cars never slowed below the
+  deploy speed threshold within range; chase spawns also landed outside
+  deploy range.
+- Fix: on foot + wanted (not free roam), police pull up ~300 units away,
+  stop, and officers exit (door puff + toast), chase on foot and shoot
+  (existing tracer/hearts/cover system). SWAT/armored/military deploy a
+  2-officer crew. Hard-ramming a police car (crash tier 2+) sets
+  ramDeployT: car stops, officer gets out and fights even if you stay
+  driving; officers return to their car if you drive >950 away, enter a
+  car, or free roam. On-foot chase spawns land 500-760 away (deploy
+  range). Weapon drop/pickup/shoot-back unchanged.
+- Naming Stage 77 everywhere; health stage 77.
