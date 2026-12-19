@@ -1,4 +1,78 @@
-# Nitroverse Demo — Stage 128
+# Nitroverse Demo — Stage 141
+
+## Nitroverse Demo — Stage 141
+- 🏎️ MAX car finish refined from screenshot inspection: markers/liners/B-pillar flush with body, no protruding blocks.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 140
+- 🗺️ District gateway arches snapped to real road centers — they frame the road entry instead of crossing blocks.
+- ⚡ Server ETag revalidation: repeat loads are instant, updates still land immediately.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 139
+- ⚡ Active-effect chips (Shield/Freeze/Phase/Shadow/Overdrive/Drift/Boost/God) + cooldown press feedback.
+- 🧲 Cash Magnet reports hearts correctly, never +$0; Starfall counts each car once.
+- 🖥️ Server: admin settings preserve MAX default; request bodies buffered UTF-8-safe.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 138
+- ⚡ Building/collision cache + unchanged-autosave skip: less GC hitch on Chromebook, MAX visuals unchanged.
+- 📱 True multi-touch driving: steer + gas + nitro together with pointer capture.
+- 💬 Toasts wrap and stay longer for long messages (aria-live); minimap stays visible compact on phones.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 137
+- 💾 P0 SAVE FIX: existing garages/upgrades/customization can no longer be stripped on load before the full car roster loads.
+- 🏎️ MAX authored-car finish now actually shows: side markers, arch liners, gloss B-pillars, sill reflectors.
+- 🫧 Bubble Shield/Phase Shift truly block wanted gains (and Phase blocks bust), as described.
+- 🌋 Ember Vault reward requires the 3 shards — no driving around the portal.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 136
+- 🎨 Settings shows live FPS + render scale so MAX performance is honest and measurable.
+- ✨ Particle quality no longer auto-reduces inside your chosen preset — MAX stays MAX until you lower it.
+- 🌇 Warmer ground-bounce light for deeper, more natural city shading.
+- 🕊️ Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 135
+- 🗺️ Minimap now shows north, your current district, and ◆ district-gateway markers.
+- 🌈 District gateway beacons pulse so entries are easy to spot at speed.
+- ❓ Help explains gateway arches; secret spots stay unmarked.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 134
+- 🛡️ Ability timer finite-guard: a corrupted cooldown can never lock your ability forever.
+- ⚡ Lower graphics presets trim particles immediately; dynamic resolution no longer yo-yos.
+- 🗺️ Minimap ignores malformed multiplayer peer packets instead of blanking.
+- 🎨 MAX default unchanged, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 133
+- 🏎️ MAX car finish: side markers, dark wheel-arch liners, gloss B-pillars, sill reflectors.
+- 🏙️ Near buildings gain downspouts, parapet ledges, address plaques and step lights.
+- 🚶 Pedestrians get soft contact shadows + shoe laces; streets gain reflective puddles.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 132
+- 🗺️ District gateway arches + beacons at Void/Sunset/Summit/Neon/Harbor/Palm/Carnival entries.
+- ⚡ Ability button shows cooldown progress fill + ready glow (equipped ability never auto-switches).
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 131
+- 🛡️ Server hardening: byte-accurate body limits, security headers/CSP, request timeouts.
+- ⚡ Game file served from mtime cache with gzip (faster loads, still no-store so updates land).
+- ♿ Visible keyboard focus + reduced-motion UI support. MAX graphics unchanged.
+- 💾 Saves/accounts/owner code preserved; no game pass.
+
+## Nitroverse Demo — Stage 130
+- 🏎️ Curved wheel-arch trim, brake ducts and rounded mirror caps on detail cars.
+- 🏙️ Facade fins + window shade shelves + entrance light wash on near buildings citywide.
+- 🚶 Pedestrian shoe soles/toe caps, sleeve cuffs, trouser creases and rounded hair.
+- 🎨 MAX default, saves preserved, no game pass.
+
+## Nitroverse Demo — Stage 129
+- 🌤️ Gradient sky dome with sun/moon, drifting clouds and night stars — depth-safe, cannot cover the city.
+- 🌓 Shadow sampling fixed at LOW/MEDIUM/HIGH/ULTRA (lower shadow maps no longer sample stale pixels).
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
 
 ## Nitroverse Demo — Stage 128
 - Stage128 dusk/night headlight road pools.
