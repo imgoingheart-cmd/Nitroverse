@@ -1,4 +1,96 @@
-# Nitroverse Demo — Stage 507
+# Nitroverse Demo — Stage 530
+
+## Nitroverse Demo — Stage 530
+- 👑 Owner-ability ground rings now fade at both edges instead of hard-cutting.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 529
+- ⚡ Less per-frame garbage: debug camera state throttled, sun matrix only rebuilt when shadows re-render.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 528
+- 🌃 Night/dusk mood now graded in the shader — removed the full-screen tint layer that also dulled the HUD.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 527
+- ⚡ Chase HUD pulse is now a cheap opacity fade instead of repainting its background every frame.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 526
+- 🌃 Night signs glow stronger; daytime distance haze now matches the sky horizon colour.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 525
+- 🎨 No colour banding: final-frame dither smooths fog and dusk gradients.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 524
+- 🎨 Far textures cleaner: wider atlas inset stops neighbouring tiles bleeding into distant grass/roofs.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 523
+- ⚡ Shadow speed: PCF taps skipped where the shadow edge-fade already fades to unshadowed.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 522
+- ⚡ MAX shader speed: sun-reflection dot computed once, power curves via multiply chains.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 521
+- ⚡ MAX shader speed: sine-free hash replaces sin-based noise (patterns look the same, much cheaper per pixel).
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 520
+- 🛡️ Version honesty: the internal stage constant was stuck at 470 — backups, save version and the old-cache warning now track the real stage.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 519
+- 🖥️ Admin honesty: account list says when it is showing the top 200 of a bigger total.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 518
+- ⌨️ Help HUD now lists Q / Shift+Q ability quick-swap with the rest of the controls.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 517
+- 🛡️ DEV MOD daily cap: gift minting capped at $5M + 20 cars per day — owner gifts stay unlimited.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 516
+- 🛡️ Small honesty fixes: gift typos never burn the cooldown, dead codes never pollute the registry, admin cookie always Secure in production.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 515
+- ⚡ Lighter cloud: sync skips the full save download when nothing changed, and the admin account list stays fast at any size.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 514
+- 🎟️ Code honesty: redeeming while the server wakes up asks for a retry instead of granting past revocation — truly offline redeem still works.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 513
+- 🎲 Fair rolls, paid once: server RNG/Wheel now deduct from your cloud balance before revealing — no outcome-shopping, guests still roll locally.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 512
+- 🎄 Event-only means event-only: LIMITED/EXE proof on existing cloud accounts must be earned during the event — restore after a wipe still keeps earned items.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 511
+- 🏫 Shared Chromebook safe: cloud identity only binds to the account actually signed in — the last student's token is never sent.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 510
+- 👢 Fair kicks: DEV MOD kicks only land on players actually in the room — nobody can be pre-kicked or locked out of multiplayer.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 509
+- 🔑 Restore never locks out: older 4-5 character passwords can restore after a server wipe again; new signups still need 6+.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 508
+- 🎄 Earned LIMITED stays yours: Unlock Everything no longer strips an earned Santa's Sleigh or Santa, and never fakes Christmas proof.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
 
 ## Nitroverse Demo — Stage 507
 - 🎟️ Code honesty: A global code's admin label can no longer be spoofed by whoever redeems it first.

@@ -77,6 +77,14 @@ const BOOT_ID = crypto.randomBytes(6).toString("hex"); // Stage82 announce curso
 const rooms = new Map();       // room -> Map(id -> {state,res,seen,joinedAt})
 const stateRate = new Map(); // Stage126 /state rate limit
 const giftRate = new Map(); // Stage186 peer gift cooldown
+const devMint = new Map(); // Stage517 DEV MOD daily mint cap: id -> {day,cash,cars}
+function devMintOk(id, cash, cars) {
+  const day = new Date().toISOString().slice(0, 10);
+  let r = devMint.get(id);
+  if (!r || r.day !== day) { r = { day, cash: 0, cars: 0 }; devMint.set(id, r); }
+  if (r.cash + cash > 5000000 || r.cars + cars > 20) return false;
+  r.cash += cash; r.cars += cars; return true;
+}
 const sseByIp = new Map(); // Stage186 SSE connections per IP
 let lbCache = { at: 0, rows: [] }; // Stage186 leaderboard cache
 const roomMeta = new Map();    // Stage53 room -> {created,lastActive,hostId}
@@ -168,6 +176,7 @@ setInterval(() => { const now = Date.now(); // Stage82 evict expired rate entrie
   for (const m of [adminRate, acctRate, codeRate, rngRate, wheelRate, ...(typeof redeemAttempts !== "undefined" ? [redeemAttempts] : [])]) for (const [k, v] of m) // Stage485
     if (!v || (v.until || 0) <= now) m.delete(k);
   for (const [k, v] of giftRate) if (!v || now - v > 600000) giftRate.delete(k);
+  for (const [k, v] of devMint) if (!v || v.day !== new Date(now).toISOString().slice(0, 10)) devMint.delete(k); /* Stage517 */
   for (const [k, v] of sseByIp) if (!v) sseByIp.delete(k);
   for (const [k, v] of authFails) // Stage460 keep escalated locks until they expire
     if (!v || Math.max(v.until || 0, v.lockUntil || 0) <= now) authFails.delete(k);
@@ -284,7 +293,7 @@ function sendFile(req, res, file, type) {
 
 const ADMIN_PAGE = `<!DOCTYPE html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nitroverse Demo — Stage 507 · Admin</title><style>
+<title>Nitroverse Demo — Stage 530 · Admin</title><style>
 body{font-family:system-ui,Arial;background:#0b1026;color:#e2e8f0;margin:0;padding:18px}
 .card{max-width:1180px;margin:auto;background:#111827;border:1px solid #334155;border-radius:18px;padding:20px}
 h1{margin:0 0 6px}h3{margin:18px 0 8px}input,button,select{padding:10px 13px;border-radius:11px;border:1px solid #475569;background:#020617;color:#fff;font-weight:700;margin:4px 4px 4px 0}
@@ -306,7 +315,7 @@ table{width:100%;border-collapse:collapse;margin:10px 0}td,th{padding:7px;border
 .box{background:#0f172a;border:1px solid #334155;border-radius:14px;padding:14px;margin:12px 0}
 label{font-size:13px;color:#cbd5e1;font-weight:800}
 </style></head><body><div class="card">
-<h1>🛡️ Nitroverse Demo — Stage 507 · Admin FULL PANEL</h1>
+<h1>🛡️ Nitroverse Demo — Stage 530 · Admin FULL PANEL</h1>
 <p class="small">Nitroverse Demo — Stage 372 · Enter owner code to log in. Everything from the in-game admin panel is here too.</p>
 <div id="nvLoginBox"><input id="tok" name="nv-owner-code" type="password" placeholder="Enter owner code" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true">
 <button id="loginBtn" type="button" onclick="nvLogin()">LOGIN</button> <span id="lmsg" role="alert" style="font-weight:900;font-size:16px;color:#facc15">Type owner code, press LOGIN.</span></div>
@@ -745,7 +754,7 @@ async function load(){
    ['🚫 BANS',s.bans],['🎟️ CODES',s.codes],['🛡️ ROLES',s.roles],
    ['💾 STORAGE',s.storage],['⏱ UPTIME',Math.round(s.uptime/60)+' min']]
   .map(x=>'<div class="stat"><small>'+x[0]+'</small><b>'+esc(x[1])+'</b></div>').join('');
- document.getElementById('accounts').innerHTML=(DATA.accounts||[]).map(a=>
+ document.getElementById('accounts').innerHTML=((DATA.accountsTotal>(DATA.accounts||[]).length)?'<div class="small">Showing top '+(DATA.accounts||[]).length+' of '+DATA.accountsTotal+' accounts by score — use lookup for the rest.</div>':'')+(DATA.accounts||[]).map(a=> /* Stage519 */
   '<button class="alt" data-acct="'+esc(a.id||a.user)+'" style="margin:3px 4px 3px 0">👤 '+esc(a.user)+' · '+esc(a.id||'')+'</button> 💵 $'+fmtBig(a.cash)+' · 🏎️ '+a.cars+'/132 · 🎡 '+a.abilities+'/28 · 🔫 '+(a.weapons||0)+'/7 · ⭐ '+fmtBig(a.bestScore)+
   (a.owner?' · 👑':'')+(a.role?' · '+esc(a.role):'')).join('<br>')||
   'No cloud accounts yet — open the game and LOGIN with username + password once (game pass alone does not create one), then Refresh here.';
@@ -841,6 +850,16 @@ function exeEventActive(d) {
     const val = (mo === 12 && da >= 18) || (mo === 10 && da >= 25);
     if (!d) _exeCache = { at: Date.now(), val };
     return val;
+  } catch (e) { return false; }
+}
+function xmasEventActive() { /* Stage512 Christmas Dec 18-31 Los Angeles */
+  try {
+    const parts = new Intl.DateTimeFormat("en-US",
+      { timeZone: "America/Los_Angeles", month: "numeric", day: "numeric" })
+      .formatToParts(new Date());
+    const mo = +parts.find((x) => x.type === "month").value;
+    const da = +parts.find((x) => x.type === "day").value;
+    return mo === 12 && da >= 18;
   } catch (e) { return false; }
 }
 function wheelTable() {
@@ -1094,6 +1113,20 @@ function sanitizeSave(s, acct) {
      and acct.serverUnlockAll (admin unlock) count. */
   const serverOwner = !!(acct && acct.serverOwner);
   const serverUnlockAll = !!(acct && acct.serverUnlockAll);
+  /* Stage512 LIMITED/EXE proof must be earned: for an existing account,
+     new proof is accepted only during the event or if the stored save
+     already had it. Register/restore (no acct) keeps accepting proof so
+     Chromebook restore after a wipe never strips earned LIMITED items. */
+  const _prev = (acct && acct.save && typeof acct.save === "object") ? acct.save : null;
+  const _prevXm = (_prev && _prev.xmas && typeof _prev.xmas === "object") ? _prev.xmas : {};
+  const _prevClaimed = Array.isArray(_prevXm.claimed) ? _prevXm.claimed : [];
+  const _xmasOn = xmasEventActive();
+  const _sleighOk = !_prev || _xmasOn ||
+    (Array.isArray(_prev.owned) && _prev.owned.includes(131)) ||
+    (_prevClaimed.includes("sleigh60") && (+_prevXm.gifts || 0) >= 60);
+  const _santaOk = !_prev || _xmasOn ||
+    (Array.isArray(_prev.characters) && _prev.characters.includes(13)) ||
+    (_prevClaimed.includes("santa100") && (+_prevXm.gifts || 0) >= 100);
   out.owner = serverOwner;
   out.unlockedAll = serverUnlockAll || (serverOwner && !!out.unlockedAll);
   out.score = Number.isFinite(out.score) ? Math.max(0, Math.min(SCORE_MAX, Math.round(out.score))) : 0;
@@ -1110,7 +1143,7 @@ function sanitizeSave(s, acct) {
   if (!serverOwner) { // Stage82 owner car + unproven LIMITED stripped
     const xmRaw = (out.xmas && typeof out.xmas === "object") ? out.xmas : {};
     const xmClaimed = Array.isArray(xmRaw.claimed) ? xmRaw.claimed : [];
-    const sleighProof = xmClaimed.includes("sleigh60") && (+xmRaw.gifts || 0) >= 60;
+    const sleighProof = _sleighOk && xmClaimed.includes("sleigh60") && (+xmRaw.gifts || 0) >= 60; /* Stage512 */
     out.owned = out.owned.filter((i) => i !== 130 && (i !== 131 || sleighProof));
     if (!serverUnlockAll) /* Stage349 claimed ADMIN ONLY cars stripped; admin Unlock Everything flag keeps its grant */
       out.owned = out.owned.filter((i) => CAR_TIERS[i] !== "ADMIN ONLY"); }
@@ -1124,6 +1157,10 @@ function sanitizeSave(s, acct) {
     .filter((a) => ABILITY_WHITELIST.has(a)))].slice(0, 28); // Stage82 whitelist
   if (!serverOwner) out.abilities = out.abilities.filter((a) =>
     !["Owner Wrath", "God Mode", "Admin Black Hole", "Owner Everything"].includes(a));
+  if (!serverOwner && _prev && !exeEventActive()) /* Stage512 new EXE abilities only during an EXE event */
+    out.abilities = out.abilities.filter((a) =>
+      !["Cursed.exe Rampage", "Haunted.exe Scream"].includes(a) ||
+      (Array.isArray(_prev.abilities) && _prev.abilities.includes(a)));
   if (!out.abilities.length) out.abilities = ["Shockwave"];
   if (!ABILITY_WHITELIST.has(out.ability)) out.ability = "Shockwave"; // locked selection kept
   // Stage81 weapon box: saved guns + ammo, owner gun stripped non-owner
@@ -1188,8 +1225,8 @@ function sanitizeSave(s, acct) {
     .filter((i) => Number.isInteger(i) && i >= 0 && i < 15))];
   if (!out.characters.includes(0)) out.characters.unshift(0);
   if (!out.owner) { const xmRaw2 = (out.xmas && typeof out.xmas === "object") ? out.xmas : {};
-    const santaProof = Array.isArray(xmRaw2.claimed) &&
-      xmRaw2.claimed.includes("santa100") && (+xmRaw2.gifts || 0) >= 100;
+    const santaProof = _santaOk && Array.isArray(xmRaw2.claimed) &&
+      xmRaw2.claimed.includes("santa100") && (+xmRaw2.gifts || 0) >= 100; /* Stage512 */
     out.characters = out.characters.filter((i) => i !== 14 && (i !== 13 || santaProof)); }
   else if (!out.characters.includes(14)) out.characters.push(14);
   out.character = Number.isInteger(out.character) && out.characters.includes(out.character)
@@ -1209,6 +1246,11 @@ function sanitizeSave(s, acct) {
   out.xmas = { gifts: Math.max(0, Math.min(100000, Math.round(+xm.gifts || 0))),
     claimed: [...new Set((Array.isArray(xm.claimed) ? xm.claimed : [])
       .filter((c) => ["cash10","ability25","title40","sleigh60","cash80","santa100"].includes(c)))] };
+  if (!serverOwner && _prev && !_xmasOn) { /* Stage512 forged proof can't launder through stored claimed/gifts */
+    if (!_sleighOk) out.xmas.claimed = out.xmas.claimed.filter((c) => c !== "sleigh60");
+    if (!_santaOk) out.xmas.claimed = out.xmas.claimed.filter((c) => c !== "santa100");
+    out.xmas.gifts = Math.min(out.xmas.gifts, Math.max(0, Math.round(+_prevXm.gifts || 0)));
+  }
   // Stage52 nitro upgrades per car (level clamped 0..110);
   // Stage64: only for cars the account actually owns.
   const nu = (out.nitroUp && typeof out.nitroUp === "object" && !Array.isArray(out.nitroUp)) ? out.nitroUp : {};
@@ -1569,16 +1611,16 @@ function handleGlobalCodes(req, res, u, ip) {
       if (!who) return json(res, 400, { error: "Missing player identity." });
       if (!redeemAttemptOk(who)) return json(res, 429, { error: "Too many redeem tries. Wait a minute." }); // Stage485
       let rec = acctStore.globalCodes[g.id];
-      if (!rec) { rec = { label: "GLOBAL-" + g.id.slice(0, 6).toUpperCase(), /* Stage507 label is unsigned: first redeemer cannot spoof admin list */ type: g.type, amount: g.amount, car: g.car,
-        max: g.max, used: 0, claims: [], expiresAt: g.expiresAt,
-        disabled: false, created: Date.now() };
-        acctStore.globalCodes[g.id] = rec; }
-      const revoked = !!acctStore.revokedCodes[g.id] || rec.disabled;
+      const revoked = !!acctStore.revokedCodes[g.id] || (rec && rec.disabled);
       const reportOnly = u.pathname.endsWith("global-report");
       if (revoked)
         return json(res, 400, { error: "That code is disabled." });
       if (g.expiresAt && g.expiresAt < Date.now())
         return json(res, 400, { error: "That code expired." });
+      if (!rec) { rec = { label: "GLOBAL-" + g.id.slice(0, 6).toUpperCase(), /* Stage507 label is unsigned: first redeemer cannot spoof admin list */ type: g.type, amount: g.amount, car: g.car,
+        max: g.max, used: 0, claims: [], expiresAt: g.expiresAt,
+        disabled: false, created: Date.now() };
+        acctStore.globalCodes[g.id] = rec; } /* Stage516 dead codes never pollute the registry */
       rec.claims = Array.isArray(rec.claims) ? rec.claims : [];
       if (rec.claims.includes(who))
         return json(res, 200, { ok: true, already: true, used: rec.used, max: rec.max }); /* Stage372 no reward on already-claimed */
@@ -1719,7 +1761,7 @@ function handleRoles(req, res, u, ip) {
           created: meta.created, lastActive: meta.lastActive, players });
       }
       list.sort((a, b2) => b2.lastActive - a.lastActive);
-      return json(res, 200, { ok: true, stage: 507, rooms: list, players: total,
+      return json(res, 200, { ok: true, stage: 530, rooms: list, players: total,
         note: "Own-server rooms only; public relay rooms are not trackable." });
     }
     if (u.pathname === "/api/roles/me") {
@@ -1804,6 +1846,8 @@ function handleRoles(req, res, u, ip) {
       if (type === "kick") {
         const tp = rooms.get(room) && rooms.get(room).get(pid);
         const tRole = tp && tp.state ? tp.state.role : null;
+        if (!isOwner && !tp) /* Stage510 no pre-kicking players who are not in the room */
+          return json(res, 404, { error: "That player is not in this room." });
         if (!isOwner && (tRole === "owner" || tRole === "devmod"))
           return json(res, 403, { error: "DEV MOD cannot kick the owner or another DEV MOD." });
         kicks.set(pid, Date.now() + 60000);
@@ -1823,12 +1867,14 @@ function handleRoles(req, res, u, ip) {
         if (!isOwner && me && _tp.state.playerId === me.id)
           return json(res, 403, { error: "You cannot gift yourself." });
         if (!isOwner) { const _gl = giftRate.get(me.id) || 0;
-          if (Date.now() - _gl < 5000) return json(res, 429, { error: "Gift cooldown — wait a few seconds." });
-          giftRate.set(me.id, Date.now()); }
+          if (Date.now() - _gl < 5000) return json(res, 429, { error: "Gift cooldown — wait a few seconds." }); }
         const _rawAmt = Math.trunc(parseBig(b.amount));
         if (!(_rawAmt > 0)) return json(res, 400, { error: "bad amount" });
         const amount = Math.min(isOwner ? 10000000 : 1000000, _rawAmt);
+        if (!isOwner && !devMintOk(me.id, amount, 0)) /* Stage517 daily mint cap */
+          return json(res, 429, { error: "DEV MOD daily gift cap reached ($5M/day). Owner gifts are unlimited." });
         const delivered = sendTo(room, pid, { admin: "grant", amount });
+        if (!isOwner && delivered) giftRate.set(me.id, Date.now()); /* Stage516 typo/offline target never burns cooldown */
         auditLog("role-gift", { who, room, id: pid, amount, delivered });
         if (!delivered) return json(res, 404, { error: "Player not connected — nothing sent.", delivered: false });
         return json(res, 200, { ok: true, amount, delivered });
@@ -1840,13 +1886,15 @@ function handleRoles(req, res, u, ip) {
         if (!isOwner && me && _tp2.state.playerId === me.id)
           return json(res, 403, { error: "You cannot gift yourself a car." });
         if (!isOwner) { const _gl2 = giftRate.get(me.id) || 0; // Stage300 giftcar shares gift cooldown: no dupe-car cash mint loop
-          if (Date.now() - _gl2 < 5000) return json(res, 429, { error: "Gift cooldown — wait a few seconds." });
-          giftRate.set(me.id, Date.now()); }
+          if (Date.now() - _gl2 < 5000) return json(res, 429, { error: "Gift cooldown — wait a few seconds." }); }
         const car = Math.trunc(+b.car);
         if (!Number.isInteger(car) || car < 0 || car >= CAR_TIERS.length ||
             (CAR_TIERS[car] === "ADMIN ONLY" || CAR_TIERS[car] === "LIMITED"))
           return json(res, 400, { error: "bad car (Admin Only cars can never be gifted)" });
+        if (!isOwner && !devMintOk(me.id, 0, 1)) /* Stage517 */
+          return json(res, 429, { error: "DEV MOD daily gift-car cap reached (20/day). Owner gifts are unlimited." });
         const delivered = sendTo(room, pid, { admin: "giftcar", car });
+        if (!isOwner && delivered) giftRate.set(me.id, Date.now()); /* Stage516 */
         auditLog("role-giftcar", { who, room, id: pid, car, delivered });
         if (!delivered) return json(res, 404, { error: "Player not connected — nothing sent.", delivered: false });
         return json(res, 200, { ok: true, car, delivered });
@@ -1872,7 +1920,7 @@ function handleAccount(req, res, u, ip) {
       const user = cleanUser(b.user), pass = String(b.pass || "");
       if (!/^[A-Za-z0-9_]{3,24}$/.test(user))
         return json(res, 400, { error: "Username: 3-24 letters, numbers or _" });
-      const _minPass = u.pathname.endsWith("register") ? 6 : 4; /* Stage499 new passwords 6+, existing logins untouched */
+      const _minPass = 4; /* Stage509 register accepts legacy 4-5 char passwords so Chromebook restore after a wipe never locks out; client enforces 6+ for brand-new signups */
       if (pass.length < _minPass || pass.length > 128)
         return json(res, 400, { error: "Password needs at least " + _minPass + " characters." });
       if (authLocked(ip, user)) /* Stage371 register cannot bypass login lock */
@@ -1917,7 +1965,7 @@ function handleAccount(req, res, u, ip) {
         acctStore.users[fresh.id] = fresh;
         const { token, sess, persisted } = newSession(fresh, deviceLabel(req, b.device));
         return json(res, 200, { ok: true, user, id: fresh.id, token, save: fresh.save, updatedAt: fresh.updatedAt,
-          storage: STORAGE_MODE, persisted, stage: 507, cloudUsers: Object.keys(acctStore.users).length,
+          storage: STORAGE_MODE, persisted, stage: 530, cloudUsers: Object.keys(acctStore.users).length,
           devices: deviceList(fresh, sess.id) });
       }
       if (!sameName.length) { authFail(ip, user); return json(res, 404, { error: "No cloud account named \"" + user + "\" on the server. If you made it on another device, open the game there and login once to restore it — do not sign up again or you will start fresh.", code: "no-account", storage: STORAGE_MODE }); }
@@ -1930,7 +1978,7 @@ function handleAccount(req, res, u, ip) {
       if (acct.save) acct.save.playerId = acct.id;
       const { token, sess, persisted } = newSession(acct, deviceLabel(req, b.device), true); // Stage488
       return json(res, 200, { ok: true, user: acct.user, id: acct.id, token, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 507, cloudUsers: Object.keys(acctStore.users).length,
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 530, cloudUsers: Object.keys(acctStore.users).length,
         devices: deviceList(acct, sess.id) });
       } catch (e) { if (e && e.code === "busy") return json(res, 429, { error: "Server busy — try again in a few seconds." });
         console.log("[account] auth failed:", e && e.message); return json(res, 500, { error: "Login failed — try again." }); } })();
@@ -1955,12 +2003,16 @@ function handleAccount(req, res, u, ip) {
       const persisted = persistAccounts();
       auditLog("owner-verify", { id: acct.id, user: acct.user });
       return json(res, 200, { ok: true, owner: true, save: acct.save,
-        updatedAt: acct.updatedAt, persisted, stage: 507 });
+        updatedAt: acct.updatedAt, persisted, stage: 530 });
     }
-    if (u.pathname === "/api/account/load")
+    if (u.pathname === "/api/account/load") {
+      if (b.knownUpdatedAt && acct.updatedAt && +b.knownUpdatedAt === acct.updatedAt)
+        return json(res, 200, { ok: true, unchanged: true, user: acct.user, id: acct.id,
+          updatedAt: acct.updatedAt, storage: STORAGE_MODE, stage: 530,
+          devices: deviceList(acct, sess.id) }); /* Stage515 no full save download when nothing changed */
       return json(res, 200, { ok: true, user: acct.user, id: acct.id, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 507,
-        devices: deviceList(acct, sess.id) });
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 530,
+        devices: deviceList(acct, sess.id) }); }
     if (u.pathname === "/api/account/save") {
       const clean = sanitizeSave(b.save, acct);
       if (!clean) return json(res, 400, { error: "bad save" });
@@ -2172,7 +2224,7 @@ function handleAdminPanel(req, res, ip) {
           created: meta.created || 0, lastActive: meta.lastActive || 0,
           playerList: [...m.entries()].filter(([, p]) => p.state)
             .map(([pid, p]) => ({ id: pid, playerId: p.state.playerId || null, name: p.state.name })) }; });
-      return json(res, 200, { ok: true, stage: 507,
+      return json(res, 200, { ok: true, stage: 530,
         stats: { rooms: rooms.size, players: players.length,
           cloudUsers: Object.keys(acctStore.users).length, bans: bans.size,
           codes: Object.keys(acctStore.codes).length +
@@ -2181,7 +2233,8 @@ function handleAdminPanel(req, res, ip) {
           uptime: process.uptime() },
         players, servers, carTiers: CAR_TIERS.map((t, i) => i === 130 ? "OWNER ONLY" : t), // Stage71 EASON DEMON badge in admin
         accounts: Object.values(acctStore.users).map(acctSummary)
-          .sort((x, y) => y.bestScore - x.bestScore),
+          .sort((x, y) => y.bestScore - x.bestScore).slice(0, 200), /* Stage515 top 200; lookup finds the rest */
+        accountsTotal: Object.keys(acctStore.users).length,
         roles: Object.values(acctStore.roles).map((r) => ({ id: r.id || null, user: r.user, role: r.role })),
         nitroRules: acctStore.nitroRules || { devmod: 0, announcer: "normal" },
         codes: { server: Object.keys(acctStore.codes).map((id) =>
@@ -2248,9 +2301,10 @@ function handleAdminPanel(req, res, ip) {
         s.secretFound = [0,1,2,3,4,5,6,7]; // Stage321 all 8 secret spots
         s.secretMap = { shards: [0,1,2], unlocked: true, reward: true, visits: Math.max(1, (s.secretMap && s.secretMap.visits) || 0) }; // Stage85
         s.xmas = s.xmas && typeof s.xmas === "object" ? s.xmas : { gifts: 0, claimed: [] };
-        s.xmas.gifts = Math.max(s.xmas.gifts || 0, 100);
+        if (isOwnerAcct) s.xmas.gifts = Math.max(s.xmas.gifts || 0, 100); // Stage508 non-owner Unlock Everything must not fake Christmas proof
         s.xmas.claimed = [...new Set([...(s.xmas.claimed || []),
-          "cash10","ability25","title40","sleigh60","cash80","santa100"])];
+          ...(isOwnerAcct ? ["cash10","ability25","title40","sleigh60","cash80","santa100"]
+            : ["cash10","ability25","title40","cash80"])])];
         s.nitroUp = s.nitroUp || {};
         for (const i of s.owned) s.nitroUp[i] = 110;
         s.titlesSeen = null; // client re-derives all titles from unlockedAll
@@ -2553,7 +2607,7 @@ function handleRequest(req, res) { // Stage486 wrapped below: a throw returns 50
   if (u.pathname === "/offline" || u.pathname === "/offline.html") return sendFile(req, res, "offline.html", "text/html; charset=utf-8");
   if (u.pathname === "/favicon.ico") { res.writeHead(204); return res.end(); }
   if (u.pathname === "/health")
-    return json(res, 200, { ok: true, game: "nitroverse", stage: 507,
+    return json(res, 200, { ok: true, game: "nitroverse", stage: 530,
       cloudStorage: STORAGE_MODE, boot: BOOT_ID,
       now: Date.now(), questCycleMs: 90 * 60 * 1000 });
 
@@ -2562,6 +2616,45 @@ function handleRequest(req, res) { // Stage486 wrapped below: a throw returns 50
   if (handleGlobalCodes(req, res, u, ip)) return;
   if (handleRoles(req, res, u, ip)) return;
   if (handleCodes(req, res, u, ip)) return;
+
+  /* Stage513 server-paid RNG/Wheel: outcome-shopping closed. The server
+     checks the stored balance BEFORE rolling, deducts, applies the
+     outcome to the stored save, and returns the new balance so the
+     client mirrors it (no double charge in the cash delta-merge). */
+  function settlePaidRoll(acct, price, result, kind, id) {
+    if (!acct.save) acct.save = sanitizeSave({ name: acct.user }, acct);
+    const sv = acct.save;
+    sv.cash = clampCash((Number.isFinite(sv.cash) ? sv.cash : 0) - price);
+    if (kind === "rng") {
+      if (result.outcome === "car" && Number.isInteger(result.car) &&
+          CAR_TIERS[result.car] !== "LIMITED" && CAR_TIERS[result.car] !== "ADMIN ONLY") {
+        sv.owned = [...new Set([...(Array.isArray(sv.owned) ? sv.owned : []), result.car])];
+      } else if (result.outcome === "character" && Number.isInteger(result.character) &&
+          CHAR_TIERS[result.character] !== "LIMITED" && CHAR_TIERS[result.character] !== "ADMIN ONLY") {
+        sv.characters = [...new Set([...(Array.isArray(sv.characters) ? sv.characters : [0]), result.character])];
+      } else {
+        result.cash = Math.max(0, Math.min(2500, Math.round(+result.cash) || 0));
+        sv.cash = clampCash(sv.cash + result.cash);
+      }
+      sv.rngApplied = [...(Array.isArray(sv.rngApplied) ? sv.rngApplied : []).slice(-49), id];
+    } else {
+      const ab = ABILITIES.find((a) => a[0] === result.ability);
+      if (result.outcome === "ability" && ab && ab[1] !== "ADMIN ONLY") {
+        sv.abilities = [...new Set([...(Array.isArray(sv.abilities) ? sv.abilities : []), result.ability])];
+      } else {
+        result.cash = Math.max(0, Math.min(5000, Math.round(+result.cash) || 0));
+        sv.cash = clampCash(sv.cash + result.cash);
+      }
+      sv.wheelApplied = [...(Array.isArray(sv.wheelApplied) ? sv.wheelApplied : []).slice(-49), id];
+    }
+    sv.cashAt = Date.now();
+    acct.updatedAt = Date.now();
+    persistAccounts(true);
+    result.serverPaid = true;
+    result.cashBalance = sv.cash;
+    result.cashAt = sv.cashAt;
+    return result;
+  }
 
   /* ----- Stage46 leaderboard: global top scores from cloud accounts ----- */
   if (u.pathname === "/api/leaderboard" && req.method === "GET") {
@@ -2597,9 +2690,13 @@ function handleRequest(req, res) { // Stage486 wrapped below: a throw returns 50
          sets come from the STORED save (client cannot claim ownership
          to force a target), idempotency scoped per account/IP. */
       const rngAuth = b.cloudToken ? authToken(b.cloudToken) : null;
-      const rngKey = (rngAuth ? "pid:" + ensurePid(rngAuth.acct) : "ip:" + ip) + ":" + rollId;
+      if (!rngAuth) /* Stage513 server rolls are paid from the cloud balance; guests roll locally */
+        return json(res, 401, { error: "Login for server RNG rolls.", code: "login-required" });
+      const rngKey = "pid:" + ensurePid(rngAuth.acct) + ":" + rollId;
       if (rngResults.has(rngKey))
         return json(res, 200, Object.assign({ ok: true, replay: true }, rngResults.get(rngKey)));
+      if (!rngAuth.acct.save || !(rngAuth.acct.save.cash >= 500))
+        return json(res, 402, { error: "Need $500 in your cloud balance for RNG.", code: "insufficient" });
       const storedSave = rngAuth && rngAuth.acct.save ? rngAuth.acct.save : null;
       const ownedSrc = storedSave && Array.isArray(storedSave.owned) ? storedSave.owned : b.owned;
       const charsSrc = storedSave && Array.isArray(storedSave.characters) ? storedSave.characters : b.ownedChars;
@@ -2607,7 +2704,8 @@ function handleRequest(req, res) { // Stage486 wrapped below: a throw returns 50
         .filter((i) => Number.isInteger(i) && i >= 0 && i < CAR_TIERS.length).slice(0, 132));
       const ownedChars = new Set((Array.isArray(charsSrc) ? charsSrc : [])
         .filter((i) => Number.isInteger(i) && i >= 0 && i < CHAR_TIERS.length).slice(0, 15));
-      const result = Object.assign({ rollId, price: 500, server: true }, rngRoll(owned, ownedChars));
+      const result = settlePaidRoll(rngAuth.acct, 500,
+        Object.assign({ rollId, price: 500, server: true }, rngRoll(owned, ownedChars)), "rng", rollId);
       rngResults.set(rngKey, result);
       if (rngResults.size > 5000) rngResults.delete(rngResults.keys().next().value);
       return json(res, 200, Object.assign({ ok: true }, result));
@@ -2631,15 +2729,20 @@ function handleRequest(req, res) { // Stage486 wrapped below: a throw returns 50
       if (!/^[A-Za-z0-9-]{8,64}$/.test(spinId))
         return json(res, 400, { error: "bad spinId" });
       const wheelAuth = b.cloudToken ? authToken(b.cloudToken) : null;
-      const wheelKey = (wheelAuth ? "pid:" + ensurePid(wheelAuth.acct) : "ip:" + ip) + ":" + spinId;
+      if (!wheelAuth) /* Stage513 */
+        return json(res, 401, { error: "Login for server Wheel spins.", code: "login-required" });
+      const wheelKey = "pid:" + ensurePid(wheelAuth.acct) + ":" + spinId;
       if (wheelResults.has(wheelKey))
         return json(res, 200, Object.assign({ ok: true, replay: true }, wheelResults.get(wheelKey)));
+      if (!wheelAuth.acct.save || !(wheelAuth.acct.save.cash >= 1788))
+        return json(res, 402, { error: "Need $1,788 in your cloud balance for the Wheel.", code: "insufficient" });
       const known = new Set(ABILITIES.map((a) => a[0]));
       const abilSrc = wheelAuth && wheelAuth.acct.save && Array.isArray(wheelAuth.acct.save.abilities)
         ? wheelAuth.acct.save.abilities : b.owned;
       const owned = new Set((Array.isArray(abilSrc) ? abilSrc : [])
         .filter((a) => known.has(a)).slice(0, 24));
-      const result = Object.assign({ spinId, price: 1788, server: true }, wheelSpin(owned));
+      const result = settlePaidRoll(wheelAuth.acct, 1788,
+        Object.assign({ spinId, price: 1788, server: true }, wheelSpin(owned)), "wheel", spinId);
       wheelResults.set(wheelKey, result);
       if (wheelResults.size > 5000) wheelResults.delete(wheelResults.keys().next().value);
       return json(res, 200, Object.assign({ ok: true }, result));
@@ -2679,7 +2782,7 @@ function handleRequest(req, res) { // Stage486 wrapped below: a throw returns 50
         }
         loginFails.delete(ip);
         auditLog("login", { ip });
-        const secure = req.headers["x-forwarded-proto"] === "https" ? "; Secure" : "";
+        const secure = (_trustProxy || req.headers["x-forwarded-proto"] === "https") ? "; Secure" : ""; /* Stage516 production cookie always Secure */
         return json(res, 200, { ok: true }, { "Set-Cookie":
           "nv_admin=" + signSession(Date.now() + 8 * 3600e3) +
           "; HttpOnly; SameSite=Strict; Path=/; Max-Age=28800" + secure });
@@ -3109,6 +3212,10 @@ function handleRequest(req, res) { // Stage486 wrapped below: a throw returns 50
           else giftRate.set(_gk, Date.now());
         }
       }
+      if ((ev === "gift" || ev === "giftcar") && senderRole !== "owner") { /* Stage517 daily mint cap on room path too */
+        const _amt = ev === "gift" ? Math.max(0, Math.min(1000000, Math.round(num(s.amt, 0)))) : 0;
+        if (!devMintOk(derivedPid || id, _amt, ev === "giftcar" ? 1 : 0)) ev = undefined;
+      }
       const _sv = senderAuth && senderAuth.acct ? senderAuth.acct.save : null;
       const _ownCos = senderRole === "owner" || !!(senderAuth && senderAuth.acct && (senderAuth.acct.serverOwner || (_sv && Array.isArray(_sv.owned) && _sv.owned.includes(130)))); /* Stage430 serverOwner lives on acct, not save */
       const _limCos = _ownCos || !!(_sv && Array.isArray(_sv.owned) && _sv.owned.includes(131)); /* Stage430 LIMITED sleigh needs stored proof */
@@ -3146,8 +3253,8 @@ function handleRequest(req, res) { // Stage486 wrapped below: a throw returns 50
         const _tp = m.get(state.target), _tpid = _tp && _tp.state && _tp.state.playerId;
         if (ev === "ban") { bans.add(state.target);
           if (_tpid) { acctStore.bannedIds[_tpid] = Date.now(); persistAccounts(); } }
-        else { kicks.set(state.target, Date.now() + 60000);
-          if (_tpid) kickedIds.set(_tpid, { until: Date.now() + 60000, roomId: state.target }); }
+        else if (_tp) { kicks.set(state.target, Date.now() + 60000); /* Stage510 kick only lands on a player actually in the room */
+          if (_tpid && _tp.state && _tp.state.authPid) kickedIds.set(_tpid, { until: Date.now() + 60000, roomId: state.target }); }
         if (_tp && _tp.res) { try { _tp.res.end(); } catch (e) {} }
         m.delete(state.target); broadcast(room, state.target, { id: state.target, gone: true }); }
       me.state = { ...state, ev: undefined, target: undefined, amt: 0, giftCar: 0, msg: undefined, prop: undefined, mode: undefined }; // Stage186 retained state never replays commands
