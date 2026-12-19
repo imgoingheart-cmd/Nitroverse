@@ -148,7 +148,7 @@ table{width:100%;border-collapse:collapse;margin:12px 0}td,th{padding:8px;border
 #cmd{width:min(640px,92%)}#result{padding:12px;border-radius:12px;background:#020617;min-height:22px;font-weight:700}
 .ok{color:#4ade80}.err{color:#f87171}code{color:#67e8f9}
 </style></head><body><div class="card">
-<h1>🛡️ Nitroverse Admin</h1><p class="small">Enter owner code to log in. Stage 60 — full commands.</p>
+<h1>🛡️ Nitroverse Admin</h1><p class="small">Enter owner code to log in. Stage 61 — full commands.</p>
 <div id="login"><input id="tok" type="password" placeholder="Enter owner code" autocomplete="current-password">
 <button onclick="login()">LOGIN</button> <span id="lmsg"></span></div>
 <div id="dash" style="display:none">
@@ -814,7 +814,7 @@ function handleRoles(req, res, u, ip) {
           created: meta.created, lastActive: meta.lastActive, players });
       }
       list.sort((a, b2) => b2.lastActive - a.lastActive);
-      return json(res, 200, { ok: true, stage: 60, rooms: list, players: total,
+      return json(res, 200, { ok: true, stage: 61, rooms: list, players: total,
         note: "Own-server rooms only; public relay rooms are not trackable." });
     }
     if (u.pathname === "/api/roles/me") {
@@ -939,7 +939,7 @@ function handleAccount(req, res, u, ip) {
         acctStore.users[k] = fresh;
         const { token, sess, persisted } = newSession(fresh, deviceLabel(req, b.device));
         return json(res, 200, { ok: true, user, token, save: null, updatedAt: 0,
-          storage: STORAGE_MODE, persisted, stage: 60,
+          storage: STORAGE_MODE, persisted, stage: 61,
           devices: deviceList(fresh, sess.id) });
       }
       if (!acct) return json(res, 404, { error: "No cloud account named \"" + user + "\" on the server. If you made it on another device, open the game there and login once to restore it — do not sign up again or you will start fresh.", code: "no-account", storage: STORAGE_MODE });
@@ -949,7 +949,7 @@ function handleAccount(req, res, u, ip) {
         return json(res, 401, { error: "Wrong password for \"" + acct.user + "\". Check caps lock and try again.", code: "wrong-pass" });
       const { token, sess, persisted } = newSession(acct, deviceLabel(req, b.device));
       return json(res, 200, { ok: true, user: acct.user, token, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 60,
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 61,
         devices: deviceList(acct, sess.id) });
     }
     const auth = authToken(b.token);
@@ -957,7 +957,7 @@ function handleAccount(req, res, u, ip) {
     const { acct, sess } = auth;
     if (u.pathname === "/api/account/load")
       return json(res, 200, { ok: true, user: acct.user, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 60,
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 61,
         devices: deviceList(acct, sess.id) });
     if (u.pathname === "/api/account/save") {
       const clean = sanitizeSave(b.save);
@@ -1003,7 +1003,7 @@ const server = http.createServer((req, res) => {
   if (u.pathname === "/offline" || u.pathname === "/offline.html") return sendFile(res, "offline.html", "text/html; charset=utf-8");
   if (u.pathname === "/favicon.ico") { res.writeHead(204); return res.end(); }
   if (u.pathname === "/health")
-    return json(res, 200, { ok: true, game: "nitroverse", stage: 60, rooms: rooms.size,
+    return json(res, 200, { ok: true, game: "nitroverse", stage: 61, rooms: rooms.size,
       players: [...rooms.values()].reduce((n, m) => n + m.size, 0), admin: true,
       cloudAccounts: true, cloudStorage: STORAGE_MODE,
       cloudUsers: Object.keys(acctStore.users).length, roles: Object.keys(acctStore.roles).length,

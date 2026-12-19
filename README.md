@@ -1226,3 +1226,16 @@ Root causes of "cloud doesn't save / can't login on phone":
   smoke), white after ~11 hard or ~6 severe, black after ~18
   hard, explosion ~24 hard crashes (rare). Hearts/explosion
   (-2) unchanged once critical.
+
+## Stage 61 (Dec 18) — Owner Car Side Cleanup
+- 👑 Floating blades KEPT, prettier: dark carbon/silver blades with a
+  silver top facet and a thin cyan outer edge only (no big blue/
+  purple planks, no heavy glow) — main + upper layers, canards and
+  end fins, still detached + bobbing in gameplay 3D, garage
+  side/front/rear and 2D top view.
+- 🔴 Red spine KEPT, smaller/subtle: tiny muted-red chevrons on the
+  trunk centre only (3 rows x 3 in 3D, matching garage/top), not on
+  the sides. Crown/roof spine now silver + thin cyan; side light
+  lines, turbine wheels and underglow toned to steel/silver/cyan.
+- Complete silver/black body, owner-only rules, 109 MPH base,
+  physics, Stage 60 smoke and all systems/saves preserved.
