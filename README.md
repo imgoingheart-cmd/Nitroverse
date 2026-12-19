@@ -1,4 +1,36 @@
-# Nitroverse Demo — Stage 257
+# Nitroverse Demo — Stage 265
+
+## Nitroverse Demo — Stage 265
+- ⚡ Smoother MAX: building collision cache no longer churns the map on every hit — same collisions, fewer Chromebook hitches.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 264
+- 🛡️ P0 fix: Garage/Settings/Help/RNG/Dealership/Quests panels open again (a comment was swallowing the open code), camera/invite panels pause driving, and shot-up car HP stays with the car.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 263
+- 📷 Speed camera: pullback at full speed is capped so your car stays big and detailed instead of shrinking into the street.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 262
+- 🏎️ Car finish: twin projector headlight eyes, rear reflectors and dark tire contact patches so cars sit on the road instead of floating.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 261
+- 🏙️ Windows with life inside: curtains, blinds and warm lamp glow behind near building glass instead of flat blue panes.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 260
+- 🌳 Living parks: fuller layered tree canopies with root flares, grass tufts and flower dots near you — less lollipop, more park.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 259
+- 🌆 Shader depth pass: asphalt/concrete/grass/facade grain now catches the sun with procedural micro-normals, and the sky is a smooth gradient with no band steps.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 258
+- 📷 Hero chase camera: your car fills the frame with real street depth (CLOSE is a true close-up), and HUD banners scale with the window instead of swallowing the street.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
 
 ## Nitroverse Demo — Stage 257
 - 📱 Ability button lifted clear of the speedometer on small screens — both fully readable while driving.
