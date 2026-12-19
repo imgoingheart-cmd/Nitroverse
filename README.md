@@ -1,4 +1,11 @@
-# Nitroverse Demo — Stage 116
+# Nitroverse Demo — Stage 118
+
+Overnight optimization stage: leaner MAX loft for non-sample cars (~28% fewer triangles, same silhouette), cached City Hatch authored-mesh template replay. Stage 117 approval sample (City Hatch custom mesh + finished downtown block, PBR/shadow maps/reflections, MAX default) preserved. Rollback packages: Stage 117 and Stage 116 in your_files/nitroverse/.
+
+# Nitroverse Demo — Stage 117
+
+## Nitroverse Demo — Stage 117
+- Stage117 APPROVAL SAMPLE: City Hatch redesigned (authored-mesh curved body/arches/rims/lights/interior) + one finished downtown block (1,0) + PBR materials, real shadow maps PCF, reflections, post grade. MAX default, manual lower in Settings. Rest unchanged until approval. Rollback: Nitroverse-Demo-Stage116 package.
 
 ## Nitroverse Demo — Stage 116
 - Stage116 smoother car/pedestrian/building models + natural lighting/depth.

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Nitroverse Demo — Stage 116</title>
+<title>Nitroverse Demo — Stage 118</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;height:100%;overflow:hidden;background:#070a18;color:#fff}
@@ -599,7 +599,7 @@ body{background:#2b3440}
 <input id="passInput" type="password" inputmode="numeric" maxlength="24" placeholder="GAME PASS" autocomplete="off">
 <div id="passMsg"></div><button class="btn" id="passBtn">🔓 ENTER GAME</button>
 <button class="btn alt" id="passLogout">LOGOUT</button></div></div>
-<div id="loader"><div class="logo">NITROVERSE</div><div class="sub2">Nitroverse Demo — Stage 116</div>
+<div id="loader"><div class="logo">NITROVERSE</div><div class="sub2">Nitroverse Demo — Stage 118</div>
 <canvas id="loadCar" width="1120" height="380"></canvas>
 <div id="loadBarWrap"><div id="loadBar"></div></div>
 <div id="loadTip">Building the new city…</div><div class="spinRing"></div></div>
@@ -629,7 +629,7 @@ body{background:#2b3440}
 <div id="camHint">C switch view · scroll / pinch zoom · drag screen to orbit · R/F height · , . angle · − / = zoom · 0 reset. Saved automatically.</div>
 </div>
 <button id="helpBtn" title="Help / controls">❓</button><div class="panel" id="helpPanel"><div class="card"><button class="btn close" id="closeHelp">✕</button><h1>❓ HELP — CONTROLS</h1><p class="sub">Everything the old bottom bar said, plus the secret-map clue. Tap ✕ or outside to close.</p><div class="helpGrid"><div>🏎️ <b>WASD / arrows</b> drive + walk<br>🛑 <b>SPACE hold</b> drift · <b>SPACE tap</b> get out / in car<br>🔥 <b>SHIFT</b> nitro (drive) / run (walk)</div><div>⚡ <b>E</b> ability · 📷 <b>C</b> camera · ☰ <b>M</b> menu · 🏠 <b>H</b> home<br>🎥 Drag screen = orbit · scroll/pinch = zoom</div><div>🚶 On foot = <b>FIRST PERSON</b> (click screen, mouse look)<br><b>V</b> third person · click/<b>X</b> shoot gun · <b>1-7</b> weapon hotbar · <b>R</b> reload</div><div>🕊️ <b>FREE ROAM</b>: pure driving/exploring — <b>no score, no leaderboard, no run</b>.<br>🚔 <b>POLICE CHASE</b>: the only mode that counts score.</div><div>🌋 <b>SECRET MAP — EMBER VAULT:</b> 3 ember shards are hidden in the city (no minimap markers, faint glow only up close). Clues: <i>where the carnival wheel turns · where the harbor sand meets the road · where a shadow hyper car sleeps in the Summit</i>. Collect all 3, then find the portal in the corner shadow near where the city began (Downtown plaza corner).</div><div>🤫 7 secret hyper spots also hide in the city (gold glow up close, drive them, +$1,000 first find). 🎁 Road gifts = $50. 🏪 Dealership stock refreshes every 25 min.</div></div></div></div><div class="hud" id="help" style="display:none">WASD drive/walk · SPACE tap = get out/in car · on foot = FIRST PERSON (mouse look, V = third person) · click/X shoot gun · 1-7 weapon hotbar on foot · R reload · SHIFT nitro/run · E ability · M menu · H home · C camera</div>
-<div id="title"><h1>Nitroverse Demo — Stage 116</h1><p>🏎️ SMOOTHER MODELS · 🌆 NATURAL LIGHT + DEPTH · 🎨 MAX GRAPHICS · 🌋 EMBER VAULT</p><div id="cloudPill" style="pointer-events:auto;margin:10px auto;max-width:min(680px,94vw);padding:10px 16px;border-radius:999px;background:#0b1226cc;border:2px solid #38bdf8;color:#e0f2fe;font-weight:900;cursor:pointer">☁️ Checking cloud account…</div><button class="btn" id="playBtn">▶ DRIVE</button>
+<div id="title"><h1>Nitroverse Demo — Stage 118</h1><p>🏎️ SMOOTHER MODELS · 🌆 NATURAL LIGHT + DEPTH · 🎨 MAX GRAPHICS · 🌋 EMBER VAULT</p><div id="cloudPill" style="pointer-events:auto;margin:10px auto;max-width:min(680px,94vw);padding:10px 16px;border-radius:999px;background:#0b1226cc;border:2px solid #38bdf8;color:#e0f2fe;font-weight:900;cursor:pointer">☁️ Checking cloud account…</div><button class="btn" id="playBtn">▶ DRIVE</button>
 <button class="btn" id="homeModeBtn" style="margin-top:10px;background:linear-gradient(120deg,#1d4ed8,#dc2626)">🚔 POLICE CHASE — tap for 🕊️ FREE ROAM</button></div>
 <div class="touch" id="touchL"><button data-k="left">◀</button><button data-k="right">▶</button></div>
 <div id="gfxWarn" style="display:none;position:fixed;inset:0;z-index:999;background:rgba(2,6,23,.72);align-items:center;justify-content:center;padding:18px"><div style="max-width:520px;background:linear-gradient(160deg,#111827,#1e1b4b);border:3px solid #f59e0b;border-radius:22px;padding:24px;color:#fff;text-align:center;box-shadow:0 24px 70px #000c"><div style="font-size:44px">🎨⚠️</div><h2 style="margin:6px 0">MAX GRAPHICS IS ON</h2><p style="line-height:1.55;font-weight:700">Nitroverse starts on <b>MAX</b> for the best quality. It may run slower or lag on some devices. You can lower it anytime in Graphics Settings — we will never lower it automatically.</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px"><button class="btn" id="gfxWarnSettings" style="background:linear-gradient(120deg,#0284c7,#7c3aed);color:#fff;padding:13px 18px;border-radius:999px;font-weight:1000">🎨 GRAPHICS SETTINGS</button><button class="btn" id="gfxWarnKeep" style="background:linear-gradient(120deg,#f59e0b,#db2777);color:#fff;padding:13px 18px;border-radius:999px;font-weight:1000">✅ KEEP MAX</button></div></div></div><canvas id="rainCv" style="display:none;position:fixed;inset:0;z-index:41;pointer-events:none;opacity:.55"></canvas><div id="heli" style="display:none;position:fixed;z-index:45;pointer-events:none;font-size:54px;filter:drop-shadow(0 14px 14px #0009);transition:left .4s linear,top .4s linear">🚁<div style="width:0;height:0;margin:-6px auto 0;border-left:46px solid transparent;border-right:46px solid transparent;border-top:150px solid rgba(255,240,180,.20)"></div></div><div id="timeTint" style="position:fixed;inset:0;z-index:40;pointer-events:none;background:transparent;transition:background 2s"></div><div id="ownerFxScreen"></div><div id="nitroCd">🔥</div><div class="touch" id="touchR"><button data-k="shift" title="Nitro">🔥</button><button data-k="up">▲</button><button data-k="down">▼</button></div>
@@ -696,7 +696,7 @@ body{background:#2b3440}
 </div></div>
 <div class="panel" id="garage"><div class="card">
 <button class="btn close" id="closeGarage">✕</button>
-<h1>GARAGE — ALL CARS DETAILED</h1><p class="sub">Stage 116: 🎨 GRAPHICS SETTING — LOW / MEDIUM / HIGH / ULTRA / MAX in ⚙️ SETTINGS (saved + cloud, default MAX for everyone, manual lower anytime, MAX = highest resolution + detail) + smoother detailed cars (steering front wheels, panel lines, fog lamps, rear light bar, interior rear bench, tread/brake detail on HIGH+) + real pedestrians (faces, hair, arms/legs swing, sidewalk + crosswalk paths) + collision anti-stuck pass. Stage 86: 👑 Owner Everything is now CROWN SINGULARITY — charge-up, golden crown rings + light pillar, singularity pull, nova blast, aura + premium sound/screen effects (10s cooldown, never auto-switches your ability) + 🎨 max-graphics pass: richer lighting/reflections/textures, detailed near traffic, bridges, cloud shadows, ember-vault glow, nitro flames. Stage 85: 🌋 secret Ember Vault map (3 hidden shards → secret portal → volcano reward) + 🕊️ Free Roam counts NO score + compact UI + ❓ HELP panel + quality/alive-streets pass. Stage 84: weapon equip fix (no more switching to Minigun by itself) + starter Pistol + on-foot weapon hotbar (keys 1-7) + Owner Gun best in game + how-to-obtain guide in Weapon Box. Stage 83: camera glitch fix + cloud signup fix + 🎡 Carnival District + 🎨 car customization + 🕊️ Free Roam button. Stage 82: full visual + gameplay bug audit fix (ocean freeze, SPACE enter/exit, officers redeploy, cloud merge, HUD overlap, camera in buildings, admin security). Stage 81: graphics quality up (facade windows all sides, darker roads, contact shadows, detailed FP guns) + 🔫 WEAPON BOX in Characters (pistol/SMG/shotgun/rifle/sniper/minigun/owner gun — damage/fire-rate/ammo, police drop by unit, saved + equip) + shooting cars damages/breaks them (smoke/fire/explosion, tires/engine disable) + officers deploy the moment you exit wanted. Stage 80: hearts rebalance — max hearts Common ❤️ x2 · Rare ❤️ x2.5 · Epic ❤️ x3 · Legendary ❤️ x3.5 · Mythic ❤️ x4 · LIMITED Santa ❤️ x4.5 · Admin Only ❤️ x5 · Owner character ❤️ x7, shown as ❤️ x current/max in HUD + ❤️ xN in character grid, equip rescales your hearts. Stage 78: admin money amount fix — typing 1000000000 now really adds $1B (confirm shows the exact amount, game syncs instantly); slash /cash and /gift accept 1.5B too. Stage 77: police officers GET OUT of their cars — stop, deploy, chase + shoot you on foot; hard-ram a police car and the officer gets out too; SWAT/armored/military send 2 officers; ram/shoot them, grab the dropped weapon, shoot back — correct owner code opens the panel immediately and refresh stays logged in · admin money syncs into the game within seconds (solo too, no refresh needed) · LIMITED cars are NEVER sold in the dealership — event reward only, garage equip when owned · every player gets a permanent ID (NV-XXXXXX) — admin uses ID · 🧑 CHARACTERS button in main menu + profile tab · owner recognized everywhere — all 132 cars + 28 abilities · every car detailed in garage + gameplay + 2D · 🎄 LIMITED Santa's Sleigh is a golden open sleigh (curled runners, red seat, no wheels) · equip instantly, no reload · Custom Cash only</p>
+<h1>GARAGE — ALL CARS DETAILED</h1><p class="sub">Stage 118: ⚡ overnight optimization — leaner MAX car loft (same silhouette, ~28% fewer triangles on non-sample cars) + cached City Hatch mesh template replay. Stage 117 APPROVAL SAMPLE: 🏎️ City Hatch fully redesigned (curved authored-mesh body, wheel arches, detailed rims/lights/interior) + one finished downtown block (sidewalks, markings, entrances, windows) + PBR materials, real shadow maps, reflections + post grade — MAX default, lower in Settings. Rest of game unchanged until you approve. Stage 116: 🎨 GRAPHICS SETTING — LOW / MEDIUM / HIGH / ULTRA / MAX in ⚙️ SETTINGS (saved + cloud, default MAX for everyone, manual lower anytime, MAX = highest resolution + detail) + smoother detailed cars (steering front wheels, panel lines, fog lamps, rear light bar, interior rear bench, tread/brake detail on HIGH+) + real pedestrians (faces, hair, arms/legs swing, sidewalk + crosswalk paths) + collision anti-stuck pass. Stage 86: 👑 Owner Everything is now CROWN SINGULARITY — charge-up, golden crown rings + light pillar, singularity pull, nova blast, aura + premium sound/screen effects (10s cooldown, never auto-switches your ability) + 🎨 max-graphics pass: richer lighting/reflections/textures, detailed near traffic, bridges, cloud shadows, ember-vault glow, nitro flames. Stage 85: 🌋 secret Ember Vault map (3 hidden shards → secret portal → volcano reward) + 🕊️ Free Roam counts NO score + compact UI + ❓ HELP panel + quality/alive-streets pass. Stage 84: weapon equip fix (no more switching to Minigun by itself) + starter Pistol + on-foot weapon hotbar (keys 1-7) + Owner Gun best in game + how-to-obtain guide in Weapon Box. Stage 83: camera glitch fix + cloud signup fix + 🎡 Carnival District + 🎨 car customization + 🕊️ Free Roam button. Stage 82: full visual + gameplay bug audit fix (ocean freeze, SPACE enter/exit, officers redeploy, cloud merge, HUD overlap, camera in buildings, admin security). Stage 81: graphics quality up (facade windows all sides, darker roads, contact shadows, detailed FP guns) + 🔫 WEAPON BOX in Characters (pistol/SMG/shotgun/rifle/sniper/minigun/owner gun — damage/fire-rate/ammo, police drop by unit, saved + equip) + shooting cars damages/breaks them (smoke/fire/explosion, tires/engine disable) + officers deploy the moment you exit wanted. Stage 80: hearts rebalance — max hearts Common ❤️ x2 · Rare ❤️ x2.5 · Epic ❤️ x3 · Legendary ❤️ x3.5 · Mythic ❤️ x4 · LIMITED Santa ❤️ x4.5 · Admin Only ❤️ x5 · Owner character ❤️ x7, shown as ❤️ x current/max in HUD + ❤️ xN in character grid, equip rescales your hearts. Stage 78: admin money amount fix — typing 1000000000 now really adds $1B (confirm shows the exact amount, game syncs instantly); slash /cash and /gift accept 1.5B too. Stage 77: police officers GET OUT of their cars — stop, deploy, chase + shoot you on foot; hard-ram a police car and the officer gets out too; SWAT/armored/military send 2 officers; ram/shoot them, grab the dropped weapon, shoot back — correct owner code opens the panel immediately and refresh stays logged in · admin money syncs into the game within seconds (solo too, no refresh needed) · LIMITED cars are NEVER sold in the dealership — event reward only, garage equip when owned · every player gets a permanent ID (NV-XXXXXX) — admin uses ID · 🧑 CHARACTERS button in main menu + profile tab · owner recognized everywhere — all 132 cars + 28 abilities · every car detailed in garage + gameplay + 2D · 🎄 LIMITED Santa's Sleigh is a golden open sleigh (curled runners, red seat, no wheels) · equip instantly, no reload · Custom Cash only</p>
 <div id="detailBox"><div><canvas id="detailCanvas" width="720" height="456"></canvas>
 <div class="viewBtns"><button class="btn on" data-view="side">SIDE</button><button class="btn" data-view="front">FRONT</button><button class="btn" data-view="rear">REAR</button><button class="btn" data-view="top">TOP</button></div></div>
 <div id="detailInfo"></div></div>
@@ -928,7 +928,7 @@ let NV_USER='';try{NV_USER=sessionStorage.getItem('nitroverse_user')||''}catch(e
    migration only ADDS missing fields, never deletes or resets any. A raw
    backup snapshot is taken before the first save of each stage, every
    persist also writes a per-account backup, and progress autosaves. */
-const NV_STAGE=116;
+const NV_STAGE=118;
 /* Stage73 big numbers: >=100M shortened M/B/T/Qa/Qi/Sx/Sp/Oc/No/Dc,
    below full commas. Cash/score max raised 999,999,999 -> 1e18 (the old
    ~$1B cap made admin ADD do nothing once balance passed it). */
@@ -1288,11 +1288,11 @@ const PERF={cap:150,scale:1,ema:16.7,frames:0,pool:[],ring:0,fps:60};
    Dynamic resolution still adapts INSIDE the chosen level so MAX
    stays playable; MAX floor is high so it stays truly high-res. */
 const GFX_PRESETS={
- low:   {label:'LOW',   desc:'LOW — fastest, lightest resolution + effects',aaStart:.68,aaLo:.55,aaHi:.78,dprCap:.8, pCap:56, pScale:.35,detailDist:380, cull:1700,drawR:1900,towerDetail:900, aniso:2, refl:.45,ao:.55,sat:1.10,tex:.7, shadow:.6, alive:4, birds:2,snow:.35,carDetail:1,wheelSeg:24,fx:.6},
- medium:{label:'MEDIUM',desc:'MEDIUM — balanced quality + speed',aaStart:.92,aaLo:.68,aaHi:1.02,dprCap:1.05,pCap:110,pScale:.7, detailDist:720, cull:2350,drawR:2720,towerDetail:1500,aniso:8, refl:1,  ao:1,  sat:1.22,tex:1,  shadow:1,  alive:8, birds:6,snow:1,  carDetail:1,wheelSeg:40,fx:1},
- high:  {label:'HIGH',  desc:'HIGH — sharp + smooth',aaStart:1.08,aaLo:.82,aaHi:1.28,dprCap:1.4, pCap:180,pScale:1.15,detailDist:1050,cull:2900,drawR:3200,towerDetail:2100,aniso:12,refl:1.35,ao:1.15,sat:1.28,tex:1.1,shadow:1.15,alive:12,birds:8,snow:1.3,carDetail:2,wheelSeg:48,fx:1.2},
- ultra: {label:'ULTRA', desc:'ULTRA — very sharp, far detail, rich effects',aaStart:1.18,aaLo:.9,aaHi:1.45,dprCap:1.6, pCap:230,pScale:1.4, detailDist:1300,cull:3300,drawR:3600,towerDetail:2400,aniso:16,refl:1.55,ao:1.22,sat:1.31,tex:1.18,shadow:1.22,alive:14,birds:10,snow:1.5,carDetail:2,wheelSeg:52,fx:1.35},
- max:   {label:'MAX',   desc:'MAX — highest resolution + detail possible (default)',aaStart:1.3,aaLo:1.0,aaHi:1.6,dprCap:1.85,pCap:300,pScale:1.7, detailDist:1550,cull:3700,drawR:4000,towerDetail:2750,aniso:16,refl:1.75,ao:1.3,sat:1.34,tex:1.25,shadow:1.3,alive:16,birds:12,snow:1.8,carDetail:2,wheelSeg:72,fx:1.5}};
+ low:   {label:'LOW',   desc:'LOW — fastest, lightest resolution + effects',aaStart:.68,aaLo:.55,aaHi:.78,dprCap:.8, pCap:56, pScale:.35,detailDist:380, cull:1700,drawR:1900,towerDetail:900, aniso:2, refl:.45,ao:.55,sat:1.10,tex:.7, shadow:.6, alive:4, birds:2,snow:.35,carDetail:1,wheelSeg:24,shadowMap:0, fx:.6},
+ medium:{label:'MEDIUM',desc:'MEDIUM — balanced quality + speed',aaStart:.92,aaLo:.68,aaHi:1.02,dprCap:1.05,pCap:110,pScale:.7, detailDist:720, cull:2350,drawR:2720,towerDetail:1500,aniso:8, refl:1,  ao:1,  sat:1.22,tex:1,  shadow:1,  alive:8, birds:6,snow:1,  carDetail:1,wheelSeg:40,shadowMap:512, fx:1},
+ high:  {label:'HIGH',  desc:'HIGH — sharp + smooth',aaStart:1.08,aaLo:.82,aaHi:1.28,dprCap:1.4, pCap:180,pScale:1.15,detailDist:1050,cull:2900,drawR:3200,towerDetail:2100,aniso:12,refl:1.35,ao:1.15,sat:1.28,tex:1.1,shadow:1.15,alive:12,birds:8,snow:1.3,carDetail:2,wheelSeg:48,shadowMap:1024, fx:1.2},
+ ultra: {label:'ULTRA', desc:'ULTRA — very sharp, far detail, rich effects',aaStart:1.18,aaLo:.9,aaHi:1.45,dprCap:1.6, pCap:230,pScale:1.4, detailDist:1300,cull:3300,drawR:3600,towerDetail:2400,aniso:16,refl:1.55,ao:1.22,sat:1.31,tex:1.18,shadow:1.22,alive:14,birds:10,snow:1.5,carDetail:2,wheelSeg:52,shadowMap:2048, fx:1.35},
+ max:   {label:'MAX',   desc:'MAX — highest resolution + detail possible (default)',aaStart:1.3,aaLo:1.0,aaHi:1.6,dprCap:1.85,pCap:300,pScale:1.7, detailDist:1550,cull:3700,drawR:4000,towerDetail:2750,aniso:16,refl:1.75,ao:1.3,sat:1.34,tex:1.25,shadow:1.3,alive:16,birds:12,snow:1.8,carDetail:2,wheelSeg:72,shadowMap:2048, fx:1.5}};
 let GFX=GFX_PRESETS[save.settings.gfx]||GFX_PRESETS.max;
 function applyGfx(level,opts){opts=opts||{};
  if(!GFX_PRESETS[level])level='max';
@@ -6163,8 +6163,8 @@ if(!gl){gc.style.display='none';document.getElementById('game').style.display='b
    derivative facets), directional sun shadow mapping with PCF, procedural
    sky dome (sun disc + drifting clouds), filmic tonemap. Original code. */
 const VS='attribute vec3 p;attribute vec3 c;attribute float mt;attribute vec3 n;uniform mat4 m;'+
-'varying vec3 v;varying float d;varying float sy;varying vec3 wp;varying float vm;varying vec3 vn;'+
-'void main(){vec4 w=m*vec4(p,1.0);gl_Position=w;v=c;d=w.w;sy=w.y/w.w;wp=p;vm=mt;vn=n;}';
+'varying vec3 v;varying float d;varying float sy;varying vec3 wp;varying float vm;varying vec3 vn;varying vec2 ndc;'+
+'void main(){vec4 w=m*vec4(p,1.0);gl_Position=w;v=c;d=w.w;sy=w.y/w.w;wp=p;vm=mt;vn=n;ndc=w.xy/max(w.w,0.001);}';
 /* Stage20 lighting: per-face sun + hemisphere ambient + specular sheen from
    screen-space derivatives, then saturation/contrast/vibrance grade,
    warm horizon fog and a soft vignette. Original shader code. */
@@ -6175,9 +6175,9 @@ const VS='attribute vec3 p;attribute vec3 c;attribute float mt;attribute vec3 n;
    with world-space planar UVs per material, plus fresnel clearcoat/glass,
    Blinn specular, contact AO and the Stage20 color grade. Original code. */
 const FS='#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n'+
-'varying vec3 v;varying float d;varying float sy;varying vec3 wp;varying float vm;varying vec3 vn;'+
-'uniform sampler2D tex;uniform sampler2D texRoad;'+
-'uniform vec3 eye;uniform float tm;uniform vec4 uFx;uniform vec4 uGfx;'+
+'varying vec3 v;varying float d;varying float sy;varying vec3 wp;varying float vm;varying vec3 vn;varying vec2 ndc;'+
+'uniform sampler2D tex;uniform sampler2D texRoad;uniform sampler2D texShadow;'+
+'uniform vec3 eye;uniform float tm;uniform vec4 uFx;uniform vec4 uGfx;uniform mat4 sm;uniform float shadowOn;uniform float shadowTexel;'+
 'float mscale(float m){'+
 ' if(m<0.5)return 0.0; if(m<1.5)return 0.012; if(m<2.5)return 0.010; if(m<3.5)return 0.006;'+
 ' if(m<4.5)return 0.006; if(m<5.5)return 0.008; if(m<6.5)return 0.014; if(m<7.5)return 0.020;'+
@@ -6199,13 +6199,20 @@ const FS='#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprec
 'vec3 tx=mix(txA,txR,step(3.5,m)*step(m,4.5));'+
 'vec3 tx2=texture2D(tex,(tile+0.02+fract(tuv*3.7)*0.96)/4.0).rgb;tx=mix(tx,tx2,0.28);'+ /* Stage109 texture octave */
 'vec3 base=v*mix(vec3(1.0),clamp(tx*1.55,vec3(0.62),vec3(1.6)),clamp(mstrength(m)*uGfx.w,0.0,1.0)*step(0.5,m));'+ /* Stage42/87 texture strength by graphics level */
-'vec3 sun=normalize(vec3(-0.55,0.62,0.38));float dif=max(dot(n,sun),0.0);'+
-'float hemi=0.5+0.5*n.y;vec3 amb=mix(vec3(0.30,0.38,0.52),vec3(0.72,0.74,0.72),hemi);'+ /* Stage116 cooler shadow ambient */
-'vec3 col=max(base*(amb*0.55+dif*vec3(1.02,0.92,0.78)),base*0.30);'+ /* Stage116 exposure down: no blown highlights */
+'vec3 sun=normalize(vec3(-0.45,0.82,0.35));float dif=max(dot(n,sun),0.0);'+
+'float shf=1.0;if(shadowOn>0.5){vec4 sp=sm*vec4(wp+n*6.0,1.0);vec3 sc=sp.xyz/sp.w*0.5+0.5;'+
+'if(sc.x>0.01&&sc.x<0.99&&sc.y>0.01&&sc.y<0.99&&sc.z<1.0){float bias=0.0016+0.0022*(1.0-dif);float acc=0.0;float taps=0.0;'+
+'for(int ix=-1;ix<=1;ix++)for(int iy=-1;iy<=1;iy++){vec4 pk=texture2D(texShadow,sc.xy+vec2(float(ix),float(iy))*shadowTexel);'+
+'float dep=pk.r+pk.g/255.0+pk.b/65025.0;acc+=step(sc.z-bias,dep);taps+=1.0;}shf=mix(0.34,1.0,acc/taps);}}'+ /* Stage117 real shadow map PCF */
+'float hemi=0.5+0.5*n.y;vec3 amb=mix(vec3(0.30,0.38,0.52),vec3(0.72,0.74,0.72),hemi);'+
+'float rough=(m>10.5&&m<11.5)?0.32:(m>6.5&&m<7.5)?0.08:(m>13.5&&m<14.5)?0.18:(m>12.5&&m<13.5)?0.85:(m>3.5&&m<4.5)?0.55:(m>2.5&&m<3.5)?0.12:0.78;'+ /* Stage117 PBR roughness */
+'rough=clamp(rough+(tx.g-0.5)*0.35,0.05,1.0);'+
+'float metal=(m>13.5&&m<14.5)?0.9:(m>10.5&&m<11.5)?0.35:0.0;'+
+'vec3 col=max(base*(amb*0.55+dif*shf*vec3(1.05,0.95,0.80)),base*0.28);'
 'vec3 vd=normalize(eye-wp);vec3 hv=normalize(vd+sun);'+
 'float fres=pow(1.0-max(dot(n,vd),0.0),3.0);'+
 'float gloss=(m>10.5&&m<11.5)?1.15:(m>6.5&&m<7.5)?1.0:(m>13.5&&m<14.5)?0.9:(m>3.5&&m<4.5)?0.5:(m>2.5&&m<3.5)?0.95:0.3;'+
-'col+=pow(max(dot(n,hv),0.0),90.0)*gloss*uGfx.x*vec3(1.0,0.97,0.9);col+=pow(fres,2.0)*0.16*uGfx.x*vec3(0.75,0.85,1.0);'+ /* Stage109 rim light */
+'float ndh=max(dot(n,hv),0.0);float ggx=pow(ndh,mix(240.0,14.0,rough))*gloss*(1.0-rough*0.55);col+=ggx*shf*uGfx.x*mix(vec3(1.0,0.97,0.9),base*1.6+0.25,metal);col+=pow(fres,2.0)*0.16*uGfx.x*vec3(0.75,0.85,1.0);'+ /* Stage109 rim light */
 'vec3 rv=reflect(-vd,n);'+
 'vec3 env=mix(vec3(0.30,0.32,0.30),vec3(0.62,0.74,0.88),clamp(rv.y*1.6+0.45,0.0,1.0));env+=pow(1.0-abs(rv.y),3.0)*vec3(0.45,0.30,0.16);'+ /* Stage113 warm horizon */
 'env+=pow(max(dot(rv,sun),0.0),24.0)*vec3(0.9,0.75,0.5);'+
@@ -6228,6 +6235,7 @@ const FS='#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprec
 'col=mix(col,vec3(lum2)*vec3(0.92,0.9,1.08),clamp(uFx.z,0.0,1.0)*0.75);'+
 'col*=vec3(1.0+uFx.w*0.14,1.0+uFx.w*0.05,1.0-uFx.w*0.1);'+
 'col+=vec3(1.0,0.93,0.78)*clamp(uFx.x,0.0,1.0)*0.55;'+
+'col*=1.0-0.20*pow(clamp(length(ndc*vec2(0.82,1.0)),0.0,1.4),2.4);'+ /* Stage117 post vignette */
 'gl_FragColor=vec4(clamp(col,0.0,1.0),1.0);}';
 /* procedural 4x4 texture atlas, generated on a canvas (no external assets).
    Tiles are detail multipliers around mid-gray so vertex colors still rule. */
@@ -6405,7 +6413,7 @@ function makeProg(fsSrc){const q=gl.createProgram();
    blue clear color. Now fall back to a simple lit shader (no shadow/sky/bias)
    so the map always renders. */
 const FS_SIMPLE='#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif'+
-'varying vec3 v;varying float d;varying float sy;varying vec3 wp;varying float vm;varying vec3 vn;'+
+'varying vec3 v;varying float d;varying float sy;varying vec3 wp;varying float vm;varying vec3 vn;varying vec2 ndc;'+
 'void main(){if(vm>15.5){gl_FragColor=vec4(clamp(v,0.0,1.0),clamp(vm-16.0,0.0,1.0));return;}'+
 'float nl=length(vn);vec3 n=nl>0.001?vn/nl:vec3(0.0,1.0,0.0);if(!gl_FrontFacing)n=-n;float m=floor(vm+0.5);'+
 'vec3 sun=normalize(vec3(-0.45,0.82,0.35));float dif=max(dot(n,sun),0.0);'+
@@ -6415,7 +6423,7 @@ const FS_SIMPLE='#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#els
 let pr=makeProg(FS);const mainShaderOK=!!pr;
 if(!pr)pr=makeProg(FS_SIMPLE);
 window.__mainShaderOK=mainShaderOK;
-let aP,aC,aMt,aN,uM,uSM,uShadowOn,uEye,uTm,uTex,uTexRoad,uTexShadow,uFx,uGfx;
+let aP,aC,aMt,aN,uM,uSM,uShadowOn,uEye,uTm,uTex,uTexRoad,uTexShadow,uFx,uGfx,uShadowTexel;
 let atlasTex=null,roadTexObj=null,safeMode=!mainShaderOK,blueFrac=-1;
 function bindProgram(p){pr=p;gl.useProgram(pr);
  aP=gl.getAttribLocation(pr,'p');aC=gl.getAttribLocation(pr,'c');
@@ -6424,14 +6432,15 @@ function bindProgram(p){pr=p;gl.useProgram(pr);
  uShadowOn=gl.getUniformLocation(pr,'shadowOn');
  uEye=gl.getUniformLocation(pr,'eye');uTm=gl.getUniformLocation(pr,'tm');
  uTex=gl.getUniformLocation(pr,'tex');uTexRoad=gl.getUniformLocation(pr,'texRoad');
- uTexShadow=gl.getUniformLocation(pr,'texShadow');uFx=gl.getUniformLocation(pr,'uFx');uGfx=gl.getUniformLocation(pr,'uGfx');
+ uTexShadow=gl.getUniformLocation(pr,'texShadow');uShadowTexel=gl.getUniformLocation(pr,'shadowTexel');uFx=gl.getUniformLocation(pr,'uFx');uGfx=gl.getUniformLocation(pr,'uGfx');
  if(atlasTex&&uTex){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,atlasTex);gl.uniform1i(uTex,0)}
  if(roadTexObj&&uTexRoad){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,roadTexObj);gl.uniform1i(uTexRoad,1)}
+ if(typeof shTex!=='undefined'&&uTexShadow){gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,shTex);gl.uniform1i(uTexShadow,2)}
  gl.activeTexture(gl.TEXTURE0)}
 bindProgram(pr);
 /* Stage29 shadow map: packed-depth RGBA (no extension needed), 2048px,
    PCF 3x3 in the main shader, texel-snapped ortho frustum on the player. */
-const SHADOW_SIZE=1024; // Stage32: was 2048 (4x depth fill)
+const SHADOW_SIZE=2048; // Stage117 shadow map (viewport scales by graphics level)
 const shPr=gl.createProgram();
 gl.attachShader(shPr,sh(gl.VERTEX_SHADER,
  'attribute vec3 p;uniform mat4 m;varying float z;'+
@@ -6454,7 +6463,7 @@ gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,shTex,
 const shDepth=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,shDepth);
 gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,SHADOW_SIZE,SHADOW_SIZE);
 gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,shDepth);
-let shadowOK=false; /* Stage41: shadow mapping removed from the render path entirely (blue-screen suspect + perf) */
+let shadowOK=mainShaderOK; /* Stage117: real shadow maps back, PCF + black-map guard + safe-mode fallback kept */
 gl.bindFramebuffer(gl.FRAMEBUFFER,null);
 window.__shadowOK=shadowOK;
 /* ortho sun MVP, texel-snapped so shadows don't shimmer while driving */
@@ -6657,7 +6666,7 @@ function loft(sections,fx,col,shade,round,flat){ // Stage59 flat<.82 = broad sol
  for(let i=0;i<sections.length-1;i++){
   const p0=sections[Math.max(0,i-1)],p1=sections[i],p2=sections[i+1],
         p3=sections[Math.min(sections.length-1,i+2)];
-  const steps=[4,8,15][LOFT_Q]||8; // Stage116 // Stage106 smoother MAX body curves // Stage91 smoother body curves HIGH+
+  const steps=[4,8,12][LOFT_Q]||8; // Stage116 // Stage106 smoother MAX body curves // Stage91 smoother body curves HIGH+
   for(let k=0;k<steps;k++){let t=k/steps;
    secs.push([p1[0]+(p2[0]-p1[0])*t,
     Math.max(.01,sm(p0[1],p1[1],p2[1],p3[1],t)),
@@ -6665,7 +6674,7 @@ function loft(sections,fx,col,shade,round,flat){ // Stage59 flat<.82 = broad sol
     sm(p0[3],p1[3],p2[3],p3[3],t)])}}
  secs.push(sections[sections.length-1]);
  // smooth superellipse-ish profile, top-centre -> side -> bottom-centre
- const prof=[],NP=[40,72,128][LOFT_Q]||72; // Stage116 // Stage106 rounder MAX profile // Stage91 smoother profile HIGH+
+ const prof=[],NP=[40,64,96][LOFT_Q]||72; // Stage116 // Stage106 rounder MAX profile // Stage91 smoother profile HIGH+
  for(let j=0;j<NP;j++){let a=j/NP*Math.PI*2;
   let pz=Math.sin(a),py=(Math.cos(a)+1)/2;
   pz=Math.sign(pz)*Math.pow(Math.abs(pz),round);
@@ -7045,6 +7054,313 @@ function streamCar3D(x,y,a,car,sc,fx,detail){
  lbox(-L*.03,(cabTop+3.4)*sc,0,L*.07,3.4*sc,W*.1,fx,0,ice,1.65); // crown core (silver)
  lbox(-L*.1,(cabTop+1.4)*sc,0,L*.58,1.1*sc,W*.035,fx,0,cyan,1.55); // roof energy spine (thin)
  lbox(L*.24,30*sc,0,L*.16,1.3*sc,W*.17,fx,0,ice,1.7)}
+
+/* ===== Stage117 APPROVAL SAMPLE: ONE redesigned car (City Hatch) =====
+   Embedded authored-mesh spec (glTF-style nodes/materials, original
+   geometry, no external assets): curved loft body + glass cabin with
+   authored section curves, ellipsoid haunches/lights, arch flares,
+   detailed interior. ONLY City Hatch uses it — every other car keeps
+   the Stage116 model until Eason approves this quality standard. */
+const HATCH117={body:[[.56,.16,.40],[.53,.38,.58],[.45,.485,.74],[.30,.525,.87],
+ [.08,.535,.95],[-.14,.54,.99],[-.34,.545,1.0],[-.47,.525,.94],[-.545,.44,.76]],
+ cabin:[[.27,.26,.10],[.19,.375,.62],[.05,.415,.94],[-.12,.42,1.0],[-.27,.40,.82],[-.40,.32,.34]],
+ archR:23.5,wheelR:17.5,wheelX:.365};
+const HATCH117_TPL={}; // Stage117 cached authored-mesh template (replay+transform per frame)
+function hatch1173D(x,y,a,car,sc,fx,detail,body,steer){
+ /* Stage117 approval sample — custom smooth mesh (authored stations +
+    profile spline, numeric smooth normals). One car only. */
+ setMat(11);
+ const L=148*sc,W=63*sc;
+ const c1=rgb(car.c1),c2=rgb(car.c2),trim=rgb(car.trim);
+ const dark=[.07,.08,.11],carbon=[.09,.1,.13],chrome=[.88,.91,.96],
+       glass=[.15,.33,.52],white=[.97,.98,1];
+ const CU=car.custom||null;
+ let FX=fx;
+ const P=(lx,ly,lz)=>[FX[0]+lx*FX[1]-lz*FX[2],ly,FX[3]+lx*FX[2]+lz*FX[1]];
+ const NW=n=>{const l=Math.hypot(n[0],n[1],n[2])||1;
+  return[n[0]/l*FX[1]-n[2]/l*FX[2],n[1]/l,n[0]/l*FX[2]+n[2]/l*FX[1]]};
+ const _tplKey=[detail,sc,car.c1,car.c2,car.trim,JSON.stringify(CU||{}),
+  body&&(body.brake||(body===P&&(keys.down||keys.s)))?1:0,body&&body.flickerT>0?1:0].join('|');
+ const drawStatic=()=>{
+ if(CU&&CU.neon&&detail){const nc=rgb(CUSTOM_NEON[CU.neon]);
+  for(const sd of[1,-1])lbox(0,2.2*sc,sd*W*.56,L*.92,1.8*sc,7*sc,FX,0,nc,1.6);
+  lbox(L*.5,2.2*sc,0,7*sc,1.8*sc,W*.92,FX,0,nc,1.5);
+  lbox(-L*.5,2.2*sc,0,7*sc,1.8*sc,W*.92,FX,0,nc,1.5)}
+ // ---- authored body stations: [x/L, halfWidth/W, yBot, yTop] (sc units)
+ const ST=[[.525,.26,15,23.5],[.51,.42,10.5,26.5],[.475,.49,8.5,29],
+  [.425,.518,7.5,30.8],[.365,.532,7,31.8],[.30,.524,7,33.2],
+  [.18,.52,7,34.2],[0,.524,7,34.8],[-.18,.534,7,35.4],
+  [-.365,.548,7,36],[-.45,.532,8,36.4],[-.505,.488,10,35],
+  [-.525,.40,14,31.5]];
+ // half-profile spline: [zFrac, yFrac] top-centre -> side -> bottom-centre
+ const PR=[[0,1],[.36,.998],[.66,.986],[.85,.948],[.955,.862],[1,.72],
+  [1,.52],[.982,.34],[.932,.18],[.84,.07],[.62,.015],[.3,0],[0,0]];
+ const cr=(a,b,c,d,t)=>{const t2=t*t,t3=t2*t;
+  return .5*((2*b)+(-a+c)*t+(2*a-5*b+4*c-d)*t2+(-a+3*b-3*c+d)*t3)};
+ function stationAt(xf){
+  if(xf>=ST[0][0])return ST[0].slice();
+  if(xf<=ST[ST.length-1][0])return ST[ST.length-1].slice();
+  let i=0;while(ST[i+1][0]>xf)i++;
+  const p0=ST[Math.max(0,i-1)],p1=ST[i],p2=ST[i+1],p3=ST[Math.min(ST.length-1,i+2)];
+  const t=(p1[0]-xf)/(p1[0]-p2[0]);
+  return[xf,cr(p0[1],p1[1],p2[1],p3[1],t),cr(p0[2],p1[2],p2[2],p3[2],t),
+         cr(p0[3],p1[3],p2[3],p3[3],t)]}
+ function profAt(u){
+  const n=PR.length-1,f=clamp(u,0,1)*n,i=Math.min(n-1,Math.floor(f)),t=f-i;
+  const p0=PR[Math.max(0,i-1)],p1=PR[i],p2=PR[i+1],p3=PR[Math.min(n,i+2)];
+  return[clamp(cr(p0[0],p1[0],p2[0],p3[0],t),0,1.02),
+         clamp(cr(p0[1],p1[1],p2[1],p3[1],t),-.01,1.01)]}
+ function surf(xf,u,sd,off){
+  const st=stationAt(xf),pr=profAt(u);
+  let px=xf*L,py=(st[2]+(st[3]-st[2])*pr[1])*sc,pz=sd*st[1]*W*pr[0];
+  if(off){pz+=sd*off*sc*pr[0];py+=off*sc*(pr[1]-.45)}
+  return[px,py,pz]}
+ function surfN(xf,u,sd){
+  const e=.006,p=surf(xf,u,sd,0),px=surf(xf+e,u,sd,0),pu=surf(xf,u+e,sd,0);
+  const ax=[px[0]-p[0],px[1]-p[1],px[2]-p[2]],au=[pu[0]-p[0],pu[1]-p[1],pu[2]-p[2]];
+  let n=[ax[1]*au[2]-ax[2]*au[1],ax[2]*au[0]-ax[0]*au[2],ax[0]*au[1]-ax[1]*au[0]];
+  if(n[2]*sd<0&&Math.abs(n[2])>Math.abs(n[1]))n=[-n[0],-n[1],-n[2]];
+  if(u<.25&&n[1]<0)n=[-n[0],-n[1],-n[2]];
+  return NW(n)}
+ // smooth panel patch on the body surface
+ function patch(x0,x1,u0,u1,sd,off,col,shade,nx,nu){
+  nx=nx||Math.max(2,Math.round(Math.abs(x1-x0)*46*(detail?1:.55)));
+  nu=nu||Math.max(2,Math.round(Math.abs(u1-u0)*30*(detail?1:.55)));
+  const grid=[];
+  for(let i=0;i<=nx;i++){grid.push([]);
+   for(let j=0;j<=nu;j++){
+    const xf=x0+(x1-x0)*i/nx,u=u0+(u1-u0)*j/nu;
+    grid[i].push([P(...surf(xf,u,sd,off)),surfN(xf,u,sd)])}}
+  for(let i=0;i<nx;i++)for(let j=0;j<nu;j++){
+   const A=grid[i][j],B=grid[i+1][j],C=grid[i+1][j+1],D=grid[i][j+1];
+   quadN(A[0],B[0],C[0],D[0],col,shade,A[1],B[1],C[1],D[1])}}
+ // ---- main body mesh
+ const NX=[26,44,68][detail]||44,NU=[12,18,26][detail]||18;
+ for(const sd of[1,-1])patch(-.525,.525,0,1,sd,0,c1,1.05,NX,NU);
+ for(const ex of[.525,-.525]){const ctr=P(ex*L,(ex>0?19:23)*sc,0);
+  const ring=[];
+  for(const sd of[1,-1])for(let j=0;j<=NU;j++)ring.push(P(...surf(ex,j/NU,sd,0)));
+  for(let j=0;j<ring.length-1;j++)tri(ctr,ring[j],ring[j+1],c1,.98)}
+ // carbon lower skirt + rocker
+ for(const sd of[1,-1])patch(-.5,.5,.7,.97,sd,.22,carbon,1.0);
+ // hood panel + shut lines
+ for(const sd of[1,-1]){
+  patch(.295,.472,0,.4,sd,.3,c1,1.1);
+  patch(.288,.295,0,.42,sd,.34,dark,.9);
+  patch(.472,.478,0,.44,sd,.3,dark,.9)}
+ // door panels, seams, handles, side intake
+ for(const sd of[1,-1]){
+  patch(-.245,.165,.3,.7,sd,.28,c1,1.07);
+  patch(.165,.172,.3,.7,sd,.34,dark,.9);
+  patch(-.252,-.245,.3,.7,sd,.34,dark,.9);
+  patch(-.245,.165,.685,.7,sd,.34,dark,.9);
+  const hp=surf(.06,.4,sd,.9);
+  lbox(hp[0],hp[1],hp[2],9*sc,1.9*sc,1.8*sc,FX,0,chrome,1.3);
+  patch(-.36,-.27,.52,.68,sd,.4,dark,1.0);
+  patch(.2,-.3,.35,.362,sd,.42,chrome,1.25)} // shoulder accent line
+ // front bumper / grille / intake
+ for(const sd of[1,-1]){
+  patch(.478,.525,.34,.86,sd,.26,c1,1.03);
+  patch(.5,.525,.55,.92,sd,.4,dark,1.0);
+  patch(.508,.526,.4,.78,sd,.85,[.08,.1,.14],1.02);
+  for(let i=0;i<3;i++)patch(.512,.525,.47+i*.1,.5+i*.1,sd,1.05,chrome,1.3)}
+ // headlights: housing + lens + projectors + DRL, flush on fender curve
+ const flick=(body&&body.flickerT>0)?(Math.sin(time*47)>0?.3:1.6):1.6;
+ for(const sd of[1,-1]){
+  patch(.395,.508,.3,.54,sd,.5,[.08,.1,.15],1.05);
+  patch(.425,.502,.35,.49,sd,.78,[.62,.82,1],1.35);
+  patch(.4,.5,.285,.31,sd,.85,[.65,.95,1],1.9); // DRL brow
+  patch(.47,.515,.62,.78,sd,.55,dark,1.0); // fog housing
+  patch(.49,.515,.66,.74,sd,.7,[1,.95,.8],1.5)}
+ // badge
+ // ---- glass canopy (own station loft) + roof + pillars
+ const CS=[[.305,.27,33,38.5],[.23,.395,33,50],[.11,.432,33,56.5],
+  [-.07,.44,33,58.5],[-.23,.424,33,55.5],[-.355,.378,33.5,47],
+  [-.44,.3,34.5,38.5]];
+ function cabSurf(xf,u,sd,off){
+  let st;
+  if(xf>=CS[0][0])st=CS[0];else if(xf<=CS[CS.length-1][0])st=CS[CS.length-1];
+  else{let i=0;while(CS[i+1][0]>xf)i++;
+   const p0=CS[Math.max(0,i-1)],p1=CS[i],p2=CS[i+1],p3=CS[Math.min(CS.length-1,i+2)];
+   const t=(p1[0]-xf)/(p1[0]-p2[0]);
+   st=[xf,cr(p0[1],p1[1],p2[1],p3[1],t),cr(p0[2],p1[2],p2[2],p3[2],t),
+       cr(p0[3],p1[3],p2[3],p3[3],t)]}
+  const pr=profAt(u);
+  let px=xf*L,py=(st[2]+(st[3]-st[2])*pr[1])*sc,pz=sd*st[1]*W*pr[0];
+  if(off){pz+=sd*off*sc*pr[0];py+=off*sc*(pr[1]-.45)}
+  return[px,py,pz]}
+ function cabPatch(x0,x1,u0,u1,sd,off,col,shade){
+  const nx=Math.max(2,Math.round(Math.abs(x1-x0)*52*(detail?1:.55)));
+  const nu=Math.max(2,Math.round(Math.abs(u1-u0)*30*(detail?1:.55)));
+  const grid=[];
+  for(let i=0;i<=nx;i++){grid.push([]);
+   for(let j=0;j<=nu;j++){
+    const xf=x0+(x1-x0)*i/nx,u=u0+(u1-u0)*j/nu;
+    const p=cabSurf(xf,u,sd,off);
+    grid[i].push([P(...p),[0,1,0]])}}
+  // smooth normals numeric
+  for(let i=0;i<=nx;i++)for(let j=0;j<=nu;j++){
+   const xf=x0+(x1-x0)*i/nx,u=u0+(u1-u0)*j/nu,e=.006;
+   const p=cabSurf(xf,u,sd,off),px=cabSurf(xf+e,u,sd,off),pu=cabSurf(xf,u+e,sd,off);
+   const ax=[px[0]-p[0],px[1]-p[1],px[2]-p[2]],au=[pu[0]-p[0],pu[1]-p[1],pu[2]-p[2]];
+   let n=[ax[1]*au[2]-ax[2]*au[1],ax[2]*au[0]-ax[0]*au[2],ax[0]*au[1]-ax[1]*au[0]];
+   if(n[2]*sd<0&&Math.abs(n[2])>Math.abs(n[1]))n=[-n[0],-n[1],-n[2]];
+   if(u<.25&&n[1]<0)n=[-n[0],-n[1],-n[2]];
+   grid[i][j][1]=NW(n)}
+  for(let i=0;i<nx;i++)for(let j=0;j<nu;j++){
+   const A=grid[i][j],B=grid[i+1][j],C=grid[i+1][j+1],D=grid[i][j+1];
+   quadN(A[0],B[0],C[0],D[0],col,shade,A[1],B[1],C[1],D[1])}}
+ setMat(7);
+ for(const sd of[1,-1])cabPatch(-.44,.305,0,.96,sd,0,glass,1.12);
+ setMat(11);
+ for(const sd of[1,-1]){
+  cabPatch(-.25,.09,0,.36,sd,.35,[.08,.09,.13],1.18);       // gloss black roof
+  cabPatch(.205,.245,.3,.82,sd,.3,dark,1.05);               // A-pillar
+  cabPatch(-.015,.005,.34,.82,sd,.3,dark,1.05);             // B-pillar
+  cabPatch(-.315,-.26,.3,.82,sd,.3,c1,1.08);                // C-pillar
+  cabPatch(-.36,.24,.8,.835,sd,.45,chrome,1.4)}             // chrome beltline
+ // interior (dash, screen, wheel, seats, bench)
+ lbox(L*.14,38*sc,0,L*.12,8*sc,W*.6,FX,0,[.1,.11,.15],1.05);
+ setMat(15);lbox(L*.1,41*sc,0,3*sc,10*sc,W*.3,FX,0,[.25,.75,1],1.5);setMat(11);
+ for(let i=0;i<14;i++){const a1=i/14*6.283,a2=(i+1)/14*6.283;
+  limb(L*.06,41*sc+Math.sin(a1)*8*sc,W*.18+Math.cos(a1)*8*sc,
+       L*.06,41*sc+Math.sin(a2)*8*sc,W*.18+Math.cos(a2)*8*sc,
+       1.5*sc,1.5*sc,FX,dark,1.1)}
+ for(const sd of[1,-1]){
+  ellip(-L*.05,37*sc,sd*W*.18,L*.09,4.5*sc,W*.13,FX,[.2,.16,.26],1.06,12);
+  tbox(-L*.14,44*sc,sd*W*.18,9*sc,19*sc,W*.26,W*.22,2*sc,2*sc,FX,[.24,.19,.32],1.06);
+  ellip(-L*.16,54*sc,sd*W*.18,4.5*sc,4*sc,W*.09,FX,[.3,.24,.4],1.1,10)}
+ lbox(-L*.01,36*sc,0,L*.24,6*sc,W*.15,FX,0,[.13,.12,.17],1.05);
+ tbox(-L*.3,41*sc,0,10*sc,15*sc,W*.58,W*.52,2*sc,2*sc,FX,[.22,.18,.3],1.05);
+ // mirrors: stem + sculpted housing + glass
+ for(const sd of[1,-1]){
+  limb(L*.19,38*sc,sd*W*.42,L*.185,41*sc,sd*W*.55,1.7*sc,1.4*sc,FX,dark,1.05);
+  ellip(L*.185,41.5*sc,sd*W*.575,6*sc,3.6*sc,3*sc,FX,c1,1.1,16);
+  ellip(L*.17,41.5*sc,sd*W*.59,4.4*sc,2.7*sc,1.3*sc,FX,[.8,.92,1],1.5,12)}
+ // ---- rear: light bar, ducktail, plate, diffuser, exhausts
+ const braking=body&&(body.brake||(body===P&&(keys.down||keys.s)));
+ for(const sd of[1,-1]){
+  patch(-.525,-.5,.26,.52,sd,.4,[.08,.09,.12],1.0);
+  patch(-.525,-.508,.31,.47,sd,.72,braking?[1,.28,.32]:[.78,.1,.16],
+        braking?2.3:1.5)}
+ tbox(-L*.495,36.2*sc,0,L*.055,1.8*sc,W*.6,W*.66,1.8*sc,1.8*sc,FX,c1,1.1);
+ lbox(-L*.524,21*sc,0,2.4*sc,7.5*sc,16*sc,FX,0,white,1.05);
+ for(let i=0;i<4;i++)lbox(-L*.532,21*sc,(i-1.5)*3.6*sc,1.6*sc,5*sc,2*sc,FX,0,dark,1);
+ for(let i=-2;i<=2;i++)lbox(-L*.505,6.5*sc,i*W*.11,7*sc,6*sc,1.8*sc,FX,0,carbon,1.02);
+ for(const sd of[1,-1]){
+  ellip(-L*.52,11*sc,sd*W*.3,3.4*sc,3*sc,4.6*sc,FX,[.55,.58,.62],1.15,16);
+  ellip(-L*.545,11*sc,sd*W*.3,2*sc,2.3*sc,3.4*sc,FX,[.05,.05,.07],1,12)}
+ if(CU&&CU.spoiler&&detail){const sh=[0,10,24,40][CU.spoiler]*sc;
+  lbox(-L*.5,42*sc+sh,0,15*sc,4.5*sc,W*1.0,FX,0,c2,1.15);
+  for(const sd of[1,-1])lbox(-L*.48,39*sc+sh/2,sd*W*.3,5*sc,Math.max(6*sc,sh),5*sc,FX,0,dark,1)}
+ };
+ {let tpl=HATCH117_TPL[_tplKey];
+  if(!tpl){const keepFX=FX,keepM=MAT;FX=[0,1,0,0];const v0=VN;
+   drawStatic();tpl=V.slice(v0,VN);HATCH117_TPL[_tplKey]=tpl;FX=keepFX;MAT=keepM;VN=v0}
+  if(VN+tpl.length>V.length){const nv=new Float32Array(Math.max(V.length*2,VN+tpl.length));nv.set(V);V=nv}
+  for(let i=0;i<tpl.length;i+=10){const lx=tpl[i],ly=tpl[i+1],lz=tpl[i+2],o=VN;VN+=10;
+   V[o]=fx[0]+lx*fx[1]-lz*fx[2];V[o+1]=ly;V[o+2]=fx[3]+lx*fx[2]+lz*fx[1];
+   V[o+3]=tpl[i+3];V[o+4]=tpl[i+4];V[o+5]=tpl[i+5];V[o+6]=tpl[i+6];
+   const nx=tpl[i+7],ny=tpl[i+8],nz=tpl[i+9];
+   V[o+7]=nx*fx[1]-nz*fx[2];V[o+8]=ny;V[o+9]=nx*fx[2]+nz*fx[1]}}
+ if(body&&body.nitroOn&&detail){const fl=(.7+.5*Math.sin(time*41))*sc;
+  for(const sd of[1,-1])lbox(-L*.58-8*fl,11*sc,sd*W*.3,18*fl,5*sc,6*sc,FX,0,
+   sd>0?[.3,.75,1]:[.55,.4,1],2.1)}
+ if(body&&(body.dentT>0||body.damage>30)){const dn=body.damage>65?3:2;
+  for(let i=0;i<dn;i++)ellip(L*(.22-i*.26),24*sc,(i%2?-1:1)*W*.52,L*.08,7*sc,2.4*sc,fx,[.16,.17,.2],.85,12)}
+ // ---- wheels: lathe tire + twin-spoke rim + brakes; arch flare rings
+ const wx=L*.365,wr=16.5*sc,archR=19.6*sc,wz=W*.465,wd=13*sc;
+ for(const sd of[1,-1])for(const ax of[wx,-wx]){
+  const az=sd*W*.55;
+  for(let i=0;i<20;i++){const a1=i/20*Math.PI,a2=(i+1)/20*Math.PI;
+   tri(P(ax,wr,az),P(ax+Math.cos(a1)*archR,wr+Math.sin(a1)*archR,az),
+       P(ax+Math.cos(a2)*archR,wr+Math.sin(a2)*archR,az),[.04,.045,.06],1)}
+  for(let i=0;i<24;i++){const a1=i/24*Math.PI,a2=(i+1)/24*Math.PI;
+   const n1=NW([Math.cos(a1)*.4,Math.sin(a1)*.4,sd]),n2=NW([Math.cos(a2)*.4,Math.sin(a2)*.4,sd]);
+   quadN(P(ax+Math.cos(a1)*(archR-1.2*sc),wr+Math.sin(a1)*(archR-1.2*sc),sd*W*.552),
+         P(ax+Math.cos(a2)*(archR-1.2*sc),wr+Math.sin(a2)*(archR-1.2*sc),sd*W*.552),
+         P(ax+Math.cos(a2)*(archR+2.6*sc),wr+Math.sin(a2)*(archR+2.6*sc),sd*W*.548),
+         P(ax+Math.cos(a1)*(archR+2.6*sc),wr+Math.sin(a1)*(archR+2.6*sc),sd*W*.548),
+         c1,1.1,n1,n2,n2,n1)}}
+ const wtrim=(CU&&CU.wheel)?[[.9,.93,.97],[.95,.75,.2],[.08,.09,.12]][CU.wheel-1]:[.42,.47,.55];
+ const _wp=body&&Number.isFinite(body.wheel)?body.wheel:0;
+ const _st=clamp((steer||0)*.55,-.5,.5);
+ function wheel117(cx,cz,steerA){
+  const keepM=MAT;MAT=13;
+  const SEG=[28,44,64][detail]||44;
+  const cs=Math.cos(steerA||0),sn=Math.sin(steerA||0);
+  const Q=(lx,ly,lz)=>{const dx=lx-cx,rx=cx+dx*cs-(lz-cz)*sn,rz=cz+dx*sn+(lz-cz)*cs;
+   return P(rx,ly,rz)};
+  const QN=n=>NW([n[0]*cs-n[2]*sn,n[1],n[0]*sn+n[2]*cs]);
+  // tire lathe: rounded shoulders, tread grooves
+  const TP=[[-.5,.84],[-.47,.95],[-.36,.995],[-.14,1.005],[.14,1.005],
+            [.36,.995],[.47,.95],[.5,.84]];
+  for(let i=0;i<SEG;i++){
+   const a1=i/SEG*6.283+_wp,a2=(i+1)/SEG*6.283+_wp;
+   const groove=(i%4===0);
+   for(let k=0;k<TP.length-1;k++){
+    const z1=cz+TP[k][0]*wd,z2=cz+TP[k+1][0]*wd;
+    const r1=wr*TP[k][1]*(groove?.985:1),r2=wr*TP[k+1][1]*(groove?.985:1);
+    const n1=QN([Math.cos(a1),Math.sin(a1),0]),n2=QN([Math.cos(a2),Math.sin(a2),0]);
+    quadN(Q(cx+Math.cos(a1)*r1,wr+Math.sin(a1)*r1,z1),
+          Q(cx+Math.cos(a2)*r1,wr+Math.sin(a2)*r1,z1),
+          Q(cx+Math.cos(a2)*r2,wr+Math.sin(a2)*r2,z2),
+          Q(cx+Math.cos(a1)*r2,wr+Math.sin(a1)*r2,z2),
+          groove?[.05,.055,.07]:[.09,.1,.12],1,n1,n2,n2,n1)}
+   // sidewalls -> rim barrel
+   for(const sd of[1,-1]){
+    const zo=cz+sd*wd*.5,zi=cz+sd*wd*.34;
+    quad(Q(cx+Math.cos(a1)*wr*.84,wr+Math.sin(a1)*wr*.84,zo),
+         Q(cx+Math.cos(a2)*wr*.84,wr+Math.sin(a2)*wr*.84,zo),
+         Q(cx+Math.cos(a2)*wr*.63,wr+Math.sin(a2)*wr*.63,zi),
+         Q(cx+Math.cos(a1)*wr*.63,wr+Math.sin(a1)*wr*.63,zi),[.1,.11,.14],1);
+    quad(Q(cx+Math.cos(a1)*wr*.63,wr+Math.sin(a1)*wr*.63,zi),
+         Q(cx+Math.cos(a2)*wr*.63,wr+Math.sin(a2)*wr*.63,zi),
+         Q(cx+Math.cos(a2)*wr*.6,wr+Math.sin(a2)*wr*.6,zo),
+         Q(cx+Math.cos(a1)*wr*.6,wr+Math.sin(a1)*wr*.6,zo),wtrim,1.3)}}
+  for(const sd of[1,-1]){const zb=cz+sd*wd*.16;
+   for(let i=0;i<20;i++){const a1=i/20*6.283+_wp,a2=(i+1)/20*6.283+_wp;
+    tri(Q(cx,wr,zb),Q(cx+Math.cos(a1)*wr*.62,wr+Math.sin(a1)*wr*.62,zb),
+        Q(cx+Math.cos(a2)*wr*.62,wr+Math.sin(a2)*wr*.62,zb),[.07,.08,.1],1)}}
+  // brake disc + caliper (both faces)
+  for(const sd of[1,-1]){
+   const zo=cz+sd*wd*.3;
+   for(let i=0;i<24;i++){const a1=i/24*6.283+_wp,a2=(i+1)/24*6.283+_wp;
+    quad(Q(cx+Math.cos(a1)*wr*.3,wr+Math.sin(a1)*wr*.3,zo),
+         Q(cx+Math.cos(a2)*wr*.3,wr+Math.sin(a2)*wr*.3,zo),
+         Q(cx+Math.cos(a2)*wr*.56,wr+Math.sin(a2)*wr*.56,zo),
+         Q(cx+Math.cos(a1)*wr*.56,wr+Math.sin(a1)*wr*.56,zo),
+         i%3?[.62,.66,.72]:[.5,.54,.6],1.05)}
+   quad(Q(cx+wr*.32,wr-wr*.3,zo+sd*1.2*sc),Q(cx+wr*.56,wr-wr*.3,zo+sd*1.2*sc),
+        Q(cx+wr*.56,wr+wr*.3,zo+sd*1.2*sc),Q(cx+wr*.32,wr+wr*.3,zo+sd*1.2*sc),
+        [.92,.16,.2],1.3)}
+  // 5 twin spokes (tapered prisms) + hub + lugs, both faces
+  for(const sd of[1,-1]){
+   const zo=cz+sd*wd*.42,zi=cz+sd*wd*.2;
+   for(let sI=0;sI<5;sI++)for(const tw of[-.13,.13]){
+    const a=sI/5*6.283+tw+_wp,ca=Math.cos(a),sa=Math.sin(a);
+    const px=-sa,py=ca;
+    const pt=(r,w2,z)=>Q(cx+ca*r+px*w2,wr+sa*r+py*w2,z);
+    quad(pt(wr*.16,1.9*sc,zo),pt(wr*.16,-1.9*sc,zo),
+         pt(wr*.6,-1.25*sc,zo),pt(wr*.6,1.25*sc,zo),wtrim,1.32);
+    quad(pt(wr*.16,1.9*sc,zi),pt(wr*.6,1.25*sc,zi),
+         pt(wr*.6,1.25*sc,zo),pt(wr*.16,1.9*sc,zo),wtrim,1.05);
+    quad(pt(wr*.16,-1.9*sc,zo),pt(wr*.6,-1.25*sc,zo),
+         pt(wr*.6,-1.25*sc,zi),pt(wr*.16,-1.9*sc,zi),wtrim,.95)}
+   for(let i=0;i<12;i++){const a1=i/12*6.283+_wp,a2=(i+1)/12*6.283+_wp;
+    tri(Q(cx,wr,zo+sd*1.4*sc),
+        Q(cx+Math.cos(a1)*wr*.17,wr+Math.sin(a1)*wr*.17,zo+sd*1.4*sc),
+        Q(cx+Math.cos(a2)*wr*.17,wr+Math.sin(a2)*wr*.17,zo+sd*1.4*sc),
+        [.16,.18,.22],1.15)}
+   for(let i=0;i<5;i++){const a=i/5*6.283+.4+_wp;
+    quad(Q(cx+Math.cos(a)*wr*.1-1.4*sc,wr+Math.sin(a)*wr*.1-1.4*sc,zo+sd*1.8*sc),
+         Q(cx+Math.cos(a)*wr*.1+1.4*sc,wr+Math.sin(a)*wr*.1-1.4*sc,zo+sd*1.8*sc),
+         Q(cx+Math.cos(a)*wr*.1+1.4*sc,wr+Math.sin(a)*wr*.1+1.4*sc,zo+sd*1.8*sc),
+         Q(cx+Math.cos(a)*wr*.1-1.4*sc,wr+Math.sin(a)*wr*.1+1.4*sc,zo+sd*1.8*sc),
+         chrome,1.35)}}
+  MAT=keepM}
+ wheel117(wx,wz,_st);wheel117(wx,-wz,_st);
+ wheel117(-wx,wz,0);wheel117(-wx,-wz,0)}
 function car3D(x,y,a,car,sc,pol,steer,detail,body){detail=detail===undefined?1:detail;LOFT_Q=detail; // Stage91 detail 0/1/2
  const wheelDetail=detail;if(pol)detail=0; // Stage28 clean police, no sporty clutter
  setMat(11);
@@ -7057,6 +7373,7 @@ function car3D(x,y,a,car,sc,pol,steer,detail,body){detail=detail===undefined?1:d
  const by=15*sc+bh/2; // Stage91 defined before custom spoiler (was TDZ crash)
  if(car.body==='stream'&&!pol){streamCar3D(x,y,a,car,sc,fx,detail);return} // Stage50 owner streamliner
  if(car.body==='sleigh'&&!pol){sleigh3D(x,y,a,car,sc,fx,detail);return} // Stage63 LIMITED Santa's Sleigh
+ if(car.name==='City Hatch'&&!pol){hatch1173D(x,y,a,car,sc,fx,detail,body,steer);return} // Stage117 approval sample car only
  if(CU&&CU.neon&&detail&&!pol){const nc=rgb(CUSTOM_NEON[CU.neon]);
   for(const sd of[1,-1])lbox(0,2.2,sd*W*.58,L*.95,1.8,8*sc,fx,0,nc,1.6);
   lbox(L*.52,2.2,0,8*sc,1.8,W,fx,0,nc,1.5);lbox(-L*.52,2.2,0,8*sc,1.8,W,fx,0,nc,1.5)}
@@ -7595,7 +7912,104 @@ function tower(bx,by,b){setMat(5);const _td=(window.__gfxCur||{}).towerDetail||1
    box(cx+sx*b.w*.44,cz+sz*b.h*.44,12,12,12,bodyH,[.94,.92,.88],[.94,.92,.88]); // corner trim
   setMat(7);box(cx,cz-b.h*.49,b.w*.72,5,16,36,[.55,.82,.95],[.55,.82,.95]); // north storefront
   box(cx-b.w*.49,cz,5,b.h*.72,16,36,[.5,.78,.92],[.5,.78,.92]);
-  box(cx+b.w*.49,cz,5,b.h*.72,16,36,[.6,.86,.97],[.6,.86,.97]);setMat(5)}}
+  box(cx+b.w*.49,cz,5,b.h*.72,16,36,[.6,.86,.97],[.6,.86,.97]);setMat(5)}
+ /* Stage117 APPROVAL SAMPLE BLOCK: downtown block (1,0) east of spawn
+    finished — recessed entrances all sides, framed windows, balconies,
+    paved sidewalk + curb ramps. Other blocks unchanged until approval. */
+ if(bx===1&&by===0&&near){
+  const cream2=[.96,.93,.86],stone=[.62,.6,.56],glassD=[.22,.42,.6];
+  // paved sidewalk apron + expansion joints + tactile curb ramps
+  setMat(2);flat(cx,cz,ROAD-RW+30,ROAD-RW+30,1.4,[.86,.84,.78],1);setMat(0);
+  for(let k=-3;k<=3;k++){
+   flat(cx+k*58,cz,3,ROAD-RW+24,1.8,[.6,.59,.55],1);
+   flat(cx,cz+k*58,ROAD-RW+24,3,1.8,[.6,.59,.55],1)}
+  for(const [rx,rz] of [[cx,cz-(ROAD-RW)/2-8],[cx,cz+(ROAD-RW)/2+8],[cx-(ROAD-RW)/2-8,cz],[cx+(ROAD-RW)/2+8,cz]]){
+   box(rx,rz,54,26,0,5,[.8,.78,.72],[.88,.86,.8]);
+   for(let i=0;i<5;i++)box(rx-18+i*9,rz,5,18,5,2,[.98,.8,.2],[.98,.8,.2])} // tactile paving
+  // recessed entrances: inset dark bay, glass doors, canopy, steps, planters, sign
+  const entr=(ex,ez,rot)=>{
+   const horiz=rot%2===0,sgn=rot<2?1:-1;
+   const W2=horiz?86:10,D2=horiz?10:86;
+   box(ex,ez,W2,D2,0,74,[.16,.18,.24],[.16,.18,.24]);                    // recessed bay
+   setMat(7);box(ex,ez+(horiz?sgn*4:0),horiz?64:6,horiz?6:64,4,62,glassD,glassD);setMat(5); // glass doors
+   box(ex+(horiz?0:sgn*4),ez,horiz?3:6,horiz?6:3,4,62,chrome2(),chrome2()); // centre mullion
+   function chrome2(){return[.88,.91,.96]}
+   box(ex,ez+(horiz?sgn*16:0),horiz?104:34,horiz?34:104,76,7,cream2,cream2); // canopy
+   box(ex+(horiz?0:sgn*16),ez,horiz?104:34,horiz?34:104,76,7,cream2,cream2);
+   for(let st=0;st<3;st++)box(ex+(horiz?0:sgn*(12+st*9)),ez+(horiz?sgn*(12+st*9):0),
+     horiz?92-st*10:12+st*4,horiz?12+st*4:92-st*10,0,4+st*3,stone,stone);  // steps
+   for(const sd of[1,-1]){const px=horiz?ex+sd*62:ex+sgn*20,pz=horiz?ez+sgn*20:ez+sd*62;
+    box(px,pz,34,22,0,20,stone,stone);box(px,pz,30,18,20,16,[.3,.62,.34],[.42,.78,.44])} // planters
+   setMat(15);box(ex,ez+(horiz?sgn*7:0),horiz?72:6,horiz?6:72,86,13,[.35,.85,1],null);setMat(5)}; // lit sign
+  entr(cx,cz+b.h*.47,0);entr(cx,cz-b.h*.47,1);entr(cx+b.w*.47,cz,2);entr(cx-b.w*.47,cz,3);
+  // framed windows with sills + balconies (south + east), all rows
+  const rows117=Math.min(7,Math.max(3,Math.floor(bodyH/62)));
+  for(let r=0;r<rows117;r++){let wy=66+r*Math.max(40,bodyH-96)/rows117;
+   for(let cI=0;cI<4;cI++){let wx2=cx-b.w*.3+cI*b.w*.2,wz2=cz-b.h*.3+cI*b.h*.2;
+    for(const [fx2,fz2,horiz] of [[wx2,cz+b.h*.455,1],[cx+b.w*.455,wz2,0]]){
+     box(fx2+(horiz?15:0),fz2+(horiz?0:15),horiz?38:5,horiz?5:38,wy-4,4,cream2,cream2);   // sill
+     box(fx2+(horiz?15:0),fz2+(horiz?0:15),horiz?38:5,horiz?5:38,wy+30,4,cream2,cream2);  // header
+     box(fx2+(horiz?0:0),fz2+(horiz?0:0),horiz?4:5,horiz?5:4,wy,34,cream2,cream2);
+     box(fx2+(horiz?30:0),fz2+(horiz?0:30),horiz?4:5,horiz?5:4,wy,34,cream2,cream2)}
+    // balcony slab + rails south
+    box(wx2+15,cz+b.h*.5,44,20,wy-8,5,stone,stone);
+    box(wx2+15,cz+b.h*.535,44,3,wy+14,3,[.3,.34,.42],[.3,.34,.42]);
+    for(let rp=0;rp<5;rp++)box(wx2-2+rp*9,cz+b.h*.535,2.5,2.5,wy-4,18,[.3,.34,.42],[.3,.34,.42])}}
+  /* Stage117 block finish: facade panel seams, storefront bays,
+     street lights with light pools, sidewalk trees, benches */
+  const seam=[col[0]*.72,col[1]*.72,col[2]*.72];
+  for(let i=0;i<=4;i++){const px=cx-b.w*.4+i*b.w*.2;
+   box(px,cz+b.h*.452,3,3,14,bodyH-8,seam,seam);
+   box(px,cz-b.h*.452,3,3,14,bodyH-8,seam,seam);
+   box(cx+b.w*.452,cz-b.h*.4+i*b.h*.2,3,3,14,bodyH-8,seam,seam);
+   box(cx-b.w*.452,cz-b.h*.4+i*b.h*.2,3,3,14,bodyH-8,seam,seam)}
+  for(let i=0;i<4;i++){const py=14+i*(bodyH/4);
+   box(cx,cz+b.h*.452,b.w*.9,3,py,3,seam,seam);
+   box(cx+b.w*.452,cz,3,b.h*.9,py,3,seam,seam)}
+  // ground-floor storefront glass bays + mullions + awnings (S/E/W)
+  for(const [fx3,fz3,horiz,sgn] of [[cx,cz+b.h*.462,1,1],[cx+b.w*.462,cz,0,1],[cx-b.w*.462,cz,0,-1]]){
+   setMat(7);box(fx3,fz3,horiz?b.w*.78:6,horiz?6:b.h*.78,14,44,[.42,.66,.86],[.42,.66,.86]);setMat(5);
+   for(let mI=-3;mI<=3;mI++)
+    box(fx3+(horiz?mI*b.w*.11:0),fz3+(horiz?0:mI*b.h*.11),horiz?4:8,horiz?8:4,14,44,cream2,cream2);
+   box(fx3,fz3,horiz?b.w*.8:8,horiz?8:b.h*.8,58,5,cream2,cream2);
+   setMat(8);
+   if(horiz)quad([cx-b.w*.4,66,cz+b.h*.462],[cx+b.w*.4,66,cz+b.h*.462],
+     [cx+b.w*.4,54,cz+b.h*.53],[cx-b.w*.4,54,cz+b.h*.53],[.12,.5,.62],1.05);
+   setMat(5)}
+  // street lights at 4 corners: tapered pole, arm, head, light pool
+  const _id=[0,1,0,0];
+  for(const [lx,lz,dx,dz] of [[cx-b.w*.62,cz-b.h*.62,1,1],[cx+b.w*.62,cz-b.h*.62,-1,1],
+      [cx-b.w*.62,cz+b.h*.62,1,-1],[cx+b.w*.62,cz+b.h*.62,-1,-1]]){
+   const lfx=[lx,1,0,lz];
+   limb(0,0,0,0,86,0,3.4,2.2,lfx,[.3,.34,.42],1.05);
+   limb(0,86,0,dx*34,94,dz*34,2.2,1.7,lfx,[.3,.34,.42],1.05);
+   setMat(15);box(lx+dx*38,lz+dz*38,17,11,90,6,[1,.96,.8],[1,1,.92]);setMat(0);
+   flat(lx+dx*52,lz+dz*52,150,150,1.1,[.98,.94,.78],.55);setMat(5)}
+  // sidewalk trees in planters + benches + bike rack (south + west)
+  for(let i=0;i<3;i++){
+   for(const [tx,tz] of [[cx-b.w*.34+i*b.w*.34,cz+b.h*.58],[cx-b.w*.58,cz-b.h*.34+i*b.h*.34]]){
+    box(tx,tz,30,30,0,14,stone,stone);
+    const tfx=[tx,1,0,tz];
+    limb(0,12,0,3,58,2,4.6,2.6,tfx,[.42,.3,.2],1.0);
+    limb(2,44,1,20,72,8,2.2,1.2,tfx,[.42,.3,.2],1.0);
+    limb(2,48,1,-18,76,-6,2.2,1.2,tfx,[.42,.3,.2],1.0);
+    setMat(9);
+    ellip(0,88,0,27,24,27,tfx,[.18,.56,.3],1.02,14);
+    ellip(18,76,8,18,15,18,tfx,[.26,.68,.36],1.06,12);
+    ellip(-18,80,-7,16,14,16,tfx,[.14,.5,.27],.98,12);
+    setMat(5)}}
+  for(let i=0;i<2;i++){const bx2=cx-b.w*.2+i*b.w*.4,bz2=cz+b.h*.6;
+   box(bx2,bz2,52,14,16,5,[.55,.38,.24],[.65,.45,.3]);
+   box(bx2,bz2+8,52,4,21,16,[.55,.38,.24],[.65,.45,.3]);
+   box(bx2-20,bz2,6,12,0,16,[.3,.34,.42],[.3,.34,.42]);
+   box(bx2+20,bz2,6,12,0,16,[.3,.34,.42],[.3,.34,.42])}
+  for(let i=0;i<4;i++){const rx2=cx-b.w*.6,rz2=cz-40+i*26;
+   const rfx=[rx2,1,0,rz2];
+   limb(0,0,-9,0,26,-9,1.8,1.8,rfx,[.88,.91,.96],1.3);
+   limb(0,26,-9,0,26,9,1.8,1.8,rfx,[.88,.91,.96],1.3);
+   limb(0,26,9,0,0,9,1.8,1.8,rfx,[.88,.91,.96],1.3)}
+ }
+}
 function tree(x,z,s){const nearT=Math.hypot(x-P.x,z-P.y)<1350;setMat(0);flat(x+20*s,z+20*s,74*s,74*s,.8,[.3,.42,.3],1);setMat(10); // Stage85 baked tree shadow
  box(x,z,7*s,7*s,0,30*s,[.48,.32,.2]);if(nearT){
  box(x+8*s,z,5*s,5*s,22*s,20*s,[.48,.32,.2]);box(x-8*s,z+4*s,5*s,5*s,24*s,18*s,[.48,.32,.2])}setMat(9);
@@ -8095,6 +8509,19 @@ render=function(){
    let h1=P2(8,-21),h2=P2(42,0),h3=P2(8,21);
    tri([h1[0],4.6,h1[1]],[h2[0],4.6,h2[1]],[h3[0],4.6,h3[1]],PAINTW,1)}
   setMat(0)}
+ /* Stage117 sample-block markings: parking bays + bike lane around
+    block (1,0) only — other streets unchanged until approval. */
+ {const bx0=ROAD,bx1=2*ROAD,by0=0,by1=ROAD;setMat(0);
+  for(let i=0;i<6;i++){const px=bx0+150+i*64; // south parking bays
+   flat(px,by0-RW/2+34,4,62,4.7,PAINTW,1);flat(px,by1+RW/2-34,4,62,4.7,PAINTW,1)}
+  flat(bx0+310,by0-RW/2+66,380,4,4.7,PAINTW,1);flat(bx0+310,by1+RW/2-66,380,4,4.7,PAINTW,1);
+  for(let i=0;i<6;i++){const pz=by0+150+i*64; // east/west parking bays
+   flat(bx1+RW/2-34,pz,62,4,4.7,PAINTW,1);flat(bx0-RW/2+34,pz,62,4,4.7,PAINTW,1)}
+  flat(bx0-RW/2+82,by0+310,26,380,4.65,[.2,.72,.42],1); // green bike lane west
+  flat(bx0-RW/2+66,by0+310,4,380,4.7,PAINTW,1);flat(bx0-RW/2+98,by0+310,4,380,4.7,PAINTW,1);
+  for(let i=0;i<3;i++){const az=by0+170+i*140; // bike arrows
+   quad([bx0-RW/2+76,4.75,az],[bx0-RW/2+88,4.75,az],[bx0-RW/2+82,4.75,az+34],[bx0-RW/2+82,4.75,az+34],PAINTW,1)}
+  setMat(0)}
  /* Stage26 clean road: no patches/cracks/oil/manhole clutter */
  for(let i=gx0;i<=gx1;i++)for(let j=gy0;j<=gy1;j++){let x=i*ROAD,y=j*ROAD;
   if(x>COAST_X||Math.hypot(x-P.x,y-P.y)>R*.72)continue; // Stage51 no sidewalk joints over ocean
@@ -8408,11 +8835,12 @@ render=function(){
  gl.bufferData(gl.ARRAY_BUFFER,V.subarray(0,VN),gl.DYNAMIC_DRAW);
  window.__totalVerts=staticCache.verts+VN/10;
  const sm=sunMat(P.x,P.y);
- if(shadowOK){ // depth pass from the sun (unbind shTex first: sampling a
+ const _shSize=(window.__gfxCur||{}).shadowMap||2048;
+ if(shadowOK&&_shSize>0){ // depth pass from the sun (unbind shTex first: sampling a
   // texture while rendering into it is a feedback loop -> black/blue scene)
   gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,null);
   gl.bindFramebuffer(gl.FRAMEBUFFER,shFbo);
-  gl.viewport(0,0,SHADOW_SIZE,SHADOW_SIZE);
+  gl.viewport(0,0,_shSize,_shSize);
   gl.clearColor(1,1,1,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.useProgram(shPr);gl.uniformMatrix4fv(shUM,false,sm);
   gl.disableVertexAttribArray(aC);gl.disableVertexAttribArray(aMt);
@@ -8426,7 +8854,7 @@ render=function(){
   gl.drawArrays(gl.TRIANGLES,dynShadowStart,VN/10-dynShadowStart);
   if(!window.__shadowChecked){window.__shadowChecked=true;
    try{const px=new Uint8Array(64*64*4);
-    gl.readPixels(SHADOW_SIZE/2-32,SHADOW_SIZE/2-32,64,64,gl.RGBA,gl.UNSIGNED_BYTE,px);
+    gl.readPixels(_shSize/2-32,_shSize/2-32,64,64,gl.RGBA,gl.UNSIGNED_BYTE,px);
     let black=0;for(let i=0;i<px.length;i+=4)if(px[i]<8&&px[i+1]<8&&px[i+2]<8)black++;
     window.__shadowBlackFrac=black/(64*64);
     if(black>64*64*0.98){shadowOK=false;window.__shadowOK=false}}catch(e){shadowOK=false;window.__shadowOK=false}}
@@ -8437,7 +8865,7 @@ render=function(){
   gl.useProgram(pr)}
  gl.uniformMatrix4fv(uM,false,mat4(eye,look,gc.width/gc.height,camFov));
  gl.uniformMatrix4fv(uSM,false,sm);
- gl.uniform1f(uShadowOn,shadowOK?1:0);
+ gl.uniform1f(uShadowOn,(shadowOK&&((window.__gfxCur||{}).shadowMap||2048)>0)?1:0);if(uShadowTexel)gl.uniform1f(uShadowTexel,1/Math.max(256,(window.__gfxCur||{}).shadowMap||2048));if(uTexShadow)gl.uniform1i(uTexShadow,2);
  gl.uniform3f(uEye,eye[0],eye[1],eye[2]);gl.uniform1f(uTm,time);
  if(uFx){const _fx=window.__ownerScreen||[0,0,0,0];gl.uniform4f(uFx,_fx[0],_fx[1],_fx[2],_fx[3])} // Stage86
  if(uGfx){const _g=window.__gfxCur||{refl:1,ao:1,sat:1.22,tex:1};gl.uniform4f(uGfx,_g.refl,_g.ao,_g.sat,_g.tex)} // Stage91
@@ -9414,7 +9842,7 @@ $('adminBtn').addEventListener('click',()=>setTimeout(()=>{refresh();
 <script>
 /* STAGE41 update log + save export/import */
 (function(){const $=id=>document.getElementById(id);
-const ENTRIES=[[116,'Dec 18, 2026','Nitroverse Demo — Stage 116',['🏎️ Smoother models: car body/glass loft curves finer at every level, rounded wheel-arch trim, pedestrians get rounded head/chest/hips/shoulders + smooth tapered limbs and shoes.','🏢 Buildings: layered soft baked shadows, facade shade bands, rounded corner columns, sloped shop awnings.','💡 Lighting: exposure down (no blown highlights), cooler natural shadows, deeper contact AO, filmic roll-off, colorful city depth haze — stylized and readable.']],[115,'Dec 18, 2026','Nitroverse Demo — Stage 115',['🛡️ P0 audit: future equip stamps clamped + monotonic equips (car/weapon/ability/character/custom/owner).','⚙️ Settings sync by newest change + apply on sync. Best score = max, only admin set can lower.','🔫 Per-weapon ammo stamps — firing one gun never reverts another. Panels block driving keys. Collision broadphase + tracer cap.']],[114,'Dec 18, 2026','Nitroverse Demo — Stage 114',['🐛 Daily bonus + character hearts comment bug fixed — game loads clean.', '💡 Shader + 🎯 FP preserved.']],[113,'Dec 18, 2026','Nitroverse Demo — Stage 114',['💡 SHADER: warm horizon reflections, darker realistic glass, depth haze hides pop-in.', '🎯 FP + 🐛 fixes preserved.']],[112,'Dec 18, 2026','Nitroverse Demo — Stage 114',['🎯 FP fix: drag-look release and pointer-lock click no longer auto-shoot. Only a real tap fires.', '🐛 Save fixes preserved.']],[111,'Dec 18, 2026','Nitroverse Demo — Stage 114',['🐛 SAVE FIXES: daily treasure can no longer farm via cloud sync, character equip sticks (newest wins), daily bonus date format matches server.', '🌳 Trees + 🎨 MAX preserved.']],[110,'Dec 18, 2026','Nitroverse Demo — Stage 114',['🌳 ENVIRONMENT: tree canopies rebuilt rounder (near trees 6×14 segments) — less blocky foliage, LOD-gated.', '💡 Lighting + 🏎️ smooth cars preserved.']],[109,'Dec 18, 2026','Nitroverse Demo — Stage 114',['💡 LIGHTING: second texture octave (less flat/repeating surfaces) + fresnel rim light on every material.', '🏢 Buildings + 🎨 MAX preserved.']],[108,'Dec 18, 2026','Nitroverse Demo — Stage 114',['🏢 BUILDING DETAIL: corner pilasters + layered cornices on near buildings — less plain-box look.', '🧱 Textures + 🏎️ cars preserved.']],[107,'Dec 18, 2026','Nitroverse Demo — Stage 114',['🧱 SHARPER TEXTURES: procedural atlas doubled to 2048 (512px tiles) + native 1024 road texture — facades/grass/asphalt hold up close at MAX.', '🏎️ Smooth cars preserved.']],[106,'Dec 18, 2026','Nitroverse Demo — Stage 114',['🏎️ SMOOTHER CARS: MAX body loft curves + rounder profile + 72-segment wheels — less faceting/blockiness in the model itself, not just resolution.', '🏙️ Rooftops + 🎨 MAX preserved.']],[105,'Dec 18, 2026','Nitroverse Demo — Stage 114',['🏙️ Rooftop water towers + red beacons on near towers — skyline depth at MAX, LOD-gated.', '🏪 Awnings + 🎨 MAX preserved.']],[104,'Dec 18, 2026','Nitroverse Demo — Stage 114',['🏪 Shop awnings at intersections near you — richer street-level city detail, capped for performance.', '🧹 HUD + 🎨 MAX preserved.']],[103,'Dec 18, 2026','Nitroverse Demo — Stage 114',['🧹 HUD fix: ability button no longer hides under the speedometer.', '⚡ Cooldown + 🎨 MAX preserved.']],[102,'Dec 18, 2026','Nitroverse Demo — Stage 114',['⚡ Ability button shows exact cooldown tenths and dims while cooling down — equipped ability never changes by itself.', '🌋 Vault + 🎨 MAX preserved.']],[101,'Dec 18, 2026','Nitroverse Demo — Stage 114',['🌋 Ember Vault clean escape fixed: traffic/police no longer respawn inside the secret map.', '🤫 8 secret spots + 🎨 MAX preserved.']],[100,'Dec 18, 2026','Nitroverse Demo — Stage 114',['🤫 NEW SECRET SPOT: an 8th hidden hyper car sleeps somewhere in Aurora Heights — no minimap marker. Secret Master now needs all 8. Unlock Everything includes it.', '💥 Ability identity + 🎨 MAX preserved.']],[99,'Dec 18, 2026','Nitroverse Demo — Stage 114',['💥 ABILITY IDENTITY: shockwave rings now match the ability — EMP cyan, Lightning gold, Meteor orange, Void purple, Owner gold.', '🌋 Ember Vault + 🎨 MAX preserved.']],[98,'Dec 18, 2026','Nitroverse Demo — Stage 114',['🌆 STREET DETAIL: benches, fire hydrants and lit bus stops appear at intersections near you — capped + LOD so MAX stays smooth.', '🏎️ Car detail + 🎨 MAX default preserved.']],[97,'Dec 18, 2026','Nitroverse Demo — Stage 114',['🏎️ CAR DETAIL: mirrors with indicators, door handles, B-pillars, front splitter, shark-fin antenna, SUV roof rails — every tier, garage = gameplay.', '🎨 MAX default + stability preserved.']],[96,'Dec 18, 2026','Nitroverse Demo — Stage 114',['🛡️ STABILITY: frame-time + player physics finite guards — a bad frame can never teleport/freeze you. 🚶 Pedestrians dodge fast cars.', '🎨 MAX default, 🌋 Ember Vault, 🕊️ Free Roam no score preserved.']],[95,'Dec 18, 2026','Nitroverse Demo — Stage 114',['🌧️ RAIN WEATHER: toggle rain in ⚙️ SETTINGS — streaking rain over the wet dusk streets. Saved + cloud, lightweight canvas, off by default.', '🚁 Helicopter, 🧰 treasure, 🌇 day/night, 🎨 MAX default preserved.']],[94,'Dec 18, 2026','Nitroverse Demo — Stage 114',['🚁 POLICE HELICOPTER: at ★5+ wanted a helicopter circles overhead with a searchlight cone tracking you — lose the stars (ability/home) to shake it. Chase only, never in Free Roam.', '🧰 Daily treasure, 🌇 day/night, 🏎️ showroom, 🎨 MAX default preserved.']],[93,'Dec 18, 2026','Nitroverse Demo — Stage 114',['🧰 DAILY TREASURE HUNT: a $5,000 treasure chest hides at a new spot every day (Summit / Harbor / Carnival / West Hills / South Docks rotation). Drive over it to claim — once per day, saved + cloud.', '🌇 Day/dusk/night, 🏎️ showroom, 💥 rings, 🎨 MAX default preserved.']],[92,'Dec 18, 2026','Nitroverse Demo — Stage 114',['🌇 DAY / DUSK / NIGHT: the city now follows your real clock (AUTO) with warm dusk and deep-blue night tints — or lock DAY / DUSK / NIGHT in ⚙️ SETTINGS → 🌇 TIME. Saved + cloud.', '🏎️ Showroom turntable, 💥 ability rings, 🏁 HUD, 🎨 MAX default preserved.']],[91,'Dec 18, 2026','Nitroverse Demo — Stage 114',['🏎️ GARAGE SHOWROOM: the detail car now auto-rotates side → front → rear → top like a turntable (tap a view to hold it 20s), and stats show +/− vs your equipped car so upgrades are obvious.', '💥 Ability rings, 🏁 racing HUD, 🌆 dusk, 🎨 MAX default preserved.']],[90,'Dec 18, 2026','Nitroverse Demo — Stage 114',['💥 ABILITY VFX: every blast ability now fires a visible expanding purple/gold shockwave ring with real outward particles — impact you can see, capped for performance.', '🏁 Racing HUD, 🌆 dusk lighting, 🎨 MAX default and 👑 owner sliders preserved.']],[89,'Dec 18, 2026','Nitroverse Demo — Stage 114',['🏁 CLEAN RACING HUD: big SCORE + COMBO panel (Police Chase only — Free Roam still shows no score) and a circular speedometer gauge ring that fills with your MPH, like the quality reference.', '🌆 Cinematic dusk lighting, 🎨 MAX default, 👑 owner sliders and all Stage 88 fixes preserved.']],[88,'Dec 18, 2026','Nitroverse Demo — Stage 114',['🌆 CINEMATIC DUSK LIGHTING: warmer low sun, teal shadows, warm highlights, wet-asphalt reflection sheen + sun streaks, stronger neon/lamp emissive glow, dusk-blue sky — closer to the quality reference, still readable. Scales with your graphics level (MAX strongest).', '🎨 MAX default + first-join warning, 👑 owner ability sliders, 🐛 auto-switch/auto-shoot fixes and 🚔 Chase score all preserved from Stage 87.']],[87,'Dec 18, 2026','Nitroverse Demo — Stage 114',['🐛 AUTO-SWITCH / AUTO-SHOOT ROOT FIXES: equipped ability + weapon now stamp every deliberate equip and cloud merge keeps the newest (Owner Everything no longer flips to Shockwave after cooldown/sync); auto-fire root was canvas click setting hold AFTER mouse-up — hold now only while the button is physically down, and clears on release/blur/pointer-lock exit/panel/car. Random flying particles/objects clamped (velocity/size/life/distance caps, NaN velocity guard). 🚔 POLICE CHASE score + leaderboard visible and counting; 🕊️ Free Roam still no score.','👑 OWNER ABILITY CUSTOMIZATION in Admin Panel → 🎮 MY GAME: rename it, change its icon, and slide 💥 Power / 🌀 Range / ⏳ Duration / ❄️ Cooldown — saved + cloud, applies to pull/blast/god-mode/aura/cash, never auto-switches or auto-fires.','🎨 GRAPHICS SETTING in ⚙️ SETTINGS: LOW / MEDIUM / HIGH / ULTRA / MAX — your choice, saved on this device + cloud account, never auto-lowered (default MAX for everyone, manual lower anytime). It really changes render resolution + anti-aliasing, texture filtering, reflections/AO/color, baked shadow strength, particle/snow/alive-street counts, traffic + building detail distance, draw distance and car model detail. MAX pushes the highest resolution and detail the game can do; dynamic resolution still protects frame rate inside your chosen level.','🏎️ Cars smoother + more detailed at every tier: front wheels visibly steer, door/hood/trunk panel lines, fog lamps, grille frame, full-width rear light bar, exhaust valance, rear bench + headrests + rearview mirror inside, windshield tint band; HIGH/ULTRA/MAX adds tire tread blocks, bigger brake calipers, dive planes, diffuser strakes, hood louvers and smoother body/wheel curves. Garage and gameplay use the same car. Owner streamliner gets extra crown-ring detail on HIGH+.','🚶 Real pedestrians: faces, hair/hats, jacket + pants + shoes variety, swinging arms/legs with knees, bob and lean — walking sidewalks and crossing on crosswalks instead of gliding through roads. More of them on higher graphics.','💥 Collision anti-stuck pass: deeper de-penetration iterations, building-corner escape so cars slide off walls instead of wedging, and a stuck-recovery nudge — no more permanent overlap/clip/stuck.','🌋 Ember Vault, 🕊️ Free Roam = no score, 👑 Crown Singularity, saves/accounts/Cash/cars and Unlock Everything preserved. Honest limit: stylized procedural 3D, not photoreal meshes — MAX is the highest this engine goes.']],[86,'Dec 18, 2026','Nitroverse Demo — Stage 86',['👑 OWNER EVERYTHING = CROWN SINGULARITY: a unique premium owner ability, not a Shockwave recolor. Charge-up (world desaturates, golden rings contract, light pillar rises), singularity pull (cars/gifts orbit you in a spiral), NOVA blast (expanding crown rings + dome + flash + props/cars launched), then a 12s golden crown aura with orbiting shards while god mode runs. Layered synthesized sound: riser → sub boom → chime arpeggio. Still 10s cooldown, and finishing cooldown NEVER auto-switches your equipped ability.','🎨 MAX GRAPHICS pass (lightweight/baked + shader, Chromebook dynamic resolution kept): richer sun/hemi lighting, paint clearcoat + glass/chrome reflections, wet-look asphalt sheen, water sparkle, deeper contact AO, owner screen effects (flash/vignette/desaturate) in-shader. Near traffic now uses full detail bodies; EVERY car (all tiers) gets sunroof, wipers, chrome window surround, projector headlights + DRL signature, sequential tail ticks, two-tone roof, carbon hood (Epic+), plate bars, exhaust inners, canards, rocker panels, arch liners, premium interior (bolstered seats, headrests, belts, dash screen, steering wheel, door cards, ambient strip), brake-light flare and turn signals. Bridges over the river with rails/pylons/cables, drifting cloud shadows, lamp glow, richer Ember Vault lava/crystal glow + rising embers, nitro flame cones + speed streaks. Original procedural assets only.','🌋 Ember Vault secret map, 🕊️ Free Roam = no score, saves/accounts/Cash/cars and Unlock Everything all preserved from Stage 85.']],[85,'Dec 18, 2026','Nitroverse Demo — Stage 85',['🌋 SECRET MAP — EMBER VAULT: one fully finished hidden map. 3 ember shards are hidden in the city with NO minimap markers (faint glow only up close). Clues: where the carnival wheel turns · where the harbor sand meets the road · where a shadow hyper car sleeps in the Summit. Collect all 3 and a portal wakes in the corner shadow near where the city began (Downtown plaza corner). Inside: basalt/obsidian streets, a volcano with lava river, crystal spires, arch gate — and an exclusive reward cache at the volcano base: +$25,000, full hearts, 🌋 EMBER WALKER title. Exit portal brings you back. Unlock Everything includes it.','🕊️ FREE ROAM = NO SCORE: Free Roam no longer counts, saves or shows score — no run, no +/sec, no smash/explosion/officer score, no leaderboard. Pure driving and exploring. Only 🚔 POLICE CHASE counts toward score and the leaderboard. Switching to Free Roam banks your chase best first, then hides the score HUD.','🧹 Compact UI: homepage title/banner/menu shrunk, scroll dock slimmer, leaderboard/score hidden on the homepage, responsive on Chromebook. The permanent tutorial bar at the bottom is GONE — tap ❓ HELP (bottom-left) for controls + the secret-map clue.','🎨 Quality + alive streets (lightweight/baked): richer facade/roof/grass/concrete textures, longer baked building shadows, animated traffic-light cycle, pedestrians on sidewalks, birds, waving banners, plaza fountain, pulsing neon — near-player only with caps + LOD + dynamic resolution so Chromebook stays smooth. Original procedural assets, no placeholders.']],[84,'Dec 18, 2026','Nitroverse Demo — Stage 84',['🔫 Weapon equip fix: your equipped gun now stays exactly what you picked — cloud sync, pickups and Unlock Everything no longer switch you to the Minigun (or any gun) by themselves. Only you change weapons, in the Weapon Box or with hotbar keys 1-7.','🎒 Weapons in your inventory from the start: everyone owns the starter Pistol from day one, and every owned/unlocked gun equips anytime from the Weapon Box or the new on-foot hotbar — no police pickup needed once you own it.','👑 Owner Gun is now the best gun in the game: DMG 12, fastest fire rate (2000 RPM, faster than Minigun), 200-round mag, ∞ reserve, longest range.','📖 Weapon Box now shows how to obtain every gun: which police unit drops it, Unlock Everything, or owner-only.']],[83,'Dec 18, 2026','Nitroverse Demo — Stage 83',['📷 Camera glitch fix: no more rubber-band lag, teleport sweep, building-edge pop, shake jitter, resize flicker or pointer-lock spikes. FP/third/top/chase transitions snap clean on enter/exit car.','☁️ Cloud signup fix: signing up online now confirms your cloud account + player ID + total cloud accounts, and it shows in the admin list (auto-refresh). Offline-file accounts are clearly LOCAL ONLY and never appear in admin.','🎡 NEW Carnival District (southwest): connected roads, colorful buildings, ferris-wheel landmark, stalls, parks, a 7th secret hyper spot, minimap dot + admin teleport.','🎨 Car customization in the Garage: paint colors, wheels, spoiler, neon underglow and decals/stripes — saved per car, syncs to cloud, preview in garage and driving in gameplay.','🕊️ FREE ROAM / 🚔 POLICE CHASE toggle is now easy to find: homepage button, menu button, Settings and HUD label.','⭐ Wanted pacing fix: stars gain max +1 per crime event and at most one gain every 4 seconds — no more instant ★7 from stacked crash/shoot/explosion events.','🔫 WEAPON BOX easy to find: menu 🔫 WEAPONS button + 🔫 WEAPONS tab at the top of Characters. Unlock Everything includes all weapons (owner 7/7, friend 6/6) and the result lists weapons.']],[82,'Dec 18, 2026','Nitroverse Demo — Stage 82',['🐛 FULL BUG AUDIT: visual + gameplay + server sweep with root-cause fixes. No features removed, saves/accounts/Cash preserved.','🌊 Ocean freeze fixed: gift/pickup spawning far out at sea could loop forever and freeze the game. SPACE enter/exit fixed: tapping SPACE to get in a car no longer kicks you straight back out. Officers redeploy: police crews get out again after returning to their car.','☁️ Cloud merge fixed: firing/damage no longer refund on sync, admin money cannot double-count, settings/daily/redeemed codes merge correctly. Unlock Everything for normal players no longer grants LIMITED Santa; owner keeps everything and it still auto-upgrades every update.','🎨 Visual fixes: HUD pills no longer overlap, contact shadows sit on the road, wheels rotate, tracers are solid lines, camera pulls in instead of clipping inside buildings, snow is world-anchored, FP gun sized right, blue/black safe-mode needs two bad samples.','🚔 Gameplay fixes: shooting hits tires/engine properly and raises wanted, repair fixes tires/engine, shield/phase/shadow block car fire, abilities pay only on hits, traffic/police lane steering + escape/free-roam fixes, wrecked cars stay as wrecks and cannot be entered, quest/Battle Pass claim validation.','🛡️ Admin/server security: admin session cookie can no longer be forged, owner/unlock flags are server-verified (redeem owner code once online or admin-unlock your ID once so cloud keeps owner), LIMITED cars blocked from every code/gift path, role list owner-only, RNG/wheel bound to your cloud account, multiplayer player ID derived from login, rate limits cannot be spoofed.']],[81,'Dec 18, 2026','Nitroverse Demo — Stage 81',['🎨 Graphics quality up: buildings get windows/trim on ALL sides + richer facade texture, darker asphalt with crisper markings/curbs/crosswalks, contact shadows under cars/buildings, stronger sun/contrast, sharper dynamic resolution on Chromebook, and detailed distinct first-person gun models + hands per weapon.','🔫 WEAPON BOX in 🧑 CHARACTERS: Pistol / SMG / Shotgun / Rifle / Sniper / Minigun / Owner Gun — each with tier, damage, fire rate, magazine + reserve ammo. Police drop weapons by unit (sedan/interceptor=pistol, SWAT=SMG/shotgun, armored=rifle, military=rifle/sniper). Pickups save to your account, equip in the box, auto weapons hold to fire. Owner gets every gun incl. the Owner Gun.','🚗 Shooting cars now damages them: sparks + dents, smoke then fire, explosion at 0 HP. Shoot tires to flatten them (car crawls + pulls) or the engine to disable it. Traffic/police/player cars all have HP scaled by unit.','🚔 Exit your car while wanted and nearby police + SWAT officers get out IMMEDIATELY and chase/shoot — no waiting for them to stop first.','🚶 Exit fix: you now spawn beside the driver door in a clear spot (never on/under the car), FP pitch resets level.','🔓 UNLOCK EVERYTHING now unlocks EVERYTHING possible: cars, abilities, characters, weapons, titles, achievements, Battle Pass 50/50, quests, secret spots, Christmas rewards, all profile avatars/frames/banners/colors + max nitro — owner-only items only for the owner. It auto-upgrades every future update (new content unlocks itself).']],[80,'Dec 18, 2026','Nitroverse Demo — Stage 80',['❤️ Hearts rebalance — Stage 79 had too many hearts. Max hearts now: Common ❤️ x2 · Rare ❤️ x2.5 · Epic ❤️ x3 · Legendary ❤️ x3.5 · Mythic ❤️ x4 · LIMITED Santa ❤️ x4.5 · Admin Only ❤️ x5 · Owner character ❤️ x7.','❤️ Hearts display as ❤️ x current/max (like ❤️ x5/5 or ❤️ x7/7) in the HUD, and ❤️ xN on every character in the grid. Equipping rescales your current hearts, and damage, regen, heart pickups, respawn, home and admin heal all respect your tier max. Your saved hearts rescale to the new max automatically — same fraction, nothing lost.','Everything else from Stage 79 unchanged: admin money amount fix, officers get out + shoot, player IDs, LIMITED never sold, Christmas event.']],[79,'Dec 18, 2026','Nitroverse Demo — Stage 79',['❤️ Character tier hearts: the better your avatar tier, the more max hearts you have — Common 5 · Rare 6 · Epic 7 · Legendary 8 · Mythic 9 · LIMITED Santa 10 · Owner 12.','🧑 Character grid shows ❤️ max hearts on every character; HUD shows your full heart row. Equipping rescales your current hearts proportionally (half hearts kept), and damage, regen, heart pickups, respawn, home and admin heal all respect your tier max. Hearts save + cloud sync.','Everything else from Stage 78 unchanged: admin money amount fix, officers get out + shoot, player IDs, LIMITED never sold, Christmas event.']],[78,'Dec 18, 2026','Nitroverse Demo — Stage 78',['💵 Admin money amount fix: typing 1000000000 in /admin MY MONEY said “Add $0” and added nothing — a broken amount reader on the admin page turned every typed amount into 0. Fixed: plain numbers, commas, $ and suffixes (100M, 1.5B, 2Qa) all parse exact, the confirm shows the real amount and new balance, and the game HUD/save sync instantly.','⌨️ Slash /cash and /gift amounts accept suffixes too (/cash 1.5B).','Everything else from Stage 77 unchanged: officers get out + shoot, admin login, player IDs, LIMITED never sold, Christmas event.']],[77,'Dec 18, 2026','Nitroverse Demo — Stage 77',['🚔 Police officers now GET OUT of their cars: when you are on foot and wanted, police pull up, stop, and officers deploy — they chase you on foot and shoot (tracers, hearts damage, cover/range scale with stars). SWAT, armored and military send 2 officers.','💥 Hard-ram a police car and it stops and the officer gets out too. Ram or shoot officers down, walk over the dropped weapon to pick it up, then shoot back (click/X, R reload). Free roam: officers never deploy or shoot.','🔧 Why it never happened before: the anti-pin police AI reversed away from a stopped player, so police cars never slowed down enough for the deploy trigger. On-foot units now pull up ~300 away and stop, and spawn closer when you are on foot.','Everything else from Stage 76 unchanged: /admin login, admin money sync, player IDs, LIMITED never sold, Christmas event.']],[76,'Dec 18, 2026','Nitroverse Demo — Stage 76',['🛡️ /admin login fix: the correct owner code said correct but the panel never opened — a script error in the Stage 75 confirm dialogs killed the whole admin page script. Fixed, and login now reloads safely if the panel ever fails to load. Correct code → panel immediately, refresh stays logged in, wrong code shows a clear error.','Everything else from Stage 75 unchanged: admin money sync, player IDs, LIMITED never sold, Christmas event.']],[75,'Dec 18, 2026','Nitroverse Demo — Stage 75',['💵 Admin money sync fix: money added in the admin panel / /admin now reaches your game within seconds — solo too, no room and no refresh needed. The game pulls cloud changes every few seconds and on focus, HUD + save update instantly.','🔧 Root causes: sync only pushed (never pulled), refreshing pushed the stale local save over the admin change, and local earnings could outrank the admin balance in merge. All three fixed — admin money + your earnings both kept.','🛡️ Full admin panel audit: every tab/button/command by player ID tested end-to-end (money/unlock/gift/score/role/kick/ban/announce/servers/codes/settings/upgrade-all/teleport/heal/wanted) with clear errors.','🎄 LIMITED cars are NEVER sold in the Dealership at any time — Christmas event reward only. Owned sleigh equips from Garage.','🔐 Owner code changed — the old code no longer works anywhere. Gift codes made before still redeem.']],[74,'Dec 18, 2026','Nitroverse Demo — Stage 74',['🆔 Every player now has a permanent PLAYER ID (NV-XXXXXX) shown in Profile, leaderboard and admin. Admin panel + /admin use the ID for money/unlock/gift/score/role/kick/ban — usernames can repeat, IDs cannot, so duplicate usernames are separate people with separate saves. Your ID survives updates/cloud restore on this device.','💵 Money save fix: admin ADD / TAKE AWAY / EXACTLY now save immediately and the newest balance always wins — cloud sync can no longer overwrite it back.','🧑 CHARACTERS is easy to find: main-menu 🧑 CHARACTERS button + Profile tab, grouped Common → Limited → Admin Only, equip/owned/locked, Santa + owner character included.','🎄 LIMITED Santa sleigh showcase in the Dealership only during the Christmas event (Dec 18-31); owned sleigh stays in your garage forever.','👁️ First-person blue-screen fix (lbox scope) — exit car FP city/hands/crosshair work, V third person, car restores driving camera. Random falling blocks cleaned up, Christmas gifts sit on the road.','⚡ Chromebook performance: lower dynamic-resolution floor/start, lighter particles/snow, fewer physics substeps at normal speed.']],[73,'Dec 18, 2026','Nitroverse Demo — Stage 73',['💵 Admin money ADD fixed: the cash max was $999,999,999, so once your balance passed ~$1B pressing ADD added nothing (and /admin could clamp you back down). Max is now $1Qi (1,000,000,000,000,000,000) — ADD / TAKE AWAY / EXACTLY work exact in-game and on /admin, HUD updates instantly and persists.','🔢 Big numbers shorten at 100M everywhere (HUD, leaderboard, garage, admin): 100M · 103B · 1.23T · Qa · Qi · Sx · Sp · Oc · No · Dc. Below 100M still full commas. You can also type amounts like 100M or 1.5B in the admin amount box (new $100M/$1B/$1T/$1Qa chips too).','Everything else from Stage 72 unchanged: nitro ~80% cheaper, Upgrade All Vehicles, OWNER ONLY best stats, Christmas event.']],[72,'Dec 18, 2026','Nitroverse Demo — Stage 72',['🔥 Nitro upgrades are now ~80% cheaper at every level and rarity — garage per-car upgrades and Admin Panel UPGRADE ALL VEHICLES both use the new prices, and the cost shown is exactly what you pay.','⭐ Levels you already bought stay exactly as they are — nothing resets.','Everything else from Stage 71 unchanged: Upgrade All Vehicles, OWNER ONLY EASON DEMON X best stats, owner recognition, Christmas event.']],[71,'Dec 18, 2026','Nitroverse Demo — Stage 71',['🔥 New Admin Panel button: 🎮 MY GAME → UPGRADE ALL VEHICLES upgrades the nitro cooldown of ALL your owned vehicles to max at once. It shows how many vehicles, how many levels and the total Custom Cash cost first, asks you to confirm, then deducts once. Cars you do not own are never touched, and if you cannot afford the total nothing is charged or half-upgraded.','🖥️ Same button on the /admin page → MY GAME: look up a username, see the vehicle count + total cost, confirm, and their cloud account is upgraded (live too if they are in a room).','👑 EASON DEMON X now shows OWNER ONLY badge (garage/detail/RNG/admin) with best stats in the game: 130 MPH · ACC 120 · GRP 110 — above EXE 125/112/100. Owner custom speed setting still controls it (new default 130).','Everything else from Stage 70 unchanged: owner recognition, stable login + pass, performance fixes, Christmas event.']],[70,'Dec 18, 2026','Nitroverse Demo — Stage 70',['👑 Owner recognition fix: the owner is now recognized everywhere — owner badge, admin panel, ALL 132 cars (incl. Admin + LIMITED sleigh) and all 28 abilities in the garage, no more RNG ONLY / OWNER ONLY locks for the owner.','🔐 Root cause: logging in replaced your save with the account copy and wiped the owner-device unlock. Device owner proof now re-applies on every login/cloud sync. Normal players stay locked — username alone never grants owner.','🛡️ Stability pass: error boundary toast instead of freeze, main loop survives frame errors, garage/panel null guards, cloud sync timers cannot overlap.','Everything else from Stage 69 unchanged: stable login + pass, performance fixes, Christmas event.']],[69,'Dec 18, 2026','Nitroverse Demo — Stage 69',['🔐 Login + game pass refresh/glitch fix: one stable flow — login once, enter the pass, homepage. No more page refreshing or screens swapping while you type.','☁️ Cloud sync now starts after the pass is accepted, merged progress applies instantly without reloading, and the cloud-restore login only asks once. Remembered session goes straight to the pass.','Everything else from Stage 68 unchanged: performance fixes, owner unlock 132/132, sleigh, Christmas event.']],[68,'Dec 18, 2026','Nitroverse Demo — Stage 68',['⚡ Performance/glitch fix for Chromebook: smoother frame rate, fewer lag spikes and glitches while driving.','⚡ Dynamic resolution tuned for Chromebook, HUD/leaderboard/minimap updates throttled, snow/particles scale with frame rate, far cars use lighter detail. No features removed, saves unchanged.','👑 Owner unlock-all now includes the LIMITED Santa sleigh + owner car: owner account 132/132.']],[67,'Dec 18, 2026','Nitroverse Demo — Stage 67',['☁️ Cloud restore fix: after a game update resets server storage, opening the game now asks for your username + password again (once) and automatically recreates your cloud account with all your progress — no more “No cloud account” in the admin panel.','☁️ Homepage shows your cloud status (signed in as … / not connected — tap to fix). Settings RESTORE retries automatically. Logout always needs your password again; the game pass is still asked every fresh entry.','🛡️ Admin panel: HOME lists every cloud account (tap one to fill the boxes), lookup works with partial names and any capital letters, and errors now list the accounts that exist.']],[66,'Dec 18, 2026','Nitroverse Demo — Stage 66',['🛡️ EMERGENCY /admin login fix: a script error on the admin page killed the whole page script, so LOGIN did nothing with no error. Login now runs in its own small script — plain button + Enter, always shows checking / wrong-code / lockout / HTTP errors, success loads the full panel.','Everything else from Stage 65 unchanged: golden Santa sleigh, quality pass, rarity speeds, Christmas event, police combat + first person.']],[65,'Dec 18, 2026','Nitroverse Demo — Stage 65',['🎅 LIMITED Santa\'s Sleigh redesigned: golden/red illuminated open sleigh with curled runners, high red seat, gold scroll side panels, lights and gift sack — no wheels, spoiler or car roof in garage, gameplay or 2D. Still LIMITED 118 MPH, Christmas-event only.','🧹 Quality + performance pass: dead code removed, garage image caches bounded so memory stays flat, faster garage first paint, less per-frame allocation in rendering. Every feature from Stage 64 preserved.']],[64,'Dec 18, 2026','Nitroverse Demo — Stage 64',['🛡️ /admin LOGIN really fixed: clicking LOGIN no longer reloads the page and clears your code. Wrong code shows a clear error and keeps the code in the box, lockout shows a countdown timer, and browser autofill no longer pops up over the code box.','🏎️ Speed by rarity: Common 85 · Rare 87 · Epic 90 · Legendary 93 · Mythic 96 · Godly 100 · Celestial 104 · Void 108 · Omega 112 · Secret 116 · Glitch 120 · EXE 125 · LIMITED sleigh 118 MPH. Admin Only speed is owner-controlled in Admin → MY GAME (default 109 then, 130 from Stage 71). Nitro adds on top, garage shows real MPH.','🔥 Garage nitro upgrades locked for cars you do not own — Own this car first.','🎄 Proper decorated Christmas tree (tapered layers, ornaments, lights, star, gifts) sized right and moved off spawn so it no longer blocks the homepage. Game name centered and responsive on Chromebook.','Everything else from Stage 63 unchanged: all cars detailed, police combat + first person, RNG characters, Christmas event, Owner Everything 10s.']],[63,'Dec 18, 2026','Nitroverse Demo — Stage 63',['👑 Owner Everything cooldown 30s → 10s, and owner grant fixed: owner always 28/28 abilities.','🏎️ ALL cars detailed bodies + unique silhouettes/colors, garage opens on ALL cars + 🎄 LIMITED filter.','🚔 On-foot police combat: officers get out, chase and shoot; ram them, grab their weapon, shoot back (ammo/reload).','👁️ First person on foot: mouse/drag look, crosshair + hands/weapon with gun, V = third person, car restores your driving camera.','🎲 RNG now CAR / CASH / CHARACTER (40/15/45 true odds). Character tiers COMMON→MYTHIC in RNG; LIMITED Santa event-only, ADMIN ONLY owner character never drops.','🎄 Christmas event Dec 18–31: collect 100 Christmas gifts for cash, ability, title, LIMITED Santa\'s Sleigh car and LIMITED Santa Claus. Snow, plaza tree and lights in the city.','🛡️ /admin LOGIN fixed with loading + clear errors. Bug audit fixes across menus/garage/commands/camera keys.']],[62,'Dec 18, 2026','Full Admin Panel on /admin',[
+const ENTRIES=[[118,'Dec 19, 2026','Nitroverse Demo — Stage 118',['⚡ OPTIMIZATION: MAX car loft leaner (96-point profile, 12-step sweep — same silhouette, ~28% fewer triangles on every non-sample car) and the City Hatch authored mesh is cached as a template and replayed per frame instead of rebuilt.','🎨 Stage 117 sample car + finished block, PBR materials, real shadow maps, reflections and MAX default all preserved. Rollback: Stage 117 + Stage 116 packages kept.']],[117,'Dec 18, 2026','Nitroverse Demo — Stage 117',['🏎️ APPROVAL SAMPLE — ONE CAR: City Hatch redesigned with a curved authored-mesh body, proper proportions, wheel arches + flares, detailed rims, swept headlights, full-width taillights, glass cabin + interior. Every other car unchanged until you approve this quality.','🏢 ONE BLOCK: the downtown block east of spawn finished — paved sidewalks + curb ramps, parking/bike-lane markings, recessed entrances with canopies/steps on all sides, framed windows + balconies.','🎨 GRAPHICS SYSTEM: PBR-style materials (roughness/metalness per surface), real sun shadow maps with soft PCF (MAX/ULTRA full, lower settings scale down), env reflections, filmic post grade + vignette. MAX still default for everyone.']],[116,'Dec 18, 2026','Nitroverse Demo — Stage 116',['🏎️ Smoother models: car body/glass loft curves finer at every level, rounded wheel-arch trim, pedestrians get rounded head/chest/hips/shoulders + smooth tapered limbs and shoes.','🏢 Buildings: layered soft baked shadows, facade shade bands, rounded corner columns, sloped shop awnings.','💡 Lighting: exposure down (no blown highlights), cooler natural shadows, deeper contact AO, filmic roll-off, colorful city depth haze — stylized and readable.']],[115,'Dec 18, 2026','Nitroverse Demo — Stage 115',['🛡️ P0 audit: future equip stamps clamped + monotonic equips (car/weapon/ability/character/custom/owner).','⚙️ Settings sync by newest change + apply on sync. Best score = max, only admin set can lower.','🔫 Per-weapon ammo stamps — firing one gun never reverts another. Panels block driving keys. Collision broadphase + tracer cap.']],[114,'Dec 18, 2026','Nitroverse Demo — Stage 114',['🐛 Daily bonus + character hearts comment bug fixed — game loads clean.', '💡 Shader + 🎯 FP preserved.']],[113,'Dec 18, 2026','Nitroverse Demo — Stage 114',['💡 SHADER: warm horizon reflections, darker realistic glass, depth haze hides pop-in.', '🎯 FP + 🐛 fixes preserved.']],[112,'Dec 18, 2026','Nitroverse Demo — Stage 114',['🎯 FP fix: drag-look release and pointer-lock click no longer auto-shoot. Only a real tap fires.', '🐛 Save fixes preserved.']],[111,'Dec 18, 2026','Nitroverse Demo — Stage 114',['🐛 SAVE FIXES: daily treasure can no longer farm via cloud sync, character equip sticks (newest wins), daily bonus date format matches server.', '🌳 Trees + 🎨 MAX preserved.']],[110,'Dec 18, 2026','Nitroverse Demo — Stage 114',['🌳 ENVIRONMENT: tree canopies rebuilt rounder (near trees 6×14 segments) — less blocky foliage, LOD-gated.', '💡 Lighting + 🏎️ smooth cars preserved.']],[109,'Dec 18, 2026','Nitroverse Demo — Stage 114',['💡 LIGHTING: second texture octave (less flat/repeating surfaces) + fresnel rim light on every material.', '🏢 Buildings + 🎨 MAX preserved.']],[108,'Dec 18, 2026','Nitroverse Demo — Stage 114',['🏢 BUILDING DETAIL: corner pilasters + layered cornices on near buildings — less plain-box look.', '🧱 Textures + 🏎️ cars preserved.']],[107,'Dec 18, 2026','Nitroverse Demo — Stage 114',['🧱 SHARPER TEXTURES: procedural atlas doubled to 2048 (512px tiles) + native 1024 road texture — facades/grass/asphalt hold up close at MAX.', '🏎️ Smooth cars preserved.']],[106,'Dec 18, 2026','Nitroverse Demo — Stage 114',['🏎️ SMOOTHER CARS: MAX body loft curves + rounder profile + 72-segment wheels — less faceting/blockiness in the model itself, not just resolution.', '🏙️ Rooftops + 🎨 MAX preserved.']],[105,'Dec 18, 2026','Nitroverse Demo — Stage 114',['🏙️ Rooftop water towers + red beacons on near towers — skyline depth at MAX, LOD-gated.', '🏪 Awnings + 🎨 MAX preserved.']],[104,'Dec 18, 2026','Nitroverse Demo — Stage 114',['🏪 Shop awnings at intersections near you — richer street-level city detail, capped for performance.', '🧹 HUD + 🎨 MAX preserved.']],[103,'Dec 18, 2026','Nitroverse Demo — Stage 114',['🧹 HUD fix: ability button no longer hides under the speedometer.', '⚡ Cooldown + 🎨 MAX preserved.']],[102,'Dec 18, 2026','Nitroverse Demo — Stage 114',['⚡ Ability button shows exact cooldown tenths and dims while cooling down — equipped ability never changes by itself.', '🌋 Vault + 🎨 MAX preserved.']],[101,'Dec 18, 2026','Nitroverse Demo — Stage 114',['🌋 Ember Vault clean escape fixed: traffic/police no longer respawn inside the secret map.', '🤫 8 secret spots + 🎨 MAX preserved.']],[100,'Dec 18, 2026','Nitroverse Demo — Stage 114',['🤫 NEW SECRET SPOT: an 8th hidden hyper car sleeps somewhere in Aurora Heights — no minimap marker. Secret Master now needs all 8. Unlock Everything includes it.', '💥 Ability identity + 🎨 MAX preserved.']],[99,'Dec 18, 2026','Nitroverse Demo — Stage 114',['💥 ABILITY IDENTITY: shockwave rings now match the ability — EMP cyan, Lightning gold, Meteor orange, Void purple, Owner gold.', '🌋 Ember Vault + 🎨 MAX preserved.']],[98,'Dec 18, 2026','Nitroverse Demo — Stage 114',['🌆 STREET DETAIL: benches, fire hydrants and lit bus stops appear at intersections near you — capped + LOD so MAX stays smooth.', '🏎️ Car detail + 🎨 MAX default preserved.']],[97,'Dec 18, 2026','Nitroverse Demo — Stage 114',['🏎️ CAR DETAIL: mirrors with indicators, door handles, B-pillars, front splitter, shark-fin antenna, SUV roof rails — every tier, garage = gameplay.', '🎨 MAX default + stability preserved.']],[96,'Dec 18, 2026','Nitroverse Demo — Stage 114',['🛡️ STABILITY: frame-time + player physics finite guards — a bad frame can never teleport/freeze you. 🚶 Pedestrians dodge fast cars.', '🎨 MAX default, 🌋 Ember Vault, 🕊️ Free Roam no score preserved.']],[95,'Dec 18, 2026','Nitroverse Demo — Stage 114',['🌧️ RAIN WEATHER: toggle rain in ⚙️ SETTINGS — streaking rain over the wet dusk streets. Saved + cloud, lightweight canvas, off by default.', '🚁 Helicopter, 🧰 treasure, 🌇 day/night, 🎨 MAX default preserved.']],[94,'Dec 18, 2026','Nitroverse Demo — Stage 114',['🚁 POLICE HELICOPTER: at ★5+ wanted a helicopter circles overhead with a searchlight cone tracking you — lose the stars (ability/home) to shake it. Chase only, never in Free Roam.', '🧰 Daily treasure, 🌇 day/night, 🏎️ showroom, 🎨 MAX default preserved.']],[93,'Dec 18, 2026','Nitroverse Demo — Stage 114',['🧰 DAILY TREASURE HUNT: a $5,000 treasure chest hides at a new spot every day (Summit / Harbor / Carnival / West Hills / South Docks rotation). Drive over it to claim — once per day, saved + cloud.', '🌇 Day/dusk/night, 🏎️ showroom, 💥 rings, 🎨 MAX default preserved.']],[92,'Dec 18, 2026','Nitroverse Demo — Stage 114',['🌇 DAY / DUSK / NIGHT: the city now follows your real clock (AUTO) with warm dusk and deep-blue night tints — or lock DAY / DUSK / NIGHT in ⚙️ SETTINGS → 🌇 TIME. Saved + cloud.', '🏎️ Showroom turntable, 💥 ability rings, 🏁 HUD, 🎨 MAX default preserved.']],[91,'Dec 18, 2026','Nitroverse Demo — Stage 114',['🏎️ GARAGE SHOWROOM: the detail car now auto-rotates side → front → rear → top like a turntable (tap a view to hold it 20s), and stats show +/− vs your equipped car so upgrades are obvious.', '💥 Ability rings, 🏁 racing HUD, 🌆 dusk, 🎨 MAX default preserved.']],[90,'Dec 18, 2026','Nitroverse Demo — Stage 114',['💥 ABILITY VFX: every blast ability now fires a visible expanding purple/gold shockwave ring with real outward particles — impact you can see, capped for performance.', '🏁 Racing HUD, 🌆 dusk lighting, 🎨 MAX default and 👑 owner sliders preserved.']],[89,'Dec 18, 2026','Nitroverse Demo — Stage 114',['🏁 CLEAN RACING HUD: big SCORE + COMBO panel (Police Chase only — Free Roam still shows no score) and a circular speedometer gauge ring that fills with your MPH, like the quality reference.', '🌆 Cinematic dusk lighting, 🎨 MAX default, 👑 owner sliders and all Stage 88 fixes preserved.']],[88,'Dec 18, 2026','Nitroverse Demo — Stage 114',['🌆 CINEMATIC DUSK LIGHTING: warmer low sun, teal shadows, warm highlights, wet-asphalt reflection sheen + sun streaks, stronger neon/lamp emissive glow, dusk-blue sky — closer to the quality reference, still readable. Scales with your graphics level (MAX strongest).', '🎨 MAX default + first-join warning, 👑 owner ability sliders, 🐛 auto-switch/auto-shoot fixes and 🚔 Chase score all preserved from Stage 87.']],[87,'Dec 18, 2026','Nitroverse Demo — Stage 114',['🐛 AUTO-SWITCH / AUTO-SHOOT ROOT FIXES: equipped ability + weapon now stamp every deliberate equip and cloud merge keeps the newest (Owner Everything no longer flips to Shockwave after cooldown/sync); auto-fire root was canvas click setting hold AFTER mouse-up — hold now only while the button is physically down, and clears on release/blur/pointer-lock exit/panel/car. Random flying particles/objects clamped (velocity/size/life/distance caps, NaN velocity guard). 🚔 POLICE CHASE score + leaderboard visible and counting; 🕊️ Free Roam still no score.','👑 OWNER ABILITY CUSTOMIZATION in Admin Panel → 🎮 MY GAME: rename it, change its icon, and slide 💥 Power / 🌀 Range / ⏳ Duration / ❄️ Cooldown — saved + cloud, applies to pull/blast/god-mode/aura/cash, never auto-switches or auto-fires.','🎨 GRAPHICS SETTING in ⚙️ SETTINGS: LOW / MEDIUM / HIGH / ULTRA / MAX — your choice, saved on this device + cloud account, never auto-lowered (default MAX for everyone, manual lower anytime). It really changes render resolution + anti-aliasing, texture filtering, reflections/AO/color, baked shadow strength, particle/snow/alive-street counts, traffic + building detail distance, draw distance and car model detail. MAX pushes the highest resolution and detail the game can do; dynamic resolution still protects frame rate inside your chosen level.','🏎️ Cars smoother + more detailed at every tier: front wheels visibly steer, door/hood/trunk panel lines, fog lamps, grille frame, full-width rear light bar, exhaust valance, rear bench + headrests + rearview mirror inside, windshield tint band; HIGH/ULTRA/MAX adds tire tread blocks, bigger brake calipers, dive planes, diffuser strakes, hood louvers and smoother body/wheel curves. Garage and gameplay use the same car. Owner streamliner gets extra crown-ring detail on HIGH+.','🚶 Real pedestrians: faces, hair/hats, jacket + pants + shoes variety, swinging arms/legs with knees, bob and lean — walking sidewalks and crossing on crosswalks instead of gliding through roads. More of them on higher graphics.','💥 Collision anti-stuck pass: deeper de-penetration iterations, building-corner escape so cars slide off walls instead of wedging, and a stuck-recovery nudge — no more permanent overlap/clip/stuck.','🌋 Ember Vault, 🕊️ Free Roam = no score, 👑 Crown Singularity, saves/accounts/Cash/cars and Unlock Everything preserved. Honest limit: stylized procedural 3D, not photoreal meshes — MAX is the highest this engine goes.']],[86,'Dec 18, 2026','Nitroverse Demo — Stage 86',['👑 OWNER EVERYTHING = CROWN SINGULARITY: a unique premium owner ability, not a Shockwave recolor. Charge-up (world desaturates, golden rings contract, light pillar rises), singularity pull (cars/gifts orbit you in a spiral), NOVA blast (expanding crown rings + dome + flash + props/cars launched), then a 12s golden crown aura with orbiting shards while god mode runs. Layered synthesized sound: riser → sub boom → chime arpeggio. Still 10s cooldown, and finishing cooldown NEVER auto-switches your equipped ability.','🎨 MAX GRAPHICS pass (lightweight/baked + shader, Chromebook dynamic resolution kept): richer sun/hemi lighting, paint clearcoat + glass/chrome reflections, wet-look asphalt sheen, water sparkle, deeper contact AO, owner screen effects (flash/vignette/desaturate) in-shader. Near traffic now uses full detail bodies; EVERY car (all tiers) gets sunroof, wipers, chrome window surround, projector headlights + DRL signature, sequential tail ticks, two-tone roof, carbon hood (Epic+), plate bars, exhaust inners, canards, rocker panels, arch liners, premium interior (bolstered seats, headrests, belts, dash screen, steering wheel, door cards, ambient strip), brake-light flare and turn signals. Bridges over the river with rails/pylons/cables, drifting cloud shadows, lamp glow, richer Ember Vault lava/crystal glow + rising embers, nitro flame cones + speed streaks. Original procedural assets only.','🌋 Ember Vault secret map, 🕊️ Free Roam = no score, saves/accounts/Cash/cars and Unlock Everything all preserved from Stage 85.']],[85,'Dec 18, 2026','Nitroverse Demo — Stage 85',['🌋 SECRET MAP — EMBER VAULT: one fully finished hidden map. 3 ember shards are hidden in the city with NO minimap markers (faint glow only up close). Clues: where the carnival wheel turns · where the harbor sand meets the road · where a shadow hyper car sleeps in the Summit. Collect all 3 and a portal wakes in the corner shadow near where the city began (Downtown plaza corner). Inside: basalt/obsidian streets, a volcano with lava river, crystal spires, arch gate — and an exclusive reward cache at the volcano base: +$25,000, full hearts, 🌋 EMBER WALKER title. Exit portal brings you back. Unlock Everything includes it.','🕊️ FREE ROAM = NO SCORE: Free Roam no longer counts, saves or shows score — no run, no +/sec, no smash/explosion/officer score, no leaderboard. Pure driving and exploring. Only 🚔 POLICE CHASE counts toward score and the leaderboard. Switching to Free Roam banks your chase best first, then hides the score HUD.','🧹 Compact UI: homepage title/banner/menu shrunk, scroll dock slimmer, leaderboard/score hidden on the homepage, responsive on Chromebook. The permanent tutorial bar at the bottom is GONE — tap ❓ HELP (bottom-left) for controls + the secret-map clue.','🎨 Quality + alive streets (lightweight/baked): richer facade/roof/grass/concrete textures, longer baked building shadows, animated traffic-light cycle, pedestrians on sidewalks, birds, waving banners, plaza fountain, pulsing neon — near-player only with caps + LOD + dynamic resolution so Chromebook stays smooth. Original procedural assets, no placeholders.']],[84,'Dec 18, 2026','Nitroverse Demo — Stage 84',['🔫 Weapon equip fix: your equipped gun now stays exactly what you picked — cloud sync, pickups and Unlock Everything no longer switch you to the Minigun (or any gun) by themselves. Only you change weapons, in the Weapon Box or with hotbar keys 1-7.','🎒 Weapons in your inventory from the start: everyone owns the starter Pistol from day one, and every owned/unlocked gun equips anytime from the Weapon Box or the new on-foot hotbar — no police pickup needed once you own it.','👑 Owner Gun is now the best gun in the game: DMG 12, fastest fire rate (2000 RPM, faster than Minigun), 200-round mag, ∞ reserve, longest range.','📖 Weapon Box now shows how to obtain every gun: which police unit drops it, Unlock Everything, or owner-only.']],[83,'Dec 18, 2026','Nitroverse Demo — Stage 83',['📷 Camera glitch fix: no more rubber-band lag, teleport sweep, building-edge pop, shake jitter, resize flicker or pointer-lock spikes. FP/third/top/chase transitions snap clean on enter/exit car.','☁️ Cloud signup fix: signing up online now confirms your cloud account + player ID + total cloud accounts, and it shows in the admin list (auto-refresh). Offline-file accounts are clearly LOCAL ONLY and never appear in admin.','🎡 NEW Carnival District (southwest): connected roads, colorful buildings, ferris-wheel landmark, stalls, parks, a 7th secret hyper spot, minimap dot + admin teleport.','🎨 Car customization in the Garage: paint colors, wheels, spoiler, neon underglow and decals/stripes — saved per car, syncs to cloud, preview in garage and driving in gameplay.','🕊️ FREE ROAM / 🚔 POLICE CHASE toggle is now easy to find: homepage button, menu button, Settings and HUD label.','⭐ Wanted pacing fix: stars gain max +1 per crime event and at most one gain every 4 seconds — no more instant ★7 from stacked crash/shoot/explosion events.','🔫 WEAPON BOX easy to find: menu 🔫 WEAPONS button + 🔫 WEAPONS tab at the top of Characters. Unlock Everything includes all weapons (owner 7/7, friend 6/6) and the result lists weapons.']],[82,'Dec 18, 2026','Nitroverse Demo — Stage 82',['🐛 FULL BUG AUDIT: visual + gameplay + server sweep with root-cause fixes. No features removed, saves/accounts/Cash preserved.','🌊 Ocean freeze fixed: gift/pickup spawning far out at sea could loop forever and freeze the game. SPACE enter/exit fixed: tapping SPACE to get in a car no longer kicks you straight back out. Officers redeploy: police crews get out again after returning to their car.','☁️ Cloud merge fixed: firing/damage no longer refund on sync, admin money cannot double-count, settings/daily/redeemed codes merge correctly. Unlock Everything for normal players no longer grants LIMITED Santa; owner keeps everything and it still auto-upgrades every update.','🎨 Visual fixes: HUD pills no longer overlap, contact shadows sit on the road, wheels rotate, tracers are solid lines, camera pulls in instead of clipping inside buildings, snow is world-anchored, FP gun sized right, blue/black safe-mode needs two bad samples.','🚔 Gameplay fixes: shooting hits tires/engine properly and raises wanted, repair fixes tires/engine, shield/phase/shadow block car fire, abilities pay only on hits, traffic/police lane steering + escape/free-roam fixes, wrecked cars stay as wrecks and cannot be entered, quest/Battle Pass claim validation.','🛡️ Admin/server security: admin session cookie can no longer be forged, owner/unlock flags are server-verified (redeem owner code once online or admin-unlock your ID once so cloud keeps owner), LIMITED cars blocked from every code/gift path, role list owner-only, RNG/wheel bound to your cloud account, multiplayer player ID derived from login, rate limits cannot be spoofed.']],[81,'Dec 18, 2026','Nitroverse Demo — Stage 81',['🎨 Graphics quality up: buildings get windows/trim on ALL sides + richer facade texture, darker asphalt with crisper markings/curbs/crosswalks, contact shadows under cars/buildings, stronger sun/contrast, sharper dynamic resolution on Chromebook, and detailed distinct first-person gun models + hands per weapon.','🔫 WEAPON BOX in 🧑 CHARACTERS: Pistol / SMG / Shotgun / Rifle / Sniper / Minigun / Owner Gun — each with tier, damage, fire rate, magazine + reserve ammo. Police drop weapons by unit (sedan/interceptor=pistol, SWAT=SMG/shotgun, armored=rifle, military=rifle/sniper). Pickups save to your account, equip in the box, auto weapons hold to fire. Owner gets every gun incl. the Owner Gun.','🚗 Shooting cars now damages them: sparks + dents, smoke then fire, explosion at 0 HP. Shoot tires to flatten them (car crawls + pulls) or the engine to disable it. Traffic/police/player cars all have HP scaled by unit.','🚔 Exit your car while wanted and nearby police + SWAT officers get out IMMEDIATELY and chase/shoot — no waiting for them to stop first.','🚶 Exit fix: you now spawn beside the driver door in a clear spot (never on/under the car), FP pitch resets level.','🔓 UNLOCK EVERYTHING now unlocks EVERYTHING possible: cars, abilities, characters, weapons, titles, achievements, Battle Pass 50/50, quests, secret spots, Christmas rewards, all profile avatars/frames/banners/colors + max nitro — owner-only items only for the owner. It auto-upgrades every future update (new content unlocks itself).']],[80,'Dec 18, 2026','Nitroverse Demo — Stage 80',['❤️ Hearts rebalance — Stage 79 had too many hearts. Max hearts now: Common ❤️ x2 · Rare ❤️ x2.5 · Epic ❤️ x3 · Legendary ❤️ x3.5 · Mythic ❤️ x4 · LIMITED Santa ❤️ x4.5 · Admin Only ❤️ x5 · Owner character ❤️ x7.','❤️ Hearts display as ❤️ x current/max (like ❤️ x5/5 or ❤️ x7/7) in the HUD, and ❤️ xN on every character in the grid. Equipping rescales your current hearts, and damage, regen, heart pickups, respawn, home and admin heal all respect your tier max. Your saved hearts rescale to the new max automatically — same fraction, nothing lost.','Everything else from Stage 79 unchanged: admin money amount fix, officers get out + shoot, player IDs, LIMITED never sold, Christmas event.']],[79,'Dec 18, 2026','Nitroverse Demo — Stage 79',['❤️ Character tier hearts: the better your avatar tier, the more max hearts you have — Common 5 · Rare 6 · Epic 7 · Legendary 8 · Mythic 9 · LIMITED Santa 10 · Owner 12.','🧑 Character grid shows ❤️ max hearts on every character; HUD shows your full heart row. Equipping rescales your current hearts proportionally (half hearts kept), and damage, regen, heart pickups, respawn, home and admin heal all respect your tier max. Hearts save + cloud sync.','Everything else from Stage 78 unchanged: admin money amount fix, officers get out + shoot, player IDs, LIMITED never sold, Christmas event.']],[78,'Dec 18, 2026','Nitroverse Demo — Stage 78',['💵 Admin money amount fix: typing 1000000000 in /admin MY MONEY said “Add $0” and added nothing — a broken amount reader on the admin page turned every typed amount into 0. Fixed: plain numbers, commas, $ and suffixes (100M, 1.5B, 2Qa) all parse exact, the confirm shows the real amount and new balance, and the game HUD/save sync instantly.','⌨️ Slash /cash and /gift amounts accept suffixes too (/cash 1.5B).','Everything else from Stage 77 unchanged: officers get out + shoot, admin login, player IDs, LIMITED never sold, Christmas event.']],[77,'Dec 18, 2026','Nitroverse Demo — Stage 77',['🚔 Police officers now GET OUT of their cars: when you are on foot and wanted, police pull up, stop, and officers deploy — they chase you on foot and shoot (tracers, hearts damage, cover/range scale with stars). SWAT, armored and military send 2 officers.','💥 Hard-ram a police car and it stops and the officer gets out too. Ram or shoot officers down, walk over the dropped weapon to pick it up, then shoot back (click/X, R reload). Free roam: officers never deploy or shoot.','🔧 Why it never happened before: the anti-pin police AI reversed away from a stopped player, so police cars never slowed down enough for the deploy trigger. On-foot units now pull up ~300 away and stop, and spawn closer when you are on foot.','Everything else from Stage 76 unchanged: /admin login, admin money sync, player IDs, LIMITED never sold, Christmas event.']],[76,'Dec 18, 2026','Nitroverse Demo — Stage 76',['🛡️ /admin login fix: the correct owner code said correct but the panel never opened — a script error in the Stage 75 confirm dialogs killed the whole admin page script. Fixed, and login now reloads safely if the panel ever fails to load. Correct code → panel immediately, refresh stays logged in, wrong code shows a clear error.','Everything else from Stage 75 unchanged: admin money sync, player IDs, LIMITED never sold, Christmas event.']],[75,'Dec 18, 2026','Nitroverse Demo — Stage 75',['💵 Admin money sync fix: money added in the admin panel / /admin now reaches your game within seconds — solo too, no room and no refresh needed. The game pulls cloud changes every few seconds and on focus, HUD + save update instantly.','🔧 Root causes: sync only pushed (never pulled), refreshing pushed the stale local save over the admin change, and local earnings could outrank the admin balance in merge. All three fixed — admin money + your earnings both kept.','🛡️ Full admin panel audit: every tab/button/command by player ID tested end-to-end (money/unlock/gift/score/role/kick/ban/announce/servers/codes/settings/upgrade-all/teleport/heal/wanted) with clear errors.','🎄 LIMITED cars are NEVER sold in the Dealership at any time — Christmas event reward only. Owned sleigh equips from Garage.','🔐 Owner code changed — the old code no longer works anywhere. Gift codes made before still redeem.']],[74,'Dec 18, 2026','Nitroverse Demo — Stage 74',['🆔 Every player now has a permanent PLAYER ID (NV-XXXXXX) shown in Profile, leaderboard and admin. Admin panel + /admin use the ID for money/unlock/gift/score/role/kick/ban — usernames can repeat, IDs cannot, so duplicate usernames are separate people with separate saves. Your ID survives updates/cloud restore on this device.','💵 Money save fix: admin ADD / TAKE AWAY / EXACTLY now save immediately and the newest balance always wins — cloud sync can no longer overwrite it back.','🧑 CHARACTERS is easy to find: main-menu 🧑 CHARACTERS button + Profile tab, grouped Common → Limited → Admin Only, equip/owned/locked, Santa + owner character included.','🎄 LIMITED Santa sleigh showcase in the Dealership only during the Christmas event (Dec 18-31); owned sleigh stays in your garage forever.','👁️ First-person blue-screen fix (lbox scope) — exit car FP city/hands/crosshair work, V third person, car restores driving camera. Random falling blocks cleaned up, Christmas gifts sit on the road.','⚡ Chromebook performance: lower dynamic-resolution floor/start, lighter particles/snow, fewer physics substeps at normal speed.']],[73,'Dec 18, 2026','Nitroverse Demo — Stage 73',['💵 Admin money ADD fixed: the cash max was $999,999,999, so once your balance passed ~$1B pressing ADD added nothing (and /admin could clamp you back down). Max is now $1Qi (1,000,000,000,000,000,000) — ADD / TAKE AWAY / EXACTLY work exact in-game and on /admin, HUD updates instantly and persists.','🔢 Big numbers shorten at 100M everywhere (HUD, leaderboard, garage, admin): 100M · 103B · 1.23T · Qa · Qi · Sx · Sp · Oc · No · Dc. Below 100M still full commas. You can also type amounts like 100M or 1.5B in the admin amount box (new $100M/$1B/$1T/$1Qa chips too).','Everything else from Stage 72 unchanged: nitro ~80% cheaper, Upgrade All Vehicles, OWNER ONLY best stats, Christmas event.']],[72,'Dec 18, 2026','Nitroverse Demo — Stage 72',['🔥 Nitro upgrades are now ~80% cheaper at every level and rarity — garage per-car upgrades and Admin Panel UPGRADE ALL VEHICLES both use the new prices, and the cost shown is exactly what you pay.','⭐ Levels you already bought stay exactly as they are — nothing resets.','Everything else from Stage 71 unchanged: Upgrade All Vehicles, OWNER ONLY EASON DEMON X best stats, owner recognition, Christmas event.']],[71,'Dec 18, 2026','Nitroverse Demo — Stage 71',['🔥 New Admin Panel button: 🎮 MY GAME → UPGRADE ALL VEHICLES upgrades the nitro cooldown of ALL your owned vehicles to max at once. It shows how many vehicles, how many levels and the total Custom Cash cost first, asks you to confirm, then deducts once. Cars you do not own are never touched, and if you cannot afford the total nothing is charged or half-upgraded.','🖥️ Same button on the /admin page → MY GAME: look up a username, see the vehicle count + total cost, confirm, and their cloud account is upgraded (live too if they are in a room).','👑 EASON DEMON X now shows OWNER ONLY badge (garage/detail/RNG/admin) with best stats in the game: 130 MPH · ACC 120 · GRP 110 — above EXE 125/112/100. Owner custom speed setting still controls it (new default 130).','Everything else from Stage 70 unchanged: owner recognition, stable login + pass, performance fixes, Christmas event.']],[70,'Dec 18, 2026','Nitroverse Demo — Stage 70',['👑 Owner recognition fix: the owner is now recognized everywhere — owner badge, admin panel, ALL 132 cars (incl. Admin + LIMITED sleigh) and all 28 abilities in the garage, no more RNG ONLY / OWNER ONLY locks for the owner.','🔐 Root cause: logging in replaced your save with the account copy and wiped the owner-device unlock. Device owner proof now re-applies on every login/cloud sync. Normal players stay locked — username alone never grants owner.','🛡️ Stability pass: error boundary toast instead of freeze, main loop survives frame errors, garage/panel null guards, cloud sync timers cannot overlap.','Everything else from Stage 69 unchanged: stable login + pass, performance fixes, Christmas event.']],[69,'Dec 18, 2026','Nitroverse Demo — Stage 69',['🔐 Login + game pass refresh/glitch fix: one stable flow — login once, enter the pass, homepage. No more page refreshing or screens swapping while you type.','☁️ Cloud sync now starts after the pass is accepted, merged progress applies instantly without reloading, and the cloud-restore login only asks once. Remembered session goes straight to the pass.','Everything else from Stage 68 unchanged: performance fixes, owner unlock 132/132, sleigh, Christmas event.']],[68,'Dec 18, 2026','Nitroverse Demo — Stage 68',['⚡ Performance/glitch fix for Chromebook: smoother frame rate, fewer lag spikes and glitches while driving.','⚡ Dynamic resolution tuned for Chromebook, HUD/leaderboard/minimap updates throttled, snow/particles scale with frame rate, far cars use lighter detail. No features removed, saves unchanged.','👑 Owner unlock-all now includes the LIMITED Santa sleigh + owner car: owner account 132/132.']],[67,'Dec 18, 2026','Nitroverse Demo — Stage 67',['☁️ Cloud restore fix: after a game update resets server storage, opening the game now asks for your username + password again (once) and automatically recreates your cloud account with all your progress — no more “No cloud account” in the admin panel.','☁️ Homepage shows your cloud status (signed in as … / not connected — tap to fix). Settings RESTORE retries automatically. Logout always needs your password again; the game pass is still asked every fresh entry.','🛡️ Admin panel: HOME lists every cloud account (tap one to fill the boxes), lookup works with partial names and any capital letters, and errors now list the accounts that exist.']],[66,'Dec 18, 2026','Nitroverse Demo — Stage 66',['🛡️ EMERGENCY /admin login fix: a script error on the admin page killed the whole page script, so LOGIN did nothing with no error. Login now runs in its own small script — plain button + Enter, always shows checking / wrong-code / lockout / HTTP errors, success loads the full panel.','Everything else from Stage 65 unchanged: golden Santa sleigh, quality pass, rarity speeds, Christmas event, police combat + first person.']],[65,'Dec 18, 2026','Nitroverse Demo — Stage 65',['🎅 LIMITED Santa\'s Sleigh redesigned: golden/red illuminated open sleigh with curled runners, high red seat, gold scroll side panels, lights and gift sack — no wheels, spoiler or car roof in garage, gameplay or 2D. Still LIMITED 118 MPH, Christmas-event only.','🧹 Quality + performance pass: dead code removed, garage image caches bounded so memory stays flat, faster garage first paint, less per-frame allocation in rendering. Every feature from Stage 64 preserved.']],[64,'Dec 18, 2026','Nitroverse Demo — Stage 64',['🛡️ /admin LOGIN really fixed: clicking LOGIN no longer reloads the page and clears your code. Wrong code shows a clear error and keeps the code in the box, lockout shows a countdown timer, and browser autofill no longer pops up over the code box.','🏎️ Speed by rarity: Common 85 · Rare 87 · Epic 90 · Legendary 93 · Mythic 96 · Godly 100 · Celestial 104 · Void 108 · Omega 112 · Secret 116 · Glitch 120 · EXE 125 · LIMITED sleigh 118 MPH. Admin Only speed is owner-controlled in Admin → MY GAME (default 109 then, 130 from Stage 71). Nitro adds on top, garage shows real MPH.','🔥 Garage nitro upgrades locked for cars you do not own — Own this car first.','🎄 Proper decorated Christmas tree (tapered layers, ornaments, lights, star, gifts) sized right and moved off spawn so it no longer blocks the homepage. Game name centered and responsive on Chromebook.','Everything else from Stage 63 unchanged: all cars detailed, police combat + first person, RNG characters, Christmas event, Owner Everything 10s.']],[63,'Dec 18, 2026','Nitroverse Demo — Stage 63',['👑 Owner Everything cooldown 30s → 10s, and owner grant fixed: owner always 28/28 abilities.','🏎️ ALL cars detailed bodies + unique silhouettes/colors, garage opens on ALL cars + 🎄 LIMITED filter.','🚔 On-foot police combat: officers get out, chase and shoot; ram them, grab their weapon, shoot back (ammo/reload).','👁️ First person on foot: mouse/drag look, crosshair + hands/weapon with gun, V = third person, car restores your driving camera.','🎲 RNG now CAR / CASH / CHARACTER (40/15/45 true odds). Character tiers COMMON→MYTHIC in RNG; LIMITED Santa event-only, ADMIN ONLY owner character never drops.','🎄 Christmas event Dec 18–31: collect 100 Christmas gifts for cash, ability, title, LIMITED Santa\'s Sleigh car and LIMITED Santa Claus. Snow, plaza tree and lights in the city.','🛡️ /admin LOGIN fixed with loading + clear errors. Bug audit fixes across menus/garage/commands/camera keys.']],[62,'Dec 18, 2026','Full Admin Panel on /admin',[
  '🛡️ The /admin web page is now the FULL admin panel: HOME, MY MONEY, UNLOCK, PLAYERS, SERVERS, CODES, MY GAME, COMMANDS and AUDIT tabs — everything from the in-game panel, on the page.',
  '💵 Money / unlock / score / settings by username apply to the cloud account and appear in game on next login/sync (online room players get them live too).',
  '🎟️ Full code generator on the page: GLOBAL signed codes (type owner code once to sign, never stored) + server codes, custom/random names, limits, expiry, edit/disable/delete/copy.']],[61,'Dec 18, 2026','Owner Car Side Cleanup',[
