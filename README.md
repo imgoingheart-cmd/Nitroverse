@@ -1,4 +1,34 @@
-# Nitroverse Demo — Stage 223
+# Nitroverse Demo — Stage 230
+
+## Nitroverse Demo — Stage 230
+- 🕊️ Free Roam / Police Chase choice syncs by its own stamp — a stale settings toggle on another device can no longer revert your mode, and a cloud flip to Chase starts a proper run.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 229
+- 📱 Touch fix: get-out/in, shoot, ammo and effect chips no longer hide under the drive buttons — every button tappable on phone/tablet.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 228
+- 🔫 Weapon hotbar reserve ammo updates the moment you pick ammo up.
+- ⚡ A locked selected ability stays selected through cloud sync — never silently swapped.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 227
+- 🛡️ Bug fixes: a cloud-login conflict no longer reverts your progress until the next sync, and a graphics change saves + highlights instantly.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 226
+- 🌳 Grass + tree greens deepened citywide — natural lawns and canopies instead of neon lime, same colourful stylized look.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 225
+- 🎁 Christmas gifts get rounded gold bow loops + a soft glow ring — finished presents, not plain cubes.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 224
+- 📷 Chase camera closer + lower by default — your car and the city's 3D depth read much bigger (adjustable in 📷 panel, saved settings untouched).
+- 🏠 Rooftops varied: warm grey, terracotta, slate and sand instead of one uniform dark slab.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
 
 ## Nitroverse Demo — Stage 223
 - 🧭 Christmas HUD now points to the nearest gift with an arrow and distance, so the 100-gift Santa hunt is actually findable.
