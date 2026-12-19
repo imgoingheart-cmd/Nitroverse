@@ -1457,3 +1457,18 @@ error (exactly the video). Stage 59/62 used a `<div id="login">`
   caches the panel-open DOM query.
 - Naming: "Nitroverse Demo — Stage 68" everywhere; health 68.
 - Owner unlock-all fix: owner account (case-insensitive Eason5643 / owner flag) gets all 132 cars including LIMITED sleigh (131) + owner car (130) via /admin unlock, in-game UNLOCK EVERYTHING, live event, cloud merge and server sanitize; non-owner unlock-all stays 130 (excludes 130/131).
+
+## Nitroverse Demo — Stage 69 (Dec 18) — login / pass refresh fix
+
+- Root cause: every login success called `location.reload()`, then cloud
+  sync ran during game-pass entry — a cloud merge differing from local
+  (or a dead token after a deploy wipe) reloaded/swapped screens while
+  typing the pass, so login + pass kept refreshing/glitching.
+- Fix: one stable flow in a single page load — login once -> game pass
+  -> homepage. No reloads in login/pass/cloud flow (explicit logout,
+  save import, cache-bust tap and WebGL-context restore only). Cloud
+  work starts only after the pass is accepted; merged saves apply in
+  place; restore prompt appears at most once and only after the pass;
+  remembered session goes straight to the pass; double-click/Enter
+  during login is guarded; errors stay inline.
+- Naming: "Nitroverse Demo — Stage 69" everywhere; health 69.
