@@ -1,4 +1,11 @@
-# Nitroverse Demo — Stage 84
+# Nitroverse Demo — Stage 85
+
+## Nitroverse Demo — Stage 85
+- 🌋 SECRET MAP — EMBER VAULT (one fully finished hidden map): 3 ember shards hidden in the city, NO minimap markers, faint glow only within ~720 units. Clues (❓ HELP + update log): carnival wheel / harbor sand / Summit shadow hyper car. All 3 → portal wakes at Downtown plaza corner (150,150) → Ember Vault far SW (basalt/obsidian streets, volcano + lava river + crystal spires + arch gate). Reward cache at volcano base: +$25,000, full hearts, 🌋 EMBER WALKER title. Exit portal returns Downtown. save.secretMap {shards,unlocked,reward,visits} migrate/merge-union/server-sanitize; Unlock Everything grants it (client+server). Secret hyper spots fixed to 7/7 everywhere (Carnival spot was stripped by <6 filters client+server).
+- 🕊️ FREE ROAM = NO SCORE: scoreCounts() gate — no tick, smash/explosion/officer score, combo, run, best-save or leaderboard in Free Roam; HUD score/rate/leaderboard hidden, 🕊️ pill shown. Only Police Chase counts. Toggle to Free Roam banks chase best first; toggle to Chase starts fresh run. Admin explicit score set still works (admin action, not gameplay).
+- 🧹 Compact UI: homepage title/banner/menu shrunk, slim scroll dock (138px), score/leaderboard/owner badge hidden on homepage, responsive Chromebook breakpoints. Permanent tutorial bottom bar removed → ❓ HELP button + controls/secret-clue panel.
+- 🎨 Quality/alive (lightweight baked): longer baked building/tree shadows in static cache, facade brick courses + roof seams in atlas, ember palette/windows in vault, animated traffic-light cycle, sidewalk pedestrians (cap 8), birds (6), waving banners, plaza fountain, pulsing portal/lava/crystals — near-only + LOD + dynamic resolution. Honest limit: stylized procedural WebGL, not photoreal/AAA; Chromebook play-test is final check.
+
 
 ## Nitroverse Demo — Stage 84
 - 🔫 Weapon equip fix: equipped gun stays exactly as picked. Root causes: cloud merge always took the cloud copy's weapon (stale Minigun switched you back every sync), pickups auto-equipped new guns, and invalid-equipped fallback was the LAST gun (Minigun/Owner Gun). Now: deliberate-equip stamp (weaponEquipAt) newest wins merge, tie = this device; pickups never switch equipped; fallback = starter Pistol; Unlock Everything preserves equipped (client + server).
