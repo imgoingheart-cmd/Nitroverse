@@ -563,7 +563,7 @@ body{background:#2b3440}
 <input id="passInput" type="password" inputmode="numeric" maxlength="24" placeholder="GAME PASS" autocomplete="off">
 <div id="passMsg"></div><button class="btn" id="passBtn">🔓 ENTER GAME</button>
 <button class="btn alt" id="passLogout">LOGOUT</button></div></div>
-<div id="loader"><div class="logo">NITROVERSE</div><div class="sub2">STAGE 59 · COMPLETE CAR BODIES</div>
+<div id="loader"><div class="logo">NITROVERSE</div><div class="sub2">STAGE 60 · BIG REAL SMOKE</div>
 <canvas id="loadCar" width="1120" height="380"></canvas>
 <div id="loadBarWrap"><div id="loadBar"></div></div>
 <div id="loadTip">Building the new city…</div><div class="spinRing"></div></div>
@@ -592,7 +592,7 @@ body{background:#2b3440}
 <div id="camHint">C switch view · scroll / pinch zoom · drag screen to orbit · R/F height · , . angle · − / = zoom · 0 reset. Saved automatically.</div>
 </div>
 <div class="hud" id="help">WASD drive/walk · SPACE tap = get out/in car/boat · hold SPACE drift · SHIFT nitro/run · E ability · M menu · H home · C camera</div>
-<div id="title"><h1>NITROVERSE</h1><p>STAGE 59 · COMPLETE CAR BODIES — full hood, trunk, doors and fenders on every car · solo by default · owner car 109 MPH</p><button class="btn" id="playBtn">▶ DRIVE</button></div>
+<div id="title"><h1>NITROVERSE</h1><p>STAGE 60 · BIG REAL SMOKE — soft layered smoke, fire glow, slower damage · solo by default · owner car 109 MPH</p><button class="btn" id="playBtn">▶ DRIVE</button></div>
 <div class="touch" id="touchL"><button data-k="left">◀</button><button data-k="right">▶</button></div>
 <div id="nitroCd">🔥</div><div class="touch" id="touchR"><button data-k="shift" title="Nitro">🔥</button><button data-k="up">▲</button><button data-k="down">▼</button></div>
 <div class="panel" id="profilePanel"><div class="card" style="width:min(860px,96vw)">
@@ -876,7 +876,7 @@ let NV_USER='';try{NV_USER=sessionStorage.getItem('nitroverse_user')||''}catch(e
    migration only ADDS missing fields, never deletes or resets any. A raw
    backup snapshot is taken before the first save of each stage, every
    persist also writes a per-account backup, and progress autosaves. */
-const NV_STAGE=59;
+const NV_STAGE=60;
 const STARTER_CAR=24; // Stage55: City Hatch (COMMON). Index 0 is Celestial Phantom (GODLY) — never a starter.
 function migrateSave(s){if(!s||typeof s!=='object'||Array.isArray(s))s={};
  if(!Array.isArray(s.owned)||!s.owned.length)s.owned=[STARTER_CAR];
@@ -961,14 +961,46 @@ const keys={},traffic=[],police=[],pickups=[],particles=[],skids=[];
    further automatically. Effects stay readable, just fewer/shorter. */
 const PERF={cap:/CrOS/.test(navigator.userAgent)?120:150,
  scale:/CrOS/.test(navigator.userAgent)?.65:1,ema:16.7,frames:0,pool:[],ring:0,fps:60};
-function spawnParticle(o){if(particles.length>=PERF.cap){
-   const old=particles[PERF.ring%particles.length];PERF.ring++;
-   Object.assign(old,o);return old}
-  const p=PERF.pool.pop()||{};Object.assign(p,o);particles.push(p);return p}
+function spawnParticle(o){let p;
+  if(particles.length>=PERF.cap){p=particles[PERF.ring%particles.length];PERF.ring++}
+  else{p=PERF.pool.pop()||{};particles.push(p)}
+  for(const k in p)delete p[k]; // pooled objects must not keep stale smoke fields
+  Object.assign(p,o);p.maxLife=o.life||1;p.age=0;return p}
+/* Stage60 soft smoke: big layered puffs (not dots/squares). Each puff
+   grows, rises, swirls with turbulence, drifts behind the car + wind,
+   and fades in/out. White steam vs thick black smoke + fire glow. */
+function smokePuff(x,y,z,stage,scale,vx,vy){
+ const black=stage>=2,crit=stage>=3;
+ const base=(black?46:38)*(scale||1)*(0.85+Math.random()*.4);
+ spawnParticle({kind:'smoke',x:x+(Math.random()-.5)*16,y:y+(Math.random()-.5)*16,
+  z:z||24,vx:(vx||0)+(Math.random()-.5)*26,vy:(vy||0)+(Math.random()-.5)*26,
+  vz:(black?46:62)+Math.random()*36,life:(black?2.3:1.9)+Math.random()*.8,
+  sz:base,grow:(black?42:36)*(scale||1),seed:Math.random()*20,
+  swirl:(Math.random()<.5?-1:1)*(.7+Math.random()*.9),
+  alpha:black?.62:.5,
+  rgb:black?(crit?[.07,.07,.09]:[.13,.13,.16]):[.93,.96,.99],
+  col:black?'#1f2937':'#f1f5f9'})}
+function firePuff(x,y,z,scale,vx,vy){
+ spawnParticle({kind:'fire',x:x+(Math.random()-.5)*20,y:y+(Math.random()-.5)*20,
+  z:z||20,vx:(vx||0)*.6+(Math.random()-.5)*34,vy:(vy||0)*.6+(Math.random()-.5)*34,
+  vz:70+Math.random()*55,life:.75+Math.random()*.45,
+  sz:(26+Math.random()*16)*(scale||1),grow:30*(scale||1),seed:Math.random()*20,
+  swirl:(Math.random()<.5?-1:1)*1.6,alpha:.85,
+  rgb:Math.random()<.45?[1,.78,.22]:[1,.42,.1],col:'#f97316'})}
 function stepParticles(dt){for(let i=particles.length-1;i>=0;i--){const q=particles[i];
-  q.x+=q.vx*dt;q.y+=q.vy*dt;
-  if(q.vz!==undefined){q.z+=q.vz*dt;q.vz-=520*dt;
-   if(q.z<4){q.z=4;q.vz*=-.35;q.vx*=.7;q.vy*=.7}}
+  q.age=(q.age||0)+dt;
+  if(q.kind==='smoke'||q.kind==='fire'){
+   const turb=Math.sin(time*2.6+q.seed)*34,turb2=Math.cos(time*2.1+q.seed*1.7)*34;
+   q.vx+=(turb*dt)+(14-q.vx)*dt*.55;      // turbulence + gentle wind drift
+   q.vy+=(turb2*dt)+(6-q.vy)*dt*.55;
+   q.x+=(q.vx+Math.sin(time*3.1+q.seed)*22)*dt;   // swirl wobble
+   q.y+=(q.vy+Math.cos(time*2.7+q.seed)*22)*dt;
+   q.z=(q.z||20)+q.vz*dt;q.vz*=Math.exp(-dt*.75); // rise, easing off
+   q.sz=Math.min(165,q.sz+q.grow*dt);            // puff expands
+  }else{
+   q.x+=q.vx*dt;q.y+=q.vy*dt;
+   if(q.vz!==undefined){q.z+=q.vz*dt;q.vz-=520*dt;
+    if(q.z<4){q.z=4;q.vz*=-.35;q.vx*=.7;q.vy*=.7}}}
   q.life-=dt;if(q.life<=0){particles[i]=particles[particles.length-1];
    particles.pop();if(PERF.pool.length<PERF.cap)PERF.pool.push(q)}}}
 window.__perf=PERF;let camSX=0,camSY=0,camZoom=1.05;
@@ -1045,14 +1077,17 @@ function addCash(n,why){save.cash+=n;persist();updateHud();if(why)toast((n>=0?'+
    star, and smashing/colliding pays an instant bonus plus a temporary
    combo rate (+2/sec per smash, stacking to +10/sec for 5 seconds). */
 let scoreCombo=0,scoreComboT=0,smashCd=0,runActive=false;
-/* Stage58 hearts + car damage stages. 5 hearts; explosion = exactly
-   -2 hearts; 0 hearts ends the run (best kept, score resets, hearts
-   restored). Damage: 25+ white smoke, 55+ black smoke+fire, 85+
-   critical, 100 explosion. Refill: slow regen, home, heart pickups. */
+/* Stage58 hearts + car damage stages, Stage60 pacing. 5 hearts;
+   explosion = exactly -2 hearts; 0 hearts ends the run. Damage is
+   SLOW now: light/medium crashes never smoke, white steam only after
+   several hard crashes (45+), thick black smoke+fire after many more
+   (75+), critical 92+, explosion 100 (rare). One damage tick per
+   crash event (0.9s gate) so grinding contact can't farm damage. */
 let hearts=5,heartRegenT=0,invulnT=0;
 function heartsText(){let out='';for(let i=0;i<5;i++)
  out+=hearts>=i+1?'❤️':hearts>=i+.5?'💔':'🖤';return out}
-function damageStage(d){return d>=100?4:d>=85?3:d>=55?2:d>=25?1:0}
+function damageStage(d){return d>=100?4:d>=92?3:d>=75?2:d>=45?1:0}
+function crashDamage(tier,closing){return [0,1.2,3.2,6.5][tier]+closing*.006}
 function healCar(full){P.damage=0;P.squash=0;P.dentT=0;P.flickerT=0;
  if(full)hearts=5;updateHud()}
 function safeRoadSpot(){ // nearest clear lane centre to current pos
@@ -1066,9 +1101,11 @@ function safeRoadSpot(){ // nearest clear lane centre to current pos
    if(clear&&(!best||d<best.d))best={x:cx,y:cy,a,d}}}
  return best||{x:54,y:0,a:-Math.PI/2}}
 function explodeCar(){
- if(invulnT>0||P.godT>0){P.damage=Math.min(P.damage,60);return false}
+ if(invulnT>0||P.godT>0){P.damage=Math.min(P.damage,70);return false}
  pixelBurst(P.x,P.y,['#f97316','#ef4444','#facc15','#1f2937'],34,330,10,300);
  burst(P.x,P.y,'#f97316',22);crashSound(3,400);shake=7;
+ for(let i=0;i<9;i++)firePuff(P.x,P.y,26,2.1,(Math.random()-.5)*150,(Math.random()-.5)*150);
+ for(let i=0;i<11;i++)smokePuff(P.x,P.y,34,3,1.9,(Math.random()-.5)*130,(Math.random()-.5)*130); // big fireball + black column
  hearts=Math.max(0,hearts-2); // exactly -2 hearts
  const dead=hearts<=0;
  if(dead){endRun();hearts=5;wanted=wantedFloor();police.length=0;policeSpawnT=2.5;
@@ -2178,10 +2215,9 @@ function crashFx(cx,cy,tier,A,B){
  const sparks=[2,7,14,20][tier];
  burst(cx,cy,'#fbbf24',sparks);                       // sparks (capped pool)
  if(tier>=1)pixelBurst(cx,cy,['#e2e8f0','#94a3b8','#f97316'],[0,5,10,15][tier],190+tier*60,6,190); // debris bits
- if(tier>=2)for(let i=0;i<[0,0,4,8][tier];i++)       // smoke puffs
-  spawnParticle({x:cx+(Math.random()-.5)*36,y:cy+(Math.random()-.5)*36,
-   vx:(Math.random()-.5)*40,vy:-30-Math.random()*30,z:16,vz:55+Math.random()*40,
-   life:.9+Math.random()*.5,col:'rgba(100,116,139,.8)',sz:9});
+ if(tier>=2)for(let i=0;i<[0,0,3,5][tier];i++)       // big soft crash smoke
+  smokePuff(cx,cy,22,tier>=3?2:1,tier>=3?1.25:.95,(Math.random()-.5)*70,(Math.random()-.5)*70);
+ if(tier>=3)for(let i=0;i<3;i++)firePuff(cx,cy,18,1.1,(Math.random()-.5)*90,(Math.random()-.5)*90);
  if(tier>=2&&skids.length<140){skids.push({x:cx,y:cy,a:A.a,life:2.4});
   if(skids.length<140)skids.push({x:cx,y:cy,a:B.a,life:2.4})}
  crashSound(tier,0)}
@@ -2218,8 +2254,8 @@ function collidePair(A,B,dt,report){
  if(report&&closing>28){
   const tier=crashTier(closing),hard=clamp(closing/340,0,1);
   for(const o of[A,B])if(!o.static){
-   if(tier>=1&&!(o===P&&(P.shieldT>0||P.godT>0||invulnT>0)))
-    o.damage=Math.min(100,(o.damage||0)+[0,2,6,12][tier]+closing*.012);
+   if(tier>=1&&time-(o._dmgAt||-9)>.9&&!(o===P&&(P.shieldT>0||P.godT>0||invulnT>0))){
+    o._dmgAt=time;o.damage=Math.min(100,(o.damage||0)+crashDamage(tier,closing))}
    o.squash=Math.min(1,.25+hard*.75);
    o.flickerT=Math.max(o.flickerT||0,[0,.8,1.7,2.6][tier]); // headlight flicker
    o.dentT=Math.max(o.dentT||0,tier>=2?6:tier===1?3:0);    // temporary dent visual
@@ -2587,11 +2623,16 @@ function stepGame(dt){
  if(playing&&!onFoot&&!driveBoat){
   const ds=damageStage(P.damage||0);
   if(ds>=4)explodeCar();
-  else if(ds>=1&&Math.random()<(ds===1?.18:ds===2?.4:.65)){
-   const cols=ds===1?'rgba(241,245,249,.85)':ds===2?(Math.random()<.5?'rgba(31,41,55,.9)':'#f97316'):(Math.random()<.6?'#ef4444':'#facc15');
-   spawnParticle({x:P.x+Math.cos(P.a)*38+(Math.random()-.5)*22,y:P.y+Math.sin(P.a)*38+(Math.random()-.5)*22,
-    vx:-P.vx*.12,vy:-P.vy*.12-20,z:20,vz:60+Math.random()*50,life:.8,col:cols,sz:ds===1?8:10});
-   if(ds>=3&&Math.random()<.3)burst(P.x,P.y,'#facc15',3)} // critical sparks
+  else if(ds>=1){ // Stage60 big smoke: rate + size scale with damage & speed
+   const spd=Math.hypot(P.vx,P.vy),vol=1+Math.min(.7,(P.damage-45)/80)+Math.min(.45,spd/900);
+   P._smokeAcc=(P._smokeAcc||0)+dt*[0,3.6,7.5,11][ds]*Math.max(.55,PERF.scale);
+   P._fireAcc=(P._fireAcc||0)+dt*[0,0,4.2,7.5][ds]*Math.max(.55,PERF.scale);
+   const hx=P.x+Math.cos(P.a)*40,hy=P.y+Math.sin(P.a)*40; // hood/engine
+   while(P._smokeAcc>=1){P._smokeAcc--;
+    smokePuff(hx,hy,26,ds,vol,-P.vx*.42,-P.vy*.42)}       // drifts behind car
+   while(P._fireAcc>=1){P._fireAcc--;
+    firePuff(hx,hy,20,vol,-P.vx*.3,-P.vy*.3)}             // fire glow in black stage
+   if(ds>=3&&Math.random()<dt*7)burst(hx,hy,'#facc15',3)} // critical sparks
   if(hearts<5){heartRegenT+=dt;if(heartRegenT>=40){heartRegenT=0;
    hearts=Math.min(5,hearts+.5);updateHud();toast('❤️ +½ heart · '+heartsText())}}}
  if(P.godT>0){P.godT-=dt; // Stage50 God Mode: timers held + ram aura
@@ -3277,10 +3318,20 @@ function render(){
  }
  if(bust>0){ctx.fillStyle='#ef4444';ctx.fillRect(W/2-110,54,220*(bust/3),12);
   ctx.fillStyle='#fff';ctx.font='950 16px Arial';ctx.textAlign='center';ctx.fillText('BUSTED!',W/2,48)}
- if(P.damage>38&&Math.random()<.35)spawnParticle({x:P.x+(Math.random()-.5)*30,y:P.y+(Math.random()-.5)*30,
-  vx:-P.vx*.15,vy:-P.vy*.15-26,life:.9,col:'rgba(100,116,139,.75)'});
- for(const p of particles){ctx.globalAlpha=clamp(p.life*1.6,0,1);ctx.fillStyle=p.col;
-  ctx.beginPath();ctx.arc(X(p.x),Y(p.y),4*S,0,7);ctx.fill()}
+ for(const p of particles){
+  if(p.kind==='smoke'||p.kind==='fire'){ // soft layered puff, fading edges
+   const fade=Math.min(1,(p.age||0)*3.2)*clamp(p.life/(p.maxLife||1)*1.7,0,1);
+   const R=p.sz*S*.62,cx=X(p.x),cy=Y(p.y)-(p.z||20)*S*.55;
+   for(let l=0;l<3;l++){const rr=R*(1-l*.27),ox=Math.sin(p.seed+l*2.1+time*p.swirl)*R*.16,
+     oy=Math.cos(p.seed*1.3+l*1.7+time*p.swirl*.8)*R*.13-l*R*.1;
+    const g=ctx.createRadialGradient(cx+ox,cy+oy,rr*.08,cx+ox,cy+oy,rr);
+    const c=p.rgb||[1,.6,.25],a=(p.alpha||.5)*fade*(l===0?.55:.8);
+    g.addColorStop(0,'rgba('+Math.round(c[0]*255)+','+Math.round(c[1]*255)+','+Math.round(c[2]*255)+','+a+')');
+    g.addColorStop(.62,'rgba('+Math.round(c[0]*255)+','+Math.round(c[1]*255)+','+Math.round(c[2]*255)+','+(a*.45)+')');
+    g.addColorStop(1,'rgba('+Math.round(c[0]*255)+','+Math.round(c[1]*255)+','+Math.round(c[2]*255)+',0)');
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx+ox,cy+oy,rr,0,7);ctx.fill()}}
+  else{ctx.globalAlpha=clamp(p.life*1.6,0,1);ctx.fillStyle=p.col;
+   ctx.beginPath();ctx.arc(X(p.x),Y(p.y),Math.max(2,(p.sz||8)*S*.3),0,7);ctx.fill()}}
  ctx.globalAlpha=1;
  // warm sunlight wash + gentle vignette
  let sun=ctx.createLinearGradient(0,0,W,H);
@@ -3808,6 +3859,7 @@ document.getElementById('mpCopy').onclick=async()=>{
  try{await navigator.clipboard.writeText(link);toast(roomCodeHidden()?'🔗 Invite copied (code hidden)':'🔗 Invite copied: '+link)}
  catch(e){prompt('Copy your invite:',link)}};
 window.__stage59={shell:'flat-deck-loft+hood+trunk+doors+fenders+arch-lips',owner:'solid-silver-black+blades+spine'};
+window.__stage60={smoke:'soft-layered-puffs/swirl/turbulence/wind-trail/white-steam/black+fire',damageStage,crashDamage,smokePuff,firePuff,particles:()=>particles.length,cap:()=>PERF.cap};
 window.__stage58={crashTier,solveVehicleCollisions,obbHit,collidePair,substepHz:240,
  damageStage,explodeCar,healCar,heartsText,get hearts(){return hearts},
  set hearts(v){hearts=clamp(+v||0,0,5);updateHud()}};
@@ -4392,7 +4444,8 @@ const FS='#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprec
 ' if(m<4.5)return 0.88; if(m<5.5)return 0.8; if(m<6.5)return 0.85; if(m<7.5)return 0.55;'+
 ' if(m<8.5)return 0.75; if(m<9.5)return 0.9; if(m<10.5)return 0.8; if(m<11.5)return 0.5;'+
 ' if(m<12.5)return 0.95; if(m<13.5)return 0.9; if(m<14.5)return 0.45; return 0.6;}'+
-'void main(){float nl=length(vn);vec3 n=nl>0.001?vn/nl:vec3(0.0,1.0,0.0);if(!gl_FrontFacing)n=-n;float m=floor(vm+0.5);'+
+'void main(){if(vm>15.5){gl_FragColor=vec4(clamp(v,0.0,1.0),clamp(vm-16.0,0.0,1.0));return;}'+ /* Stage60 soft smoke alpha */
+'float nl=length(vn);vec3 n=nl>0.001?vn/nl:vec3(0.0,1.0,0.0);if(!gl_FrontFacing)n=-n;float m=floor(vm+0.5);'+
 'vec2 puv=abs(n.y)>0.55?wp.xz:(abs(n.x)>abs(n.z)?wp.zy:wp.xy);'+
 'puv+=vec2(tm*14.0,tm*5.0)*step(2.5,m)*step(m,3.5);'+ /* water drift */
 'vec2 tuv=fract(puv*mscale(m));'+
@@ -4591,8 +4644,8 @@ function makeProg(fsSrc){const q=gl.createProgram();
    so the map always renders. */
 const FS_SIMPLE='#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif'+
 'varying vec3 v;varying float d;varying float sy;varying vec3 wp;varying float vm;varying vec3 vn;'+
-'void main(){float nl=length(vn);vec3 n=nl>0.001?vn/nl:vec3(0.0,1.0,0.0);if(!gl_FrontFacing)n=-n;float m=floor(vm+0.5);'+
-'if(m>15.5){gl_FragColor=vec4(0.45,0.72,0.98,1.0);return;}'+
+'void main(){if(vm>15.5){gl_FragColor=vec4(clamp(v,0.0,1.0),clamp(vm-16.0,0.0,1.0));return;}'+
+'float nl=length(vn);vec3 n=nl>0.001?vn/nl:vec3(0.0,1.0,0.0);if(!gl_FrontFacing)n=-n;float m=floor(vm+0.5);'+
 'vec3 sun=normalize(vec3(-0.45,0.82,0.35));float dif=max(dot(n,sun),0.0);'+
 'vec3 col=v*(0.68+dif*0.62);if(m>14.5)col+=v*0.5;'+
 'float f=clamp((d-4200.0)/6000.0,0.0,0.10);col=mix(col,vec3(0.82,0.86,0.88),f);'+
@@ -4693,6 +4746,41 @@ function tri(a,b,c,col,shade){ // flat face normal from winding
 function quad(a,b,c,d,col,shade){tri(a,b,c,col,shade);tri(a,c,d,col,shade)}
 function quadN(a,b,c,d,col,shade,na,nb,nc,nd){
  triN(a,b,c,col,shade,na,nb,nc);triN(a,c,d,col,shade,na,nc,nd)}
+/* Stage60 alpha triangle: material slot 16+alpha per vertex (soft smoke) */
+function triA(a,b,c,col,aa,ab,ac){
+ if(VN+30>V.length){const nv=new Float32Array(V.length*2);nv.set(V);V=nv}
+ let o=VN;VN+=30;const pts=[a,b,c],als=[aa,ab,ac];
+ for(let i=0;i<3;i++){const q=pts[i],oo=o+i*10;
+  V[oo]=q[0];V[oo+1]=q[1];V[oo+2]=q[2];
+  V[oo+3]=col[0];V[oo+4]=col[1];V[oo+5]=col[2];
+  V[oo+6]=16+clamp(als[i],0,.98);V[oo+7]=0;V[oo+8]=1;V[oo+9]=0}}
+/* soft volumetric-looking puff: 3 layered camera-facing discs with
+   radial alpha falloff (bright core -> transparent edge), lobes offset
+   and slowly rotating with the puff's swirl. No squares, no dots. */
+let dynSmokeStart=0;
+function puff3D(p){
+ const eye=camEye||[P.x,600,P.y+700];
+ let fx=eye[0]-p.x,fy=eye[1]-(p.z||24),fz=eye[2]-p.y;
+ const fl=Math.hypot(fx,fy,fz)||1;fx/=fl;fy/=fl;fz/=fl;
+ let rx=fz,ry=0,rz=-fx;const rl=Math.hypot(rx,ry,rz)||1;rx/=rl;rz/=rl;
+ const ux=fy*rz-fz*ry,uy=fz*rx-fx*rz,uz=fx*ry-fy*rx;
+ const fade=Math.min(1,(p.age||0)*3.2)*clamp(p.life/(p.maxLife||1)*1.7,0,1);
+ const col=p.rgb||[1,.6,.25],R=p.sz*.62,SEG=10;
+ for(let l=0;l<3;l++){
+  const rr=R*(1-l*.27),rot=p.seed+time*p.swirl*(l%2?-.7:1)+l*1.15;
+  const ox=Math.sin(p.seed+l*2.1)*R*.17,oy=l*R*.16,oz=Math.cos(p.seed*1.3+l*1.7)*R*.17;
+  const cx=p.x+ox,cy=(p.z||24)+oy,cz=p.y+oz;
+  const aCore=(p.alpha||.5)*fade*(l===0?.5:.78);
+  const shade=l===0?.82:1.06; // darker outer layer, lit inner core
+  const cc=[col[0]*shade,col[1]*shade,col[2]*shade];
+  let prev=null,first=null;
+  for(let i=0;i<=SEG;i++){const a=rot+i/SEG*6.283;
+   const wob=1+Math.sin(a*3+p.seed*4)*.14; // irregular silhouette
+   const pt=[cx+(rx*Math.cos(a)+ux*Math.sin(a))*rr*wob,
+             cy+(ry*Math.cos(a)+uy*Math.sin(a))*rr*wob,
+             cz+(rz*Math.cos(a)+uz*Math.sin(a))*rr*wob];
+   if(prev)triA([cx,cy,cz],prev,pt,cc,aCore,0,0);
+   else first=pt;prev=pt}}}
 // axis-aligned box: center x,z ; width w (x), depth d (z), base y0, height h
 function box(x,z,w,d,y0,h,col,topCol){
  let x0=x-w/2,x1=x+w/2,z0=z-d/2,z1=z+d/2,y1=y0+h;
@@ -5806,8 +5894,11 @@ render=function(){
   else if(st.type==='tree'){const cr=Math.max(6,30*st.scale*(1-age*.55));
    box(tx,tz,cr*1.7,cr*1.7,ty,cr,[.25,.72,.36],[.35,.82,.42])} // canopy shrinks into pixels
   else box(tx,tz,20,20,ty,14,rgb(d.col))} // cone/trash/bench/hydrant/hedge debris head
- for(const p of particles){const c=p.col&&p.col[0]==='#'?rgb(p.col):[1,.6,.25];
-  box(p.x,p.y,p.sz||9,p.sz||9,p.z!==undefined?p.z:20,p.sz||9,c,[1,.8,.4])} // Stage51 pixel debris with height
+ for(const p of particles){if(p.kind==='smoke'||p.kind==='fire')continue;
+  const c=p.col&&p.col[0]==='#'?rgb(p.col):[1,.6,.25];
+  box(p.x,p.y,p.sz||9,p.sz||9,p.z!==undefined?p.z:20,p.sz||9,c,[1,.8,.4])} // pixel debris
+ dynSmokeStart=VN/10;
+ for(const p of particles)if(p.kind==='smoke'||p.kind==='fire')puff3D(p); // soft smoke, drawn last
  // camera: menu orbit / adjustable views, smooth transitions + shake
  let eye,look,nowC=performance.now(),
      dtC=clamp((nowC-lastCamT)/1000,.001,.05);lastCamT=nowC;
@@ -5889,7 +5980,11 @@ render=function(){
  gl.bindBuffer(gl.ARRAY_BUFFER,sbuf);setAttribs();
  gl.drawArrays(gl.TRIANGLES,0,staticCache.verts);     // city
  gl.bindBuffer(gl.ARRAY_BUFFER,buf);setAttribs();
- gl.drawArrays(gl.TRIANGLES,skyVerts,VN/10-skyVerts); // ground/cars/pickups
+ gl.drawArrays(gl.TRIANGLES,skyVerts,Math.max(0,dynSmokeStart-skyVerts)); // ground/cars/pickups
+ gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+ gl.depthMask(false);
+ gl.drawArrays(gl.TRIANGLES,dynSmokeStart,VN/10-dynSmokeStart); // soft smoke pass
+ gl.depthMask(true);gl.disable(gl.BLEND);
  /* Stage41 blue self-check: sample the actual frame; if it is washed blue
     on this GPU, switch to the simple vertex-color shader automatically. */
  if(!safeMode&&(render._f===45||render._f===150)){try{
@@ -5903,7 +5998,6 @@ render=function(){
   if(blueFrac>0.82||window.__blackFrac>0.82){const sp=makeProg(FS_SIMPLE);
    if(sp){bindProgram(sp);safeMode=true;window.__safeMode=true;
     try{toast('🛠️ Graphics safe mode on')}catch(e){}}}}catch(e){}}
- if(P.damage>38&&Math.random()<.15)spawnParticle({x:P.x,y:P.y,vx:0,vy:0,life:.45,col:'#f97316'});
  if((render._f=(render._f||0)+1)%2===0)drawMinimap();
 };
 window.__stage13={gl:true,verts:()=>window.__totalVerts||0,carScale:CAR_SCALE,roadWidth:RW,block:ROAD,carWidth:60*CAR_SCALE,carLength:142*CAR_SCALE,maxV:368};
@@ -6537,7 +6631,10 @@ $('adminBtn').addEventListener('click',()=>setTimeout(()=>{refresh();
 <script>
 /* STAGE41 update log + save export/import */
 (function(){const $=id=>document.getElementById(id);
-const ENTRIES=[[59,'Dec 18, 2026','Complete Car Bodies',[
+const ENTRIES=[[60,'Dec 18, 2026','Big Real Smoke',[
+ '💨 Smoke looks REAL now: big soft layered puffs that grow, swirl and drift behind your car — white steam, then thick black smoke with fire glow inside. No more tiny dots.',
+ '🔧 Damage is slower: light/medium crashes don\'t smoke at all. White smoke only after several hard crashes, black after many more, explosion is rare. Hearts unchanged.']],
+[59,'Dec 18, 2026','Complete Car Bodies',[
  '🚗 Every car now has a COMPLETE solid body: hood, trunk/rear deck, doors, fenders over the wheels, bumpers, lights and mirrors — no more skeleton look from top-down.',
  '👑 Owner car keeps its futuristic blades, LED lines and red spine, now on a full silver/black body with a real trunk deck.']],
 [58,'Dec 18, 2026','Solid Cars + Real Crashes',[

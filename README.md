@@ -1205,3 +1205,24 @@ Root causes of "cloud doesn't save / can't login on phone":
   the big banner once, queued — solo, room, relay, homepage and
   driving all receive them, sender included. Forged creation is
   blocked (owner/role paths only).
+
+## Stage 60 (Dec 18) — Big Real Smoke
+- 💨 Smoke rebuilt as big soft layered puffs (was tiny dots/squares:
+  2D drew fixed 4px circles, 3D drew small boxes). Each puff is 3
+  camera-facing discs with radial alpha falloff (shader material
+  16+alpha, blended pass, depth-write off), irregular lobes that
+  rotate/swirl, turbulence + wind drift, trail behind the car,
+  grows 38-46 -> up to ~150 units while rising and fading.
+  White steam (stage 1) vs thick black smoke + orange fire-glow
+  puffs inside (stage 2/3); explosion = fireball + black column.
+  Emission is accumulator-based (3.6/7.5/11 puffs/s by stage,
+  scaled by damage + speed, Chromebook-scaled); particle cap/pool
+  unchanged (120 CrOS / 150), so FPS budget is the same.
+- 🔧 Damage pacing much slower: thresholds white 45 / black 75 /
+  critical 92 / explosion 100 (was 25/55/85/100), per-crash damage
+  [0,1.2,3.2,6.5]+closing*.006 (was [0,2,6,12]+closing*.012),
+  plus a 0.9s per-vehicle damage gate so grinding contact counts
+  as one crash. Measured: 3 medium crashes = ~5 damage (no
+  smoke), white after ~11 hard or ~6 severe, black after ~18
+  hard, explosion ~24 hard crashes (rare). Hearts/explosion
+  (-2) unchanged once critical.
