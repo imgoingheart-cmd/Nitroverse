@@ -1,4 +1,44 @@
-# Nitroverse Demo — Stage 165
+# Nitroverse Demo — Stage 174
+
+## Nitroverse Demo — Stage 174
+- 🛞 Real wheel-arch cutouts — tires sit in the body, not pasted on.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 173
+- 🌇 Natural MAX color grade, city skyline reflected in paint/glass.
+- 🏢 Facades cleaner — geometry windows lead, texture supports.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 172
+- 🏎️ Rounded nose/tail caps — no flat disc ends.
+- 🚔 Police cars get full detail up close, not the boxiest model.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 171
+- 🎨 MAX resolution truly max from the first frame (never auto-lowers).
+- 🛡️ Soft ellipse car shadows, smarter detail distance, pedestrian material fix.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 170
+- 🏎️ Premium clearcoat paint + deeper reflective glass on MAX.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 169
+- 🚶 Pedestrian faces/necks/waists rounded — no box people.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 168
+- 🏢 Building windows reflect sky with per-window variation — depth, not flat glass.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 167
+- 🌇 Sharper natural shadows + true 16x texture filtering on MAX.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 166
+- 🏎️ MAX car body/canopy/wheels/arches much denser — smooth curves, less blocky.
+- 🚶 Pedestrians/trees/props rounder too.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
 
 ## Nitroverse Demo — Stage 165
 - 🎨 MAX render scale now climbs with GPU headroom (never auto-lowers).
