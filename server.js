@@ -2,6 +2,13 @@
 /* Nitroverse server — zero dependencies, Node 18+.
    Multiplayer relay (SSE+POST) with server-authoritative validation, plus a
    secure admin dashboard at /admin.
+   Stage64: /admin login form renamed (id=nvLoginForm, handler
+   nvAdminLogin via addEventListener+preventDefault) — Stage63's
+   form (id login, inline submit calling login()) shadowed the
+   login function with the form element, so LOGIN reloaded /admin?
+   and cleared
+   the field with no error. Wrong code keeps the field + shows
+   attempts left; lockout returns retryAfter for a countdown.
 
    ADMIN SECURITY MODEL (Stage55, full panel Stage62)
    - /admin login accepts the OWNER CODE, verified server-side against the
@@ -136,7 +143,7 @@ function sendFile(res, file, type) {
 
 const ADMIN_PAGE = `<!DOCTYPE html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nitroverse Demo — Stage 63 · Admin</title><style>
+<title>Nitroverse Demo — Stage 64 · Admin</title><style>
 body{font-family:system-ui,Arial;background:#0b1026;color:#e2e8f0;margin:0;padding:18px}
 .card{max-width:1180px;margin:auto;background:#111827;border:1px solid #334155;border-radius:18px;padding:20px}
 h1{margin:0 0 6px}h3{margin:18px 0 8px}input,button,select{padding:10px 13px;border-radius:11px;border:1px solid #475569;background:#020617;color:#fff;font-weight:700;margin:4px 4px 4px 0}
@@ -158,10 +165,11 @@ table{width:100%;border-collapse:collapse;margin:10px 0}td,th{padding:7px;border
 .box{background:#0f172a;border:1px solid #334155;border-radius:14px;padding:14px;margin:12px 0}
 label{font-size:13px;color:#cbd5e1;font-weight:800}
 </style></head><body><div class="card">
-<h1>🛡️ Nitroverse Demo — Stage 63 · Admin FULL PANEL</h1>
-<p class="small">Nitroverse Demo — Stage 63 · Enter owner code to log in. Everything from the in-game admin panel is here too.</p>
-<form id="login" onsubmit="login();return false"><input id="tok" type="password" placeholder="Enter owner code" autocomplete="current-password">
-<button id="loginBtn" type="submit">LOGIN</button> <span id="lmsg" style="font-weight:900;font-size:16px"></span></form>
+<h1>🛡️ Nitroverse Demo — Stage 64 · Admin FULL PANEL</h1>
+<p class="small">Nitroverse Demo — Stage 64 · Enter owner code to log in. Everything from the in-game admin panel is here too.</p>
+<form id="nvLoginForm" autocomplete="off"><input id="tok" name="nv-owner-code" type="password" placeholder="Enter owner code" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true">
+<button id="loginBtn" type="submit">LOGIN</button> <span id="lmsg" role="alert" style="font-weight:900;font-size:16px"></span></form>
+<p class="small">Type the OWNER CODE (not your game username/password). Wrong code shows an error here — the box will not clear.</p>
 <div id="dash" style="display:none">
 <div id="result">✅ Logged in. Pick a tab below.</div>
 <div class="tabs" id="tabs">
@@ -318,10 +326,22 @@ async function act(action,body,skipLoad){
  show(r.ok,r.b.message||r.b.error||(r.ok?'Done':'failed'));
  if(r.ok&&!skipLoad)load();
  return r}
-async function login(){
+let nvLockTimer=null;
+function nvLockCountdown(secs){
+ const btn=document.getElementById('loginBtn'),msg=document.getElementById('lmsg');
+ clearInterval(nvLockTimer);let left=Math.max(1,Math.round(secs||600));
+ const tick=()=>{const m=Math.floor(left/60),s=left%60;
+  msg.style.color='#f87171';
+  msg.textContent='❌ Too many wrong tries — locked. Try again in '+m+':'+String(s).padStart(2,'0')+'.';
+  btn.disabled=true;btn.textContent='🔒 LOCKED '+m+':'+String(s).padStart(2,'0');
+  if(left--<=0){clearInterval(nvLockTimer);btn.disabled=false;btn.textContent='LOGIN';
+   msg.style.color='#4ade80';msg.textContent='✅ Lock over — type the owner code and press LOGIN.'}};
+ tick();nvLockTimer=setInterval(tick,1000)}
+async function nvAdminLogin(){
  const btn=document.getElementById('loginBtn'),msg=document.getElementById('lmsg'),
-  code=document.getElementById('tok').value;
- if(!code.trim()){msg.style.color='#f87171';msg.textContent='❌ Type the owner code first.';return}
+  input=document.getElementById('tok'),code=input.value.trim();
+ if(btn.disabled)return;
+ if(!code){msg.style.color='#f87171';msg.textContent='❌ Type the owner code first.';input.focus();return}
  btn.disabled=true;btn.textContent='⏳ CHECKING…';
  msg.style.color='#facc15';msg.textContent='⏳ Checking… (free server may take up to a minute to wake)';
  let ctl=new AbortController();let to=setTimeout(()=>ctl.abort(),65000);
@@ -329,17 +349,24 @@ async function login(){
    headers:{'Content-Type':'application/json'},credentials:'same-origin',
    body:JSON.stringify({ownerCode:code}),signal:ctl.signal});
   clearTimeout(to);const b=await r.json().catch(()=>({}));
-  if(r.ok){msg.style.color='#4ade80';msg.textContent='✅ Logged in! Loading panel…';
-   btn.textContent='✅ LOGIN';load()}
+  if(r.ok){
+   const me=await j('/api/admin/me');
+   if(!me.ok){msg.style.color='#f87171';
+    msg.textContent='❌ Code accepted but the login cookie was blocked. Allow cookies for this site, then press LOGIN again.';
+    btn.disabled=false;btn.textContent='LOGIN';return}
+   msg.style.color='#4ade80';msg.textContent='✅ Logged in! Loading panel…';
+   input.value='';btn.textContent='✅ LOGIN';await load();btn.disabled=false;btn.textContent='LOGIN'}
+  else if(r.status===429){nvLockCountdown(b.retryAfter||600)}
   else{msg.style.color='#f87171';
-   msg.textContent='❌ '+(r.status===429?'Too many wrong tries — locked. Wait 10 minutes and try again.':
-    (b.error||'Login failed ('+r.status+'). Check the code and try again.'));
-   btn.disabled=false;btn.textContent='LOGIN'}}
+   msg.textContent='❌ '+(b.error||'Login failed ('+r.status+').')+
+    (b.attemptsLeft!=null?' ('+b.attemptsLeft+' tr'+(b.attemptsLeft===1?'y':'ies')+' left before a 10-minute lock)':'')+
+    ' Your code stays in the box — fix it and press LOGIN again.';
+   btn.disabled=false;btn.textContent='LOGIN';input.focus();input.select()}}
  catch(e){clearTimeout(to);msg.style.color='#f87171';
-  msg.textContent='❌ Could not reach the server (it may still be waking up). Wait a few seconds and press LOGIN again.';
+  msg.textContent='❌ Could not reach the server (it may still be waking up). Wait a few seconds and press LOGIN again — your code stays in the box.';
   btn.disabled=false;btn.textContent='LOGIN'}}
+document.getElementById('nvLoginForm').addEventListener('submit',e=>{e.preventDefault();nvAdminLogin()});
 async function logout(){await j('/api/admin/logout',{method:'POST'});location.reload()}
-document.getElementById('tok').addEventListener('keydown',e=>{if(e.key==='Enter')login()});
 document.getElementById('tabs').addEventListener('click',e=>{
  const b=e.target.closest('button[data-tab]');if(!b)return;
  document.querySelectorAll('#tabs button[data-tab]').forEach(x=>x.classList.toggle('on',x===b));
@@ -509,9 +536,9 @@ function quick(c){document.getElementById('cmd').value=c;runCmd()}
 document.getElementById('cmd').addEventListener('keydown',e=>{if(e.key==='Enter')runCmd()});
 async function load(){
  const r=await panel('data',{});
- if(!r.ok)return;
+ if(!r.ok)return false;
  DATA=r.b;
- document.getElementById('login').style.display='none';
+ document.getElementById('nvLoginForm').style.display='none';
  document.getElementById('dash').style.display='block';
  const s=DATA.stats;
  document.getElementById('homeStats').innerHTML=
@@ -528,14 +555,15 @@ async function load(){
  if(DATA.nitroRules){
   document.getElementById('nitroDev').value=String(DATA.nitroRules.devmod);
   document.getElementById('nitroAnn').value=String(DATA.nitroRules.announcer)}
- const carOpts=(DATA.carTiers||[]).map((t,i)=>t==='ADMIN ONLY'?'':
+ const carOpts=(DATA.carTiers||[]).map((t,i)=>(t==='ADMIN ONLY'||t==='LIMITED')?'':
   '<option value="'+i+'">#'+i+' · '+t+'</option>').join('');
  if(!document.getElementById('giftCarSel').options.length){
   document.getElementById('giftCarSel').innerHTML=carOpts;
   document.getElementById('codeCarSel').innerHTML=carOpts}
  renderPlayers();renderServers();renderCodes();
  document.getElementById('audit').textContent=(DATA.audit||[]).map(a=>
-  a.t+' '+a.action+' '+JSON.stringify(a.detail)).join('\n')||'No actions yet.'}
+  a.t+' '+a.action+' '+JSON.stringify(a.detail)).join('\n')||'No actions yet.';
+ return true}
 load();setInterval(()=>{if(DATA)load()},15000);
 </script></body></html>
 `;
@@ -552,7 +580,7 @@ load();setInterval(()=>{if(DATA)load()},15000);
    the OUTCOME; it cannot see or debit the wallet. */
 const RNG_TABLE = [["CASH",40],["CHARACTER",15],["COMMON",22],["RARE",11],["EPIC",6],["LEGENDARY",3],
   ["MYTHIC",1.5],["GODLY",0.8],["CELESTIAL",0.35],["VOID",0.2],["OMEGA",0.08],
-  ["SECRET",0.04],["GLITCH",0.02],["EXE",0.01],["ADMIN ONLY",0]];
+  ["SECRET",0.04],["GLITCH",0.02],["EXE",0.01],["LIMITED",0],["ADMIN ONLY",0]];
 const CAR_TIERS = ["GODLY", "GODLY", "GODLY", "CELESTIAL", "VOID", "CELESTIAL", "CELESTIAL", "VOID", "VOID", "OMEGA", "OMEGA", "OMEGA", "SECRET", "SECRET", "SECRET", "GLITCH", "GLITCH", "GLITCH", "EXE", "EXE", "EXE", "ADMIN ONLY", "ADMIN ONLY", "ADMIN ONLY", "COMMON", "COMMON", "COMMON", "COMMON", "COMMON", "RARE", "RARE", "RARE", "RARE", "RARE", "EPIC", "EPIC", "EPIC", "EPIC", "EPIC", "LEGENDARY", "LEGENDARY", "LEGENDARY", "LEGENDARY", "LEGENDARY", "MYTHIC", "MYTHIC", "MYTHIC", "MYTHIC", "COMMON", "COMMON", "COMMON", "COMMON", "COMMON", "RARE", "RARE", "RARE", "RARE", "EPIC", "EPIC", "EPIC", "EPIC", "EPIC", "LEGENDARY", "LEGENDARY", "LEGENDARY", "LEGENDARY", "MYTHIC", "MYTHIC", "MYTHIC", "MYTHIC", "GODLY", "GODLY", "GODLY", "GODLY", "GODLY", "CELESTIAL", "CELESTIAL", "CELESTIAL", "CELESTIAL", "VOID", "VOID", "VOID", "VOID", "VOID", "OMEGA", "OMEGA", "OMEGA", "OMEGA", "SECRET", "SECRET", "SECRET", "SECRET", "GLITCH", "GLITCH", "GLITCH", "GLITCH", "GLITCH", "EXE", "EXE", "EXE", "EXE", "ADMIN ONLY", "ADMIN ONLY", "ADMIN ONLY", "COMMON", "COMMON", "RARE", "RARE", "EPIC", "EPIC", "LEGENDARY", "LEGENDARY", "MYTHIC", "MYTHIC", "GODLY", "GODLY", "CELESTIAL", "CELESTIAL", "VOID", "VOID", "OMEGA", "OMEGA", "SECRET", "SECRET", "GLITCH", "GLITCH", "EXE", "EXE", "ADMIN ONLY", "ADMIN ONLY", "ADMIN ONLY", "LIMITED"];
 const rngResults = new Map();   // rollId -> result (idempotency, bounded)
 const rngRate = new Map();      // ip -> {n, until}
@@ -761,11 +789,13 @@ function sanitizeSave(s) {
   out.xmas = { gifts: Math.max(0, Math.min(100000, Math.round(+xm.gifts || 0))),
     claimed: [...new Set((Array.isArray(xm.claimed) ? xm.claimed : [])
       .filter((c) => ["cash10","ability25","title40","sleigh60","cash80","santa100"].includes(c)))] };
-  // Stage52 nitro upgrades per car (level clamped 0..110)
+  // Stage52 nitro upgrades per car (level clamped 0..110);
+  // Stage64: only for cars the account actually owns.
   const nu = (out.nitroUp && typeof out.nitroUp === "object" && !Array.isArray(out.nitroUp)) ? out.nitroUp : {};
   out.nitroUp = {}; for (const k of Object.keys(nu).slice(0, 132)) {
-    const i = Number(k); if (Number.isInteger(i) && i >= 0 && i < 132)
+    const i = Number(k); if (Number.isInteger(i) && i >= 0 && i < 132 && out.owned.includes(i))
       out.nitroUp[i] = Math.max(0, Math.min(110, Math.round(+nu[k] || 0))); }
+  out.adminSpeed = Math.max(60, Math.min(200, Math.round(+out.adminSpeed || 109))); // Stage64 owner-set Admin Only MPH
   out.nitroCdEnd = Number.isFinite(out.nitroCdEnd) ? Math.min(out.nitroCdEnd, Date.now() + 30000) : 0;
   // Stage56 quest refresh: persisted 90-min cycle (clamped to a real
   // cycle boundary, never in the future) + baseline + cumulative total
@@ -1153,7 +1183,7 @@ function handleRoles(req, res, u, ip) {
           created: meta.created, lastActive: meta.lastActive, players });
       }
       list.sort((a, b2) => b2.lastActive - a.lastActive);
-      return json(res, 200, { ok: true, stage: 63, rooms: list, players: total,
+      return json(res, 200, { ok: true, stage: 64, rooms: list, players: total,
         note: "Own-server rooms only; public relay rooms are not trackable." });
     }
     if (u.pathname === "/api/roles/me") {
@@ -1278,7 +1308,7 @@ function handleAccount(req, res, u, ip) {
         acctStore.users[k] = fresh;
         const { token, sess, persisted } = newSession(fresh, deviceLabel(req, b.device));
         return json(res, 200, { ok: true, user, token, save: null, updatedAt: 0,
-          storage: STORAGE_MODE, persisted, stage: 63,
+          storage: STORAGE_MODE, persisted, stage: 64,
           devices: deviceList(fresh, sess.id) });
       }
       if (!acct) return json(res, 404, { error: "No cloud account named \"" + user + "\" on the server. If you made it on another device, open the game there and login once to restore it — do not sign up again or you will start fresh.", code: "no-account", storage: STORAGE_MODE });
@@ -1288,7 +1318,7 @@ function handleAccount(req, res, u, ip) {
         return json(res, 401, { error: "Wrong password for \"" + acct.user + "\". Check caps lock and try again.", code: "wrong-pass" });
       const { token, sess, persisted } = newSession(acct, deviceLabel(req, b.device));
       return json(res, 200, { ok: true, user: acct.user, token, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 63,
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 64,
         devices: deviceList(acct, sess.id) });
     }
     const auth = authToken(b.token);
@@ -1296,7 +1326,7 @@ function handleAccount(req, res, u, ip) {
     const { acct, sess } = auth;
     if (u.pathname === "/api/account/load")
       return json(res, 200, { ok: true, user: acct.user, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 63,
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 64,
         devices: deviceList(acct, sess.id) });
     if (u.pathname === "/api/account/save") {
       const clean = sanitizeSave(b.save);
@@ -1429,7 +1459,7 @@ function handleAdminPanel(req, res, ip) {
           created: meta.created || 0, lastActive: meta.lastActive || 0,
           playerList: [...m.entries()].filter(([, p]) => p.state)
             .map(([pid, p]) => ({ id: pid, name: p.state.name })) }; });
-      return json(res, 200, { ok: true, stage: 63,
+      return json(res, 200, { ok: true, stage: 64,
         stats: { rooms: rooms.size, players: players.length,
           cloudUsers: Object.keys(acctStore.users).length, bans: bans.size,
           codes: Object.keys(acctStore.codes).length +
@@ -1707,7 +1737,7 @@ const server = http.createServer((req, res) => {
   if (u.pathname === "/offline" || u.pathname === "/offline.html") return sendFile(res, "offline.html", "text/html; charset=utf-8");
   if (u.pathname === "/favicon.ico") { res.writeHead(204); return res.end(); }
   if (u.pathname === "/health")
-    return json(res, 200, { ok: true, game: "nitroverse", stage: 63, rooms: rooms.size,
+    return json(res, 200, { ok: true, game: "nitroverse", stage: 64, rooms: rooms.size,
       players: [...rooms.values()].reduce((n, m) => n + m.size, 0), admin: true,
       cloudAccounts: true, cloudStorage: STORAGE_MODE,
       cloudUsers: Object.keys(acctStore.users).length, roles: Object.keys(acctStore.roles).length,
@@ -1799,7 +1829,11 @@ const server = http.createServer((req, res) => {
   if (u.pathname.startsWith("/api/admin/")) {
     if (u.pathname === "/api/admin/login" && req.method === "POST") {
       const f = loginFails.get(ip);
-      if (f && f.until > Date.now()) return json(res, 429, { error: "Too many attempts. Wait 10 minutes." });
+      if (f && f.until > Date.now()) {
+        const retryAfter = Math.ceil((f.until - Date.now()) / 1000);
+        return json(res, 429, { error: "Too many wrong tries — locked.",
+          retryAfter }, { "Retry-After": String(retryAfter) });
+      }
       return readBody(req, 1024, (b, err) => {
         if (err) return json(res, err, { error: "bad request" });
         const given = String(b.ownerCode || b.token || "");
@@ -1809,10 +1843,15 @@ const server = http.createServer((req, res) => {
         const ok = okOwner || okToken;
         if (!ok) {
           const cur = loginFails.get(ip) || { n: 0, until: 0 };
-          cur.n++; if (cur.n >= 5) { cur.until = Date.now() + 600000; cur.n = 0; }
+          cur.n++;
+          const locked = cur.n >= 5;
+          if (locked) { cur.until = Date.now() + 600000; cur.n = 0; }
           loginFails.set(ip, cur);
           auditLog("login-failed", { ip });
-          return json(res, 401, { error: "Wrong owner code." });
+          if (locked) return json(res, 429, { error: "Too many wrong tries — locked.",
+            retryAfter: 600 }, { "Retry-After": "600" });
+          return json(res, 401, { error: "Wrong owner code.",
+            attemptsLeft: 5 - cur.n });
         }
         loginFails.delete(ip);
         auditLog("login", { ip });

@@ -1329,3 +1329,65 @@ homepage, update log, /admin, README). Future stages: Demo + number.
   RNG odds + 40 rolls no LIMITED/ADMIN). Headless only — Chromebook
   play-test is final. Cloud wipes on free redeploy: Chromebook
   login first, then phone.
+
+## Nitroverse Demo — Stage 64 (Dec 18) — /admin Login Really Fixed
+Root cause: Stage 63 changed the login box to
+`<form id="login" onsubmit="login();return false">`. In an inline
+handler, `login` resolves to the form element itself (document
+named access), not the `login()` function — clicking LOGIN threw,
+`return false` never ran, and the browser did a default GET submit
+to `/admin?`, reloading the page and clearing the field with no
+error (exactly the video). Stage 59/62 used a `<div id="login">`
++ button onclick, which worked.
+- Fix: form `id="nvLoginForm"`, handler `nvAdminLogin()` bound via
+  addEventListener('submit') + preventDefault. Enter submits once
+  (old keydown double-handler removed).
+- Wrong code: clear error, code STAYS in the box (selected for
+  fixing), server returns attemptsLeft (5 tries -> 10-min lock).
+- Lockout: server 429 + retryAfter (+ Retry-After header); page
+  shows a live m:ss countdown and re-enables LOGIN at zero.
+- Autofill off: autocomplete="new-password" + name="nv-owner-code"
+  + autocapitalize/autocorrect/spellcheck off (no more Eason5643
+  username suggestion over the box). Hint: owner code, not game
+  username/password.
+- Success verifies /api/admin/me (cookie actually stored) before
+  loading the panel; blocked cookie shows a clear message.
+  Session cookie unchanged (HttpOnly SameSite=Strict 8h), so
+  refresh stays logged in. Code normalization unchanged
+  (non-alphanumeric stripped, uppercased, hash compared).
+- Naming: "Nitroverse Demo — Stage 64" everywhere; health 64.
+  All Stage 63 systems/saves preserved.
+
+- 🎄 Christmas tree rebuilt: was 330x474 stacked green blocks at
+  spawn (0,0) blocking the homepage. Now ~210 wide x ~310 tall at
+  plaza offset (-320,-320): 5 tapered octagon layers with snow
+  rims, trunk, red skirt, spiral twinkling light string, 30
+  ornaments, gold crossed-bar star, 6 gifts around the base.
+- 🏷️ Title centered: final CSS override centers #title, h1
+  clamp(34px,7.2vw,84px) max-width 96vw (small screens
+  clamp(28px,9vw,52px)); the old 220px left padding + 12vw size
+  cropped "Nitroverse" off the left on Chromebook.
+
+- 🔥 Garage nitro upgrades: unowned car shows disabled
+  "🔒 Own this car first"; buyUp() refuses unowned; server
+  sanitizeSave + client mergeSave drop nitroUp entries for cars
+  not in owned. Owned-car upgrades unchanged.
+
+- 🏎️ Vehicle speed by rarity (base MPH before nitro):
+  COMMON 85, RARE 87, EPIC 90, LEGENDARY 93, MYTHIC 96, GODLY 100,
+  CELESTIAL 104, VOID 108, OMEGA 112, SECRET 116, GLITCH 120,
+  EXE 125, LIMITED 118. ADMIN ONLY speed owner-controlled
+  (Admin -> MY GAME, save.adminSpeed 60-200, default 109). Physics cap =
+  MPH/0.22 u/s; accel 292+(MPH-85)*3, braking 470+(MPH-85)*2, grip/yaw scale slightly.
+  Nitro +108 u/s (+24 MPH) on top. Garage stats show real MPH.
+  Police tops raised slightly (sedan 262 ... interceptor 352 u/s
+  = 58-77 MPH) — still below Common 386 u/s, escapable.
+
+- 🎄 LIMITED fully integrated: speed 118 (between Secret 116 and
+  Glitch 120), unique #ff2e63 badge (not Mythic pink), garage
+  LIMITED filter + stats, RNG odds display LIMITED 0% row (client
+  + server table), dealership showcase card (display only,
+  event-only, equip if owned), code/gift car lists exclude
+  LIMITED (server already rejects gift/code #131), admin unlock
+  owner=132 incl. sleigh / friend=130, sparkle trail while
+  driving the sleigh, unique sleigh model/lights/lantern.
