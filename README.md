@@ -1,4 +1,32 @@
-# Nitroverse Demo — Stage 304
+# Nitroverse Demo — Stage 311
+
+## Nitroverse Demo — Stage 311
+- 🌑 Shadow shader fix: corrected the soft-shadow rotation hash so the main shader compiles clean on every GPU (caught by real Chrome capture).
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 310
+- 🌑 Softer shadows: rotated Poisson filtering replaces the hard grid — shadow edges look natural, tight by your car and soft far away.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 309
+- 🎲 Fair RNG/Wheel: a pending roll/spin now survives reload and device merge — closing the game can't re-roll for a better prize, and rewards still grant exactly once.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 308
+- 🛡️ Login fairness: successful logins no longer count toward the rate limit (school Wi-Fi won't lock everyone out) — wrong-password guessing is still capped per username.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 307
+- 🌳 Living city: tree canopies sway in the wind, and towers/apartments now have windows on every side — no more blank skyline faces.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 306
+- ⚡ MAX perf: shadow pass now draws only nearby city blocks instead of the whole 4000u city — same shadows, far less GPU work on Chromebook.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 305
+- 🛡️ Multiplayer names fixed: peers show their real name again (not "Player"), and admin gift/teleport by name can't crash anymore.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
 
 ## Nitroverse Demo — Stage 304
 - 🛡️ Security: code redemption identity is your logged-in player ID only (fake device IDs can't drain codes), and every owner-code check shares one 5-try lockout.
