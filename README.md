@@ -917,3 +917,49 @@ Root causes of "cloud doesn't save / can't login on phone":
    restores automatically. Phone "no account" error explains this and
    warns not to sign up fresh. Old cached stage is detected via
    `/health` stage and offers a cache-busting reload.
+
+## Stage 50 (Dec 18) — Owner Streamliner + Real Abilities + Nitro + Bug Hunt
+
+- Owner-only car (index 130, EASON DEMON X, ADMIN ONLY, same save index,
+  equal speed) redesigned as an original liquid-silver teardrop
+  streamliner matching Eason's reference: huge enclosed turbine wheels
+  with glowing electric-blue curved blades, panoramic dark canopy with
+  blue interior glow, red scale/spine lights on the rear deck, thin
+  pink rear strip, blue/purple underglow. Garage side/front/rear/top,
+  2D fallback and gameplay 3D all read as the same car. No logos or
+  trademarks. Owner-only rules unchanged (never RNG/dealership/buyable,
+  redeem/admin-unlock only, stripped/refused non-owners + relock,
+  giftcar rejected).
+- Admin Black Hole fixed for real: root cause was pull + blast firing
+  in the same instant and cancelling, plus the 620 speed cap and AI
+  braking. Now a sustained 2.2s pull spirals every nearby car (traffic,
+  police, military/tank, parked) and gift into a ring around the
+  player, then a blast launches them very far (measured >2,300 u/s,
+  >3,800 units travelled) with spin. Pulled/launched cars fly over
+  buildings instead of sticking. Owner Wrath launches police too
+  (previously deleted before the blast). God Mode holds all timers
+  15s + ram aura that launches cars you touch.
+- Nitro fixed: SHIFT (or new 🔥 touch button — phone had none) now
+  raises top speed 368 -> 476 and acceleration hard while held/tank
+  lasts, thrust even without W, then back to equal-speed baseline.
+  Measured: baseline 368, nitro 476, after 368; 1s accel 211 -> 428.
+- All 27 abilities audited with measured state changes (harness):
+  Turbo/Rocket/Nitro Sip impulses were clamped by the top-speed cap
+  (boost window added); Lightning/EMP/Oil/Haunted victims now stay
+  stunned/spun (AI hands off); Gravity Pull drags cars in; Shockwave/
+  Ground Pound/Void blasts strengthened; Starfall ring gaps closed
+  (centre + 6); Rocket Ram phases through its victim. Cooldowns, true
+  odds, owner/EXE restrictions unchanged.
+- Bug hunt (94-check DOM-stub harness on the real client scripts):
+  driving/turn/grip/drift, collisions, traffic lane spawn, wanted
+  floor ★1 / clamp ★7 / free roam, homepage pause, garage build,
+  dealership buyable-only, RNG + wheel odds sum 100 (Admin 0%),
+  slash /cash /score /wanted /unlock exact + non-owner blocked,
+  announce banner, camera views, multiplayer peer state, titles
+  owner-lock, secret spots, boats, exit/enter car, score rate,
+  cloud merge union+max, home pause. All pass. Not Chromebook/phone
+  tested — Eason's play-test is final, especially streamliner look
+  in garage vs gameplay, Black Hole pull/blast, and SHIFT nitro feel.
+- Deploy: push index.html + server.js (+ README) to GitHub main +
+  Render manual deploy, verify "STAGE 50 · OWNER STREAMLINER + REAL
+  ABILITIES + NITRO". Server stage bumped to 50 (health/auth/save).
