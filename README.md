@@ -1391,3 +1391,29 @@ error (exactly the video). Stage 59/62 used a `<div id="login">`
   LIMITED (server already rejects gift/code #131), admin unlock
   owner=132 incl. sleigh / friend=130, sparkle trail while
   driving the sleigh, unique sleigh model/lights/lantern.
+
+## Nitroverse Demo — Stage 65 (Dec 18) — Golden Santa Sleigh + Quality Pass
+
+- 🎅 LIMITED Santa's Sleigh redesigned to match the reference:
+  golden/red illuminated OPEN sleigh — curled gold runners (front
+  + rear spirals, scroll struts), high back seat with red cushion,
+  gold side panels with big scroll curl + red inset, light dots
+  along the trim, rounded gold front dashboard, gift sack +
+  presents, front lanterns. NO wheels, spoiler or car roof in
+  garage side/front/rear/top, gameplay 3D, or 2D top view.
+  Root cause of the red-car look: garage detail + 2D top used the
+  generic car renderer; both now route body 'sleigh' to dedicated
+  drawSleighDetail/drawSleighTop, and sleigh3D was rebuilt.
+  LIMITED 118 MPH, Christmas-event-only rules unchanged.
+- 🧹 Quality audit (324 client functions scanned): 1 dead function
+  removed (cacheCode writer; legacy loadCache reader kept, still
+  used), no duplicate function definitions in scope (api x3 are
+  separate scoped helpers), no TODO/FIXME. Garage thumb/detail
+  caches bounded (160/32, were unbounded Maps), detail cache key
+  includes body, paintTexture flakes 260->140 (faster first
+  paint), 2D render trees array reused (no per-frame alloc).
+  Particles were already pooled/capped and the static city
+  already cached — left alone. Honest size: sleigh art adds
+  ~+297 lines / +16.7 KB to index.html; the audit removals are
+  small. Net growth is the sleigh, not bloat.
+- Naming: "Nitroverse Demo — Stage 65" everywhere; health 65.

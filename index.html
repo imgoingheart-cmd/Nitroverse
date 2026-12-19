@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Nitroverse Demo — Stage 64</title>
+<title>Nitroverse Demo — Stage 65</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;height:100%;overflow:hidden;background:#070a18;color:#fff}
@@ -568,7 +568,7 @@ body{background:#2b3440}
 <input id="passInput" type="password" inputmode="numeric" maxlength="24" placeholder="GAME PASS" autocomplete="off">
 <div id="passMsg"></div><button class="btn" id="passBtn">🔓 ENTER GAME</button>
 <button class="btn alt" id="passLogout">LOGOUT</button></div></div>
-<div id="loader"><div class="logo">NITROVERSE</div><div class="sub2">Nitroverse Demo — Stage 64</div>
+<div id="loader"><div class="logo">NITROVERSE</div><div class="sub2">Nitroverse Demo — Stage 65</div>
 <canvas id="loadCar" width="1120" height="380"></canvas>
 <div id="loadBarWrap"><div id="loadBar"></div></div>
 <div id="loadTip">Building the new city…</div><div class="spinRing"></div></div>
@@ -597,7 +597,7 @@ body{background:#2b3440}
 <div id="camHint">C switch view · scroll / pinch zoom · drag screen to orbit · R/F height · , . angle · − / = zoom · 0 reset. Saved automatically.</div>
 </div>
 <div class="hud" id="help">WASD drive/walk · SPACE tap = get out/in car · on foot = FIRST PERSON (mouse look, V = third person) · click/X shoot gun · R reload · SHIFT nitro/run · E ability · M menu · H home · C camera</div>
-<div id="title"><h1>Nitroverse Demo — Stage 64</h1><p>Nitroverse Demo — Stage 64 · /ADMIN LOGIN REALLY FIXED · ALL CARS DETAILED · POLICE COMBAT + FIRST PERSON · 🎄 CHRISTMAS EVENT</p><button class="btn" id="playBtn">▶ DRIVE</button></div>
+<div id="title"><h1>Nitroverse Demo — Stage 65</h1><p>Nitroverse Demo — Stage 65 · 🎅 GOLDEN SANTA SLEIGH · QUALITY + PERFORMANCE PASS · 🎄 CHRISTMAS EVENT</p><button class="btn" id="playBtn">▶ DRIVE</button></div>
 <div class="touch" id="touchL"><button data-k="left">◀</button><button data-k="right">▶</button></div>
 <div id="nitroCd">🔥</div><div class="touch" id="touchR"><button data-k="shift" title="Nitro">🔥</button><button data-k="up">▲</button><button data-k="down">▼</button></div>
 <div class="panel" id="profilePanel"><div class="card" style="width:min(860px,96vw)">
@@ -656,7 +656,7 @@ body{background:#2b3440}
 </div></div>
 <div class="panel" id="garage"><div class="card">
 <button class="btn close" id="closeGarage">✕</button>
-<h1>GARAGE — ALL CARS DETAILED</h1><p class="sub">Stage 64: every car has a complete detailed body (hood, trunk, doors, fenders, bumpers, lights, mirrors, wheels, windows, tier spoilers) in garage + gameplay + 2D · equip instantly, no reload · Custom Cash only</p>
+<h1>GARAGE — ALL CARS DETAILED</h1><p class="sub">Stage 65: every car detailed in garage + gameplay + 2D · 🎄 LIMITED Santa's Sleigh is a golden open sleigh (curled runners, red seat, no wheels) · equip instantly, no reload · Custom Cash only</p>
 <div id="detailBox"><div><canvas id="detailCanvas" width="720" height="456"></canvas>
 <div class="viewBtns"><button class="btn on" data-view="side">SIDE</button><button class="btn" data-view="front">FRONT</button><button class="btn" data-view="rear">REAR</button><button class="btn" data-view="top">TOP</button></div></div>
 <div id="detailInfo"></div></div>
@@ -886,7 +886,7 @@ let NV_USER='';try{NV_USER=sessionStorage.getItem('nitroverse_user')||''}catch(e
    migration only ADDS missing fields, never deletes or resets any. A raw
    backup snapshot is taken before the first save of each stage, every
    persist also writes a per-account backup, and progress autosaves. */
-const NV_STAGE=64;
+const NV_STAGE=65;
 /* Stage64 vehicle speed by rarity (base MPH before nitro; MPH=u/s*.22) */
 const TIER_MPH={COMMON:85,RARE:87,EPIC:90,LEGENDARY:93,MYTHIC:96,GODLY:100,
  CELESTIAL:104,VOID:108,OMEGA:112,SECRET:116,GLITCH:120,EXE:125,LIMITED:118,'ADMIN ONLY':109};
@@ -1888,9 +1888,83 @@ function drawStreamTop(c,car,wheelRot,steerVis){
  c.stroke();c.shadowBlur=0}
 function carVariant(car){let h=0;const n=String(car.name||'');for(let i=0;i<n.length;i++)h=(h*31+n.charCodeAt(i))>>>0;
  return{len:.97+(h%7)*.01,wid:.97+((h>>3)%6)*.012,hgt:.94+((h>>6)%7)*.02,spoiler:h%3,stripe:(h>>9)%3,rim:(h>>12)%4}}
+
+/* Stage65 LIMITED Santa's Sleigh top view: open golden sleigh, curled
+   runners, red seat, gift sack — NO wheels/spoiler/car roof. */
+function drawSleighTop(c,car){
+ const L=128,Wd=62;
+ c.fillStyle='rgba(15,23,42,.38)';c.beginPath();c.ellipse(8,12,L*.56,Wd*.62,0,0,7);c.fill();
+ // curled gold runners (front = +x, curls at both ends)
+ for(const sy of[-1,1]){
+  c.strokeStyle='#b45309';c.lineWidth=7;c.lineCap='round';
+  c.beginPath();c.moveTo(-L*.52,sy*Wd*.56);c.lineTo(L*.5,sy*Wd*.56);c.stroke();
+  c.strokeStyle='#facc15';c.shadowBlur=8;c.shadowColor='#facc15';c.lineWidth=4;
+  c.beginPath();c.moveTo(-L*.52,sy*Wd*.56);c.lineTo(L*.5,sy*Wd*.56);c.stroke();
+  for(const ex of[L*.56,-L*.58]){ // spiral curls
+   c.beginPath();
+   for(let i=0;i<=26;i++){let t=i/26,a=t*5.2*(ex>0?1:-1),r=13*(1-t*.72);
+    let px=ex+Math.cos(a)*r*(ex>0?1:-1),py=sy*Wd*.56+Math.sin(a)*r*.55;
+    i?c.lineTo(px,py):c.moveTo(px,py)}
+   c.stroke()}
+  c.shadowBlur=0;
+  // runner struts
+  c.strokeStyle='#d97706';c.lineWidth=4;
+  for(const px of[-.36,-.1,.16,.38]){c.beginPath();
+   c.moveTo(L*px,sy*Wd*.56);c.lineTo(L*px,sy*Wd*.4);c.stroke()}}
+ // open sleigh body: gold shell, red interior
+ let g=c.createLinearGradient(-L/2,-Wd/2,L/2,Wd/2);
+ g.addColorStop(0,'#f59e0b');g.addColorStop(.5,'#fde68a');g.addColorStop(1,'#b45309');
+ c.fillStyle=g;c.strokeStyle='#92400e';c.lineWidth=2.5;c.beginPath();
+ c.moveTo(L*.5,0);c.bezierCurveTo(L*.48,-Wd*.46,L*.2,-Wd*.52,-L*.1,-Wd*.5);
+ c.bezierCurveTo(-L*.42,-Wd*.48,-L*.52,-Wd*.3,-L*.52,0);
+ c.bezierCurveTo(-L*.52,Wd*.3,-L*.42,Wd*.48,-L*.1,Wd*.5);
+ c.bezierCurveTo(L*.2,Wd*.52,L*.48,Wd*.46,L*.5,0);c.closePath();c.fill();c.stroke();
+ // red inner tub
+ c.fillStyle='#991b1b';c.beginPath();
+ c.moveTo(L*.4,0);c.bezierCurveTo(L*.38,-Wd*.34,L*.12,-Wd*.4,-L*.12,-Wd*.38);
+ c.bezierCurveTo(-L*.38,-Wd*.36,-L*.44,-Wd*.22,-L*.44,0);
+ c.bezierCurveTo(-L*.44,Wd*.22,-L*.38,Wd*.36,-L*.12,Wd*.38);
+ c.bezierCurveTo(L*.12,Wd*.4,L*.38,Wd*.34,L*.4,0);c.closePath();c.fill();
+ // gold front dashboard barrel
+ let dg=c.createLinearGradient(L*.28,-Wd*.4,L*.5,Wd*.4);
+ dg.addColorStop(0,'#fde68a');dg.addColorStop(.55,'#f59e0b');dg.addColorStop(1,'#92400e');
+ c.fillStyle=dg;c.beginPath();c.ellipse(L*.36,0,L*.13,Wd*.4,0,0,7);c.fill();
+ c.strokeStyle='#fef3c7';c.lineWidth=2;c.stroke();
+ // red seat + high back (rear)
+ c.fillStyle='#dc2626';roundRect(c,-L*.34,-Wd*.34,L*.3,Wd*.68,10);c.fill();
+ c.fillStyle='#b91c1c';roundRect(c,-L*.46,-Wd*.38,L*.13,Wd*.76,9);c.fill();
+ c.strokeStyle='#facc15';c.lineWidth=3;c.shadowBlur=7;c.shadowColor='#facc15';
+ roundRect(c,-L*.46,-Wd*.38,L*.13,Wd*.76,9);c.stroke();c.shadowBlur=0;
+ c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=2;
+ for(const yy of[-Wd*.2,0,Wd*.2]){c.beginPath();c.moveTo(-L*.33,yy);c.lineTo(-L*.06,yy);c.stroke()}
+ // gift sack + presents (front of seat)
+ c.fillStyle='#166534';c.beginPath();c.ellipse(L*.13,0,L*.13,Wd*.32,0,0,7);c.fill();
+ const giftCols=['#ef4444','#3b82f6','#facc15','#a855f7','#22c55e'];
+ for(let i=0;i<5;i++){c.fillStyle=giftCols[i];
+  let gx=L*(.05+(i%3)*.09),gy=(i-2)*Wd*.13;
+  roundRect(c,gx-8,gy-8,16,16,3);c.fill();
+  c.strokeStyle='#fef9c3';c.lineWidth=2;
+  c.beginPath();c.moveTo(gx,gy-8);c.lineTo(gx,gy+8);
+  c.moveTo(gx-8,gy);c.lineTo(gx+8,gy);c.stroke()}
+ // side scroll curls + light dots along gold trim
+ for(const sy of[-1,1]){
+  c.strokeStyle='#fef3c7';c.lineWidth=3;c.shadowBlur=6;c.shadowColor='#facc15';
+  c.beginPath();
+  for(let i=0;i<=24;i++){let t=i/24,a=t*5.4,r=11*(1-t*.7);
+   let px=L*.3+Math.cos(a)*r,py=sy*Wd*.47+Math.sin(a)*r*.5;
+   i?c.lineTo(px,py):c.moveTo(px,py)}
+  c.stroke();c.shadowBlur=0;
+  for(let i=0;i<9;i++){c.fillStyle=i%2?'#fef9c3':'#f87171';
+   c.shadowBlur=8;c.shadowColor=c.fillStyle;c.beginPath();
+   c.arc(-L*.44+i*L*.11,sy*Wd*.49,3.2,0,7);c.fill()}
+  c.shadowBlur=0}
+ // front lantern
+ c.shadowBlur=16;c.shadowColor='#fde047';c.fillStyle='#fef9c3';
+ c.beginPath();c.arc(L*.52,0,6,0,7);c.fill();c.shadowBlur=0}
 function drawCar(c,car,scale,wheelRot,steerVis,policeCar,squash){
  c.save();let sq=squash||0;c.scale(scale*(1-.07*sq),scale*(1+.06*sq));
  if(car.body==='stream'&&!policeCar){drawStreamTop(c,car,wheelRot||0,steerVis||0);c.restore();return}
+ if(car.body==='sleigh'&&!policeCar){drawSleighTop(c,car);c.restore();return} // Stage65 no wheels
  const _v=carVariant(car),L=(car.body==='sleigh'?112:car.body==='suv'?96:104)*_v.len,Wd=(car.body==='f1'?46:car.body==='suv'?58:54)*_v.wid;
  // neon underglow + shadow
  c.fillStyle='rgba(15,23,42,.38)';c.beginPath();c.ellipse(9,13,L*.54,Wd*.6,0,0,7);c.fill();
@@ -2011,7 +2085,7 @@ function glassGrad(c,x0,y0,x1,y1){let g=c.createLinearGradient(x0,y0,x1,y1);
  g.addColorStop(0,'#dbeafe');g.addColorStop(.3,'#7dd3fc');g.addColorStop(.62,'#1e3a4c');g.addColorStop(1,'#0b1520');return g}
 function paintTexture(c,cx,gy,L,bodyH,car){ // Stage22: flake + gloss + carbon skirt
  c.save();c.beginPath();c.rect(cx-L/2,gy-bodyH,L,bodyH);c.clip();
- for(let i=0;i<260;i++){let x=cx-L/2+hash(i,31)*L,y=gy-bodyH+hash(17,i)*bodyH;
+ for(let i=0;i<140;i++){let x=cx-L/2+hash(i,31)*L,y=gy-bodyH+hash(17,i)*bodyH;
   c.fillStyle=i%3?'rgba(255,255,255,.5)':'rgba(0,0,0,.35)';c.fillRect(x,y,2,2)}
  let gl2=c.createLinearGradient(cx-L/2,gy-bodyH,cx+L/2,gy);
  gl2.addColorStop(0,'rgba(255,255,255,0)');gl2.addColorStop(.42,'rgba(255,255,255,.34)');
@@ -2250,6 +2324,182 @@ function drawStreamDetail(c,car,view){
   glowLine([[cx+sd*cw*.5,gy-ch*.6],[cx+sd*cw*.78,gy-ch*.53]],'rgba(103,232,249,.95)',1.8)}
  glowLine([[cx-cw*.62,gy-ch*.4],[cx,gy-ch*.7],[cx+cw*.62,gy-ch*.4]],'rgba(103,232,249,.45)',1.7);
 }
+
+/* Stage65 LIMITED Santa's Sleigh garage views — golden/red illuminated
+   open sleigh like the reference: curled runners, high back red seat,
+   gold side panels with scroll curl, lights, gift sack. NO wheels,
+   spoiler or car roof in any view. */
+function sleighCurl(c,x,y,r,dir,col,lw){
+ c.strokeStyle=col;c.lineWidth=lw;c.lineCap='round';c.beginPath();
+ for(let i=0;i<=34;i++){let t=i/34,a=-.4+t*5.6*dir,rr=r*(1-t*.74);
+  let px=x+Math.cos(a)*rr,py=y+Math.sin(a)*rr;
+  i?c.lineTo(px,py):c.moveTo(px,py)}
+ c.stroke()}
+function sleighLights(c,x0,y0,x1,y1,n){
+ const cols=['#fef9c3','#f87171','#fde047','#86efac'];
+ for(let i=0;i<n;i++){let t=n===1?0:i/(n-1);
+  c.fillStyle=cols[i%4];c.shadowBlur=10;c.shadowColor=cols[i%4];
+  c.beginPath();c.arc(x0+(x1-x0)*t,y0+(y1-y0)*t,3.4,0,7);c.fill()}
+ c.shadowBlur=0}
+function drawSleighDetail(c,car,view){
+ const w=c.canvas.width,h=c.canvas.height,gy=h*.84,cx=w/2;
+ c.fillStyle='rgba(0,0,0,.55)';c.beginPath();c.ellipse(cx,gy+10,w*.42,h*.035,0,0,7);c.fill();
+ const gold=()=>{let g=c.createLinearGradient(0,gy-h*.62,0,gy);
+  g.addColorStop(0,'#fde68a');g.addColorStop(.45,'#f59e0b');g.addColorStop(1,'#92400e');return g};
+ const redG=()=>{let g=c.createLinearGradient(0,gy-h*.6,0,gy);
+  g.addColorStop(0,'#ef4444');g.addColorStop(.6,'#b91c1c');g.addColorStop(1,'#7f1d1d');return g};
+ if(view==='side'){
+  const L=w*.84;
+  // far runner (darker, offset) then near runner: straight + big curls
+  for(const [dy,col,lw] of [[-h*.028,'#92400e',6],[0,'#facc15',7]]){
+   c.strokeStyle=col;c.lineWidth=lw;c.lineCap='round';
+   c.shadowBlur=dy?0:14;c.shadowColor='#facc15';
+   c.beginPath();c.moveTo(cx-L*.44,gy+dy);c.lineTo(cx+L*.42,gy+dy);c.stroke();
+   sleighCurl(c,cx+L*.47,gy-h*.055+dy,h*.062,1,col,lw);
+   sleighCurl(c,cx-L*.48,gy-h*.05+dy,h*.055,-1,col,lw);
+   c.shadowBlur=0;
+   // scroll struts runner -> body
+   for(const px of[-.34,-.12,.1,.3]){
+    c.strokeStyle=col;c.lineWidth=4.5;
+    c.beginPath();c.moveTo(cx+L*px,gy+dy);
+    c.quadraticCurveTo(cx+L*(px+.03),gy-h*.09+dy,cx+L*px,gy-h*.16+dy);c.stroke();
+    sleighCurl(c,cx+L*(px+.045),gy-h*.075+dy,h*.03,px<0?-1:1,col,3.5)}}
+  // high back seat (rear, left): gold frame + red cushion
+  c.fillStyle=gold();c.strokeStyle='#fef3c7';c.lineWidth=3;
+  c.shadowBlur=12;c.shadowColor='#f59e0b';c.beginPath();
+  c.moveTo(cx-L*.44,gy-h*.16);c.lineTo(cx-L*.46,gy-h*.52);
+  c.quadraticCurveTo(cx-L*.46,gy-h*.62,cx-L*.36,gy-h*.62);
+  c.lineTo(cx-L*.2,gy-h*.6);c.quadraticCurveTo(cx-L*.13,gy-h*.58,cx-L*.14,gy-h*.44);
+  c.lineTo(cx-L*.15,gy-h*.16);c.closePath();c.fill();c.stroke();c.shadowBlur=0;
+  c.fillStyle=redG();c.beginPath();
+  c.moveTo(cx-L*.41,gy-h*.2);c.lineTo(cx-L*.42,gy-h*.5);
+  c.quadraticCurveTo(cx-L*.42,gy-h*.57,cx-L*.35,gy-h*.57);
+  c.lineTo(cx-L*.23,gy-h*.55);c.quadraticCurveTo(cx-L*.18,gy-h*.53,cx-L*.19,gy-h*.42);
+  c.lineTo(cx-L*.2,gy-h*.2);c.closePath();c.fill();
+  sleighCurl(c,cx-L*.44,gy-h*.6,h*.035,-1,'#fde68a',5); // top rear curl
+  // seat cushion
+  c.fillStyle=redG();roundRect(c,cx-L*.4,gy-h*.27,L*.3,h*.075,10);c.fill();
+  c.strokeStyle='#facc15';c.lineWidth=3;c.stroke();
+  // main side panel: gold shell sweeping front curl -> seat dip -> rear
+  c.fillStyle=gold();c.strokeStyle='#fef3c7';c.lineWidth=3.5;
+  c.shadowBlur=16;c.shadowColor='#f59e0b';c.beginPath();
+  c.moveTo(cx+L*.4,gy-h*.4);
+  c.bezierCurveTo(cx+L*.3,gy-h*.3,cx+L*.08,gy-h*.27,cx-L*.08,gy-h*.29);
+  c.bezierCurveTo(cx-L*.28,gy-h*.31,cx-L*.42,gy-h*.34,cx-L*.45,gy-h*.24);
+  c.bezierCurveTo(cx-L*.46,gy-h*.15,cx-L*.3,gy-h*.12,cx-L*.05,gy-h*.115);
+  c.bezierCurveTo(cx+L*.22,gy-h*.11,cx+L*.42,gy-h*.16,cx+L*.44,gy-h*.27);
+  c.bezierCurveTo(cx+L*.45,gy-h*.35,cx+L*.44,gy-h*.39,cx+L*.4,gy-h*.4);
+  c.closePath();c.fill();c.stroke();c.shadowBlur=0;
+  // red inset panel
+  c.fillStyle=redG();c.beginPath();
+  c.moveTo(cx+L*.36,gy-h*.355);
+  c.bezierCurveTo(cx+L*.26,gy-h*.27,cx+L*.05,gy-h*.245,cx-L*.1,gy-h*.26);
+  c.bezierCurveTo(cx-L*.27,gy-h*.275,cx-L*.38,gy-h*.3,cx-L*.4,gy-h*.235);
+  c.bezierCurveTo(cx-L*.4,gy-h*.17,cx-L*.26,gy-h*.15,cx-L*.03,gy-h*.15);
+  c.bezierCurveTo(cx+L*.2,gy-h*.15,cx+L*.37,gy-h*.19,cx+L*.39,gy-h*.27);
+  c.bezierCurveTo(cx+L*.4,gy-h*.32,cx+L*.39,gy-h*.35,cx+L*.36,gy-h*.355);
+  c.closePath();c.fill();
+  // big side scroll curl (front) + small rear curl, gold trim
+  c.shadowBlur=14;c.shadowColor='#facc15';
+  sleighCurl(c,cx+L*.33,gy-h*.3,h*.085,1,'#fef3c7',7);
+  sleighCurl(c,cx+L*.33,gy-h*.3,h*.085,1,'#f59e0b',3);
+  sleighCurl(c,cx-L*.38,gy-h*.24,h*.045,-1,'#fde68a',5);
+  c.shadowBlur=0;
+  // gold front dashboard barrel
+  let dg=c.createLinearGradient(cx+L*.24,gy-h*.46,cx+L*.46,gy-h*.2);
+  dg.addColorStop(0,'#fef3c7');dg.addColorStop(.5,'#f59e0b');dg.addColorStop(1,'#92400e');
+  c.fillStyle=dg;c.beginPath();c.ellipse(cx+L*.36,gy-h*.33,L*.068,h*.105,-.12,0,7);c.fill();
+  c.strokeStyle='#fef3c7';c.lineWidth=3;c.stroke();
+  // gift sack + presents behind dashboard
+  c.fillStyle='#166534';c.beginPath();c.ellipse(cx+L*.13,gy-h*.36,L*.075,h*.1,.15,0,7);c.fill();
+  c.strokeStyle='#14532d';c.lineWidth=3;c.stroke();
+  const gc=['#ef4444','#3b82f6','#facc15','#a855f7'];
+  for(let i=0;i<4;i++){c.fillStyle=gc[i];
+   let gx=cx+L*(.06+i*.045),gyy=gy-h*(.44+(i%2)*.045);
+   roundRect(c,gx-11,gyy-11,22,22,4);c.fill();
+   c.strokeStyle='#fef9c3';c.lineWidth=2.5;
+   c.beginPath();c.moveTo(gx,gyy-11);c.lineTo(gx,gyy+11);
+   c.moveTo(gx-11,gyy);c.lineTo(gx+11,gyy);c.stroke()}
+  // lights along trim + sparkles
+  sleighLights(c,cx-L*.42,gy-h*.3,cx+L*.38,gy-h*.36,11);
+  sleighLights(c,cx-L*.4,gy-h*.14,cx+L*.4,gy-h*.17,11);
+  sleighLights(c,cx-L*.44,gy-h*.58,cx-L*.18,gy-h*.56,5);
+  // front lantern
+  c.strokeStyle='#92400e';c.lineWidth=5;c.beginPath();
+  c.moveTo(cx+L*.44,gy-h*.3);c.lineTo(cx+L*.47,gy-h*.42);c.stroke();
+  c.shadowBlur=24;c.shadowColor='#fde047';c.fillStyle='#fef9c3';
+  c.beginPath();c.arc(cx+L*.475,gy-h*.45,h*.032,0,7);c.fill();c.shadowBlur=0;
+  c.strokeStyle='#b45309';c.lineWidth=3;c.stroke();
+  return}
+ // FRONT / REAR
+ const front=view==='front',cw=w*.56;
+ // runners with curls both sides
+ for(const s of[-1,1]){
+  c.strokeStyle='#facc15';c.lineWidth=7;c.lineCap='round';
+  c.shadowBlur=14;c.shadowColor='#facc15';
+  c.beginPath();c.moveTo(cx+s*cw*.42,gy);c.lineTo(cx+s*cw*.3,gy);c.stroke();
+  sleighCurl(c,cx+s*cw*.47,gy-h*.055,h*.06,s,'#facc15',7);
+  c.shadowBlur=0;
+  c.strokeStyle='#d97706';c.lineWidth=5;
+  c.beginPath();c.moveTo(cx+s*cw*.36,gy);c.lineTo(cx+s*cw*.36,gy-h*.16);c.stroke();
+  sleighCurl(c,cx+s*cw*.4,gy-h*.08,h*.032,s,'#f59e0b',4)}
+ // body shell
+ c.fillStyle=gold();c.strokeStyle='#fef3c7';c.lineWidth=3.5;
+ c.shadowBlur=16;c.shadowColor='#f59e0b';c.beginPath();
+ c.moveTo(cx-cw*.48,gy-h*.14);
+ c.bezierCurveTo(cx-cw*.52,gy-h*.34,cx-cw*.4,gy-h*.42,cx-cw*.3,gy-h*.44);
+ c.lineTo(cx+cw*.3,gy-h*.44);
+ c.bezierCurveTo(cx+cw*.4,gy-h*.42,cx+cw*.52,gy-h*.34,cx+cw*.48,gy-h*.14);
+ c.bezierCurveTo(cx+cw*.3,gy-h*.09,cx-cw*.3,gy-h*.09,cx-cw*.48,gy-h*.14);
+ c.closePath();c.fill();c.stroke();c.shadowBlur=0;
+ c.fillStyle=redG();c.beginPath();
+ c.moveTo(cx-cw*.4,gy-h*.17);
+ c.bezierCurveTo(cx-cw*.42,gy-h*.32,cx-cw*.32,gy-h*.38,cx-cw*.24,gy-h*.39);
+ c.lineTo(cx+cw*.24,gy-h*.39);
+ c.bezierCurveTo(cx+cw*.32,gy-h*.38,cx+cw*.42,gy-h*.32,cx+cw*.4,gy-h*.17);
+ c.bezierCurveTo(cx+cw*.24,gy-h*.13,cx-cw*.24,gy-h*.13,cx-cw*.4,gy-h*.17);
+ c.closePath();c.fill();
+ if(front){
+  // rounded gold dashboard + sack/presents + seat behind
+  c.fillStyle=redG();roundRect(c,cx-cw*.3,gy-h*.58,cw*.6,h*.2,16);c.fill();
+  c.strokeStyle='#facc15';c.lineWidth=3.5;c.stroke();
+  let dg=c.createLinearGradient(cx-cw*.36,gy-h*.5,cx+cw*.36,gy-h*.24);
+  dg.addColorStop(0,'#fef3c7');dg.addColorStop(.5,'#f59e0b');dg.addColorStop(1,'#92400e');
+  c.fillStyle=dg;c.beginPath();c.ellipse(cx,gy-h*.37,cw*.37,h*.13,0,0,7);c.fill();
+  c.strokeStyle='#fef3c7';c.lineWidth=3;c.stroke();
+  c.fillStyle='#166534';c.beginPath();c.ellipse(cx-cw*.14,gy-h*.5,cw*.15,h*.07,0,0,7);c.fill();
+  const gc=['#ef4444','#3b82f6','#facc15'];
+  for(let i=0;i<3;i++){c.fillStyle=gc[i];
+   let gx=cx+cw*(.02+i*.13),gyy=gy-h*.52;
+   roundRect(c,gx-12,gyy-12,24,24,4);c.fill();
+   c.strokeStyle='#fef9c3';c.lineWidth=2.5;
+   c.beginPath();c.moveTo(gx,gyy-12);c.lineTo(gx,gyy+12);
+   c.moveTo(gx-12,gyy);c.lineTo(gx+12,gyy);c.stroke()}
+  for(const s of[-1,1]){ // side scrolls + lanterns
+   c.shadowBlur=12;c.shadowColor='#facc15';
+   sleighCurl(c,cx+s*cw*.44,gy-h*.36,h*.055,s,'#fef3c7',6);c.shadowBlur=0;
+   c.shadowBlur=22;c.shadowColor='#fde047';c.fillStyle='#fef9c3';
+   c.beginPath();c.arc(cx+s*cw*.5,gy-h*.47,h*.028,0,7);c.fill();c.shadowBlur=0;
+   c.strokeStyle='#b45309';c.lineWidth=3;c.stroke()}
+ }else{
+  // REAR: tall gold back, red cushion, top curls, presents peeking
+  c.fillStyle=gold();c.strokeStyle='#fef3c7';c.lineWidth=3.5;
+  c.shadowBlur=14;c.shadowColor='#f59e0b';c.beginPath();
+  c.moveTo(cx-cw*.42,gy-h*.2);c.lineTo(cx-cw*.44,gy-h*.56);
+  c.quadraticCurveTo(cx-cw*.44,gy-h*.66,cx-cw*.32,gy-h*.66);
+  c.lineTo(cx+cw*.32,gy-h*.66);
+  c.quadraticCurveTo(cx+cw*.44,gy-h*.66,cx+cw*.44,gy-h*.56);
+  c.lineTo(cx+cw*.42,gy-h*.2);c.closePath();c.fill();c.stroke();c.shadowBlur=0;
+  c.fillStyle=redG();roundRect(c,cx-cw*.34,gy-h*.6,cw*.68,h*.34,18);c.fill();
+  c.strokeStyle='rgba(254,243,199,.8)';c.lineWidth=3;c.stroke();
+  c.strokeStyle='rgba(255,255,255,.4)';c.lineWidth=2.5;
+  for(const yy of[-.52,-.43,-.34]){c.beginPath();
+   c.moveTo(cx-cw*.3,gy+h*yy);c.lineTo(cx+cw*.3,gy+h*yy);c.stroke()}
+  for(const s of[-1,1])sleighCurl(c,cx+s*cw*.44,gy-h*.64,h*.04,s,'#fde68a',5);
+  c.fillStyle='#f8fafc';c.font='950 '+Math.round(h*.045)+'px Arial';c.textAlign='center';
+  c.fillText("SANTA'S SLEIGH",cx,gy-h*.22)}
+ sleighLights(c,cx-cw*.44,gy-h*.42,cx+cw*.44,gy-h*.42,9);
+ sleighLights(c,cx-cw*.42,gy-h*.15,cx+cw*.42,gy-h*.15,9)}
 function drawDetail(c,car,view){
  const w=c.canvas.width,h=c.canvas.height;c.clearRect(0,0,w,h);
  let bg=c.createRadialGradient(w/2,h*.42,40,w/2,h*.5,w*.72);
@@ -2265,6 +2515,7 @@ function drawDetail(c,car,view){
  if(car.body!=='stream')tierFx(c,car,w,h); // Stage50 streamliner: no crown, clean concept look
  const suv=car.body==='suv',f1=car.body==='f1';
  if(view==='top'){c.save();c.translate(w/2,h*.5);drawCar(c,car,Math.min(w/300,h/190)*2.1,0,0,false);c.restore();return}
+ if(car.body==='sleigh'){drawSleighDetail(c,car,view);return} // Stage65 golden sleigh, no wheels
  if(car.body==='stream'){drawStreamDetail(c,car,view);return}
  if(view==='side'){
   const gy=h*.8,L=w*.8,cx=w/2,bodyH=suv?h*.42:h*.36,topY=gy-bodyH;
@@ -2394,10 +2645,11 @@ function lockToast(car){toast(car.tier==='ADMIN ONLY'
  ?'👑 ADMIN ONLY cars are owner-unlock only — not buyable'
  :car.tier==='LIMITED'?'🎄 LIMITED — Christmas event only, not buyable or rollable'
  :'🔒 '+car.tier+' cars are RNG only — not buyable with cash')}
+function capCache(map,max){while(map.size>max)map.delete(map.keys().next().value)} // Stage65 bounded garage caches
 function carThumb(i,car){const k=i+'|'+car.body+'|'+car.c1+'|'+car.c2+'|'+car.trim;
  let cv=thumbCache.get(k);
  if(!cv){cv=document.createElement('canvas');cv.width=300;cv.height=157; // Stage48 smaller thumbs, ~half the pixels
-  drawSide(cv.getContext('2d'),car);thumbCache.set(k,cv)}return cv}
+  drawSide(cv.getContext('2d'),car);thumbCache.set(k,cv);capCache(thumbCache,160)}return cv}
 function paintThumb(canvas,i,car){const c=canvas.getContext('2d');
  c.drawImage(carThumb(i,car),0,0,canvas.width,canvas.height)}
 let thumbObserver=null;
@@ -2418,16 +2670,16 @@ function refreshGarageSelection(){document.querySelectorAll('#cars .car').forEac
  renderDetail()}
 function renderDetail(){
  const car=CARS[detailIdx]||CARS[0],cvEl=document.getElementById('detailCanvas');
- if(cvEl){const dk=detailIdx+'|'+detailView+'|'+car.c1+'|'+car.c2;
+ if(cvEl){const dk=detailIdx+'|'+detailView+'|'+car.body+'|'+car.c1+'|'+car.c2;
   let dc=detailCache.get(dk);
   if(!dc){dc=document.createElement('canvas');dc.width=720;dc.height=456; // Stage48 detail backing smaller
-   drawDetail(dc.getContext('2d'),car,detailView);detailCache.set(dk,dc)}
+   drawDetail(dc.getContext('2d'),car,detailView);detailCache.set(dk,dc);capCache(detailCache,32)}
   cvEl.getContext('2d').drawImage(dc,0,0,cvEl.width,cvEl.height)}
  document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===detailView));
  const info=document.getElementById('detailInfo');if(!info)return;
  const owned=save.owned.includes(detailIdx);
  info.innerHTML=`<div>${tierBadge(car)} <span class="tierBadge" style="color:#fff;border-color:#fff">⭐ DETAILED BODY</span></div><h2>${car.name}</h2>
- <p class="sub">${car.body==='stream'?'👑 OWNER STREAMLINER · silver teardrop · turbine wheels · panoramic canopy · red scale lights':car.body.toUpperCase()+' body · detailed bumpers, lights, glass, interior, mirrors, spoiler and rims'} · same car spawns in gameplay</p>
+ <p class="sub">${car.body==='stream'?'👑 OWNER STREAMLINER · silver teardrop · turbine wheels · panoramic canopy · red scale lights':car.body==='sleigh'?'🎄 GOLDEN SANTA SLEIGH · curled runners · high red seat · gold scroll panels · lights + gift sack · no wheels':car.body.toUpperCase()+' body · detailed bumpers, lights, glass, interior, mirrors, spoiler and rims'} · same car spawns in gameplay</p>
  ${[['TOP SPEED MPH',car.speed],['ACCEL',car.accel],['GRIP',car.grip]].map(([k,v])=>`<div class="stat"><span>${k}</span><span>${v}</span></div><div class="bar"><i style="width:${Math.min(100,v)}%"></i></div>`).join('')}
  <div class="price" style="font-size:20px">${save.car===detailIdx?'✅ EQUIPPED':owned?'OWNED':isBuyable(car)?'💵 $'+car.price.toLocaleString()+' Custom Cash':lockLabel(car)+' — not buyable'}</div>
  <button class="btn" id="detailEquip" style="margin-top:12px">${save.car===detailIdx?'EQUIPPED':owned?'EQUIP THIS CAR':isBuyable(car)?'BUY + EQUIP':lockLabel(car)}</button>
@@ -3499,7 +3751,7 @@ function render(){
    ctx.fillStyle='#cbd5e1';ctx.fillRect(X(bx*ROAD-RW/2),Y(ry-175),7*S,350*S);
    ctx.fillRect(X(bx*ROAD+RW/2-7),Y(ry-175),7*S,350*S)}}
  // ---- city blocks: sidewalk slabs / parks / parking ----
- const trees=[];
+ const trees=render._trees||(render._trees=[]);trees.length=0; // Stage65 reuse, no per-frame alloc
  for(let bx=bx0;bx<=bx1;bx++)for(let by=by0;by<=by1;by++){
   let b=buildingAt(bx,by),x0=bx*ROAD+RW/2,y0=by*ROAD+RW/2,size=ROAD-RW;
   // sidewalk slab with expansion joints + curb
@@ -5374,27 +5626,74 @@ function loft(sections,fx,col,shade,round,flat){ // Stage59 flat<.82 = broad sol
    if(flip)tri(ctr,rings[ri][k],rings[ri][j],col,shade*.92);
    else tri(ctr,rings[ri][j],rings[ri][k],col,shade*.88)}}}
 function sleigh3D(x,y,a,car,sc,fx,detail){
- const red=rgb(car.c1),dark=rgb(car.c2),gold=rgb(car.trim),white=[.97,.98,1];
- const L=150*sc,W=62*sc;
- for(const sd of[1,-1]){ // gold runners + struts
-  lbox(0,5*sc,sd*W*.46,L*1.12,4*sc,5*sc,fx,0,gold,1.5);
-  lbox(L*.52,12*sc,sd*W*.46,26*sc,5*sc,5*sc,fx,0,gold,1.5);   // curled front runner
-  for(const px of[-.38,-.12,.14,.38])lbox(L*px,13*sc,sd*W*.44,6*sc,15*sc,5*sc,fx,0,gold,1.3)}
- lbox(0,26*sc,0,L*.92,16*sc,W*.92,fx,0,red,1.08);              // sleigh body
- lbox(L*.44,34*sc,0,L*.14,30*sc,W*.86,fx,0,red,1.1);           // raised front
- lbox(-L*.44,38*sc,0,L*.13,38*sc,W*.88,fx,0,dark,1.08);        // high backrest
- for(const sd of[1,-1])lbox(0,38*sc,sd*W*.47,L*.9,10*sc,5*sc,fx,0,gold,1.45); // gold side rails
- lbox(-L*.18,40*sc,0,L*.34,12*sc,W*.7,fx,0,[.45,.1,.12],1.05); // seat
- lbox(L*.16,38*sc,0,L*.3,14*sc,W*.72,fx,0,[.16,.5,.24],1.1);   // gift sack (green)
- for(let i=0;i<5;i++)lbox(L*.1+(i%3)*16*sc,48*sc,(i-2)*11*sc,15*sc,13*sc,15*sc,fx,0,
-   [[.9,.15,.2],[.15,.4,.95],[.95,.8,.15],[.6,.2,.9],[.1,.75,.4]][i],1.25); // presents
- for(let i=0;i<8;i++)lbox(-L*.42+i*L*.12,46*sc,W*.5,5*sc,5*sc,5*sc,fx,0,
-   [[1,.25,.25],[.3,1,.4],[1,.85,.3],[.4,.7,1]][i%4],1.9);     // Christmas lights
- for(let i=0;i<8;i++)lbox(-L*.42+i*L*.12,46*sc,-W*.5,5*sc,5*sc,5*sc,fx,0,
-   [[.4,.7,1],[1,.85,.3],[.3,1,.4],[1,.25,.25]][i%4],1.9);
- lbox(L*.52,44*sc,0,8*sc,16*sc,8*sc,fx,0,gold,1.6);            // front lantern post
- setMat(15);lbox(L*.52,54*sc,0,11*sc,11*sc,11*sc,fx,0,[1,.85,.35],1.9);setMat(11); // glowing lantern
- if(detail)for(const sd of[1,-1])lbox(-L*.3,20*sc,sd*W*.5,L*.3,8*sc,4*sc,fx,0,white,1.2)} // snow trim
+ /* Stage65 golden/red illuminated open sleigh (reference): curled gold
+    runners, high back red seat, gold side panels with scroll curl,
+    light dots, gift sack. NO wheels/spoiler/car roof. Physics/speed
+    unchanged (LIMITED 118 MPH, event-only). */
+ const red=[.72,.08,.1],redD=[.45,.05,.07],gold=[.98,.72,.14],
+       goldL=[1,.88,.42],cream=[1,.95,.78],green=[.08,.42,.18];
+ const L=158*sc,W=64*sc;
+ const bead=(px,py,pz,sz,col,sh)=>lbox(px,py,pz,sz,sz,sz,fx,0,col,sh||1.55);
+ const curl=(cx,cy,cz,r,dir,col,sz)=>{
+  const n=detail?22:13;
+  for(let i=0;i<=n;i++){let t=i/n,ang=-.4+t*5.6*dir,rr=r*(1-t*.74);
+   bead(cx+Math.cos(ang)*rr,cy+Math.sin(ang)*rr,cz,sz,col,1.6)}};
+ const seg=(x1,y1,x2,y2,cz,sz,col)=>{
+  const n=Math.max(2,Math.round(Math.hypot(x2-x1,y2-y1)/(7*sc)));
+  for(let i=0;i<=n;i++)bead(x1+(x2-x1)*i/n,y1+(y2-y1)*i/n,cz,sz,col,1.5)};
+ for(const sd of[1,-1]){
+  const rz=sd*W*.52;
+  // runner: glowing gold rail + big curls front & rear
+  lbox(0,4*sc,rz,L*1.02,4.5*sc,5*sc,fx,0,gold,1.6);
+  curl(L*.55,15*sc,rz,17*sc,1,goldL,6*sc);
+  curl(-L*.56,13*sc,rz,14*sc,-1,goldL,6*sc);
+  // scroll struts runner -> body
+  for(const px of[-.38,-.14,.1,.34]){
+   seg(L*px,5*sc,L*px,20*sc,rz,5*sc,gold);
+   curl(L*(px+.05),12*sc,rz,8*sc,px<0?-1:1,goldL,4.5*sc)}
+  // side panel: gold shell (stepped profile) + red inset + trim lights
+  const prof=[[.46,34],[.34,27],[.14,23],[-.08,23],[-.3,26],[-.45,32]];
+  for(let i=0;i<prof.length-1;i++){
+   const [x1,y1]=prof[i],[x2,y2]=prof[i+1];
+   const mx=(x1+x2)/2*L,top=Math.max(y1,y2)*sc;
+   lbox(mx,(14*sc+top)/2,sd*W*.5,Math.abs(x2-x1)*L+6*sc,top-14*sc,5*sc,fx,0,gold,1.25);
+   lbox(mx,(16*sc+top-4*sc)/2,sd*W*.535,Math.abs(x2-x1)*L,top-20*sc,2.5*sc,fx,0,red,1.15);
+   seg(x1*L,y1*sc,x2*L,y2*sc,sd*W*.55,4.5*sc,cream)}
+  // big side scroll curl (front) + rear curl
+  curl(L*.36,30*sc,sd*W*.56,15*sc,1,cream,5.5*sc);
+  curl(L*.36,30*sc,sd*W*.565,15*sc,1,gold,3*sc);
+  curl(-L*.42,28*sc,sd*W*.56,9*sc,-1,goldL,4.5*sc);
+  // light dots along lower trim
+  for(let i=0;i<9;i++)bead(-L*.42+i*L*.105,15*sc,sd*W*.56,4.5*sc,
+   i%2?cream:[1,.3,.3],1.9)}
+ // floor + inner tub
+ lbox(0,17*sc,0,L*.9,7*sc,W*.94,fx,0,gold,1.15);
+ lbox(-L*.02,22*sc,0,L*.8,5*sc,W*.8,fx,0,redD,1.05);
+ // high back seat (rear): gold frame, red cushion, top curls
+ lbox(-L*.42,42*sc,0,13*sc,52*sc,W*.92,fx,0,gold,1.3);
+ lbox(-L*.36,42*sc,0,8*sc,44*sc,W*.78,fx,0,red,1.2);
+ for(const sd of[1,-1])curl(-L*.44,70*sc,sd*W*.46,9*sc,-1,goldL,5*sc);
+ lbox(-L*.42,69*sc,0,10*sc,6*sc,W*.9,fx,0,goldL,1.55); // top rail
+ // seat cushion + front bench edge
+ lbox(-L*.2,27*sc,0,L*.34,10*sc,W*.76,fx,0,red,1.25);
+ lbox(-L*.04,25*sc,0,7*sc,12*sc,W*.76,fx,0,gold,1.35);
+ // rounded gold front dashboard (stacked taper)
+ tbox(L*.4,32*sc,0,L*.2,30*sc,W*.86,W*.7,-4*sc,7*sc,fx,gold,1.35);
+ tbox(L*.46,30*sc,0,L*.1,24*sc,W*.7,W*.52,-3*sc,6*sc,fx,goldL,1.45);
+ // gift sack + presents
+ lbox(L*.14,32*sc,0,L*.24,22*sc,W*.66,fx,0,green,1.15);
+ lbox(L*.14,45*sc,0,L*.16,7*sc,W*.5,fx,0,[.06,.32,.14],1.1);
+ const giftCols=[[.92,.16,.2],[.16,.42,.95],[.98,.82,.16],[.62,.24,.92],[.12,.78,.42]];
+ for(let i=0;i<5;i++){const gx=L*(.06+(i%3)*.08),gz=(i-2)*11*sc;
+  lbox(gx,50*sc,gz,15*sc,13*sc,15*sc,fx,0,giftCols[i],1.35);
+  lbox(gx,57*sc,gz,16*sc,2.5*sc,4*sc,fx,0,cream,1.5);
+  lbox(gx,57*sc,gz,4*sc,2.5*sc,16*sc,fx,0,cream,1.5)}
+ // front lanterns on posts
+ for(const sd of[1,-1]){
+  seg(L*.48,30*sc,L*.53,46*sc,sd*W*.44,4.5*sc,gold);
+  setMat(15);bead(L*.54,50*sc,sd*W*.44,10*sc,[1,.87,.4],1.95);setMat(11)}
+ // sparkle trail handled by caller (LIMITED); snow trim on seat top
+ if(detail)lbox(-L*.42,66*sc,0,14*sc,4*sc,W*.94,fx,0,[.97,.98,1],1.25)}
 function person3D(){person3DAt(P.x,P.y,P.a,save.character||0,footWalk)}
 function person3DAt(x,y,a,charIdx,walk){const fx=[x,Math.cos(a),Math.sin(a),y];
  const ch=CHARACTERS[charIdx]||CHARACTERS[0];
@@ -7259,7 +7558,7 @@ $('adminBtn').addEventListener('click',()=>setTimeout(()=>{refresh();
 <script>
 /* STAGE41 update log + save export/import */
 (function(){const $=id=>document.getElementById(id);
-const ENTRIES=[[64,'Dec 18, 2026','Nitroverse Demo — Stage 64',['🛡️ /admin LOGIN really fixed: clicking LOGIN no longer reloads the page and clears your code. Wrong code shows a clear error and keeps the code in the box, lockout shows a countdown timer, and browser autofill no longer pops up over the code box.','🏎️ Speed by rarity: Common 85 · Rare 87 · Epic 90 · Legendary 93 · Mythic 96 · Godly 100 · Celestial 104 · Void 108 · Omega 112 · Secret 116 · Glitch 120 · EXE 125 · LIMITED sleigh 118 MPH. Admin Only speed is owner-controlled in Admin → MY GAME (default 109). Nitro adds on top, garage shows real MPH.','🔥 Garage nitro upgrades locked for cars you do not own — Own this car first.','🎄 Proper decorated Christmas tree (tapered layers, ornaments, lights, star, gifts) sized right and moved off spawn so it no longer blocks the homepage. Game name centered and responsive on Chromebook.','Everything else from Stage 63 unchanged: all cars detailed, police combat + first person, RNG characters, Christmas event, Owner Everything 10s.']],[63,'Dec 18, 2026','Nitroverse Demo — Stage 63',['👑 Owner Everything cooldown 30s → 10s, and owner grant fixed: owner always 28/28 abilities.','🏎️ ALL cars detailed bodies + unique silhouettes/colors, garage opens on ALL cars + 🎄 LIMITED filter.','🚔 On-foot police combat: officers get out, chase and shoot; ram them, grab their weapon, shoot back (ammo/reload).','👁️ First person on foot: mouse/drag look, crosshair + hands/weapon with gun, V = third person, car restores your driving camera.','🎲 RNG now CAR / CASH / CHARACTER (40/15/45 true odds). Character tiers COMMON→MYTHIC in RNG; LIMITED Santa event-only, ADMIN ONLY owner character never drops.','🎄 Christmas event Dec 18–31: collect 100 Christmas gifts for cash, ability, title, LIMITED Santa\'s Sleigh car and LIMITED Santa Claus. Snow, plaza tree and lights in the city.','🛡️ /admin LOGIN fixed with loading + clear errors. Bug audit fixes across menus/garage/commands/camera keys.']],[62,'Dec 18, 2026','Full Admin Panel on /admin',[
+const ENTRIES=[[65,'Dec 18, 2026','Nitroverse Demo — Stage 65',['🎅 LIMITED Santa\'s Sleigh redesigned: golden/red illuminated open sleigh with curled runners, high red seat, gold scroll side panels, lights and gift sack — no wheels, spoiler or car roof in garage, gameplay or 2D. Still LIMITED 118 MPH, Christmas-event only.','🧹 Quality + performance pass: dead code removed, garage image caches bounded so memory stays flat, faster garage first paint, less per-frame allocation in rendering. Every feature from Stage 64 preserved.']],[64,'Dec 18, 2026','Nitroverse Demo — Stage 64',['🛡️ /admin LOGIN really fixed: clicking LOGIN no longer reloads the page and clears your code. Wrong code shows a clear error and keeps the code in the box, lockout shows a countdown timer, and browser autofill no longer pops up over the code box.','🏎️ Speed by rarity: Common 85 · Rare 87 · Epic 90 · Legendary 93 · Mythic 96 · Godly 100 · Celestial 104 · Void 108 · Omega 112 · Secret 116 · Glitch 120 · EXE 125 · LIMITED sleigh 118 MPH. Admin Only speed is owner-controlled in Admin → MY GAME (default 109). Nitro adds on top, garage shows real MPH.','🔥 Garage nitro upgrades locked for cars you do not own — Own this car first.','🎄 Proper decorated Christmas tree (tapered layers, ornaments, lights, star, gifts) sized right and moved off spawn so it no longer blocks the homepage. Game name centered and responsive on Chromebook.','Everything else from Stage 63 unchanged: all cars detailed, police combat + first person, RNG characters, Christmas event, Owner Everything 10s.']],[63,'Dec 18, 2026','Nitroverse Demo — Stage 63',['👑 Owner Everything cooldown 30s → 10s, and owner grant fixed: owner always 28/28 abilities.','🏎️ ALL cars detailed bodies + unique silhouettes/colors, garage opens on ALL cars + 🎄 LIMITED filter.','🚔 On-foot police combat: officers get out, chase and shoot; ram them, grab their weapon, shoot back (ammo/reload).','👁️ First person on foot: mouse/drag look, crosshair + hands/weapon with gun, V = third person, car restores your driving camera.','🎲 RNG now CAR / CASH / CHARACTER (40/15/45 true odds). Character tiers COMMON→MYTHIC in RNG; LIMITED Santa event-only, ADMIN ONLY owner character never drops.','🎄 Christmas event Dec 18–31: collect 100 Christmas gifts for cash, ability, title, LIMITED Santa\'s Sleigh car and LIMITED Santa Claus. Snow, plaza tree and lights in the city.','🛡️ /admin LOGIN fixed with loading + clear errors. Bug audit fixes across menus/garage/commands/camera keys.']],[62,'Dec 18, 2026','Full Admin Panel on /admin',[
  '🛡️ The /admin web page is now the FULL admin panel: HOME, MY MONEY, UNLOCK, PLAYERS, SERVERS, CODES, MY GAME, COMMANDS and AUDIT tabs — everything from the in-game panel, on the page.',
  '💵 Money / unlock / score / settings by username apply to the cloud account and appear in game on next login/sync (online room players get them live too).',
  '🎟️ Full code generator on the page: GLOBAL signed codes (type owner code once to sign, never stored) + server codes, custom/random names, limits, expiry, edit/disable/delete/copy.']],[61,'Dec 18, 2026','Owner Car Side Cleanup',[
@@ -7670,8 +7969,6 @@ function cloudToken(){try{const c=JSON.parse(localStorage.getItem('nitroverse_cl
 const loadLocal=()=>{try{return JSON.parse(localStorage.getItem('nitroverse_local_codes_v1'))||{}}catch(e){return{}}};
 const saveLocal=o=>{try{localStorage.setItem('nitroverse_local_codes_v1',JSON.stringify(o))}catch(e){}};
 const loadCache=()=>{try{return JSON.parse(localStorage.getItem('nitroverse_code_cache_v1'))||{}}catch(e){return{}}};
-function cacheCode(id,code){const c=loadCache();c[id]=code;
- try{localStorage.setItem('nitroverse_code_cache_v1',JSON.stringify(c))}catch(e){}}
 const loadGlobal=()=>{try{return JSON.parse(localStorage.getItem('nitroverse_global_codes_v1'))||{}}catch(e){return{}}};
 const saveGlobal=o=>{try{localStorage.setItem('nitroverse_global_codes_v1',JSON.stringify(o))}catch(e){}};
 const loadQueue=()=>{try{return JSON.parse(localStorage.getItem('nitroverse_code_queue_v1'))||[]}catch(e){return[]}};
