@@ -218,7 +218,7 @@ function sendFile(req, res, file, type) {
         "X-Content-Type-Options": "nosniff", "X-Frame-Options": "SAMEORIGIN",
         "Referrer-Policy": "no-referrer",
         "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
-        "Content-Security-Policy": "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https: wss:; frame-ancestors 'self'",
+        "Content-Security-Policy": "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https: wss:; frame-ancestors 'self'; base-uri 'none'; object-src 'none'; form-action 'self'",
         ...(gz ? { "Content-Encoding": "gzip", "Vary": "Accept-Encoding" } : {}) });
       res.end(gz ? entry.gz : entry.buf);
     };
@@ -234,7 +234,7 @@ function sendFile(req, res, file, type) {
 
 const ADMIN_PAGE = `<!DOCTYPE html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nitroverse Demo — Stage 349 · Admin</title><style>
+<title>Nitroverse Demo — Stage 364 · Admin</title><style>
 body{font-family:system-ui,Arial;background:#0b1026;color:#e2e8f0;margin:0;padding:18px}
 .card{max-width:1180px;margin:auto;background:#111827;border:1px solid #334155;border-radius:18px;padding:20px}
 h1{margin:0 0 6px}h3{margin:18px 0 8px}input,button,select{padding:10px 13px;border-radius:11px;border:1px solid #475569;background:#020617;color:#fff;font-weight:700;margin:4px 4px 4px 0}
@@ -256,8 +256,8 @@ table{width:100%;border-collapse:collapse;margin:10px 0}td,th{padding:7px;border
 .box{background:#0f172a;border:1px solid #334155;border-radius:14px;padding:14px;margin:12px 0}
 label{font-size:13px;color:#cbd5e1;font-weight:800}
 </style></head><body><div class="card">
-<h1>🛡️ Nitroverse Demo — Stage 349 · Admin FULL PANEL</h1>
-<p class="small">Nitroverse Demo — Stage 349 · Enter owner code to log in. Everything from the in-game admin panel is here too.</p>
+<h1>🛡️ Nitroverse Demo — Stage 364 · Admin FULL PANEL</h1>
+<p class="small">Nitroverse Demo — Stage 364 · Enter owner code to log in. Everything from the in-game admin panel is here too.</p>
 <div id="nvLoginBox"><input id="tok" name="nv-owner-code" type="password" placeholder="Enter owner code" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true">
 <button id="loginBtn" type="button" onclick="nvLogin()">LOGIN</button> <span id="lmsg" role="alert" style="font-weight:900;font-size:16px;color:#facc15">Type owner code, press LOGIN.</span></div>
 <script>
@@ -836,8 +836,14 @@ try { const parsed = JSON.parse(fs.readFileSync(DATA_FILE, "utf8"));
   if (!acctStore.revokedCodes || typeof acctStore.revokedCodes !== "object") acctStore.revokedCodes = {};
   if (!acctStore.roles || typeof acctStore.roles !== "object") acctStore.roles = {};
   if (!acctStore.bannedIds || typeof acctStore.bannedIds !== "object") acctStore.bannedIds = {};
-} catch (e) { /* Stage268 quarantine unreadable store instead of overwriting recoverable data */
-  try { if (fs.existsSync(DATA_FILE)) fs.copyFileSync(DATA_FILE, DATA_FILE + ".corrupt-" + Date.now()); } catch (_) {} }
+} catch (e) {
+  try { if (fs.existsSync(DATA_FILE)) {
+    fs.copyFileSync(DATA_FILE, DATA_FILE + ".corrupt-" + Date.now());
+    const _dir = path.dirname(DATA_FILE), _base = path.basename(DATA_FILE) + ".corrupt-";
+    const _qs = fs.readdirSync(_dir).filter((f) => f.startsWith(_base)).sort();
+    for (const f of _qs.slice(0, Math.max(0, _qs.length - 3)))
+      try { fs.unlinkSync(path.join(_dir, f)); } catch (_) {}
+  } } catch (_) {} }
 let _persistT = null, _persistDirty = false;
 function persistAccounts(now) { // Stage148 coalesce: sync every 4s/player
   // must not fsync the whole store each time and stall multiplayer.
@@ -848,11 +854,14 @@ function persistAccounts(now) { // Stage148 coalesce: sync every 4s/player
     return "queued"; }
   _persistDirty = false;
   try { const tmp = DATA_FILE + ".tmp";
-    const fd = fs.openSync(tmp, "w");
-    fs.writeSync(fd, JSON.stringify(acctStore)); fs.fsyncSync(fd); fs.closeSync(fd);
+    const fd = fs.openSync(tmp, "w", 0o600);
+    try { fs.writeSync(fd, JSON.stringify(acctStore)); fs.fsyncSync(fd); }
+    finally { try { fs.closeSync(fd); } catch (e) {} }
     fs.renameSync(tmp, DATA_FILE);
-    try { const dfd = fs.openSync(path.dirname(DATA_FILE), "r");
-      fs.fsyncSync(dfd); fs.closeSync(dfd); } catch (e) {}
+    try { fs.chmodSync(DATA_FILE, 0o600); } catch (e) {}
+    let dfd = null;
+    try { dfd = fs.openSync(path.dirname(DATA_FILE), "r"); fs.fsyncSync(dfd); }
+    catch (e) {} finally { if (dfd !== null) try { fs.closeSync(dfd); } catch (e) {} }
     return true;
   } catch (e) { console.log("[cloud] save failed:", e.message); return false; }
 }
@@ -1045,8 +1054,10 @@ function sanitizeSave(s, acct) {
     for (const k of Object.keys(cca)) { const i = +k;
       if (Number.isInteger(i) && i >= 0 && i < 200 && Number.isFinite(+cca[k]))
         out.customCarAt[k] = Math.max(0, Math.min(_tsCap, +cca[k])); } } // Stage255 per-car stamps survive cloud
-  out.ach = (Array.isArray(out.ach) ? out.ach : []).filter((a) => typeof a === "string"); /* Stage349 normalize before unlock spread: junk ach/bp crashed save */
-  out.bp = (Array.isArray(out.bp) ? out.bp : []).filter((a) => Number.isInteger(a));
+  out.ach = [...new Set((Array.isArray(out.ach) ? out.ach : [])
+    .filter((a) => typeof a === "string" && a.length <= 32))].slice(0, 200);
+  out.bp = [...new Set((Array.isArray(out.bp) ? out.bp : [])
+    .filter((a) => Number.isInteger(a) && a >= 1 && a <= 50))];
   if (out.unlockedAll) { // unlock-everything survives sync, auto-upgrades
     out.characters = Array.isArray(out.characters) ? out.characters : [0];
     out.owned = [...new Set([...out.owned,
@@ -1546,7 +1557,7 @@ function handleRoles(req, res, u, ip) {
           created: meta.created, lastActive: meta.lastActive, players });
       }
       list.sort((a, b2) => b2.lastActive - a.lastActive);
-      return json(res, 200, { ok: true, stage: 349, rooms: list, players: total,
+      return json(res, 200, { ok: true, stage: 364, rooms: list, players: total,
         note: "Own-server rooms only; public relay rooms are not trackable." });
     }
     if (u.pathname === "/api/roles/me") {
@@ -1652,8 +1663,9 @@ function handleRoles(req, res, u, ip) {
         if (!isOwner) { const _gl = giftRate.get(me.id) || 0;
           if (Date.now() - _gl < 5000) return json(res, 429, { error: "Gift cooldown — wait a few seconds." });
           giftRate.set(me.id, Date.now()); }
-        const amount = Math.max(1, Math.min(isOwner ? 10000000 : 1000000, Math.trunc(+b.amount || 0)));
-        if (!amount) return json(res, 400, { error: "bad amount" });
+        const _rawAmt = Math.trunc(parseBig(b.amount));
+        if (!(_rawAmt > 0)) return json(res, 400, { error: "bad amount" });
+        const amount = Math.min(isOwner ? 10000000 : 1000000, _rawAmt);
         const delivered = sendTo(room, pid, { admin: "grant", amount });
         auditLog("role-gift", { who, room, id: pid, amount, delivered });
         if (!delivered) return json(res, 404, { error: "Player not connected — nothing sent.", delivered: false });
@@ -1732,7 +1744,7 @@ function handleAccount(req, res, u, ip) {
         acctStore.users[fresh.id] = fresh;
         const { token, sess, persisted } = newSession(fresh, deviceLabel(req, b.device));
         return json(res, 200, { ok: true, user, id: fresh.id, token, save: fresh.save, updatedAt: fresh.updatedAt,
-          storage: STORAGE_MODE, persisted, stage: 349, cloudUsers: Object.keys(acctStore.users).length,
+          storage: STORAGE_MODE, persisted, stage: 364, cloudUsers: Object.keys(acctStore.users).length,
           devices: deviceList(fresh, sess.id) });
       }
       if (!sameName.length) { authFail(ip, user); return json(res, 404, { error: "No cloud account named \"" + user + "\" on the server. If you made it on another device, open the game there and login once to restore it — do not sign up again or you will start fresh.", code: "no-account", storage: STORAGE_MODE }); }
@@ -1745,7 +1757,7 @@ function handleAccount(req, res, u, ip) {
       if (acct.save) acct.save.playerId = acct.id;
       const { token, sess, persisted } = newSession(acct, deviceLabel(req, b.device));
       return json(res, 200, { ok: true, user: acct.user, id: acct.id, token, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 349, cloudUsers: Object.keys(acctStore.users).length,
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 364, cloudUsers: Object.keys(acctStore.users).length,
         devices: deviceList(acct, sess.id) });
       } catch (e) { if (e && e.code === "busy") return json(res, 429, { error: "Server busy — try again in a few seconds." });
         console.log("[account] auth failed:", e && e.message); return json(res, 500, { error: "Login failed — try again." }); } })();
@@ -1766,11 +1778,11 @@ function handleAccount(req, res, u, ip) {
       const persisted = persistAccounts();
       auditLog("owner-verify", { id: acct.id, user: acct.user });
       return json(res, 200, { ok: true, owner: true, save: acct.save,
-        updatedAt: acct.updatedAt, persisted, stage: 349 });
+        updatedAt: acct.updatedAt, persisted, stage: 364 });
     }
     if (u.pathname === "/api/account/load")
       return json(res, 200, { ok: true, user: acct.user, id: acct.id, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 349,
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 364,
         devices: deviceList(acct, sess.id) });
     if (u.pathname === "/api/account/save") {
       const clean = sanitizeSave(b.save, acct);
@@ -1880,8 +1892,8 @@ function stampScore(s) { s.scoreAt = Date.now(); s.adminScoreAt = Date.now(); } 
 function findOnlineByName(name) {
   const q = String(name || "").toLowerCase(), qid = normPid(name);
   for (const [room, m] of rooms) for (const [pid, p] of m)
-    if (p.state && ((qid && p.state.authPid && p.state.playerId === qid) || // Stage303 ID targeting only for authenticated peers
-        (p.state.name || "").toLowerCase() === q))
+    if (p.state && (qid ? (p.state.authPid && p.state.playerId === qid)
+        : (p.state.name || "").toLowerCase() === q))
       return { room, id: pid, name: p.state.name, playerId: p.state.playerId || null };
   return null;
 }
@@ -1956,7 +1968,7 @@ function handleAdminPanel(req, res, ip) {
           created: meta.created || 0, lastActive: meta.lastActive || 0,
           playerList: [...m.entries()].filter(([, p]) => p.state)
             .map(([pid, p]) => ({ id: pid, playerId: p.state.playerId || null, name: p.state.name })) }; });
-      return json(res, 200, { ok: true, stage: 349,
+      return json(res, 200, { ok: true, stage: 364,
         stats: { rooms: rooms.size, players: players.length,
           cloudUsers: Object.keys(acctStore.users).length, bans: bans.size,
           codes: Object.keys(acctStore.codes).length +
@@ -2189,8 +2201,9 @@ function handleAdminPanel(req, res, ip) {
         return done((what === "ban" ? "Banned" : "Kicked") + " player from " + room + ".");
       }
       if (what === "grant") {
-        const amount = Math.max(1, Math.min(CASH_MAX, Math.trunc(parseBig(b.amount))));
-        if (!amount) return fail("Bad amount.");
+        const _rawGrant = Math.trunc(parseBig(b.amount));
+        if (!(_rawGrant > 0)) return fail("Bad amount.");
+        const amount = Math.min(CASH_MAX, _rawGrant);
         const delivered = sendTo(room, pid, { admin: "grant", amount });
         if (!delivered) { // Stage75 cloud fallback by player ID (solo/offline)
           const acct = acctById(b.playerId || pid);
@@ -2319,10 +2332,8 @@ const server = http.createServer((req, res) => {
   if (u.pathname === "/offline" || u.pathname === "/offline.html") return sendFile(req, res, "offline.html", "text/html; charset=utf-8");
   if (u.pathname === "/favicon.ico") { res.writeHead(204); return res.end(); }
   if (u.pathname === "/health")
-    return json(res, 200, { ok: true, game: "nitroverse", stage: 349, rooms: rooms.size,
-      players: [...rooms.values()].reduce((n, m) => n + m.size, 0), admin: true,
-      cloudAccounts: true, cloudStorage: STORAGE_MODE,
-      cloudUsers: Object.keys(acctStore.users).length, roles: Object.keys(acctStore.roles).length, boot: BOOT_ID,
+    return json(res, 200, { ok: true, game: "nitroverse", stage: 364,
+      cloudStorage: STORAGE_MODE, boot: BOOT_ID,
       now: Date.now(), questCycleMs: 90 * 60 * 1000 });
 
 
@@ -2419,7 +2430,7 @@ const server = http.createServer((req, res) => {
   if (u.pathname === "/admin") {
     res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store",
       "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY",
-      "Content-Security-Policy": "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'" });
+      "Content-Security-Policy": "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; object-src 'none'; form-action 'self'; frame-ancestors 'none'" });
     return res.end(ADMIN_PAGE);
   }
   if (u.pathname.startsWith("/api/admin/")) {
@@ -2635,8 +2646,9 @@ const server = http.createServer((req, res) => {
         const t = findPlayer(name), acct = cloudAcct(name);
         if (acct && !acct.save) acct.save = sanitizeSave({ name: acct.user }, acct);
         if (cmd === "gift" || cmd === "cash") {
-          const amount = Math.max(1, Math.min(CASH_MAX, Math.trunc(parseBig(arg))));
-          if (!amount) return fail("Usage: /gift NAME AMOUNT");
+          const _rawGift = Math.trunc(parseBig(arg));
+          if (!(_rawGift > 0)) return fail("Usage: /gift NAME AMOUNT");
+          const amount = Math.min(CASH_MAX, _rawGift);
           if (t && sendTo(t.room, t.id, { admin: "grant", amount }))
             return done("Gave $" + fmtBig(amount) + " to " + t.name + " (online).");
           if (acct && acct.save) { acct.save.cash = clampCash((acct.save.cash || 0) + amount); stampCash(acct.save);
@@ -2674,8 +2686,9 @@ const server = http.createServer((req, res) => {
         }
         if (cmd === "score") {
           const rawAmt = String(arg || "").replace(/[$,]/g, "");
-          const amount = Math.trunc(+rawAmt || 0);
-          if (!arg) return fail("Usage: /score NAME 50000 or +5000");
+          if (!arg || !Number.isFinite(parseBig(rawAmt.replace(/^\+/,""))) || parseBig(rawAmt.replace(/^\+/,"")) === 0)
+            return fail("Usage: /score NAME 50000 or +5000");
+          const amount = Math.max(-SCORE_MAX, Math.min(SCORE_MAX, Math.trunc(parseBig(rawAmt.replace(/^\+/,"")))));
           if (t && sendTo(t.room, t.id, { admin: "score", amount, add: rawAmt.startsWith("+") || rawAmt.startsWith("-") }))
             return done("Score " + rawAmt + " sent to " + t.name + ".");
           if (acct && acct.save) { const cur = acct.save.bestScore || acct.save.score || 0;
@@ -2835,6 +2848,13 @@ const server = http.createServer((req, res) => {
       let ev = ["shock","announce","gift","giftcar","kick","ban","prop","shoot"].includes(s.ev) ? s.ev : undefined;
       if (ev && evPerm[ev] && !evPerm[ev].includes(senderRole)) ev = undefined;
       if (ev === "announce" && !announceRateOk("state:" + id)) ev = undefined;
+      if ((ev === "gift" || ev === "giftcar" || ev === "kick") && senderRole !== "owner") {
+        const _tp3 = m.get(String(s.target || ""));
+        const _ts3 = _tp3 && _tp3.state;
+        if (ev === "kick") {
+          if (_ts3 && (_ts3.role === "owner" || _ts3.role === "devmod")) ev = undefined;
+        } else if (!_ts3 || !_ts3.authPid || (derivedPid && _ts3.playerId === derivedPid)) ev = undefined;
+      }
       if (ev === "giftcar" && (Math.round(num(s.giftCar, 0)) > 129 || Math.round(num(s.giftCar, 0)) < 0)) ev = undefined; // Stage178 owner/LIMITED/negative never
       const _evSeq = Math.max(0, Math.round(num(s.evSeq, 0)));
       if (ev && _evSeq > 0 && me.lastEvSeq && _evSeq <= me.lastEvSeq &&

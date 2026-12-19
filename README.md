@@ -1,5 +1,50 @@
-# Nitroverse Demo — Stage 349
+# Nitroverse Demo — Stage 364
 
+## Nitroverse Demo — Stage 364
+- 🛡️ Unguessable room codes: multiplayer room codes now come from cryptographic randomness instead of Math.random, so private rooms cannot be predicted.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 363
+- 🛡️ Relay multiplayer hardening: peer IDs, directions, events and prop commands from the relay are now validated and event-spam capped, so a bad peer cannot flood toasts, tracers or particles.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 362
+- 🛡️ Stronger page security: content-security policy now also blocks base-tag hijacks, plugin objects and off-site form posts on the game and admin pages.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 361
+- 🛡️ Account store hardening: cloud data file is written owner-only (0600), file handles always close even if a write fails, and corrupt-store quarantines keep only the newest 3 instead of piling up.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 360
+- ⚡ Night frames lighter: the sun shadow map no longer renders all night when there is no sun to cast it — lamp glow and headlight beams carry the night look, day/dusk shadows unchanged.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 359
+- 🛡️ Admin amounts fixed: invalid, zero or negative gift amounts now error instead of silently granting $1, and /score understands 1B-style amounts instead of zeroing the score.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 358
+- 🛡️ Admin grant targeting: live cash/unlock/score grants addressed to a player ID now only reach that logged-in account — a peer who copies the ID as their display name gets nothing.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 357
+- 🛡️ DEV MOD room-command guard: gift/gift-car through the room now require a logged-in target (no unauthenticated-alt self-gift), and DEV MOD can no longer kick the owner or another DEV MOD through room commands.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 356
+- 🌃 Taillight glow: cars now cast a soft red glow pool behind them at dusk and night, matching the headlight beams in front.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 355
+- 🛡️ Cloud save bounds: achievement and battle-pass lists in cloud saves are now deduplicated and capped to real values, so a bloated or crafted save cannot grow account storage without limit.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 354
+- 🌧️ Better rain, less cost: rain now falls in two depth layers (far faint streaks, near bright ones), renders at capped resolution instead of full-screen, and pauses while the tab is hidden.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 353
+- ⚡ Far-field shader diet: building/ground macro-noise detail now fades to its average beyond clear view distance instead of running value-noise math on every distant pixel — near MAX unchanged.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 352
+- ⚡ Sky drawn last: the sky dome, sun and clouds now render after the city and cars, so the GPU skips shading sky pixels hidden behind buildings — same MAX picture, less wasted work every frame.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 351
+- 🛡️ Leaner health check: the public /health endpoint no longer broadcasts room/player/account/role counts to anyone who asks — the game only ever needed stage, server time and boot id.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 350
+- 🌃 Headlight beams: at dusk and night every car now throws soft volumetric light cones from its headlights down to the road pool, not just a glow ellipse on the asphalt.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
 ## Nitroverse Demo — Stage 349
 - 🛡️ Save sanitize hardening: claimed ADMIN ONLY cars are stripped from cloud saves unless admin Unlock Everything granted them, and junk achievement/battle-pass fields can no longer crash save sync.
 - 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
