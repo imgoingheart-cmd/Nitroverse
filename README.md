@@ -1,5 +1,32 @@
-# Nitroverse Demo — Stage 272
+# Nitroverse Demo — Stage 281
 
+## Nitroverse Demo — Stage 281
+- 🌐 Multiplayer join race fixed; closing the tab can no longer double-count cash against an admin set.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 280
+- 🚀 Ability launches last full duration; quest progress and ammo pickups survive cross-device sync.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 279
+- 🛡️ Save + input fixes: imported saves can't grant owner/unlock, Escape can't skip login, F no longer lowers your camera.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 278
+- 🛡️ Economy fix: DEV MOD can no longer gift themselves cash/cars — same cap + cooldown as in-game gifts.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 277
+- 🛡️ Shader safety: leaf sightline fade uses spec-safe GLSL so every GPU renders it the same.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 276
+- ⚡ Smoother MAX: reflection math runs only on paint/glass/chrome/wet road — same look, less GPU work every frame.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 275
+- 🏙️ Clean buildings: facade texture no longer ghosts fake windows over the real ones; lighter clouds for smoother MAX.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 274
+- ⚡ Cleaner + faster MAX: tighter tree sightline, calmer asphalt, and shader grain that stops shimmering at distance.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 273
+- 🌆 Smooth sky + hero car: real gradient sky with no band steps, and the chase camera sits closer so your car fills the frame.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
 ## Nitroverse Demo — Stage 272
 - 🎨 Calmer premium surfaces: asphalt/facade grain no longer sparkles like static — smoother roads and buildings, same detail up close.
 - 🎨 MAX default, Free Roam no score, no game pass, saves preserved.

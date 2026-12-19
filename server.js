@@ -215,7 +215,7 @@ function sendFile(req, res, file, type) {
 
 const ADMIN_PAGE = `<!DOCTYPE html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nitroverse Demo — Stage 272 · Admin</title><style>
+<title>Nitroverse Demo — Stage 281 · Admin</title><style>
 body{font-family:system-ui,Arial;background:#0b1026;color:#e2e8f0;margin:0;padding:18px}
 .card{max-width:1180px;margin:auto;background:#111827;border:1px solid #334155;border-radius:18px;padding:20px}
 h1{margin:0 0 6px}h3{margin:18px 0 8px}input,button,select{padding:10px 13px;border-radius:11px;border:1px solid #475569;background:#020617;color:#fff;font-weight:700;margin:4px 4px 4px 0}
@@ -237,8 +237,8 @@ table{width:100%;border-collapse:collapse;margin:10px 0}td,th{padding:7px;border
 .box{background:#0f172a;border:1px solid #334155;border-radius:14px;padding:14px;margin:12px 0}
 label{font-size:13px;color:#cbd5e1;font-weight:800}
 </style></head><body><div class="card">
-<h1>🛡️ Nitroverse Demo — Stage 272 · Admin FULL PANEL</h1>
-<p class="small">Nitroverse Demo — Stage 272 · Enter owner code to log in. Everything from the in-game admin panel is here too.</p>
+<h1>🛡️ Nitroverse Demo — Stage 281 · Admin FULL PANEL</h1>
+<p class="small">Nitroverse Demo — Stage 281 · Enter owner code to log in. Everything from the in-game admin panel is here too.</p>
 <div id="nvLoginBox"><input id="tok" name="nv-owner-code" type="password" placeholder="Enter owner code" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true">
 <button id="loginBtn" type="button" onclick="nvLogin()">LOGIN</button> <span id="lmsg" role="alert" style="font-weight:900;font-size:16px;color:#facc15">Type owner code, press LOGIN.</span></div>
 <script>
@@ -1490,7 +1490,7 @@ function handleRoles(req, res, u, ip) {
           created: meta.created, lastActive: meta.lastActive, players });
       }
       list.sort((a, b2) => b2.lastActive - a.lastActive);
-      return json(res, 200, { ok: true, stage: 272, rooms: list, players: total,
+      return json(res, 200, { ok: true, stage: 281, rooms: list, players: total,
         note: "Own-server rooms only; public relay rooms are not trackable." });
     }
     if (u.pathname === "/api/roles/me") {
@@ -1587,15 +1587,24 @@ function handleRoles(req, res, u, ip) {
         auditLog("role-kick", { who, room, id: pid });
         return json(res, 200, { ok: true });
       }
-      if (type === "gift") {
-        const amount = Math.max(1, Math.min(10000000, Math.trunc(+b.amount || 0)));
+      if (type === "gift") { // Stage278 no self-gift, devmod cap + cooldown (mirrors /state)
+        const _tp = rooms.get(room) && rooms.get(room).get(pid);
+        if (!isOwner && _tp && _tp.state && _tp.state.playerId && me && _tp.state.playerId === me.id)
+          return json(res, 403, { error: "You cannot gift yourself." });
+        if (!isOwner) { const _gl = giftRate.get(me.id) || 0;
+          if (Date.now() - _gl < 5000) return json(res, 429, { error: "Gift cooldown — wait a few seconds." });
+          giftRate.set(me.id, Date.now()); }
+        const amount = Math.max(1, Math.min(isOwner ? 10000000 : 1000000, Math.trunc(+b.amount || 0)));
         if (!amount) return json(res, 400, { error: "bad amount" });
         const delivered = sendTo(room, pid, { admin: "grant", amount });
         auditLog("role-gift", { who, room, id: pid, amount, delivered });
         if (!delivered) return json(res, 404, { error: "Player not connected — nothing sent.", delivered: false });
         return json(res, 200, { ok: true, amount, delivered });
       }
-      if (type === "giftcar") {
+      if (type === "giftcar") { // Stage278 no self-giftcar
+        const _tp2 = rooms.get(room) && rooms.get(room).get(pid);
+        if (!isOwner && _tp2 && _tp2.state && _tp2.state.playerId && me && _tp2.state.playerId === me.id)
+          return json(res, 403, { error: "You cannot gift yourself a car." });
         const car = Math.trunc(+b.car);
         if (!Number.isInteger(car) || car < 0 || car >= CAR_TIERS.length ||
             (CAR_TIERS[car] === "ADMIN ONLY" || CAR_TIERS[car] === "LIMITED"))
@@ -1649,7 +1658,7 @@ function handleAccount(req, res, u, ip) {
         acctStore.users[fresh.id] = fresh;
         const { token, sess, persisted } = newSession(fresh, deviceLabel(req, b.device));
         return json(res, 200, { ok: true, user, id: fresh.id, token, save: fresh.save, updatedAt: fresh.updatedAt,
-          storage: STORAGE_MODE, persisted, stage: 272, cloudUsers: Object.keys(acctStore.users).length,
+          storage: STORAGE_MODE, persisted, stage: 281, cloudUsers: Object.keys(acctStore.users).length,
           devices: deviceList(fresh, sess.id) });
       }
       if (!sameName.length) return json(res, 404, { error: "No cloud account named \"" + user + "\" on the server. If you made it on another device, open the game there and login once to restore it — do not sign up again or you will start fresh.", code: "no-account", storage: STORAGE_MODE });
@@ -1660,7 +1669,7 @@ function handleAccount(req, res, u, ip) {
       if (acct.save) acct.save.playerId = acct.id;
       const { token, sess, persisted } = newSession(acct, deviceLabel(req, b.device));
       return json(res, 200, { ok: true, user: acct.user, id: acct.id, token, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 272, cloudUsers: Object.keys(acctStore.users).length,
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 281, cloudUsers: Object.keys(acctStore.users).length,
         devices: deviceList(acct, sess.id) });
     }
     const auth = authToken(b.token);
@@ -1679,11 +1688,11 @@ function handleAccount(req, res, u, ip) {
       const persisted = persistAccounts();
       auditLog("owner-verify", { id: acct.id, user: acct.user });
       return json(res, 200, { ok: true, owner: true, save: acct.save,
-        updatedAt: acct.updatedAt, persisted, stage: 272 });
+        updatedAt: acct.updatedAt, persisted, stage: 281 });
     }
     if (u.pathname === "/api/account/load")
       return json(res, 200, { ok: true, user: acct.user, id: acct.id, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 272,
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 281,
         devices: deviceList(acct, sess.id) });
     if (u.pathname === "/api/account/save") {
       const clean = sanitizeSave(b.save, acct);
@@ -1869,7 +1878,7 @@ function handleAdminPanel(req, res, ip) {
           created: meta.created || 0, lastActive: meta.lastActive || 0,
           playerList: [...m.entries()].filter(([, p]) => p.state)
             .map(([pid, p]) => ({ id: pid, playerId: p.state.playerId || null, name: p.state.name })) }; });
-      return json(res, 200, { ok: true, stage: 272,
+      return json(res, 200, { ok: true, stage: 281,
         stats: { rooms: rooms.size, players: players.length,
           cloudUsers: Object.keys(acctStore.users).length, bans: bans.size,
           codes: Object.keys(acctStore.codes).length +
@@ -2232,7 +2241,7 @@ const server = http.createServer((req, res) => {
   if (u.pathname === "/offline" || u.pathname === "/offline.html") return sendFile(req, res, "offline.html", "text/html; charset=utf-8");
   if (u.pathname === "/favicon.ico") { res.writeHead(204); return res.end(); }
   if (u.pathname === "/health")
-    return json(res, 200, { ok: true, game: "nitroverse", stage: 272, rooms: rooms.size,
+    return json(res, 200, { ok: true, game: "nitroverse", stage: 281, rooms: rooms.size,
       players: [...rooms.values()].reduce((n, m) => n + m.size, 0), admin: true,
       cloudAccounts: true, cloudStorage: STORAGE_MODE,
       cloudUsers: Object.keys(acctStore.users).length, roles: Object.keys(acctStore.roles).length, boot: BOOT_ID,
