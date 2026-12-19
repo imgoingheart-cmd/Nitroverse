@@ -1,4 +1,41 @@
-# Nitroverse Demo — Stage 141
+# Nitroverse Demo — Stage 148
+
+## Nitroverse Demo — Stage 148
+- 🖥️ Cloud sync no longer rate-limits a whole school network; login attempts stay strict.
+- ⚡ Account writes coalesce instead of freezing multiplayer every sync; shutdown flushes.
+- 🎯 Quest history keeps all 12 ids through cloud round-trips.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 147
+- 💾 Cash earned during a cloud push can no longer vanish; account-switch mid-sync is guarded.
+- 💾 Guest autosave + save-write retry; traffic/police/shake + character equips survive cloud merge.
+- 🔫 Reload never lands in the wrong gun; departed multiplayer peers leave instantly.
+- 🎨 MAX resolution never auto-lowers. Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 146
+- 🏎️ Arch flares slimmed flush, headlight lens slimmer, GT roof patches gone.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 145
+- 📱 Minimap stays visible on phones (compact 96px) instead of disappearing.
+- 🧹 Garage header cleaned up — short and current.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 144
+- 🏙️ Windows recessed with dark reveals — glass sits in the wall, not on it.
+- 🏢 Mid-rise balconies are real: slab, front + side rails, balusters.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 143
+- 🌳 Trees rebuilt organic: tapered trunk + branches, three offset canopy clusters, no cone pyramid.
+- 💡 Street lamps curved with tapered poles and rounded heads; hedges rounded, cones round.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 142
+- 🏎️ Floating trim removed: roof stripes/rails sit flush, no sill/B-pillar/arch boxes hanging off the body.
+- 💡 Headlight lenses + DRL brow sit proud of the fender and read from the front.
+- 🌈 District gateways slimmed — pillars clear of the road, lower beam, less view blocking.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
 
 ## Nitroverse Demo — Stage 141
 - 🏎️ MAX car finish refined from screenshot inspection: markers/liners/B-pillar flush with body, no protruding blocks.

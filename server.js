@@ -203,7 +203,7 @@ function sendFile(req, res, file, type) {
 
 const ADMIN_PAGE = `<!DOCTYPE html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nitroverse Demo — Stage 141 · Admin</title><style>
+<title>Nitroverse Demo — Stage 148 · Admin</title><style>
 body{font-family:system-ui,Arial;background:#0b1026;color:#e2e8f0;margin:0;padding:18px}
 .card{max-width:1180px;margin:auto;background:#111827;border:1px solid #334155;border-radius:18px;padding:20px}
 h1{margin:0 0 6px}h3{margin:18px 0 8px}input,button,select{padding:10px 13px;border-radius:11px;border:1px solid #475569;background:#020617;color:#fff;font-weight:700;margin:4px 4px 4px 0}
@@ -225,8 +225,8 @@ table{width:100%;border-collapse:collapse;margin:10px 0}td,th{padding:7px;border
 .box{background:#0f172a;border:1px solid #334155;border-radius:14px;padding:14px;margin:12px 0}
 label{font-size:13px;color:#cbd5e1;font-weight:800}
 </style></head><body><div class="card">
-<h1>🛡️ Nitroverse Demo — Stage 141 · Admin FULL PANEL</h1>
-<p class="small">Nitroverse Demo — Stage 141 · Enter owner code to log in. Everything from the in-game admin panel is here too.</p>
+<h1>🛡️ Nitroverse Demo — Stage 148 · Admin FULL PANEL</h1>
+<p class="small">Nitroverse Demo — Stage 148 · Enter owner code to log in. Everything from the in-game admin panel is here too.</p>
 <div id="nvLoginBox"><input id="tok" name="nv-owner-code" type="password" placeholder="Enter owner code" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true">
 <button id="loginBtn" type="button" onclick="nvLogin()">LOGIN</button> <span id="lmsg" role="alert" style="font-weight:900;font-size:16px;color:#facc15">Type owner code, press LOGIN.</span></div>
 <script>
@@ -799,8 +799,15 @@ try { const parsed = JSON.parse(fs.readFileSync(DATA_FILE, "utf8"));
   if (!acctStore.roles || typeof acctStore.roles !== "object") acctStore.roles = {};
   if (!acctStore.bannedIds || typeof acctStore.bannedIds !== "object") acctStore.bannedIds = {};
 } catch (e) { /* first run: no data file yet */ }
-function persistAccounts() { // synchronous + fsync: a deploy/restart right
-  // after a save must not lose the account (file is small, writes are rare)
+let _persistT = null, _persistDirty = false;
+function persistAccounts(now) { // Stage148 coalesce: sync every 4s/player
+  // must not fsync the whole store each time and stall multiplayer.
+  if (!now) { _persistDirty = true;
+    if (!_persistT) _persistT = setTimeout(() => { _persistT = null;
+      if (_persistDirty) { _persistDirty = false; persistAccounts(true); } }, 2500);
+    if (_persistT.unref) _persistT.unref();
+    return true; }
+  _persistDirty = false;
   try { const tmp = DATA_FILE + ".tmp";
     const fd = fs.openSync(tmp, "w");
     fs.writeSync(fd, JSON.stringify(acctStore)); fs.fsyncSync(fd); fs.closeSync(fd);
@@ -810,10 +817,11 @@ function persistAccounts() { // synchronous + fsync: a deploy/restart right
     return true;
   } catch (e) { console.log("[cloud] save failed:", e.message); return false; }
 }
+for (const _sig of ["SIGTERM", "SIGINT"]) process.on(_sig, () => { try { persistAccounts(true); } catch (e) {} process.exit(0); }); // Stage148 flush on shutdown
 const acctRate = new Map(); // ip -> {n, until}
-function acctRateOk(ip) {
+function acctRateOk(ip, limit) { // Stage148 sync != auth attempts
   const now = Date.now(), r = acctRate.get(ip);
-  if (r && r.until > now && r.n >= 60) return false;
+  if (r && r.until > now && r.n >= (limit || 60)) return false;
   if (!r || r.until <= now) acctRate.set(ip, { n: 1, until: now + 60000 });
   else r.n++;
   return true;
@@ -1027,7 +1035,7 @@ function sanitizeSave(s, acct) {
     smashes: Math.max(0, Math.round(+qb.smashes || 0)),
     crashes: Math.max(0, Math.round(+qb.crashes || 0)) } : null;
   out.quests = [...new Set((Array.isArray(out.quests) ? out.quests : [])
-    .filter((q) => typeof q === "string" && q.length <= 24))].slice(0, 6);
+    .filter((q) => typeof q === "string" && q.length <= 24))].slice(0, 12); // Stage148 align client quest ids
   out.questTotal = Number.isFinite(out.questTotal)
     ? Math.max(0, Math.min(1e6, Math.round(out.questTotal))) : out.quests.length;
   out.name = String(out.name || "PLAYER").replace(/[<>&"']/g, "").slice(0, 24);
@@ -1455,7 +1463,7 @@ function handleRoles(req, res, u, ip) {
           created: meta.created, lastActive: meta.lastActive, players });
       }
       list.sort((a, b2) => b2.lastActive - a.lastActive);
-      return json(res, 200, { ok: true, stage: 141, rooms: list, players: total,
+      return json(res, 200, { ok: true, stage: 148, rooms: list, players: total,
         note: "Own-server rooms only; public relay rooms are not trackable." });
     }
     if (u.pathname === "/api/roles/me") {
@@ -1579,7 +1587,8 @@ function handleRoles(req, res, u, ip) {
 
 function handleAccount(req, res, u, ip) {
   if (!u.pathname.startsWith("/api/account/") || req.method !== "POST") return false;
-  if (!acctRateOk(ip)) { json(res, 429, { error: "Too many tries. Wait a minute." }); return true; }
+  const _syncPath = u.pathname === "/api/account/load" || u.pathname === "/api/account/save";
+  if (!acctRateOk(ip, _syncPath ? 900 : 60)) { json(res, 429, { error: "Too many tries. Wait a minute." }); return true; } // Stage148
   const limit = (u.pathname === "/api/account/save" || u.pathname === "/api/account/register") ? 300000 : 4096;
   readBody(req, limit, (b, err) => {
     if (err) return json(res, err, { error: "bad request" });
@@ -1612,7 +1621,7 @@ function handleAccount(req, res, u, ip) {
         acctStore.users[fresh.id] = fresh;
         const { token, sess, persisted } = newSession(fresh, deviceLabel(req, b.device));
         return json(res, 200, { ok: true, user, id: fresh.id, token, save: fresh.save, updatedAt: fresh.updatedAt,
-          storage: STORAGE_MODE, persisted, stage: 141, cloudUsers: Object.keys(acctStore.users).length,
+          storage: STORAGE_MODE, persisted, stage: 148, cloudUsers: Object.keys(acctStore.users).length,
           devices: deviceList(fresh, sess.id) });
       }
       if (!sameName.length) return json(res, 404, { error: "No cloud account named \"" + user + "\" on the server. If you made it on another device, open the game there and login once to restore it — do not sign up again or you will start fresh.", code: "no-account", storage: STORAGE_MODE });
@@ -1623,7 +1632,7 @@ function handleAccount(req, res, u, ip) {
       if (acct.save) acct.save.playerId = acct.id;
       const { token, sess, persisted } = newSession(acct, deviceLabel(req, b.device));
       return json(res, 200, { ok: true, user: acct.user, id: acct.id, token, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 141, cloudUsers: Object.keys(acctStore.users).length,
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 148, cloudUsers: Object.keys(acctStore.users).length,
         devices: deviceList(acct, sess.id) });
     }
     const auth = authToken(b.token);
@@ -1642,11 +1651,11 @@ function handleAccount(req, res, u, ip) {
       const persisted = persistAccounts();
       auditLog("owner-verify", { id: acct.id, user: acct.user });
       return json(res, 200, { ok: true, owner: true, save: acct.save,
-        updatedAt: acct.updatedAt, persisted, stage: 141 });
+        updatedAt: acct.updatedAt, persisted, stage: 148 });
     }
     if (u.pathname === "/api/account/load")
       return json(res, 200, { ok: true, user: acct.user, id: acct.id, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 141,
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 148,
         devices: deviceList(acct, sess.id) });
     if (u.pathname === "/api/account/save") {
       const clean = sanitizeSave(b.save, acct);
@@ -1832,7 +1841,7 @@ function handleAdminPanel(req, res, ip) {
           created: meta.created || 0, lastActive: meta.lastActive || 0,
           playerList: [...m.entries()].filter(([, p]) => p.state)
             .map(([pid, p]) => ({ id: pid, playerId: p.state.playerId || null, name: p.state.name })) }; });
-      return json(res, 200, { ok: true, stage: 141,
+      return json(res, 200, { ok: true, stage: 148,
         stats: { rooms: rooms.size, players: players.length,
           cloudUsers: Object.keys(acctStore.users).length, bans: bans.size,
           codes: Object.keys(acctStore.codes).length +
@@ -2191,7 +2200,7 @@ const server = http.createServer((req, res) => {
   if (u.pathname === "/offline" || u.pathname === "/offline.html") return sendFile(req, res, "offline.html", "text/html; charset=utf-8");
   if (u.pathname === "/favicon.ico") { res.writeHead(204); return res.end(); }
   if (u.pathname === "/health")
-    return json(res, 200, { ok: true, game: "nitroverse", stage: 141, rooms: rooms.size,
+    return json(res, 200, { ok: true, game: "nitroverse", stage: 148, rooms: rooms.size,
       players: [...rooms.values()].reduce((n, m) => n + m.size, 0), admin: true,
       cloudAccounts: true, cloudStorage: STORAGE_MODE,
       cloudUsers: Object.keys(acctStore.users).length, roles: Object.keys(acctStore.roles).length, boot: BOOT_ID,
