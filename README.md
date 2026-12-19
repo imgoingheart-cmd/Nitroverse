@@ -1,4 +1,24 @@
-# Nitroverse Demo — Stage 218
+# Nitroverse Demo — Stage 223
+
+## Nitroverse Demo — Stage 223
+- 🧭 Christmas HUD now points to the nearest gift with an arrow and distance, so the 100-gift Santa hunt is actually findable.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 222
+- ⚡ Server stays smooth with many players: login checks are indexed instead of scanning every account, and multiplayer spam from one connection is capped (school Wi-Fi unaffected).
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 221
+- 🌆 Distant skyline buildings keep their window bands instead of going blank; cars throw warm headlight pools on the road at dusk and night.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 220
+- 🛡️ Bug fixes: admin money can no longer double-count after a login sync conflict; a stale phone settings toggle can't lower your MAX graphics; cloud-switched Free Roam keeps no run score.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 219
+- 🌳 Trees get per-tree colour variation and sunlit crowns; car shadows fall with the sun and ground the cars with a soft dark core.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
 
 ## Nitroverse Demo — Stage 218
 - ⚡ Lower graphics presets run lighter (texture detail octave scales with preset); MAX looks exactly the same.
