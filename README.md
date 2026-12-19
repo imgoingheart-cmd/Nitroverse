@@ -1,4 +1,104 @@
-# Nitroverse Demo — Stage 470
+# Nitroverse Demo — Stage 495
+
+## Nitroverse Demo — Stage 495
+- ⚡ Leaner ground FX: Oil slicks, headlight pools and taillight glow discs use shared cached unit circles instead of fresh trig per car at night.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 494
+- 🌌 Leaner sky II: Sun halo, cloud discs and the 110-star field use cached circles/positions instead of fresh trig every frame.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 493
+- ⚡ Leaner wheels III: Tire profile and tread colors are shared tables instead of rebuilt for every wheel of every car every frame.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 492
+- ⚡ Leaner wheels II: Rim face, brake disc, spokes, hub and lugs rotate from cached unit circles — no per-segment trig per wheel per frame.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 491
+- ☁️ Softer clouds: Feathered alpha discs behind each cloud puff melt the hard ellipsoid edge into the sky on MAX.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 490
+- 🛡️ Safer admin rows: Player, room and code buttons in /admin now use data attributes with one delegated listener — player names can never become admin script.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 489
+- 🌅 Leaner sky: The gradient dome and cap write vertices directly with zero per-frame allocations — identical sky, less GC hitch on MAX.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 488
+- ⚡ Leaner logins + first load: Login session writes batch instead of fsyncing the whole store, and the first page load no longer waits for both compressions — only the one your browser asked for.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 487
+- 🔐 Stronger device passwords: The local account mirror now uses PBKDF2 with a random salt — old accounts upgrade automatically on login, offline login unchanged.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 486
+- 🛡️ Sturdier server: Corrupt save-store shapes are cleaned on load instead of crashing later, handler errors return a clean 500, and slow-body floods get a 503 budget.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 485
+- ⚡ Leaner server: Login tokens and roles are now instant lookups instead of scanning every account, the leaderboard sorts before decorating, and redeem spam is capped per account.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 484
+- 🛡️ Tighter doors: The page can now only connect to itself and the two multiplayer relays, and rate limits ignore spoofed forwarded-IP headers unless behind the real host proxy.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 483
+- 👑 Owner look stays owner-only: Profile titles, frames and banners are whitelisted on the server — nobody can fake the owner decoration on leaderboards or in rooms.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 482
+- 🔒 Lock really locks: Logging out or locking admin now revokes the admin page, code token and cloud session too — handing over the Chromebook can't leave owner access behind. Owner re-login restores everything.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 481
+- ⚡ Leaner city draw: Street lamps got their own chunk, so the last city block behind you is finally skipped like every other block.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 480
+- ⚡ Leaner wheels: Tire segments now rotate from a cached unit-circle table instead of four trig calls per segment per wheel per frame — identical wheels.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 479
+- ⚡ One compress job: If a whole class opens the game right after an update, they share one background compression instead of starting one each.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 478
+- ⚡ Leaner chases: Police lettering and badges reuse scratch geometry instead of allocating new points for every police car every frame.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 477
+- 🗺️ Calmer minimap: The minimap redraws half as often when you are slow or stopped, and stays full-rate at speed.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 476
+- 🌅 Soft sun glow: The sun and moon now have a smooth fading halo instead of a hard ellipse edge, and clouds shade like clouds again.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 475
+- ⚡ Smoother MAX frames: Wheel arches and tire contact patches are baked into each car model once instead of rebuilt every frame — same look, less CPU per car.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 474
+- 🏎️ Smooth car-part edges: Spoilers, trim and big car parts now shade across their chamfered corners instead of flat facets.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 473
+- 🏙️ Beveled buildings catch the sun: Building corners and roof edges now shade smoothly instead of flat facets — light rolls across the chamfers on MAX.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 472
+- ⚡ Faster first load: The game file now compresses in the background instead of freezing the server for everyone on the first visit after an update.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 471
+- 🏎️ Full detail everywhere: Rounded parts (your car, trees, people) now measure detail distance from you — far districts no longer render your own car low-detail, and shadows never reuse a stale map after moving.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
 
 ## Nitroverse Demo — Stage 470
 - ⚡ Leaner MAX reflections: Skyline reflection detail on roads only computes at grazing angles where you can see it — paint, glass and chrome reflections unchanged.

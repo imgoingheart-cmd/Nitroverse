@@ -165,7 +165,7 @@ function prune() {
 setInterval(prune, 5000).unref();
 setInterval(() => { const now = Date.now(); // Stage82 evict expired rate entries
   for (const [k, v] of loginFails) if (!v || Math.max(v.until || 0, v.exp || 0) <= now) loginFails.delete(k); /* Stage387 */
-  for (const m of [adminRate, acctRate, codeRate, rngRate, wheelRate]) for (const [k, v] of m)
+  for (const m of [adminRate, acctRate, codeRate, rngRate, wheelRate, ...(typeof redeemAttempts !== "undefined" ? [redeemAttempts] : [])]) for (const [k, v] of m) // Stage485
     if (!v || (v.until || 0) <= now) m.delete(k);
   for (const [k, v] of giftRate) if (!v || now - v > 600000) giftRate.delete(k);
   for (const [k, v] of sseByIp) if (!v) sseByIp.delete(k);
@@ -174,7 +174,8 @@ setInterval(() => { const now = Date.now(); // Stage82 evict expired rate entrie
   for (const [k, v] of announceRate) if (!v || (v.until || 0) <= now) announceRate.delete(k);
   for (const [k, v] of kicks) if (!v || v <= now) kicks.delete(k);
   for (const [k, v] of kickedIds) if (!v || (v.until || 0) <= now) kickedIds.delete(k);
-  if (typeof tokenIndex !== "undefined" && tokenIndex.size > 10000) tokenIndex.clear();
+  if (typeof tokenIndex !== "undefined") for (const [th, ac] of tokenIndex) // Stage485 prune stale, never clear live
+    if (!ac || !(ac.sessions || []).some((x) => x.tokenHash === th && x.exp > now)) tokenIndex.delete(th);
   if (typeof tokenDeny !== "undefined") for (const [k, v] of tokenDeny) if (!v || v <= now) tokenDeny.delete(k);
 }, 60000).unref();
 
@@ -209,15 +210,22 @@ function json(res, code, obj, headers) {
     "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" }, headers || {}));
   res.end(JSON.stringify(obj));
 }
+let _bodyInFlight = 0, _bodyBytesTotal = 0; // Stage486 global body budget
 function readBody(req, limit, cb) {
+  if (_bodyInFlight >= 200 || _bodyBytesTotal > 32 * 1024 * 1024) { // Stage486 slow-body flood gets 503, normal sync unaffected
+    try { cb(null, 503); } catch (e) {}
+    setTimeout(() => { try { req.destroy(); } catch (e) {} }, 25);
+    return; }
+  _bodyInFlight++;
   const chunks = []; let bodyBytes = 0, done = false; // Stage139 buffered body (UTF-8 safe)
   const finish = (v, err) => { if (done) return; done = true;
+    _bodyInFlight--; _bodyBytesTotal -= bodyBytes; // Stage486 release budget
     clearTimeout(timer); try { cb(v, err); } catch (e) { // Stage158 handler throw must not hang socket
       try { req.socket.destroy(); } catch (_) {} } };
   const timer = setTimeout(() => { try { req.destroy(); } catch (e) {}
     finish(null, 408); }, 30000);
   if (timer.unref) timer.unref();
-  req.on("data", (c) => { bodyBytes += c.length; if (bodyBytes <= limit) chunks.push(c);
+  req.on("data", (c) => { bodyBytes += c.length; _bodyBytesTotal += c.length; if (bodyBytes <= limit) chunks.push(c); // Stage486
     if (bodyBytes > limit) { // Stage131/132 byte limit, respond before close
       finish(null, 413); setTimeout(() => { try { req.destroy(); } catch (e) {} }, 25); } });
   req.on("end", () => {
@@ -235,6 +243,13 @@ function sendFile(req, res, file, type) {
     const hit = _fileCache.get(file);
     const send = (entry) => {
       const ae = String(req.headers["accept-encoding"] || "");
+      /* Stage488 encoding-specific completion: a gzip-only client does
+         not wait for brotli and vice versa; identity never waits. */
+      if (entry.pending) {
+        const wantBr = /\bbr\b/.test(ae), wantGz = /\bgzip\b/.test(ae);
+        const ready = wantBr ? !!entry.br : wantGz ? !!entry.gz : true;
+        if (!ready && !entry.compressDone) { entry.pending.push(send); return; }
+      }
       const br = /\bbr\b/.test(ae) && entry.br; // Stage414 brotli first
       const gz = !br && /\bgzip\b/.test(ae) && entry.gz;
       const etag = '"' + entry.size + "-" + Math.floor(entry.mtimeMs) + (br ? "-br" : gz ? "-gz" : "") + '"'; // Stage140 revalidation
@@ -245,25 +260,31 @@ function sendFile(req, res, file, type) {
         "X-Content-Type-Options": "nosniff", "X-Frame-Options": "SAMEORIGIN",
         "Referrer-Policy": "no-referrer",
         "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
-        "Content-Security-Policy": "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https: wss:; frame-ancestors 'self'; base-uri 'none'; object-src 'none'; form-action 'self'",
+        "Content-Security-Policy": "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884; frame-ancestors 'self'; base-uri 'none'; object-src 'none'; form-action 'self'",
         ...(br || gz ? { "Content-Encoding": br ? "br" : "gzip", "Vary": "Accept-Encoding" } : {}) });
       res.end(br ? entry.br : gz ? entry.gz : entry.buf);
     };
-    if (hit && hit.mtimeMs === st.mtimeMs && hit.size === st.size) return send(hit);
+    if (hit && hit.mtimeMs === st.mtimeMs && hit.size === st.size) {
+      return send(hit); // Stage479/488 single-flight; send queues itself only until its encoding is ready
+    }
     fs.readFile(fp, (err2, buf) => {
       if (err2) { res.writeHead(404, { "Content-Type": "text/plain" }); return res.end("not found"); }
-      let gz = null, br = null; const zlib = require("zlib");
-      try { gz = zlib.gzipSync(buf, { level: 9 }); } catch (e) {} // Stage414 cached once
-      try { br = zlib.brotliCompressSync(buf, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 9 } }); } catch (e) {}
-      const entry = { buf, gz, br, mtimeMs: st.mtimeMs, size: st.size };
-      _fileCache.set(file, entry); send(entry);
+      const zlib = require("zlib"); // Stage472 async compress: sync brotli-9 on 1MB blocked every room on first hit after deploy
+      const entry = { buf, gz: null, br: null, mtimeMs: st.mtimeMs, size: st.size, pending: [send] };
+      _fileCache.set(file, entry);
+      let left = 2; const done = () => { if (--left === 0) entry.compressDone = true;
+        const q = entry.pending; entry.pending = []; for (const f of q) f(entry); // Stage488 wake waiters per encoding
+        if (entry.compressDone) entry.pending = null; };
+      zlib.gzip(buf, { level: 9 }, (e, out) => { if (!e) entry.gz = out; done(); });
+      zlib.brotliCompress(buf, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 9 } },
+        (e, out) => { if (!e) entry.br = out; done(); });
     });
   });
 }
 
 const ADMIN_PAGE = `<!DOCTYPE html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nitroverse Demo — Stage 470 · Admin</title><style>
+<title>Nitroverse Demo — Stage 495 · Admin</title><style>
 body{font-family:system-ui,Arial;background:#0b1026;color:#e2e8f0;margin:0;padding:18px}
 .card{max-width:1180px;margin:auto;background:#111827;border:1px solid #334155;border-radius:18px;padding:20px}
 h1{margin:0 0 6px}h3{margin:18px 0 8px}input,button,select{padding:10px 13px;border-radius:11px;border:1px solid #475569;background:#020617;color:#fff;font-weight:700;margin:4px 4px 4px 0}
@@ -285,7 +306,7 @@ table{width:100%;border-collapse:collapse;margin:10px 0}td,th{padding:7px;border
 .box{background:#0f172a;border:1px solid #334155;border-radius:14px;padding:14px;margin:12px 0}
 label{font-size:13px;color:#cbd5e1;font-weight:800}
 </style></head><body><div class="card">
-<h1>🛡️ Nitroverse Demo — Stage 470 · Admin FULL PANEL</h1>
+<h1>🛡️ Nitroverse Demo — Stage 495 · Admin FULL PANEL</h1>
 <p class="small">Nitroverse Demo — Stage 372 · Enter owner code to log in. Everything from the in-game admin panel is here too.</p>
 <div id="nvLoginBox"><input id="tok" name="nv-owner-code" type="password" placeholder="Enter owner code" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true">
 <button id="loginBtn" type="button" onclick="nvLogin()">LOGIN</button> <span id="lmsg" role="alert" style="font-weight:900;font-size:16px;color:#facc15">Type owner code, press LOGIN.</span></div>
@@ -496,6 +517,16 @@ async function act(action,body,skipLoad){
  if(r.ok&&!skipLoad)load();
  return r}
 async function logout(){await j('/api/admin/logout',{method:'POST'});location.reload()}
+document.addEventListener('click',e=>{ /* Stage490 dynamic rows: data-* + delegation, no inline handlers with player data */
+ const b=e.target.closest('button[data-pact],button[data-announce],button[data-code-act]');if(!b)return;
+ const d=b.dataset;
+ if(d.announce!==undefined&&d.announce!==''){serverAnnounce(d.announce);return}
+ if(d.codeAct){if(d.codeAct==='update')codeUpdate(d.kind,d.cid);
+  else if(d.codeAct==='toggle')codeToggle(d.kind,d.cid,d.disabled==='1',d.label);
+  else if(d.codeAct==='delete')codeDelete(d.kind,d.cid,d.label);return}
+ if(d.pact){const extra={name:d.name||'',playerId:d.plid||null};
+  if(d.amount)extra.amount=+d.amount;if(d.car)extra.car=+d.car;if(d.place)extra.place=d.place;
+  playerAct(d.pact,d.room,d.pid,extra)}});
 document.getElementById('tabs').addEventListener('click',e=>{
  const b=e.target.closest('button[data-tab]');if(!b)return;
  document.querySelectorAll('#tabs button[data-tab]').forEach(x=>x.classList.toggle('on',x===b));
@@ -608,8 +639,8 @@ function renderPlayers(){
  const q=document.getElementById('search').value.toLowerCase();
  const rows=(DATA?DATA.players:[]).filter(p=>!q||(p.name+' '+p.room+' '+p.id).toLowerCase().includes(q));
  document.getElementById('players').innerHTML=rows.map(p=>{
-  const b=(label,action,extra)=>'<button class="alt" onclick="playerAct(\\''+action+'\\',\\''+p.room+'\\',\\''+p.id+'\\','+
-   JSON.stringify(Object.assign({name:p.name,playerId:p.playerId||null},extra||{})).replace(/"/g,'&quot;')+')">'+label+'</button>';
+  const b=(label,action,extra)=>'<button class="alt" data-pact="'+esc(action)+'" data-room="'+esc(p.room)+'" data-pid="'+esc(p.id)+'" data-name="'+esc(p.name)+'" data-plid="'+esc(p.playerId||'')+'"'+
+   (extra&&extra.amount?' data-amount="'+(+extra.amount)+'"':'')+(extra&&extra.car?' data-car="'+(+extra.car)+'"':'')+(extra&&extra.place?' data-place="'+esc(extra.place)+'"':'')+'>'+label+'</button>'; /* Stage490 */
   return '<tr><td>'+esc(p.room)+'</td><td>'+esc(p.name)+' <span class="small">'+esc(p.playerId||p.id)+'</span></td><td>#'+p.car+'</td><td>'+
    Math.round(p.x)+', '+Math.round(p.y)+'</td><td>'+
    b('+$10k','grant',{amount:10000})+b('🏎️ Car','giftcar',{car:24})+b('⭐★1','clear')+
@@ -622,8 +653,8 @@ function renderServers(){
   ' · created '+new Date(sv.created).toLocaleTimeString()+' · last active '+new Date(sv.lastActive).toLocaleTimeString()+
   '<br><span class="small">Join info: in game 🌐 MULTIPLAYER → JOIN → code <b>'+esc(sv.room)+'</b></span><br>'+
   '<input id="ann-'+esc(sv.room)+'" placeholder="Announce to this room only" size="34">'+
-  '<button onclick="serverAnnounce(\\''+esc(sv.room)+'\\')">📣 ANNOUNCE ROOM</button>'+
-  (sv.playerList||[]).map(p=>' <button class="alt" onclick="playerAct(\\'kick\\',\\''+esc(sv.room)+'\\',\\''+esc(p.id)+'\\',{name:\\''+esc(p.name)+'\\',playerId:\\''+esc(p.playerId||'')+'\\'})">👢 Kick '+esc(p.name)+'</button>').join('')+
+  '<button data-announce="'+esc(sv.room)+'">📣 ANNOUNCE ROOM</button>'+
+  (sv.playerList||[]).map(p=>' <button class="alt" data-pact="kick" data-room="'+esc(sv.room)+'" data-pid="'+esc(p.id)+'" data-name="'+esc(p.name)+'" data-plid="'+esc(p.playerId||'')+'">👢 Kick '+esc(p.name)+'</button>').join('')+ /* Stage490 */
   '</div>').join('')||'<p class="small">No active rooms (solo players still get announcements).</p>'}
 function serverAnnounce(room){
  const message=document.getElementById('ann-'+room).value.trim();
@@ -677,10 +708,10 @@ function renderCodes(){
    (c.expiresAt?new Date(c.expiresAt).toLocaleDateString():'permanent')+'</td><td>'+status+'</td><td>'+
    '<label>max <input id="max-'+kind+'-'+c.id+'" type="number" value="'+c.max+'" style="width:80px"></label>'+
    '<label>days <input id="days-'+kind+'-'+c.id+'" type="number" value="0" style="width:70px"></label>'+
-   '<button class="alt" onclick="codeUpdate(\\''+kind+'\\',\\''+c.id+'\\')">💾 SAVE</button>'+
-   (c.disabled?'<button class="good" onclick="codeToggle(\\''+kind+'\\',\\''+c.id+'\\',false,\\''+esc(c.label||c.id)+'\\')">▶ ENABLE</button>'
-              :'<button class="alt" onclick="codeToggle(\\''+kind+'\\',\\''+c.id+'\\',true,\\''+esc(c.label||c.id)+'\\')">⏸ DISABLE</button>')+
-   '<button class="danger" onclick="codeDelete(\\''+kind+'\\',\\''+c.id+'\\',\\''+esc(c.label||c.id)+'\\')">🗑 DELETE</button>'+
+   '<button class="alt" data-code-act="update" data-kind="'+kind+'" data-cid="'+esc(c.id)+'">💾 SAVE</button>'+
+   (c.disabled?'<button class="good" data-code-act="toggle" data-kind="'+kind+'" data-cid="'+esc(c.id)+'" data-disabled="0" data-label="'+esc(c.label||c.id)+'">▶ ENABLE</button>'
+              :'<button class="alt" data-code-act="toggle" data-kind="'+kind+'" data-cid="'+esc(c.id)+'" data-disabled="1" data-label="'+esc(c.label||c.id)+'">⏸ DISABLE</button>')+
+   '<button class="danger" data-code-act="delete" data-kind="'+kind+'" data-cid="'+esc(c.id)+'" data-label="'+esc(c.label||c.id)+'">🗑 DELETE</button>'+ /* Stage490 */
    '</td></tr>'};
  const all=[...(DATA.codes.global||[]),...(DATA.codes.server||[])];
  document.getElementById('codesList').innerHTML=all.length?
@@ -860,12 +891,24 @@ try { fs.mkdirSync(path.dirname(DATA_FILE), { recursive: true }); } catch (e) {}
 console.log("[cloud] account storage:", STORAGE_MODE, DATA_FILE);
 let acctStore = { users: {}, codes: {}, globalCodes: {}, revokedCodes: {}, roles: {}, bannedIds: {}, nitroRules: { devmod: 0, announcer: 'normal' } };
 try { const parsed = JSON.parse(fs.readFileSync(DATA_FILE, "utf8"));
-  if (parsed && parsed.users && typeof parsed.users === "object") acctStore = parsed;
-  if (!acctStore.codes || typeof acctStore.codes !== "object") acctStore.codes = {};
-  if (!acctStore.globalCodes || typeof acctStore.globalCodes !== "object") acctStore.globalCodes = {};
-  if (!acctStore.revokedCodes || typeof acctStore.revokedCodes !== "object") acctStore.revokedCodes = {};
-  if (!acctStore.roles || typeof acctStore.roles !== "object") acctStore.roles = {};
-  if (!acctStore.bannedIds || typeof acctStore.bannedIds !== "object") acctStore.bannedIds = {};
+  const _sec = (v) => (v && typeof v === "object" && !Array.isArray(v)) ? v : {}; // Stage486 arrays are not sections
+  if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+    acctStore = { users: _sec(parsed.users), codes: _sec(parsed.codes),
+      globalCodes: _sec(parsed.globalCodes), revokedCodes: _sec(parsed.revokedCodes),
+      roles: _sec(parsed.roles), bannedIds: _sec(parsed.bannedIds),
+      nitroRules: _sec(parsed.nitroRules) };
+    for (const [k, a] of Object.entries(acctStore.users)) { // Stage486 coerce malformed records, never crash later
+      if (!a || typeof a !== "object" || Array.isArray(a) || typeof a.user !== "string") { delete acctStore.users[k]; continue; }
+      if (!Array.isArray(a.sessions)) a.sessions = [];
+      a.sessions = a.sessions.filter((x) => x && typeof x === "object" && typeof x.tokenHash === "string");
+      if (!a.save || typeof a.save !== "object" || Array.isArray(a.save)) a.save = null; }
+    for (const sec of ["codes", "globalCodes"])
+      for (const [k, c] of Object.entries(acctStore[sec])) {
+        if (!c || typeof c !== "object" || Array.isArray(c)) { delete acctStore[sec][k]; continue; }
+        if (!Array.isArray(c.claims)) c.claims = []; }
+    for (const [k, r] of Object.entries(acctStore.roles))
+      if (!r || typeof r !== "object" || Array.isArray(r)) delete acctStore.roles[k];
+  }
 } catch (e) {
   try { if (fs.existsSync(DATA_FILE)) {
     fs.copyFileSync(DATA_FILE, DATA_FILE + ".corrupt-" + Date.now());
@@ -981,7 +1024,7 @@ function deviceLabel(req, given) {
   if (/Macintosh/.test(ua)) return "Mac";
   return "Device";
 }
-function newSession(acct, label) {
+function newSession(acct, label, coalesce) { // Stage488 login session-only writes coalesce; register stays sync
   const token = crypto.randomBytes(32).toString("hex");
   const sess = { id: crypto.randomBytes(6).toString("hex"),
     tokenHash: crypto.createHash("sha256").update(token).digest("hex"),
@@ -990,29 +1033,45 @@ function newSession(acct, label) {
   acct.sessions = (acct.sessions || []).filter((x) => x.exp > Date.now());
   acct.sessions.push(sess);
   while (acct.sessions.length > 10) acct.sessions.shift();
-  const persisted = persistAccounts();
+  try { tokenIndex.set(sess.tokenHash, acct); } catch (e) {} // Stage485 index at mint
+  /* Stage488: a crash inside the coalesce window may lose only this
+     newest session token (re-login fixes it); progress saves already
+     queue. Register/owner/code writes stay synchronous. */
+  const persisted = coalesce ? persistAccounts("sync") : persistAccounts();
   return { token, sess, persisted };
 }
-const tokenIndex = new Map(); // Stage222 tokenHash -> user key, validated on use
-function authToken(token) {
+const tokenIndex = new Map(); // Stage485 tokenHash -> acct, authoritative, validated on use
+for (const _a of Object.values(acctStore.users))
+  for (const _s of (_a && _a.sessions) || [])
+    if (_s && _s.tokenHash) tokenIndex.set(_s.tokenHash, _a);
+function authToken(token) { // Stage485 O(1): invalid tokens never scan accounts
   if (!token || typeof token !== "string" || token.length > 128) return null;
   const th = crypto.createHash("sha256").update(token).digest("hex");
-  const hit = tokenIndex.get(th);
-  if (hit) { const acct = acctStore.users[hit];
-    const sess = acct && (acct.sessions || []).find((x) => x.tokenHash === th && x.exp > Date.now());
-    if (sess) { sess.lastSeen = Date.now(); return { acct, sess }; }
-    tokenIndex.delete(th); }
-  for (const k of Object.keys(acctStore.users)) {
-    const acct = acctStore.users[k];
-    const sess = (acct.sessions || []).find((x) => x.tokenHash === th && x.exp > Date.now());
-    if (sess) { sess.lastSeen = Date.now(); tokenIndex.set(th, k); return { acct, sess }; }
-  }
-  return null;
+  const acct = tokenIndex.get(th);
+  if (!acct) return null;
+  const sess = (acct.sessions || []).find((x) => x.tokenHash === th && x.exp > Date.now());
+  if (!sess) { tokenIndex.delete(th); return null; }
+  sess.lastSeen = Date.now();
+  return { acct, sess };
 }
 function deviceList(acct, currentId) {
   return (acct.sessions || []).filter((x) => x.exp > Date.now()).map((x) => ({
     id: x.id, label: x.label, created: x.created, lastSeen: x.lastSeen,
     current: x.id === currentId }));
+}
+const PROFILE_TITLES=new Set(['rookie', 'road-runner', 'street-racer', 'wanted-legend', 'nitro-legend', 'crash-king', 'demolition', 'cash-hunter', 'gift-grabber', 'collector', 'garage-king', 'ability-master', 'secret-finder', 'shadow-finder', 'ember-walker', 'exe-survivor', 'ach-roadtrip', 'ach-crosscountry', 'ach-speeddemon', 'ach-mach', 'ach-nitro', 'ach-afterburner', 'ach-wrecker', 'ach-derby', 'ach-props', 'ach-city-smasher', 'ach-mostwanted', 'ach-publicenemy', 'ach-escape', 'ach-giftlegend', 'ach-fleet', 'ach-fullcollection', 'ach-celestial', 'ach-exeowner', 'ach-arsenal', 'ach-power', 'ach-secretmaster', 'ach-captain', 'ach-questmaster', 'ach-passpro', 'ach-passlegend', 'ach-roller', 'ach-rngroyalty', 'ach-wheelwizard', 'ach-social', 'ach-crew', 'ach-scoregod', 'ach-moneymaker', 'ach-tycoon', 'ach-rich', 'santa-helper', 'owner']);
+const PROFILE_AVATARS=new Set(["racer","car","fire","bolt","wolf","fox","dragon","alien","robot","unicorn","skull","headphones","galaxy","crown"]);
+const PROFILE_FRAMES=new Set(["classic","gold","neon","emerald","void","rainbow","owner"]);
+const PROFILE_BANNERS=new Set(["midnight","sunset","ocean","neon","royal","candy","void","owner"]);
+const PROFILE_COLORS=new Set(["white","cyan","pink","gold","green","purple","red","orange"]);
+function cleanProfile(pf, isOwner) { /* Stage483 whitelist + owner decoration only with server proof */
+  pf = (pf && typeof pf === "object" && !Array.isArray(pf)) ? pf : {};
+  const pick = (set, v, d) => (set.has(v) && (isOwner || v !== "owner") ? v : d);
+  return { title: pick(PROFILE_TITLES, pf.title, "rookie"),
+    avatar: pick(PROFILE_AVATARS, pf.avatar, "racer"),
+    frame: pick(PROFILE_FRAMES, pf.frame, "classic"),
+    banner: pick(PROFILE_BANNERS, pf.banner, "midnight"),
+    color: pick(PROFILE_COLORS, pf.color, "white") };
 }
 function sanitizeSave(s, acct) {
   if (!s || typeof s !== "object" || Array.isArray(s)) return null;
@@ -1173,12 +1232,7 @@ function sanitizeSave(s, acct) {
     ? Math.max(0, Math.min(1e6, Math.round(out.questTotal))) : out.quests.length;
   out.name = String(out.name || "PLAYER").replace(/[<>&"']/g, "").slice(0, 24);
   // Stage46 profile decoration: whitelist-shaped ids only
-  const pf = (out.profile && typeof out.profile === "object" && !Array.isArray(out.profile))
-    ? out.profile : {};
-  const pid = (v, d) => (/^[a-z0-9-]{1,24}$/.test(String(v || "")) ? String(v) : d);
-  out.profile = { title: pid(pf.title, "rookie"), avatar: pid(pf.avatar, "racer"),
-    frame: pid(pf.frame, "classic"), banner: pid(pf.banner, "midnight"),
-    color: pid(pf.color, "white") };
+  out.profile = cleanProfile(out.profile, !!(acct && acct.serverOwner)); // Stage483
   const stRaw = (out.stats && typeof out.stats === "object" && !Array.isArray(out.stats))
     ? out.stats : {};
   out.stats = {};
@@ -1302,6 +1356,12 @@ const codeRateLocked = (ip, max) => { const r = codeRate.get(ip);
   return !!(r && r.until > Date.now() && r.n >= max); };
 function codeRateFail(ip) { const now = Date.now(), r = codeRate.get(ip);
   if (!r || r.until <= now) codeRate.set(ip, { n: 1, until: now + 60000 }); else r.n++; }
+const redeemAttempts = new Map(); // Stage485 per-account redeem cap bounds claims scans, school-NAT safe
+function redeemAttemptOk(who) { const now = Date.now(), r = redeemAttempts.get(who);
+  if (r && r.until > now && r.n >= 60) return false;
+  if (!r || r.until <= now) redeemAttempts.set(who, { n: 1, until: now + 60000 });
+  else r.n++;
+  return true; }
 function codePublic(id, c) { return { id, type: c.type, amount: c.amount || 0,
   car: Number.isInteger(c.car) ? c.car : -1, max: c.max, used: c.used,
   expiresAt: c.expiresAt || null, disabled: !!c.disabled, created: c.created }; }
@@ -1336,6 +1396,7 @@ function handleCodes(req, res, u, ip) {
       const auth = b.cloudToken ? authToken(b.cloudToken) : null;
       if (auth) who = "pid:" + ensurePid(auth.acct); // Stage82 ID identity, duplicates separate
       if (!who) return json(res, 401, { error: "Login again to redeem online." }); // Stage304 deviceId is attacker-chosen, never identity
+      if (!redeemAttemptOk(who)) return json(res, 429, { error: "Too many redeem tries. Wait a minute." }); // Stage485
       c.claims = Array.isArray(c.claims) ? c.claims : [];
       if (c.claims.includes(who))
         return json(res, 400, { error: "You already redeemed that code." });
@@ -1504,6 +1565,7 @@ function handleGlobalCodes(req, res, u, ip) {
         return json(res, 400, { error: "Admin Only cars can never come from a code." });
       const who = whoOf(b);
       if (!who) return json(res, 400, { error: "Missing player identity." });
+      if (!redeemAttemptOk(who)) return json(res, 429, { error: "Too many redeem tries. Wait a minute." }); // Stage485
       let rec = acctStore.globalCodes[g.id];
       if (!rec) { rec = { label: g.label, type: g.type, amount: g.amount, car: g.car,
         max: g.max, used: 0, claims: [], expiresAt: g.expiresAt,
@@ -1590,9 +1652,12 @@ const ROLE_PERMS = {
   devmod: ["announce", "kick", "gift", "giftcar", "wanted", "teleport",
            "settings", "spawn", "debug"],
 };
+const _legacyRoleIds = new Set(Object.entries(acctStore.roles) // Stage485 legacy recs not keyed by id
+  .filter(([k, x]) => x && x.id && k !== x.id).map(([, x]) => x.id));
 function roleOfAcct(acct) { if (!acct) return null;
-  const r = acctStore.roles[acct.id] ||
-    Object.values(acctStore.roles).find((x) => x.id === acct.id) ||
+  const r = (acct.id && acctStore.roles[acct.id]) ||
+    (acct.id && _legacyRoleIds.has(acct.id)
+      ? Object.values(acctStore.roles).find((x) => x.id === acct.id) : null) ||
     (acctStore.roles[userKey(acct.user)] && acctsByUser(acct.user).length===1 ? acctStore.roles[userKey(acct.user)] : null); // Stage421 scan only if legacy role exists
   if (r && r.at && acct.created && r.at < acct.created - 5000) return null; /* Stage372 role predating account = orphan, no inheritance */
   return r && ROLE_PERMS[r.role] ? r.role : null; }
@@ -1652,7 +1717,7 @@ function handleRoles(req, res, u, ip) {
           created: meta.created, lastActive: meta.lastActive, players });
       }
       list.sort((a, b2) => b2.lastActive - a.lastActive);
-      return json(res, 200, { ok: true, stage: 470, rooms: list, players: total,
+      return json(res, 200, { ok: true, stage: 495, rooms: list, players: total,
         note: "Own-server rooms only; public relay rooms are not trackable." });
     }
     if (u.pathname === "/api/roles/me") {
@@ -1846,7 +1911,7 @@ function handleAccount(req, res, u, ip) {
         acctStore.users[fresh.id] = fresh;
         const { token, sess, persisted } = newSession(fresh, deviceLabel(req, b.device));
         return json(res, 200, { ok: true, user, id: fresh.id, token, save: fresh.save, updatedAt: fresh.updatedAt,
-          storage: STORAGE_MODE, persisted, stage: 470, cloudUsers: Object.keys(acctStore.users).length,
+          storage: STORAGE_MODE, persisted, stage: 495, cloudUsers: Object.keys(acctStore.users).length,
           devices: deviceList(fresh, sess.id) });
       }
       if (!sameName.length) { authFail(ip, user); return json(res, 404, { error: "No cloud account named \"" + user + "\" on the server. If you made it on another device, open the game there and login once to restore it — do not sign up again or you will start fresh.", code: "no-account", storage: STORAGE_MODE }); }
@@ -1857,9 +1922,9 @@ function handleAccount(req, res, u, ip) {
       authFails.delete(authFailKey(ip, user)); // Stage308 success clears failures
       ensurePid(acct, b.playerId);
       if (acct.save) acct.save.playerId = acct.id;
-      const { token, sess, persisted } = newSession(acct, deviceLabel(req, b.device));
+      const { token, sess, persisted } = newSession(acct, deviceLabel(req, b.device), true); // Stage488
       return json(res, 200, { ok: true, user: acct.user, id: acct.id, token, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 470, cloudUsers: Object.keys(acctStore.users).length,
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 495, cloudUsers: Object.keys(acctStore.users).length,
         devices: deviceList(acct, sess.id) });
       } catch (e) { if (e && e.code === "busy") return json(res, 429, { error: "Server busy — try again in a few seconds." });
         console.log("[account] auth failed:", e && e.message); return json(res, 500, { error: "Login failed — try again." }); } })();
@@ -1884,11 +1949,11 @@ function handleAccount(req, res, u, ip) {
       const persisted = persistAccounts();
       auditLog("owner-verify", { id: acct.id, user: acct.user });
       return json(res, 200, { ok: true, owner: true, save: acct.save,
-        updatedAt: acct.updatedAt, persisted, stage: 470 });
+        updatedAt: acct.updatedAt, persisted, stage: 495 });
     }
     if (u.pathname === "/api/account/load")
       return json(res, 200, { ok: true, user: acct.user, id: acct.id, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 470,
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 495,
         devices: deviceList(acct, sess.id) });
     if (u.pathname === "/api/account/save") {
       const clean = sanitizeSave(b.save, acct);
@@ -2101,7 +2166,7 @@ function handleAdminPanel(req, res, ip) {
           created: meta.created || 0, lastActive: meta.lastActive || 0,
           playerList: [...m.entries()].filter(([, p]) => p.state)
             .map(([pid, p]) => ({ id: pid, playerId: p.state.playerId || null, name: p.state.name })) }; });
-      return json(res, 200, { ok: true, stage: 470,
+      return json(res, 200, { ok: true, stage: 495,
         stats: { rooms: rooms.size, players: players.length,
           cloudUsers: Object.keys(acctStore.users).length, bans: bans.size,
           codes: Object.keys(acctStore.codes).length +
@@ -2461,12 +2526,18 @@ function handleAdminPanel(req, res, ip) {
   });
 }
 
-const server = http.createServer((req, res) => {
+function handleRequest(req, res) { // Stage486 wrapped below: a throw returns 500, never crashes the process
   const u = new URL(req.url, "http://x");
   const room = cleanRoom(u.searchParams.get("room"));
   const id = cleanId(u.searchParams.get("id"));
-  const xff = String(req.headers["x-forwarded-for"] || "").split(",")
-    .map((x) => x.trim()).filter(Boolean);
+  /* Stage484: trust X-Forwarded-For only behind the known proxy
+     (Render sets RENDER_* env; or explicit NITROVERSE_TRUST_PROXY=1).
+     Direct/self-hosted requests key rate limits by socket IP, so a
+     spoofed XFF cannot rotate buckets or lock out a victim. */
+  const _trustProxy = process.env.NITROVERSE_TRUST_PROXY === "1" ||
+    !!(process.env.RENDER || process.env.RENDER_SERVICE_ID || process.env.RENDER_EXTERNAL_URL);
+  const xff = _trustProxy ? String(req.headers["x-forwarded-for"] || "").split(",")
+    .map((x) => x.trim()).filter(Boolean) : [];
   const _xffIp = xff.length ? xff[xff.length - 1] : "";
   const _rawIp = require("net").isIP(_xffIp) ? _xffIp
     : String(req.socket.remoteAddress || "?"); // Stage421 validated XFF (rate-limit key)
@@ -2476,7 +2547,7 @@ const server = http.createServer((req, res) => {
   if (u.pathname === "/offline" || u.pathname === "/offline.html") return sendFile(req, res, "offline.html", "text/html; charset=utf-8");
   if (u.pathname === "/favicon.ico") { res.writeHead(204); return res.end(); }
   if (u.pathname === "/health")
-    return json(res, 200, { ok: true, game: "nitroverse", stage: 470,
+    return json(res, 200, { ok: true, game: "nitroverse", stage: 495,
       cloudStorage: STORAGE_MODE, boot: BOOT_ID,
       now: Date.now(), questCycleMs: 90 * 60 * 1000 });
 
@@ -2489,15 +2560,14 @@ const server = http.createServer((req, res) => {
   /* ----- Stage46 leaderboard: global top scores from cloud accounts ----- */
   if (u.pathname === "/api/leaderboard" && req.method === "GET") {
     if (Date.now() - lbCache.at < 5000) return json(res, 200, { ok: true, rows: lbCache.rows });
-    const rows = Object.values(acctStore.users)
+    const rows = Object.values(acctStore.users) // Stage485 sort+slice before profile/role mapping
       .filter((a) => a && a.save && Number.isFinite(a.save.score) && !(a.save.settings && a.save.settings.mode === "free")) // Stage297 Free Roam rows off leaderboard, best kept
-      .map((a) => ({ id: ensurePid(a), name: String(a.save.name || a.user || "PLAYER")
+      .map((a) => ({ a, score: Math.max(0, Math.min(SCORE_MAX, Math.round(a.save.score))) }))
+      .sort((x, y) => y.score - x.score).slice(0, 10)
+      .map(({ a, score }) => ({ id: ensurePid(a), name: String(a.save.name || a.user || "PLAYER")
           .replace(/[<>&"']/g, "").slice(0, 24),
-        score: Math.max(0, Math.min(SCORE_MAX, Math.round(a.save.score))),
-        role: roleOfAcct(a),
-        profile: (a.save.profile && typeof a.save.profile === "object")
-          ? a.save.profile : {} }))
-      .sort((x, y) => y.score - x.score).slice(0, 10);
+        score, role: roleOfAcct(a),
+        profile: cleanProfile(a.save.profile, !!a.serverOwner) })); // Stage483
     lbCache = { at: Date.now(), rows };
     return json(res, 200, { ok: true, rows });
   }
@@ -3044,11 +3114,11 @@ const server = http.createServer((req, res) => {
         wheel: num(s.wheel, 0), steer: Math.max(-1, Math.min(1, num(s.steer, 0))),
         score: Math.max(0, Math.min(SCORE_MAX, Math.round(num(s.score, 0)))),
         runScore: Math.max(0, Math.min(SCORE_MAX, Math.round(num(s.runScore, 0)))), // Stage234 peers run score
-        title: /^[a-z0-9-]{1,24}$/.test(String(s.title || "")) ? String(s.title) : "rookie",
-        avatar: /^[a-z0-9-]{1,24}$/.test(String(s.avatar || "")) ? String(s.avatar) : "racer",
-        frame: /^[a-z0-9-]{1,24}$/.test(String(s.frame || "")) ? String(s.frame) : "classic",
-        banner: /^[a-z0-9-]{1,24}$/.test(String(s.banner || "")) ? String(s.banner) : "midnight",
-        color: /^[a-z0-9-]{1,24}$/.test(String(s.color || "")) ? String(s.color) : "white",
+        title: (PROFILE_TITLES.has(s.title) && (_ownCos || s.title !== "owner")) ? s.title : "rookie", // Stage483
+        avatar: (PROFILE_AVATARS.has(s.avatar) && (_ownCos || s.avatar !== "owner")) ? s.avatar : "racer", // Stage483
+        frame: (PROFILE_FRAMES.has(s.frame) && (_ownCos || s.frame !== "owner")) ? s.frame : "classic", // Stage483
+        banner: (PROFILE_BANNERS.has(s.banner) && (_ownCos || s.banner !== "owner")) ? s.banner : "midnight", // Stage483
+        color: (PROFILE_COLORS.has(s.color) && (_ownCos || s.color !== "owner")) ? s.color : "white", // Stage483
         /* Stage48 owner room commands ride in state (gift/giftcar/kick/ban/
            announce) so they work without a separate admin-token login.
            Whitelisted + clamped; target/amount/car validated here. */
@@ -3080,6 +3150,12 @@ const server = http.createServer((req, res) => {
   }
   res.writeHead(404, { "Content-Type": "text/plain" });
   res.end("not found");
+}
+const server = http.createServer((req, res) => { // Stage486
+  try { handleRequest(req, res); }
+  catch (e) { console.log("[server] handler error:", e && e.message);
+    try { if (!res.headersSent) json(res, 500, { error: "Server error — try again." });
+      else res.destroy(); } catch (_) {} }
 });
 
 server.headersTimeout = 15000; server.requestTimeout = 60000; server.keepAliveTimeout = 5000; server.maxHeadersCount = 100; // Stage131 slow-loris bounds
