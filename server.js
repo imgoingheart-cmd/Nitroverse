@@ -254,10 +254,13 @@ const STORAGE_MODE = (process.env.NITROVERSE_DATA || fs.existsSync("/var/data"))
   ? "disk" : "ephemeral";
 try { fs.mkdirSync(path.dirname(DATA_FILE), { recursive: true }); } catch (e) {}
 console.log("[cloud] account storage:", STORAGE_MODE, DATA_FILE);
-let acctStore = { users: {}, codes: {} };
+let acctStore = { users: {}, codes: {}, globalCodes: {}, revokedCodes: {}, roles: {}, nitroRules: { devmod: 0, announcer: 'normal' } };
 try { const parsed = JSON.parse(fs.readFileSync(DATA_FILE, "utf8"));
   if (parsed && parsed.users && typeof parsed.users === "object") acctStore = parsed;
   if (!acctStore.codes || typeof acctStore.codes !== "object") acctStore.codes = {};
+  if (!acctStore.globalCodes || typeof acctStore.globalCodes !== "object") acctStore.globalCodes = {};
+  if (!acctStore.revokedCodes || typeof acctStore.revokedCodes !== "object") acctStore.revokedCodes = {};
+  if (!acctStore.roles || typeof acctStore.roles !== "object") acctStore.roles = {};
 } catch (e) { /* first run: no data file yet */ }
 function persistAccounts() { // synchronous + fsync: a deploy/restart right
   // after a save must not lose the account (file is small, writes are rare)
@@ -339,8 +342,14 @@ function sanitizeSave(s) {
   if (!out.owned.length) out.owned = [0];
   out.car = Number.isInteger(out.car) && out.car >= 0 && out.car < 131 ? out.car : 0;
   out.abilities = [...new Set((Array.isArray(out.abilities) ? out.abilities : ["Shockwave"])
-    .filter((a) => typeof a === "string" && a.length <= 32))].slice(0, 27);
+    .filter((a) => typeof a === "string" && a.length <= 32))].slice(0, 28); // Stage52: 28 abilities
   if (!out.abilities.length) out.abilities = ["Shockwave"];
+  // Stage52 nitro upgrades per car (level clamped 0..110)
+  const nu = (out.nitroUp && typeof out.nitroUp === "object" && !Array.isArray(out.nitroUp)) ? out.nitroUp : {};
+  out.nitroUp = {}; for (const k of Object.keys(nu).slice(0, 131)) {
+    const i = Number(k); if (Number.isInteger(i) && i >= 0 && i < 131)
+      out.nitroUp[i] = Math.max(0, Math.min(110, Math.round(+nu[k] || 0))); }
+  out.nitroCdEnd = Number.isFinite(out.nitroCdEnd) ? Math.min(out.nitroCdEnd, Date.now() + 30000) : 0;
   out.name = String(out.name || "PLAYER").replace(/[<>&"']/g, "").slice(0, 24);
   // Stage46 profile decoration: whitelist-shaped ids only
   const pf = (out.profile && typeof out.profile === "object" && !Array.isArray(out.profile))
@@ -488,6 +497,298 @@ function handleCodes(req, res, u, ip) {
   return true;
 }
 
+
+/* ----- Stage52 GLOBAL signed codes + roles -----
+   Global codes are self-contained signed tokens (ECDSA P-256). The reward
+   payload + signature travel inside the code itself, so redemption works
+   on any device, offline, and after this server's ephemeral storage is
+   wiped. Only the PUBLIC key lives here/in the client; signing happens in
+   the owner's admin panel with a key derived from the owner code they
+   type (never stored, never embedded). This server additionally tracks
+   counts/claims/revocations when online, and verifies signatures itself
+   so forged/tampered codes fail everywhere. Admin Only cars are rejected
+   at create (client), register, and redeem (here + client). */
+const GC_PUB = { x: "92f99ab171b0a638da41b9a1e7bef41bfa907510ccc2bb852b9dd5f7c8f40cac",
+                 y: "61ec5f23b0304130d996fb3898abd98a91c92f29fcecd1850f0f3eb71c2533d7" };
+const EC_P = 2n ** 256n - 2n ** 224n + 2n ** 192n + 2n ** 96n - 1n;
+const EC_A = EC_P - 3n;
+const EC_N = 0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551n;
+const EC_G = [0x6b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296n,
+              0x4fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5n];
+const ecMod = (a, m = EC_P) => ((a % m) + m) % m;
+function ecPow(a, e, m = EC_P) { let r = 1n; a = ecMod(a, m);
+  while (e) { if (e & 1n) r = r * a % m; a = a * a % m; e >>= 1n; } return r; }
+const ecInv = (a, m = EC_P) => ecPow(a, m - 2n, m);
+function ecAdd(p, q) { if (!p) return q; if (!q) return p;
+  const [x1, y1] = p, [x2, y2] = q;
+  if (x1 === x2 && ecMod(y1 + y2) === 0n) return null;
+  const l = x1 === x2 ? ecMod((3n * x1 * x1 + EC_A) * ecInv(2n * y1))
+                      : ecMod((y2 - y1) * ecInv(x2 - x1));
+  const x3 = ecMod(l * l - x1 - x2);
+  return [x3, ecMod(l * (x1 - x3) - y1)]; }
+function ecMul(k, p = EC_G) { let r = null;
+  while (k) { if (k & 1n) r = ecAdd(r, p); p = ecAdd(p, p); k >>= 1n; } return r; }
+const B32 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+function b32decode(str) { let bits = 0, val = 0; const out = [];
+  for (const ch of str) { const i = B32.indexOf(ch); if (i < 0) return null;
+    val = (val << 5) | i; bits += 5;
+    if (bits >= 8) { bits -= 8; out.push((val >> bits) & 255); } }
+  return Buffer.from(out); }
+/* Payload (17 bytes): [ver=2][type 0=cash,1=car][amount 3B BE][car 1B]
+   [max 3B BE][expiryDays 2B BE, 0=permanent][id 6B]. Code text:
+   NV2-<LABEL>-<base32 payload>-<base32 signature r||s> */
+function parseGlobalCode(raw) {
+  const clean = String(raw || "").toUpperCase().replace(/[^A-Z0-9-]/g, "");
+  const m = clean.match(/^NV2-([A-Z0-9]{1,24})-([A-Z2-7]+)-([A-Z2-7]+)$/);
+  if (!m) return null;
+  const payload = b32decode(m[2]), sig = b32decode(m[3]);
+  if (!payload || payload.length !== 17 || !sig || sig.length !== 64) return null;
+  if (payload[0] !== 2) return null;
+  const type = payload[1] === 1 ? "car" : payload[1] === 0 ? "cash" : null;
+  if (!type) return null;
+  const amount = payload.readUIntBE(2, 3), car = payload[5];
+  const max = payload.readUIntBE(6, 3), expDays = payload.readUInt16BE(9);
+  const id = payload.subarray(11, 17).toString("hex");
+  if (max < 1 || max > 100000) return null;
+  if (type === "cash" && (amount < 1 || amount > 10000000)) return null;
+  if (type === "car" && (car >= CAR_TIERS.length)) return null;
+  return { label: m[1], payload, sig, type, amount, car, max, id,
+    expiresAt: expDays ? expDays * 86400000 : null };
+}
+function verifyGlobalCode(g) {
+  const r = BigInt("0x" + g.sig.subarray(0, 32).toString("hex"));
+  const s = BigInt("0x" + g.sig.subarray(32, 64).toString("hex"));
+  if (r < 1n || r >= EC_N || s < 1n || s >= EC_N) return false;
+  const z = BigInt("0x" + crypto.createHash("sha256")
+    .update("nitroverse-global-code-v2:").update(g.payload).digest("hex"));
+  const w = ecInv(s, EC_N), u1 = ecMod(z * w, EC_N), u2 = ecMod(r * w, EC_N);
+  const pt = ecAdd(ecMul(u1), ecMul(u2, [BigInt("0x" + GC_PUB.x), BigInt("0x" + GC_PUB.y)]));
+  return !!pt && ecMod(pt[0], EC_N) === r;
+}
+function globalPublic(id, c) { return { id, global: true, label: c.label || "",
+  type: c.type, amount: c.amount || 0, car: Number.isInteger(c.car) ? c.car : -1,
+  max: c.max, used: c.used || 0, expiresAt: c.expiresAt || null,
+  disabled: !!c.disabled, created: c.created || 0 }; }
+function whoOf(b) {
+  const auth = b.cloudToken ? authToken(b.cloudToken) : null;
+  if (auth) return "user:" + userKey(auth.acct.user);
+  if (b.deviceId && typeof b.deviceId === "string" && b.deviceId.length <= 64)
+    return "dev:" + crypto.createHash("sha256").update(b.deviceId).digest("hex").slice(0, 24);
+  return null;
+}
+function handleGlobalCodes(req, res, u, ip) {
+  if (!u.pathname.startsWith("/api/codes/global-") || req.method !== "POST") return false;
+  readBody(req, 8192, (b, err) => {
+    if (err) return json(res, err, { error: "bad request" });
+    const g = parseGlobalCode(b.code);
+    if (u.pathname === "/api/codes/global-redeem" ||
+        u.pathname === "/api/codes/global-report") {
+      if (!codeRateOk(ip, 30)) return json(res, 429, { error: "Too many tries. Wait a minute." });
+      if (!g || !verifyGlobalCode(g))
+        return json(res, 400, { error: "Wrong code (signature check failed)." });
+      if (g.type === "car" && CAR_TIERS[g.car] === "ADMIN ONLY")
+        return json(res, 400, { error: "Admin Only cars can never come from a code." });
+      const who = whoOf(b);
+      if (!who) return json(res, 400, { error: "Missing player identity." });
+      let rec = acctStore.globalCodes[g.id];
+      if (!rec) { rec = { label: g.label, type: g.type, amount: g.amount, car: g.car,
+        max: g.max, used: 0, claims: [], expiresAt: g.expiresAt,
+        disabled: false, created: Date.now() };
+        acctStore.globalCodes[g.id] = rec; }
+      const revoked = !!acctStore.revokedCodes[g.id] || rec.disabled;
+      const reportOnly = u.pathname.endsWith("global-report");
+      if (revoked && !reportOnly)
+        return json(res, 400, { error: "That code is disabled." });
+      if (g.expiresAt && g.expiresAt < Date.now() && !reportOnly)
+        return json(res, 400, { error: "That code expired." });
+      rec.claims = Array.isArray(rec.claims) ? rec.claims : [];
+      if (rec.claims.includes(who))
+        return json(res, 200, { ok: true, already: true, used: rec.used, max: rec.max,
+          reward: { type: g.type, amount: g.amount, car: g.car } });
+      if (rec.used >= rec.max && !reportOnly)
+        return json(res, 400, { error: "That code is maxed out." });
+      rec.used++; rec.claims.push(who); persistAccounts();
+      return json(res, 200, { ok: true, used: rec.used, max: rec.max,
+        revoked, reward: { type: g.type, amount: g.amount, car: g.car } });
+    }
+    // owner-only management below
+    if (!codeTokenOk(b.token))
+      return json(res, 401, { error: "Not authorized — enter the owner code first." });
+    if (u.pathname === "/api/codes/global-register") {
+      if (!g || !verifyGlobalCode(g))
+        return json(res, 400, { error: "Bad signed code." });
+      if (g.type === "car" && CAR_TIERS[g.car] === "ADMIN ONLY")
+        return json(res, 400, { error: "Admin Only / owner cars can never be put in a code." });
+      let rec = acctStore.globalCodes[g.id];
+      if (!rec) { rec = { label: g.label, type: g.type, amount: g.amount, car: g.car,
+          max: g.max, used: 0, claims: [], expiresAt: g.expiresAt,
+          disabled: false, created: Date.now() };
+        acctStore.globalCodes[g.id] = rec; }
+      rec.label = g.label; delete acctStore.revokedCodes[g.id]; rec.disabled = false;
+      persistAccounts();
+      return json(res, 200, { ok: true, code: globalPublic(g.id, rec) });
+    }
+    if (u.pathname === "/api/codes/global-list")
+      return json(res, 200, { ok: true, storage: STORAGE_MODE,
+        codes: Object.keys(acctStore.globalCodes).map((id) =>
+          globalPublic(id, acctStore.globalCodes[id])),
+        revoked: Object.keys(acctStore.revokedCodes) });
+    if (u.pathname === "/api/codes/global-update") {
+      const id = String(b.id || "");
+      const rec = acctStore.globalCodes[id];
+      if (!rec && !b.code) return json(res, 404, { error: "Code not found on server." });
+      if ("disabled" in b) {
+        if (b.disabled) { acctStore.revokedCodes[id] = Date.now();
+          if (rec) rec.disabled = true; }
+        else { delete acctStore.revokedCodes[id]; if (rec) rec.disabled = false; }
+      }
+      if (rec && Number.isFinite(b.max))
+        rec.max = Math.max(rec.used || 0, Math.min(100000, Math.round(b.max)));
+      persistAccounts();
+      return json(res, 200, { ok: true, id, disabled: !!acctStore.revokedCodes[id],
+        code: rec ? globalPublic(id, rec) : null });
+    }
+    if (u.pathname === "/api/codes/global-delete") {
+      // A signed code can't be un-issued; delete = revoke it online.
+      const id = String(b.id || "");
+      acctStore.revokedCodes[id] = Date.now();
+      if (acctStore.globalCodes[id]) acctStore.globalCodes[id].disabled = true;
+      persistAccounts();
+      return json(res, 200, { ok: true, revoked: true });
+    }
+    return json(res, 404, { error: "not found" });
+  });
+  return true;
+}
+
+/* ----- Stage52 roles: DEV MOD + ANNOUNCER (owner-assigned) -----
+   Roles are keyed by cloud account username, stored server-side, and
+   enforced here on every action — a forged client gets 403. ANNOUNCER:
+   announcement banner only. DEV MOD: announce, kick, gift cash/car,
+   wanted/teleport/settings/debug for self. Neither can ban/unban, use
+   the code generator, assign roles, or touch owner stuff. */
+const ROLE_PERMS = {
+  announcer: ["announce"],
+  devmod: ["announce", "kick", "gift", "giftcar", "wanted", "teleport",
+           "settings", "spawn", "debug"],
+};
+function roleOfUser(user) {
+  const r = acctStore.roles[userKey(user || "")];
+  return r && ROLE_PERMS[r.role] ? r.role : null;
+}
+function roleOfToken(token) {
+  const auth = token ? authToken(token) : null;
+  return auth ? { user: auth.acct.user, role: roleOfUser(auth.acct.user) } : null;
+}
+const announceRate = new Map(); // identity -> {n, until}
+function announceRateOk(who) { const now = Date.now(), r = announceRate.get(who);
+  if (r && r.until > now && r.n >= 6) return false;
+  if (!r || r.until <= now) announceRate.set(who, { n: 1, until: now + 60000 });
+  else r.n++;
+  return true; }
+function handleRoles(req, res, u, ip) {
+  if (!(u.pathname.startsWith("/api/roles/") || u.pathname === "/api/nitro/rules") || req.method !== "POST") return false;
+  readBody(req, 8192, (b, err) => {
+    if (err) return json(res, err, { error: "bad request" });
+    if (u.pathname === "/api/nitro/rules") {
+      if (!acctStore.nitroRules) acctStore.nitroRules = { devmod: 0, announcer: "normal" };
+      if (b && b.rules) { // owner sets role cooldown permissions
+        if (!codeTokenOk(b.token)) return json(res, 401, { error: "Owner authorization required." });
+        const norm = (v) => v === "normal" ? "normal" : 0;
+        acctStore.nitroRules = { devmod: norm(b.rules.devmod), announcer: norm(b.rules.announcer) };
+        persistAccounts(); }
+      return json(res, 200, { ok: true, rules: acctStore.nitroRules }); }
+    if (u.pathname === "/api/roles/me") {
+      const me = roleOfToken(b.cloudToken);
+      return json(res, 200, { ok: true, user: me ? me.user : null,
+        role: me ? me.role : null, storage: STORAGE_MODE });
+    }
+    if (u.pathname === "/api/roles/list") {
+      return json(res, 200, { ok: true, storage: STORAGE_MODE,
+        roles: Object.values(acctStore.roles)
+          .map((r) => ({ user: r.user, role: r.role, at: r.at || 0 })) });
+    }
+    if (u.pathname === "/api/roles/assign") {
+      if (!codeTokenOk(b.token))
+        return json(res, 401, { error: "Owner only — enter the owner code first." });
+      const user = cleanUser(b.user);
+      if (!/^[A-Za-z0-9_]{3,24}$/.test(user))
+        return json(res, 400, { error: "Username: 3-24 letters, numbers or _" });
+      const role = String(b.role || "").toLowerCase();
+      if (!["devmod", "announcer", "none"].includes(role))
+        return json(res, 400, { error: "Role must be devmod, announcer or none." });
+      if (role === "none") delete acctStore.roles[userKey(user)];
+      else acctStore.roles[userKey(user)] = { user, role, at: Date.now() };
+      persistAccounts(); auditLog("role-assign", { user, role });
+      return json(res, 200, { ok: true, user, role: role === "none" ? null : role,
+        roles: Object.values(acctStore.roles)
+          .map((r) => ({ user: r.user, role: r.role, at: r.at || 0 })) });
+    }
+    if (u.pathname === "/api/roles/action") {
+      const type = String(b.type || "");
+      const isOwner = codeTokenOk(b.token);
+      const me = roleOfToken(b.cloudToken);
+      const role = isOwner ? "owner" : (me && me.role);
+      const perms = isOwner ? null : (ROLE_PERMS[role] || []);
+      if (!isOwner && !perms.includes(type))
+        return json(res, 403, { error: "Your role (" + (role || "none") +
+          ") cannot do that." });
+      const who = isOwner ? "owner" : "user:" + userKey(me.user);
+      const room = cleanRoom(b.room), pid = cleanId(b.id);
+      if (type === "announce") {
+        if (!announceRateOk(who))
+          return json(res, 429, { error: "Too many announcements. Wait a minute." });
+        const message = String(b.message || "").replace(/[<>&"']/g, "").slice(0, 140);
+        if (!message) return json(res, 400, { error: "empty announcement" });
+        let delivered = 0;
+        for (const rm of rooms.keys())
+          delivered += broadcast(rm, null, { admin: "announce", message,
+            from: isOwner ? "OWNER" : me.user, role: role || "owner" });
+        auditLog("role-announce", { who, role, delivered });
+        return json(res, 200, { ok: true, delivered, rooms: rooms.size });
+      }
+      if (["wanted", "teleport", "settings", "spawn", "debug"].includes(type)) {
+        auditLog("role-" + type, { who, role });
+        return json(res, 200, { ok: true, type, role,
+          stats: type === "debug" ? { rooms: rooms.size,
+            players: [...rooms.values()].reduce((n, m) => n + m.size, 0),
+            uptime: Math.round(process.uptime()), storage: STORAGE_MODE } : undefined });
+      }
+      if (!pid) return json(res, 400, { error: "missing player id" });
+      if (type === "kick") {
+        kicks.set(pid, Date.now() + 60000);
+        sendTo(room, pid, { admin: "kick", message: "You were kicked by " +
+          (isOwner ? "the owner." : me.user + " (DEV MOD).") });
+        const p = rooms.get(room) && rooms.get(room).get(pid);
+        if (p && p.res) { try { p.res.end(); } catch (e) {} }
+        if (rooms.get(room)) rooms.get(room).delete(pid);
+        broadcast(room, pid, { id: pid, gone: true });
+        auditLog("role-kick", { who, room, id: pid });
+        return json(res, 200, { ok: true });
+      }
+      if (type === "gift") {
+        const amount = Math.max(1, Math.min(10000000, Math.trunc(+b.amount || 0)));
+        if (!amount) return json(res, 400, { error: "bad amount" });
+        const delivered = sendTo(room, pid, { admin: "grant", amount });
+        auditLog("role-gift", { who, room, id: pid, amount, delivered });
+        return json(res, 200, { ok: true, amount, delivered });
+      }
+      if (type === "giftcar") {
+        const car = Math.trunc(+b.car);
+        if (!Number.isInteger(car) || car < 0 || car >= CAR_TIERS.length ||
+            CAR_TIERS[car] === "ADMIN ONLY")
+          return json(res, 400, { error: "bad car (Admin Only cars can never be gifted)" });
+        const delivered = sendTo(room, pid, { admin: "giftcar", car });
+        auditLog("role-giftcar", { who, room, id: pid, car, delivered });
+        return json(res, 200, { ok: true, car, delivered });
+      }
+      return json(res, 400, { error: "unknown action" });
+    }
+    return json(res, 404, { error: "not found" });
+  });
+  return true;
+}
+
 function handleAccount(req, res, u, ip) {
   if (!u.pathname.startsWith("/api/account/") || req.method !== "POST") return false;
   if (!acctRateOk(ip)) { json(res, 429, { error: "Too many tries. Wait a minute." }); return true; }
@@ -509,7 +810,7 @@ function handleAccount(req, res, u, ip) {
         acctStore.users[k] = fresh;
         const { token, sess, persisted } = newSession(fresh, deviceLabel(req, b.device));
         return json(res, 200, { ok: true, user, token, save: null, updatedAt: 0,
-          storage: STORAGE_MODE, persisted, stage: 51,
+          storage: STORAGE_MODE, persisted, stage: 52,
           devices: deviceList(fresh, sess.id) });
       }
       if (!acct) return json(res, 404, { error: "No cloud account named \"" + user + "\" on the server. If you made it on another device, open the game there and login once to restore it — do not sign up again or you will start fresh.", code: "no-account", storage: STORAGE_MODE });
@@ -519,7 +820,7 @@ function handleAccount(req, res, u, ip) {
         return json(res, 401, { error: "Wrong password for \"" + acct.user + "\". Check caps lock and try again.", code: "wrong-pass" });
       const { token, sess, persisted } = newSession(acct, deviceLabel(req, b.device));
       return json(res, 200, { ok: true, user: acct.user, token, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 51,
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 52,
         devices: deviceList(acct, sess.id) });
     }
     const auth = authToken(b.token);
@@ -527,7 +828,7 @@ function handleAccount(req, res, u, ip) {
     const { acct, sess } = auth;
     if (u.pathname === "/api/account/load")
       return json(res, 200, { ok: true, user: acct.user, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 51,
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 52,
         devices: deviceList(acct, sess.id) });
     if (u.pathname === "/api/account/save") {
       const clean = sanitizeSave(b.save);
@@ -573,13 +874,15 @@ const server = http.createServer((req, res) => {
   if (u.pathname === "/offline" || u.pathname === "/offline.html") return sendFile(res, "offline.html", "text/html; charset=utf-8");
   if (u.pathname === "/favicon.ico") { res.writeHead(204); return res.end(); }
   if (u.pathname === "/health")
-    return json(res, 200, { ok: true, game: "nitroverse", stage: 51, rooms: rooms.size,
+    return json(res, 200, { ok: true, game: "nitroverse", stage: 52, rooms: rooms.size,
       players: [...rooms.values()].reduce((n, m) => n + m.size, 0), admin: !!ADMIN_TOKEN,
       cloudAccounts: true, cloudStorage: STORAGE_MODE,
-      cloudUsers: Object.keys(acctStore.users).length });
+      cloudUsers: Object.keys(acctStore.users).length, roles: Object.keys(acctStore.roles).length });
 
 
   if (handleAccount(req, res, u, ip)) return;
+  if (handleGlobalCodes(req, res, u, ip)) return;
+  if (handleRoles(req, res, u, ip)) return;
   if (handleCodes(req, res, u, ip)) return;
 
   /* ----- Stage46 leaderboard: global top scores from cloud accounts ----- */
@@ -589,6 +892,7 @@ const server = http.createServer((req, res) => {
       .map((a) => ({ name: String(a.save.name || a.user || "PLAYER")
           .replace(/[<>&"']/g, "").slice(0, 24),
         score: Math.max(0, Math.min(1e12, Math.round(a.save.score))),
+        role: roleOfUser(a.user),
         profile: (a.save.profile && typeof a.save.profile === "object")
           ? a.save.profile : {} }))
       .sort((x, y) => y.score - x.score).slice(0, 10);
@@ -624,8 +928,8 @@ const server = http.createServer((req, res) => {
   /* ----- Ability Wheel spins (server decides) ----- */
   if (u.pathname === "/api/wheel/odds" && req.method === "GET")
     return json(res, 200, { ok: true, price: 1788, table: wheelTable(), exeEvent: exeEventActive(),
-      adminOnly: ["Owner Wrath", "God Mode", "Admin Black Hole"],
-      note: "True per-spin odds. EXE event-only (0.1% during Dec 18-31 + Oct 25-31, else 0%). ADMIN ONLY abilities never drop. No pity, no renormalization. Completed tier pays cash." });
+      adminOnly: ["Owner Wrath", "God Mode", "Admin Black Hole", "Owner Everything"],
+      note: "True per-spin odds. EXE event-only (0.1% during Dec 18-31 + Oct 25-31, else 0%). ADMIN ONLY abilities (incl. Owner Everything) never drop. No pity, no renormalization. Completed tier pays cash." });
   if (u.pathname === "/api/wheel/spin" && req.method === "POST") {
     const now = Date.now(), rate = wheelRate.get(ip);
     if (rate && rate.until > now && rate.n >= 40)
@@ -783,8 +1087,22 @@ const server = http.createServer((req, res) => {
         const dx = x - me.state.x, dy = y - me.state.y, d = Math.hypot(dx, dy);
         if (d > maxStep) { x = me.state.x + dx / d * maxStep; y = me.state.y + dy / d * maxStep; }
       }
+      /* Stage52: peer commands in state are authorized server-side.
+         Identity comes from cloudToken (role) or owner token; both are
+         stripped before broadcast. Unauthorized ev commands are dropped,
+         and the role badge is stamped by the server, never trusted
+         from the client. */
+      const senderRole = codeTokenOk(s.ownerToken) ? "owner"
+        : (roleOfToken(s.cloudToken) || {}).role || null;
+      const evPerm = { announce: ["owner", "devmod", "announcer"],
+        gift: ["owner", "devmod"], giftcar: ["owner", "devmod"],
+        kick: ["owner", "devmod"], ban: ["owner"] };
+      let ev = ["shock","announce","gift","giftcar","kick","ban","prop"].includes(s.ev) ? s.ev : undefined;
+      if (ev && evPerm[ev] && !evPerm[ev].includes(senderRole)) ev = undefined;
+      if (ev === "announce" && !announceRateOk("state:" + id)) ev = undefined;
+      if (ev === "giftcar" && CAR_TIERS[Math.min(130, Math.round(num(s.giftCar, 0)))] === "ADMIN ONLY") ev = undefined;
       const state = {
-        id, name: String(s.name || "PLAYER").replace(/[<>&"']/g, "").slice(0, 14) || "PLAYER",
+        id, role: senderRole, name: String(s.name || "PLAYER").replace(/[<>&"']/g, "").slice(0, 14) || "PLAYER",
         x, y, a: num(s.a, 0),
         car: Math.max(0, Math.min(130, num(s.car, 0) | 0)),
         wheel: num(s.wheel, 0), steer: Math.max(-1, Math.min(1, num(s.steer, 0))),
@@ -797,7 +1115,7 @@ const server = http.createServer((req, res) => {
         /* Stage48 owner room commands ride in state (gift/giftcar/kick/ban/
            announce) so they work without a separate admin-token login.
            Whitelisted + clamped; target/amount/car validated here. */
-        ev: ["shock","announce","gift","giftcar","kick","ban","prop"].includes(s.ev) ? s.ev : undefined,
+        ev,
         prop: /^[a-z]+:-?\d+,-?\d+(,[a-z0-9])?$/.test(String(s.prop || "")) ? String(s.prop).slice(0, 40) : undefined,
         mode: ["falling","gone","bent"].includes(s.mode) ? s.mode : undefined,
         dx: Math.max(-1, Math.min(1, num(s.dx, 0))), dy: Math.max(-1, Math.min(1, num(s.dy, 0))),

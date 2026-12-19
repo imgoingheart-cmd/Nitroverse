@@ -1020,3 +1020,12 @@ Root causes of "cloud doesn't save / can't login on phone":
 - Deploy: push index.html + server.js + README.md to GitHub main, Render
   manual deploy (no plan/disk change), verify Stage 51 banner. Free cloud
   wipes on deploy: login on Chromebook first to restore, then phone.
+
+## Stage 52
+- GLOBAL signed redeem codes (any device, offline, after server wipe; server tracks counts/revocation online; legacy server/local codes still redeem).
+- Owner Everything ability (28 total), pinned ADMIN ONLY backpack section.
+- DEV MOD / ANNOUNCER roles by account username, server-enforced; `/role USER devmod|announcer|none`.
+- Nitro cooldown 5.0s normal + per-car Garage upgrades (rarity caps to 110, 0.50s best); owner/DEV MOD none by default, owner-configurable role rules.
+- Tier badges on garage/dealership/detail/RNG; 13-car model batch (one per tier, owner streamliner = ADMIN) awaiting approval before full collection.
+- Particle cap/pool/FPS auto-scale; owner car 109 MPH base; admin history + destructive confirmations.
+- Size: Stage51 offline 486,386 B -> Stage52 532,945 B (features added); gzip ~173 KB. Runtime: particle cap 150/120 Chromebook, cache caps, LOD lofts, lazy garage thumbs, static city cache.

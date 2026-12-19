@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Nitroverse — Stage 51 · Road Fix + Destructibles + Codes + Battle Pass</title>
+<title>Nitroverse — Stage 52 · Global Codes + Roles + Owner Everything</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;height:100%;overflow:hidden;background:#070a18;color:#fff}
@@ -29,6 +29,11 @@ html,body{width:100%;height:100%;overflow:hidden;background:#070a18;color:#fff}
 .car:hover{transform:translateY(-3px);border-color:#22d3ee}.car.sel{border-color:#facc15;box-shadow:0 0 24px #facc1566}
 .car canvas{width:100%;height:104px;display:block;image-rendering:auto}
 .car h3{font-size:16px}.rarity{font-size:11px;font-weight:950;letter-spacing:.12em}
+.tierBadge{display:inline-block;background:#0f172a;border:2px solid;border-radius:999px;padding:2px 10px;font-size:11px;font-weight:950;letter-spacing:.12em;margin:2px 0 4px}
+#nitroCd{position:fixed;right:18px;bottom:118px;z-index:60;width:64px;height:64px;border-radius:50%;display:none;align-items:center;justify-content:center;font-weight:950;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none;border:3px solid #f97316}
+.adminHist{max-height:150px;overflow:auto;font-size:12px;font-weight:750;text-align:left}
+#admin .card{max-height:94vh;overflow:auto}
+@media(max-width:640px){.adminDash{grid-template-columns:1fr}.adminSide{display:flex;flex-wrap:wrap}.adminSide button{flex:1}}
 .bar{height:6px;background:#1e293b;border-radius:99px;margin:4px 0;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#22d3ee,#e879f9)}
 .stat{font-size:11px;color:#94a3b8;display:flex;justify-content:space-between}
 .price{margin-top:8px;font-weight:950;color:#4ade80}.equipped{color:#facc15}
@@ -197,7 +202,7 @@ body{background:#7ec8f7}
 /* ===== STAGE15 owner lock + gift redeem ===== */
 #menuBtns .btn:nth-child(10){background:linear-gradient(120deg,#ec4899,#a855f7)!important}
 #ownerBadge{top:172px;right:14px;display:none;background:linear-gradient(120deg,#fde68a,#f59e0b);color:#451a03;border:2px solid #fff;border-radius:999px;padding:5px 13px;font-weight:1000;font-size:12px;box-shadow:0 8px 22px rgba(180,120,0,.45)}
-#redeemInput{text-transform:uppercase;letter-spacing:.08em}
+#redeemInput{text-transform:uppercase;letter-spacing:.02em;font-size:12px}
 #redeemOut{font-weight:900;margin-top:12px;min-height:24px}
 /* STAGE16 accounts + admin */
 #acct{position:fixed;inset:0;z-index:300;display:none;align-items:center;justify-content:center;background:linear-gradient(160deg,#38bdf8,#2563eb 55%,#7c3aed);padding:16px}
@@ -526,7 +531,7 @@ body{background:#2b3440}
 <input id="passInput" type="password" inputmode="numeric" maxlength="24" placeholder="GAME PASS" autocomplete="off">
 <div id="passMsg"></div><button class="btn" id="passBtn">🔓 ENTER GAME</button>
 <button class="btn alt" id="passLogout">LOGOUT</button></div></div>
-<div id="loader"><div class="logo">NITROVERSE</div><div class="sub2">STAGE 51 · ROAD FIX + DESTRUCTIBLES + CODES + BATTLE PASS</div>
+<div id="loader"><div class="logo">NITROVERSE</div><div class="sub2">STAGE 52 · GLOBAL CODES + ROLES + OWNER EVERYTHING</div>
 <canvas id="loadCar" width="1120" height="380"></canvas>
 <div id="loadBarWrap"><div id="loadBar"></div></div>
 <div id="loadTip">Building the new city…</div><div class="spinRing"></div></div>
@@ -555,9 +560,9 @@ body{background:#2b3440}
 <div id="camHint">C switch view · scroll / pinch zoom · drag screen to orbit · R/F height · , . angle · − / = zoom · 0 reset. Saved automatically.</div>
 </div>
 <div class="hud" id="help">WASD drive/walk · SPACE tap = get out/in car/boat · hold SPACE drift · SHIFT nitro/run · E ability · M menu · H home · C camera</div>
-<div id="title"><h1>NITROVERSE</h1><p>STAGE 51 · ROAD FIX + DESTRUCTIBLES + CODES + NEW BATTLE PASS — every button fixed · smash trees/lights/signs · owner code generator · best-score leaderboard · owner car 107 MPH</p><button class="btn" id="playBtn">▶ DRIVE</button></div>
+<div id="title"><h1>NITROVERSE</h1><p>STAGE 52 · GLOBAL CODES + DEV MOD/ANNOUNCER ROLES + OWNER EVERYTHING — codes work on any device · owner car 109 MPH · lighter particles</p><button class="btn" id="playBtn">▶ DRIVE</button></div>
 <div class="touch" id="touchL"><button data-k="left">◀</button><button data-k="right">▶</button></div>
-<div class="touch" id="touchR"><button data-k="shift" title="Nitro">🔥</button><button data-k="up">▲</button><button data-k="down">▼</button></div>
+<div id="nitroCd">🔥</div><div class="touch" id="touchR"><button data-k="shift" title="Nitro">🔥</button><button data-k="up">▲</button><button data-k="down">▼</button></div>
 <div class="panel" id="profilePanel"><div class="card" style="width:min(860px,96vw)">
 <button class="btn close" id="closeProfile">✕</button>
 <h1>👤 MY PROFILE</h1><p class="sub">Pick a title, decorate your profile — it shows on the leaderboard and in multiplayer. 👑 OWNER title + gold frame are owner-only.</p>
@@ -654,7 +659,7 @@ body{background:#2b3440}
 <div class="panel" id="redeem"><div class="card" style="width:min(560px,96vw)">
 <button class="btn close" data-close="redeem">✕</button>
 <h1>🎁 REDEEM CODE</h1><p class="sub">Gift + generated codes pay Custom Cash or a car, once per player. The <b>owner code</b> unlocks 👑 OWNER + the admin panel on this device — admin is owner-only.</p>
-<div class="mpRow"><input id="redeemInput" maxlength="32" placeholder="ENTER CODE" autocomplete="off"><button class="btn" id="redeemBtn">REDEEM</button></div>
+<div class="mpRow"><input id="redeemInput" maxlength="220" placeholder="ENTER CODE" autocomplete="off"><button class="btn" id="redeemBtn">REDEEM</button></div>
 <div id="redeemOut"></div>
 <p class="sub" style="margin-top:10px">Free gift to try: <b>NITROVERSE</b> (+$500, once). Owner code is never shown in game.</p>
 </div></div>
@@ -683,11 +688,11 @@ body{background:#2b3440}
 👢 <code>/kick NAME</code> · 🚫 <code>/ban NAME</code> · ✅ <code>/unban NAME</code><br>
 ⭐ <code>/wanted 7</code> set police stars (1–7, never 0 in chase) · 🔓 <code>/unlock</code> everything<br>
 🎁 <code>/giftcar NAME #12</code> gift a car to a player (or <code>/giftcar NAME Comet Sovereign</code>)<br>
-🌀 <code>/tp downtown</code> teleport (try: neon, harbor, palm, eclipse…)</div></div>
+🌀 <code>/tp downtown</code> teleport (try: neon, harbor, palm, eclipse…)<br>🛡️ <code>/role USERNAME devmod|announcer|none</code> owner only</div></div>
 <p class="aHelp">⚡ <b>Quick buttons</b> — the stuff you use most:</p>
 <div class="aQuick">
 <button class="btn good" id="quickCash">💵 +$10,000<small>add money to me</small></button>
-<button type="button" class="btn" id="quickUnlock">🔓 UNLOCK EVERYTHING<small>all 131 cars + all 27 abilities</small></button>
+<button type="button" class="btn" id="quickUnlock">🔓 UNLOCK EVERYTHING<small>all 131 cars + all 28 abilities</small></button>
 <button class="btn" id="quickClear">⭐ RESET TO ★1<small>lowest wanted — ability only in game</small></button>
 </div>
 <p class="aHelp">Need something else? <b>💵 MY MONEY</b> = exact amounts · <b>🔓 UNLOCK</b> = cars/abilities · <b>👥 PLAYERS</b> = message/kick/ban/give money · <b>🎮 MY GAME</b> = teleport, stars, traffic/police on-off.</p></div>
@@ -722,9 +727,29 @@ body{background:#2b3440}
 <div class="adminRow"><input id="adminGiftCar" placeholder="e.g. #12 or Comet Sovereign" style="flex:1"><button class="btn good" id="adminGiftCarBtn">🏎️ GIFT THEM THIS CAR</button></div>
 <div class="adminRow"><button class="btn" id="adminKick">👢 KICK (remove once)</button><button class="btn danger" id="adminBan">🚫 BAN (block forever)</button><button class="btn" id="adminUnban">✅ UNBAN (let back in)</button></div>
 <p class="aHelp">✅ Gift / kick / ban / announce work in your room right away. Server login below is only for global announce + unban.</p>
-<a class="btn" href="/admin" target="_blank" style="text-decoration:none">🖥️ OPEN SERVER LOGIN</a></div></div>
+<a class="btn" href="/admin" target="_blank" style="text-decoration:none">🖥️ OPEN SERVER LOGIN</a></div>
+<div class="aStep" id="roleBox"><h4>🛡️ Roles — DEV MOD / ANNOUNCER (owner only)</h4>
+<p class="aHelp"><b>📣 ANNOUNCER</b> = announcement banner only. <b>🛡️ DEV MOD</b> = announce, kick, gift cash/car, wanted, teleport self, settings, spawn/clear, debug — <b>not</b> ban, codes, roles, owner car/abilities/title, or unlock-for-others. Roles follow their <b>account username</b> on every device when logged in. Slash: <code>/role USERNAME devmod</code></p>
+<div class="adminRow"><input id="roleUser" placeholder="Their exact username" style="flex:1">
+<input id="roleOwnerCode" type="password" placeholder="Your owner code (once)" style="flex:1"></div>
+<div class="adminRow"><button class="btn good" id="roleDev">🛡️ MAKE DEV MOD</button>
+<button class="btn" id="roleAnn">📣 MAKE ANNOUNCER</button>
+<button class="btn danger" id="roleNone">✕ REMOVE ROLE</button></div>
+<div id="roleList"><p class="aHelp">Loading roles…</p></div><div id="roleNote" class="aHelp"></div></div></div>
 
 <div class="adminSec" id="atab-set"><h3>🎮 My Game</h3>
+<div class="aStep"><h4>🔥 Nitro cooldown</h4><p class="aHelp">Normal players: 5.0s cooldown after nitro, upgradeable per car in the Garage. Owner + DEV MOD have <b>no cooldown</b> unless set here. ANNOUNCER is normal unless you grant below.</p>
+<div class="adminRow"><label>My cooldown (s, 0 = none) <input id="nitroMyCd" type="number" min="0" max="30" step="0.1" style="width:90px"></label>
+<button class="btn" id="nitroMyCdSet">SET MINE</button></div>
+<div class="adminRow"><label>DEV MOD <select id="nitroDevCd"><option value="0">no cooldown</option><option value="normal">normal 5s</option></select></label>
+<label>ANNOUNCER <select id="nitroAnnCd"><option value="normal">normal 5s</option><option value="0">no cooldown</option></select></label>
+<button class="btn" id="nitroRoleCdSet">SAVE ROLE RULES (owner)</button></div>
+<div id="nitroCdMsg" class="aHelp"></div></div>
+<div class="aStep"><h4>🐛 Debug + spawn (DEV MOD+)</h4>
+<div class="adminRow"><button class="btn" id="spawnTrafficBtn">🚗 +TRAFFIC</button><button class="btn" id="clearTrafficBtn">🚗 CLEAR TRAFFIC</button>
+<button class="btn" id="spawnPoliceBtn">🚔 CALL POLICE</button><button class="btn" id="clearPoliceBtn">🚔 CLEAR POLICE</button>
+<button class="btn" id="debugBtn">🐛 DEBUG STATS</button></div>
+<div id="debugStats" class="aHelp">—</div></div>
 <div class="aStep"><h4>🌀 Teleport me</h4><p class="aHelp">Pick a place, press the button, you're there.</p>
 <div class="adminRow"><select id="adminTp"><option value="0,0">🏙️ Downtown</option><option value="4320,0">🌌 Void District</option>
 <option value="-4320,0">🏖️ Sunset District</option><option value="0,4320">🏔️ Summit District</option><option value="0,-4320">🌃 Neon District</option><option value="9920,0">⚓ Harbor City</option>
@@ -748,10 +773,10 @@ body{background:#2b3440}
 <button class="btn" id="setResetCar">↺ PUT CAR BACK ON ROAD</button></div></div></div>
 
 <div class="adminSec" id="atab-codes"><h3>🎟️ Code Generator</h3>
-<p class="aHelp">Make redeemable codes for Custom Cash or a car. Players redeem in 🎁 GIFT / REDEEM — one redemption per player per code. <b>Admin Only / owner cars can never be put in a code.</b></p>
+<p class="aHelp">🌍 <b>GLOBAL codes:</b> signed codes that work on <b>any device, offline, even after game updates/server restarts</b>. Players redeem in 🎁 GIFT / REDEEM — one redemption per player per code. <b>Admin Only / owner cars can never be put in a code.</b></p>
 <div class="aStep"><h4>🔐 1. Authorize (owner code, once per session)</h4>
 <div class="codeRow"><input id="codeAuthInput" type="password" placeholder="Owner code" autocomplete="off" style="flex:1"><button type="button" class="btn" id="codeAuthBtn">🔓 AUTHORIZE</button></div>
-<div id="codeAuthMsg" class="aHelp">Not authorized yet. Online codes are validated + stored hashed on the server.</div></div>
+<div id="codeAuthMsg" class="aHelp">Not authorized yet. Your owner code unlocks code signing on this device (never stored).</div></div>
 <div class="aStep"><h4>🎟️ 2. Create a code</h4>
 <div class="codeRow"><label>Reward <select id="codeType"><option value="cash">💵 Custom Cash</option><option value="car">🏎️ Vehicle</option></select></label>
 <label id="codeAmtWrap">Amount $ <input id="codeAmt" type="number" value="5000" min="1" max="10000000" style="width:120px"></label>
@@ -763,10 +788,11 @@ body{background:#2b3440}
 <div id="codeCreateMsg" class="aHelp"></div></div>
 <div class="aStep"><h4>📋 3. Your codes</h4>
 <div class="codeRow"><button type="button" class="btn" id="codeRefresh">↻ REFRESH LIST</button></div>
-<div id="codeList"><p class="aHelp">Authorize to load server codes. Codes made offline on this device show here too, labeled LOCAL.</p></div>
-<p class="aHelp">⚠️ Free server storage is temporary: server codes can vanish when the game updates/restarts (same as cloud accounts). If the list comes back empty after an update, just recreate the codes — or upgrade the server disk to make them permanent. Offline/local codes only work on this device.</p></div></div>
+<div id="codeList"><p class="aHelp">Authorize to load your global + server codes.</p></div>
+<p class="aHelp">🌍 Global codes keep working after updates/restarts because the reward + signature are inside the code itself. The server (when online) tracks redemption counts and revocations; offline redemptions report back on reconnect. Disabling/deleting revokes a code online — copies already shared can't be recalled from a fully offline device. Old server/local codes still redeem.</p></div></div>
 
 <div id="adminOut"></div>
+<div class="aStep"><h4>🕘 Recent admin actions</h4><div id="adminHist" class="adminHist">No actions yet this device.</div></div>
 <div class="mpRow" style="margin-top:12px"><button class="btn" id="adminRelock" style="background:#475569">🔒 LOCK ADMIN (if someone else uses this device)</button></div>
 </div></div></div></div>
 <script>
@@ -867,7 +893,23 @@ function wantedFloor(){return (save.settings&&save.settings.mode==='free')?0:1}
 function setWanted(n){wanted=clamp(Math.round(n)||0,wantedFloor(),WANTED_MAX);updateHud();return wanted}
 function addWanted(n){return setWanted(wanted+(n||1))}
 function resetWantedByAbility(){wanted=wantedFloor();bust=0;escapeT=0;updateHud();return wanted}
-const keys={},traffic=[],police=[],pickups=[],particles=[],skids=[];let camSX=0,camSY=0,camZoom=1.05;
+const keys={},traffic=[],police=[],pickups=[],particles=[],skids=[];
+/* Stage52 particle budget: hard cap + object pool + FPS auto-scale.
+   Chromebook starts cheaper; if frames run long, emission scales down
+   further automatically. Effects stay readable, just fewer/shorter. */
+const PERF={cap:/CrOS/.test(navigator.userAgent)?120:150,
+ scale:/CrOS/.test(navigator.userAgent)?.65:1,ema:16.7,frames:0,pool:[],ring:0,fps:60};
+function spawnParticle(o){if(particles.length>=PERF.cap){
+   const old=particles[PERF.ring%particles.length];PERF.ring++;
+   Object.assign(old,o);return old}
+  const p=PERF.pool.pop()||{};Object.assign(p,o);particles.push(p);return p}
+function stepParticles(dt){for(let i=particles.length-1;i>=0;i--){const q=particles[i];
+  q.x+=q.vx*dt;q.y+=q.vy*dt;
+  if(q.vz!==undefined){q.z+=q.vz*dt;q.vz-=520*dt;
+   if(q.z<4){q.z=4;q.vz*=-.35;q.vx*=.7;q.vy*=.7}}
+  q.life-=dt;if(q.life<=0){particles[i]=particles[particles.length-1];
+   particles.pop();if(PERF.pool.length<PERF.cap)PERF.pool.push(q)}}}
+window.__perf=PERF;let camSX=0,camSY=0,camZoom=1.05;
 const ROAD=620,RW=216; // Stage19 bigger roads: spacing / width (was 540/154)
 const CAR_SCALE=.64,TRAFFIC_SCALE=.61; // Stage18: ~22% smaller cars, lane-fit proportions
 /* Stage30 bigger map: named city now spans about +/-12400 (was districts
@@ -1281,8 +1323,12 @@ function drawCar(c,car,scale,wheelRot,steerVis,policeCar,squash){
  c.restore();}
 function roundRectPath(c,x,y,w,h,r){c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 /* ===== Stage 6 flagship detail renderer: front / side / rear / top ===== */
-const FLAGSHIP=[24,29,34,39,44,0,3,4,9,12,15,19,23]; // one finished car per tier
-let detailIdx=23,detailView='side',garageFilter='flagship';
+const FLAGSHIP=[24,29,34,39,44,0,3,4,9,12,15,19,130]; // Stage52 batch: one per tier, owner streamliner = ADMIN
+const BATCH52=new Set(FLAGSHIP);
+const TIER_BADGE_COLOR={COMMON:'#5eead4',RARE:'#60a5fa',EPIC:'#c084fc',LEGENDARY:'#fbbf24',MYTHIC:'#f472b6',GODLY:'#fde047',CELESTIAL:'#a5f3fc',VOID:'#a78bfa',OMEGA:'#fb7185',SECRET:'#f0abfc',GLITCH:'#4ade80',EXE:'#f87171','ADMIN ONLY':'#facc15'};
+function tierBadge(car){const c=TIER_BADGE_COLOR[car.tier]||'#5eead4';
+ return '<span class="tierBadge" data-tier="'+car.tier+'" style="color:'+c+';border-color:'+c+'">'+car.tier+'</span>'}
+let detailIdx=130,detailView='side',garageFilter='flagship';
 function tierFx(c,car,w,h){
  const t=car.tier;
  if(t==='ADMIN ONLY'||t==='SECRET'){c.save();c.translate(w*.5,h*.3);c.fillStyle='#facc15';c.shadowBlur=26;c.shadowColor='#facc15';
@@ -1649,11 +1695,13 @@ function renderDetail(){
  document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===detailView));
  const info=document.getElementById('detailInfo');if(!info)return;
  const owned=save.owned.includes(detailIdx);
- info.innerHTML=`<div class="rarity" style="color:${car.trim}">⭐ FLAGSHIP · ${car.tier}</div><h2>${car.name}</h2>
+ info.innerHTML=`<div>${tierBadge(car)}${BATCH52.has(detailIdx)?' <span class="tierBadge" style="color:#fff;border-color:#fff">⭐ STAGE52 BATCH</span>':''}</div><h2>${car.name}</h2>
  <p class="sub">${car.body==='stream'?'👑 OWNER STREAMLINER · silver teardrop · turbine wheels · panoramic canopy · red scale lights':car.body.toUpperCase()+' body · detailed bumpers, lights, glass, interior, mirrors, spoiler and rims'} · same car spawns in gameplay</p>
  ${[['SPEED',car.speed],['ACCEL',car.accel],['GRIP',car.grip]].map(([k,v])=>`<div class="stat"><span>${k}</span><span>${v}</span></div><div class="bar"><i style="width:${Math.min(100,v)}%"></i></div>`).join('')}
  <div class="price" style="font-size:20px">${save.car===detailIdx?'✅ EQUIPPED':owned?'OWNED':isBuyable(car)?'💵 $'+car.price.toLocaleString()+' Custom Cash':lockLabel(car)+' — not buyable'}</div>
- <button class="btn" id="detailEquip" style="margin-top:12px">${save.car===detailIdx?'EQUIPPED':owned?'EQUIP THIS CAR':isBuyable(car)?'BUY + EQUIP':lockLabel(car)}</button>`;
+ <button class="btn" id="detailEquip" style="margin-top:12px">${save.car===detailIdx?'EQUIPPED':owned?'EQUIP THIS CAR':isBuyable(car)?'BUY + EQUIP':lockLabel(car)}</button>
+ <div id="nitroUpBox" style="margin-top:14px;background:#fff7ed;border:2px solid #fdba74;border-radius:14px;padding:10px"></div>`;
+ if(window.__nitroUp)window.__nitroUp.render(detailIdx);
  const b=document.getElementById('detailEquip');
  b.onclick=()=>{if(owned){setOwnCar(detailIdx);persist();toast('🏎️ '+car.name+' equipped')}
   else if(!isBuyable(car)){lockToast(car);return}
@@ -1948,11 +1996,11 @@ function propsNear(x,y){
   if(hash(i*3,j*7)>.35)add('trash:'+i+','+j,'trash',i*ROAD-RW/2-24,j*ROAD-RW/2-24)}
  return out}
 function pixelBurst(x,z,cols,n,speed,size,up){
- if(particles.length>420)particles.splice(0,particles.length-420);
+ n=Math.max(2,Math.ceil(n*.45*PERF.scale));
  for(let i=0;i<n;i++){const a=Math.random()*6.283,v=speed*(.35+Math.random()*.9);
-  particles.push({x,y:z,vx:Math.cos(a)*v,vy:Math.sin(a)*v,
+  spawnParticle({x,y:z,vx:Math.cos(a)*v,vy:Math.sin(a)*v,
    z:14+Math.random()*46,vz:up*(.4+Math.random()),
-   life:.7+Math.random()*.8,col:cols[i%cols.length],sz:size*(0.7+Math.random()*.8)})}}
+   life:.45+Math.random()*.45,col:cols[i%cols.length],sz:size*(0.7+Math.random()*.8)})}}
 function propSound(type,force){
  const now=performance.now();if(now-propSoundAt<90)return;propSoundAt=now;
  try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
@@ -2040,7 +2088,8 @@ function collideProps(o){
    collidePair(o,body,0,true);continue}
   collidePair(o,body,0,true)}}
 function collideTrees(o){collideProps(o)} // Stage51 unified (trees included)
-function burst(x,y,col,n){if(particles.length>240)particles.splice(0,particles.length-240);for(let i=0;i<n;i++)particles.push({x,y,vx:(Math.random()-.5)*340,vy:(Math.random()-.5)*340,life:.6,col})}
+function burst(x,y,col,n){n=Math.max(1,Math.ceil(n*.45*PERF.scale));
+ for(let i=0;i<n;i++)spawnParticle({x,y,vx:(Math.random()-.5)*340,vy:(Math.random()-.5)*340,life:.38,col})}
 /* ---------- update ---------- */
 /* Stage50 Admin Black Hole: a real sustained pull over 2.2s (cars +
    gifts spiral into a ring around you), THEN a huge blast that
@@ -2072,7 +2121,7 @@ function stepBlackHole(dt){
    burst(q.x,q.y,'#f472b6',14);pickups.splice(i,1);continue}
   let sp=520+1500*(1-d/R);
   q.x+=dx/d*sp*dt;q.y+=dy/d*sp*dt}
- if(Math.random()<.8)burst(cx+(Math.random()-.5)*260,cy+(Math.random()-.5)*260,'#a855f7',3);
+ if(Math.random()<.35)burst(cx+(Math.random()-.5)*260,cy+(Math.random()-.5)*260,'#a855f7',2);
  if(blackHole.t>0)return;
  // BLAST: everything caught is launched very far with spin
  let hits=0;
@@ -2100,7 +2149,7 @@ function stepGame(dt){
     title screen — traffic/police don't move, chase, ram, bust or escape,
     and no score/pickups tick. Camera still orbits (render uses time). */
   P.vx=P.vy=0;P.av=0;shake=0;bust=0;escapeT=0;
-  for(let i=particles.length-1;i>=0;i--){let q=particles[i];q.x+=q.vx*dt;q.y+=q.vy*dt;if(q.vz!==undefined){q.z+=q.vz*dt;q.vz-=520*dt;if(q.z<4){q.z=4;q.vz*=-.35;q.vx*=.7;q.vy*=.7}}q.life-=dt;if(q.life<=0)particles.splice(i,1)}
+  stepParticles(dt)
   for(let i=skids.length-1;i>=0;i--){skids[i].life-=dt;if(skids[i].life<=0)skids.splice(i,1)}
   hudT-=dt;if(hudT<=0){hudT=.15;updateContextHud()}
   speedVal.textContent='0';return}
@@ -2126,17 +2175,21 @@ function stepGame(dt){
     lasts, then back to the equal-speed baseline for every car.
     (Before: 1.35x accel only, same 368 cap, so at speed it did
     nothing, and it needed W held as well.) */
- const nitroOn=playing&&keys.shift&&P.nitro>0&&!driveBoat;
+ const nitroWant=playing&&keys.shift&&P.nitro>0&&!driveBoat;
+ const nitroOn=window.__nitroCd?window.__nitroCd.gate(nitroWant):nitroWant;
  P.nitroOn=!!nitroOn;
- /* Stage51 owner-car override (Eason): EASON DEMON X baseline top speed
-    107 MPH on the speedometer (486 u/s x .22). Every other car keeps
-    the equal 368 baseline (~81 MPH). Nitro/boost/overdrive stack above. */
- const baseV=(currentCar()&&currentCar().ownerOnly)?486:368;
+ /* Stage52 owner-car override (Eason): EASON DEMON X BASE top speed
+    109 MPH before nitro (495 u/s x .22 = 108.9 -> 109). Every other
+    car keeps the equal 368 baseline (~81 MPH). Nitro boosts above 109. */
+ const baseV=(currentCar()&&currentCar().ownerOnly)?495:368;
  const maxV=driveBoat?(inWater?348:64):(P.overdriveT>0?baseV+172:baseV)+(nitroOn?108:0)+(P.boostT>0?145:0),acc=driveBoat?(inWater?205:120):292;
  if(playing&&up)fSpeed+=acc*dt*(1-Math.max(0,fSpeed)/maxV*.72)*(P.overdriveT>0?1.6:(nitroOn?1.85:1));
  if(nitroOn){P.nitro=Math.max(0,P.nitro-30*dt);
   if(fSpeed<maxV)fSpeed+=320*dt*(1-Math.max(0,fSpeed)/maxV); // direct thrust, even from standstill / at old top speed
-  burst(P.x-fx*52,P.y-fy*52,'#22d3ee',3);burst(P.x-fx*58,P.y-fy*58,'#f97316',2)}
+  P._nitroFx=(P._nitroFx||0)-dt;
+  if(P._nitroFx<=0){P._nitroFx=.045;P._nitroAlt=!P._nitroAlt;
+   spawnParticle({x:P.x-fx*54,y:P.y-fy*54,vx:-fx*90,vy:-fy*90,life:.3,
+    col:P._nitroAlt?'#22d3ee':'#f97316'})}}
  else P.nitro=Math.min(100,P.nitro+9*dt);
  if(playing&&down)fSpeed-= (fSpeed>12?470:185)*dt;
  if(P.boostT>0&&fSpeed<maxV)fSpeed+=300*dt*(1-Math.max(0,fSpeed)/maxV);
@@ -2159,13 +2212,13 @@ function stepGame(dt){
  fx=Math.cos(P.a);fy=Math.sin(P.a);rx=-fy;ry=fx;
  P.vx=fx*fSpeed+rx*rSpeed;P.vy=fy*fSpeed+ry*rSpeed;
  P.x+=P.vx*dt;P.y+=P.vy*dt;P.wheel=(P.wheel||0)+fSpeed*dt/16;
- if(Math.abs(rSpeed)>95&&Math.abs(fSpeed)>160){if(skids.length<260)skids.push({x:P.x,y:P.y,a:P.a,life:2.4});
+ if(Math.abs(rSpeed)>95&&Math.abs(fSpeed)>160){if(skids.length<120)skids.push({x:P.x,y:P.y,a:P.a,life:1.4});
   if(keys[' ']){driftCharge=Math.min(1,driftCharge+dt*.55);
-   particles.push({x:P.x-fx*34,y:P.y-fy*34,vx:-P.vx*.12+(Math.random()-.5)*60,vy:-P.vy*.12+(Math.random()-.5)*60,life:.55,col:'rgba(226,232,240,.8)'})}}
+   if(Math.random()<.4)spawnParticle({x:P.x-fx*34,y:P.y-fy*34,vx:-P.vx*.12+(Math.random()-.5)*60,vy:-P.vy*.12+(Math.random()-.5)*60,life:.4,col:'rgba(226,232,240,.8)'})}}
  else if(!keys[' '])driftCharge=Math.max(0,driftCharge-dt*1.4);
- if(driftBoost>0){driftBoost-=dt;P.vx+=fx*290*dt;P.vy+=fy*290*dt;burst(P.x-fx*54,P.y-fy*54,'#f97316',2)}
+ if(driftBoost>0){driftBoost-=dt;P.vx+=fx*290*dt;P.vy+=fy*290*dt;if(Math.random()<.3)burst(P.x-fx*54,P.y-fy*54,'#f97316',2)}
  if(!(P.phaseT>0)&&!(driveBoat&&inWater)){collideBuildings(P,44);collideProps(P)} // Phase Shift ghost / boat on ocean
- if(driveBoat&&inWater&&Math.abs(fSpeed)>75&&Math.random()<.65)burst(P.x-fx*58,P.y-fy*58,'#bae6fd',2); // wake
+ if(driveBoat&&inWater&&Math.abs(fSpeed)>75&&Math.random()<.25)burst(P.x-fx*58,P.y-fy*58,'#bae6fd',2); // wake
  if(driveBoat){P.x=Math.min(P.x,16900);P.y=clamp(P.y,-16900,16900)} // ocean edge
  /* Stage51 anti-pin: police used to ram the player sideways at 0 MPH
     and keep them there (steering was dead at standstill, old rock-free
@@ -2192,7 +2245,7 @@ function stepGame(dt){
   P.shieldT=Math.max(P.shieldT,P.godT);P.phaseT=Math.max(P.phaseT,P.godT);
   P.shadowT=Math.max(P.shadowT,P.godT);P.overdriveT=Math.max(P.overdriveT,P.godT);
   P.freezeT=Math.max(P.freezeT,Math.min(P.godT,6));bust=0;P.damage=0;P.squash=0;
-  if(Math.random()<.7)burst(P.x+(Math.random()-.5)*130,P.y+(Math.random()-.5)*130,'#facc15',2);
+  if(Math.random()<.2)burst(P.x+(Math.random()-.5)*130,P.y+(Math.random()-.5)*130,'#facc15',2);
   for(const t of[...traffic,...police]){ensurePhys(t,t.kind||'traffic');
    let dx=t.x-P.x,dy=t.y-P.y,d=Math.hypot(dx,dy);
    if(d<165&&d>1){t.vx=dx/d*980;t.vy=dy/d*980;t.av+=(t.av>=0?3:-3);
@@ -2392,7 +2445,7 @@ function stepGame(dt){
  for(let i=pickups.length-1;i>=0;i--){let p=pickups[i];
   if(Math.hypot(p.x-P.x,p.y-P.y)<58){save.stats.pickups++;addCash(50,'🎁 Road Gift');burst(p.x,p.y,'#f472b6',16);pickups.splice(i,1)}}
  spawnPickups();
- for(let i=particles.length-1;i>=0;i--){let p=particles[i];p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.vz!==undefined){p.z+=p.vz*dt;p.vz-=520*dt;if(p.z<4){p.z=4;p.vz*=-.35;p.vx*=.7;p.vy*=.7}}p.life-=dt;if(p.life<=0)particles.splice(i,1)}
+ stepParticles(dt)
  for(let i=skids.length-1;i>=0;i--){skids[i].life-=dt;if(skids[i].life<=0)skids.splice(i,1)}
  hudT-=dt;if(hudT<=0){hudT=.15;updateContextHud();updateHud()}
  speedVal.textContent=Math.round(Math.abs(fSpeed)*.22);
@@ -2408,8 +2461,8 @@ function useAbility(){if(P.abilityCd>0||!playing||panelOpen())return false;
   'Time Freeze','Ground Pound','Divine Judgement','Void Explosion','Shadow Mode',
   'Omega Overdrive','Reality Break','Nitro Sip','Oil Slick','EMP Pulse','Rocket Ram',
   'Starfall Barrage','Cursed.exe Rampage','Haunted.exe Scream',
-  'Owner Wrath','God Mode','Admin Black Hole']; // Stage45: 27 abilities
- const ADMIN_ABIL=['Owner Wrath','God Mode','Admin Black Hole'];
+  'Owner Wrath','God Mode','Admin Black Hole','Owner Everything']; // Stage52: 28 abilities
+ const ADMIN_ABIL=['Owner Wrath','God Mode','Admin Black Hole','Owner Everything'];
  if(!Array.isArray(save.abilities))save.abilities=['Shockwave'];
  save.abilities=[...new Set(save.abilities.filter(a=>KNOWN.includes(a)&&
   (save.owner||!ADMIN_ABIL.includes(a))))]; // admin OP abilities: owner only, stripped for everyone else
@@ -2550,6 +2603,36 @@ function useAbility(){if(P.abilityCd>0||!playing||panelOpen())return false;
   let cars=[...traffic,...police].filter(t=>Math.hypot(t.x-P.x,t.y-P.y)<1700).length;
   addCash(1000,'Admin Black Hole');updateHud();
   toast('👑 ADMIN BLACK HOLE +$1,000 · pulling '+cars+' cars in…')}
+ else if(ab==='Owner Everything'){if(!save.owner){toast('👑 Admin only');return false}
+  if(blackHole){toast('👑 Owner Everything already running!');return false}
+  /* Stage52: EVERY ability combined, sequenced with real effects:
+     God Mode timers + freeze/shadow/drift, Divine wanted reset, Wrath
+     launch, Starfall/Meteor/Shockwave/Ground/Void blasts, Lightning/
+     EMP/Oil stuns, Gravity+Black Hole pull then blast, Omega/Turbo/
+     Rocket boost, repair, cash magnet + reward. Particles capped. */
+  P.abilityCd=30;shake=12;blastFx=true;
+  P.godT=12;P.shieldT=12;P.phaseT=12;P.shadowT=12;P.overdriveT=12;
+  P.freezeT=6;P.driftT=5;P.boostT=3;P.nitro=100;P.damage=0;P.squash=0;bust=0;
+  resetWantedByAbility();policeSpawnT=Math.max(policeSpawnT||0,6);
+  let hits=blast(1500,2100,undefined,undefined,true);       // Owner Wrath launch
+  for(let i=0;i<7;i++){let ang=(i-1)/6*Math.PI*2,rr=i?430:0; // Starfall ring
+   hits+=blast(330,700,P.x+Math.cos(ang)*rr,P.y+Math.sin(ang)*rr)}
+  hits+=blast(400,900,P.x+fx*430,P.y+fy*430);                // Meteor ahead
+  hits+=blast(580,950);                                       // Void/Ground/Shockwave
+  let targets=[...traffic,...police].filter(t=>Math.hypot(t.x-P.x,t.y-P.y)<950);
+  targets.forEach((t,i)=>{ensurePhys(t,t.kind||'traffic');   // Lightning+EMP+Oil+Haunted
+   t.vx*=.08;t.vy*=.08;t.stunT=Math.max(t.stunT||0,2.4);
+   t.av+=(i%2?3.2:-3.2);t.squash=.9;t.bhT=Math.max(t.bhT||0,.9)});
+  blackHole={t:2.2};                                          // Gravity + Black Hole pull->blast
+  let fwd=P.vx*fx+P.vy*fy,add=clamp(640-fwd,0,560);           // Omega/Turbo/Rocket/Cursed boost
+  P.vx+=fx*add;P.vy+=fy*add;
+  let got=0;for(let i=pickups.length-1;i>=0;i--){let q=pickups[i]; // Cash Magnet
+   if(Math.hypot(q.x-P.x,q.y-P.y)<900){got+=q.v;save.stats.pickups++;pickups.splice(i,1)}}
+  if(got)spawnPickups();
+  addCash(1500+got,'Owner Everything');updateHud();
+  burst(P.x,P.y,'#facc15',36);burst(P.x,P.y,'#a855f7',24);
+  toast('👑 OWNER EVERYTHING +$'+(1500+got).toLocaleString()+' · wanted ★'+wanted+
+   ' · god mode 12s · black hole pulling '+targets.length+' cars…')}
  else{P.abilityCd=9;shake=4.5;blastFx=true;
   let hits=blast(440,720);toast('⚡ Shockwave!'+(hits?' Hit '+hits:''))}
  if(used){save.stats.shocks++;persist();
@@ -2832,7 +2915,7 @@ function render(){
  }
  if(bust>0){ctx.fillStyle='#ef4444';ctx.fillRect(W/2-110,54,220*(bust/3),12);
   ctx.fillStyle='#fff';ctx.font='950 16px Arial';ctx.textAlign='center';ctx.fillText('BUSTED!',W/2,48)}
- if(P.damage>38&&Math.random()<.35)particles.push({x:P.x+(Math.random()-.5)*30,y:P.y+(Math.random()-.5)*30,
+ if(P.damage>38&&Math.random()<.35)spawnParticle({x:P.x+(Math.random()-.5)*30,y:P.y+(Math.random()-.5)*30,
   vx:-P.vx*.15,vy:-P.vy*.15-26,life:.9,col:'rgba(100,116,139,.75)'});
  for(const p of particles){ctx.globalAlpha=clamp(p.life*1.6,0,1);ctx.fillStyle=p.col;
   ctx.beginPath();ctx.arc(X(p.x),Y(p.y),4*S,0,7);ctx.fill()}
@@ -2893,7 +2976,7 @@ function buildGarage(){const box=document.getElementById('cars');renderDetail();
  /* Stage48: one innerHTML build + one delegated click handler (was 131
     DOM nodes each with its own innerHTML + onclick on every open). */
  box.innerHTML=list.map(i=>{const car=CARS[i];
-  return `<div class="car${save.car===i?' sel':''}" data-idx="${i}"><canvas width="300" height="157" data-thumb="${i}"></canvas><h3>${car.name}</h3><div class="rarity" style="color:${car.trim}">${car.tier}</div>${[['SPD',car.speed],['ACC',car.accel],['GRP',car.grip]].map(([k,v])=>`<div class="stat"><span>${k}</span><span>${v}</span></div><div class="bar"><i style="width:${v}%"></i></div>`).join('')}<div class="price ${save.car===i?'equipped':''}">${save.car===i?'✅ EQUIPPED':save.owned.includes(i)?'EQUIP':isBuyable(car)?'💵 $'+car.price.toLocaleString():lockLabel(car)}</div></div>`}).join('');
+  return `<div class="car${save.car===i?' sel':''}" data-idx="${i}"><canvas width="300" height="157" data-thumb="${i}"></canvas><h3>${car.name}</h3><div>${tierBadge(car)}</div>${[['SPD',car.speed],['ACC',car.accel],['GRP',car.grip]].map(([k,v])=>`<div class="stat"><span>${k}</span><span>${v}</span></div><div class="bar"><i style="width:${v}%"></i></div>`).join('')}<div class="price ${save.car===i?'equipped':''}">${save.car===i?'✅ EQUIPPED':save.owned.includes(i)?'EQUIP':isBuyable(car)?'💵 $'+car.price.toLocaleString():lockLabel(car)}</div></div>`}).join('');
  box.onclick=e=>{const d=e.target.closest('.car');if(!d)return;
   const i=+d.dataset.idx,car=CARS[i];if(!car)return;detailIdx=i;
   if(save.owned.includes(i)){setOwnCar(i);persist();toast('🏎️ '+car.name+' equipped')}
@@ -3027,7 +3110,7 @@ rngRollBtn.onclick=async()=>{if(rngBusy)return;
    if(result.outcome==='car'){let car=CARS[result.car];
     rngSetWin(car.tier,'CAR');drawSide(document.getElementById('rngCarCv').getContext('2d'),car);
     document.getElementById('rngTrayCar').classList.add('win');
-    document.getElementById('rngNameBar').textContent=car.name.toUpperCase()+' · '+car.tier;
+    document.getElementById('rngNameBar').innerHTML=car.name.toUpperCase()+' '+tierBadge(car);
     rngMeta('🎉 RNG WIN: <b>'+car.name+'</b> ('+car.tier+', '+
      (RNG_TABLE.find(([x])=>x===car.tier)||[])[1]+'% drop) — equipped + saved forever. Roll again?');
     toast('🎲 RNG WIN: '+car.name+' · '+car.tier+'!')}
@@ -3072,7 +3155,7 @@ function dealerStock(){let slot=Math.floor(Date.now()/1500000),out=[],seed=slot*
 function buildDealer(){let left=1500000-(Date.now()%1500000);dealerTimer.textContent='next stock in '+Math.floor(left/60000)+'m '+String(Math.floor(left/1000)%60).padStart(2,'0')+'s';
  const box=document.getElementById('dealerCars');box.innerHTML='';
  dealerStock().forEach(i=>{let car=CARS[i],d=document.createElement('div');d.className='car';
-  d.innerHTML=`<canvas width="300" height="157"></canvas><h3>${car.name}</h3><div class="rarity" style="color:${car.trim}">${car.tier}</div><div class="price">${save.owned.includes(i)?'✅ OWNED':'💵 $'+car.price.toLocaleString()}</div>`;
+  d.innerHTML=`<canvas width="300" height="157"></canvas><h3>${car.name}</h3><div>${tierBadge(car)}</div><div class="price">${save.owned.includes(i)?'✅ OWNED':'💵 $'+car.price.toLocaleString()}</div>`;
   paintThumb(d.querySelector('canvas'),i,car);
   d.onclick=()=>{if(save.owned.includes(i)){setOwnCar(i);persist();toast('🏎️ '+car.name+' equipped')}
    else if(!isBuyable(car)){lockToast(car);return}
@@ -3111,7 +3194,7 @@ function mpSetStatus(html){mpStatus.innerHTML=html;
   mpHud.innerHTML='🌐 Room <b>'+MP.room+'</b> · '+(MP.peers.size+1)+' player'+(MP.peers.size?'s':'')+
    ' · '+(MP.mode==='server'?'server':MP.mode==='relay'?'online relay':'connecting…')}
  else mpHud.style.display='none'}
-function mpState(ev,msg){const pf=save.profile||{};return{id:MP.id,name:save.name,x:Math.round(P.x),y:Math.round(P.y),
+function mpState(ev,msg){const pf=save.profile||{};const st={id:MP.id,name:save.name,x:Math.round(P.x),y:Math.round(P.y),
  a:+P.a.toFixed(3),car:save.car,wheel:+(P.wheel||0).toFixed(2),steer:+P.steer.toFixed(2),
  score:bestScore(),runScore:Math.floor(score),title:pf.title||'rookie',avatar:pf.avatar||'racer',
  frame:pf.frame||'classic',banner:pf.banner||'midnight',color:pf.color||'white',
@@ -3121,7 +3204,12 @@ function mpState(ev,msg){const pf=save.profile||{};return{id:MP.id,name:save.nam
  giftCar:(msg&&typeof msg==='object')?msg.giftCar:undefined,
  prop:(msg&&typeof msg==='object')?msg.prop:undefined,mode:(msg&&typeof msg==='object')?msg.mode:undefined,
  dx:(msg&&typeof msg==='object')?msg.dx:undefined,dy:(msg&&typeof msg==='object')?msg.dy:undefined,
- evT:ev?Date.now():undefined,t:Date.now()}}
+ evT:ev?Date.now():undefined,t:Date.now()};
+ st.role=window.__myRole?window.__myRole():null;
+ if(MP.mode==='server'){try{const c=JSON.parse(localStorage.getItem('nitroverse_cloud_v1'));
+  if(c&&c.token)st.cloudToken=c.token}catch(e){}
+  try{const t=sessionStorage.getItem('nv_code_token');if(t)st.ownerToken=t}catch(e){}}
+ return st}
 function mpOnState(s){if(!s||s.id===MP.id)return;
  if(s.gone){if(MP.peers.delete(s.id)){toast('👋 A player left');mpSetStatus(mpStatus.innerHTML)}return}
  let rp=MP.peers.get(s.id);
@@ -3137,6 +3225,8 @@ function mpOnState(s){if(!s||s.id===MP.id)return;
  /* Stage48 owner commands delivered through the room (server + relay),
     so /gift /giftcar /kick /ban work without a separate server login. */
  if(s.target===MP.id&&s.evT&&s.evT!==rp.lastCmd){rp.lastCmd=s.evT;
+  const senderOk=s.role==='owner'||s.role==='devmod'||(s.ev==='announce'&&s.role==='announcer');
+  if(!senderOk&&(s.ev==='gift'||s.ev==='giftcar'||s.ev==='kick'||s.ev==='ban'))return;
   if(s.ev==='gift'){const amt=clamp(Math.round(+s.amt||0),1,10000000);
    addCash(amt,'gift from '+(s.name||'owner'));toast('🎁 '+(s.name||'Owner')+' gifted you $'+amt.toLocaleString())}
   else if(s.ev==='giftcar')applyGiftCar(s.giftCar,s.name);
@@ -3300,7 +3390,12 @@ updateHud();
   if(i<steps.length)setTimeout(tick,q.has('garage')||q.has('drive')?60:340);
   else setTimeout(()=>{loader.classList.add('done');setTimeout(()=>loader.remove(),650)},q.has('garage')||q.has('drive')?80:420)};
  setTimeout(tick,120)})();
-function loop(now){let dt=Math.min(.033,(now-last)/1000);last=now;
+function loop(now){let rawMs=now-last;let dt=Math.min(.033,rawMs/1000);last=now;
+ if(rawMs>0&&rawMs<250){PERF.ema=PERF.ema*.95+rawMs*.05;PERF.fps=Math.round(1000/PERF.ema);
+  if(++PERF.frames>=60){PERF.frames=0;
+   if(PERF.ema>24){PERF.scale=.4;PERF.cap=90}
+   else if(PERF.ema>19){PERF.scale=.65;PERF.cap=120}
+   else if(PERF.ema<17.5){PERF.scale=/CrOS/.test(navigator.userAgent)?.8:1;PERF.cap=150}}}
  const uiOpen=garage.classList.contains('open')||mpPanel.classList.contains('open')||
   document.querySelector('.panel.open')||
   document.getElementById('passGate').classList.contains('open')||
@@ -3351,10 +3446,10 @@ function redeemCode(raw){
   redeemFails=0;save.owner=true;setDeviceOwner(true);
   save.owned=CARS.map((c,i)=>i);
   save.abilities=Array.isArray(save.abilities)?save.abilities:['Shockwave'];
-  for(const a of['Owner Wrath','God Mode','Admin Black Hole'])
+  for(const a of['Owner Wrath','God Mode','Admin Black Hole','Owner Everything'])
    if(!save.abilities.includes(a))save.abilities.push(a);
   persist();ownerUI();updateHud();
-  redeemOut.textContent='👑 OWNER unlocked! Admin panel + all '+CARS.length+' cars + 3 ADMIN ONLY OP abilities on this device.';
+  redeemOut.textContent='👑 OWNER unlocked! Admin panel + all '+CARS.length+' cars + 4 ADMIN ONLY OP abilities on this device.';
   toast('👑 OWNER unlocked');return true}
  if(GIFT_CODES[code]!==undefined){
   if(save.redeemed.includes(code)){redeemOut.textContent='🎁 That gift code was already redeemed.';return false}
@@ -3372,7 +3467,7 @@ redeemBtn.onclick=()=>{if(redeemCode(redeemInput.value))redeemInput.value=''};
 redeemInput.addEventListener('keydown',e=>{e.stopPropagation();
  if(e.key==='Enter'){e.preventDefault();redeemBtn.click()}});
 adminRelock.onclick=()=>{save.owner=false;setDeviceOwner(false);
- save.abilities=(save.abilities||[]).filter(a=>!['Owner Wrath','God Mode','Admin Black Hole'].includes(a));
+ save.abilities=(save.abilities||[]).filter(a=>!['Owner Wrath','God Mode','Admin Black Hole','Owner Everything'].includes(a));
  if(!save.abilities.includes(save.ability))save.ability='Shockwave';
  save.owned=(save.owned||[]).filter(i=>!(CARS[i]&&CARS[i].ownerOnly));
  if(CARS[save.car]&&CARS[save.car].ownerOnly)save.car=0;
@@ -3396,7 +3491,7 @@ const ACH=[
 ['dist10k','🛣️ Road Trip — drive 10 km total',300,()=>_st('distance')>=10000,'ach-roadtrip'],
 ['dist100k','🌎 Cross Country — drive 100 km total',2000,()=>_st('distance')>=100000,'ach-crosscountry'],
 ['speed90','🏎️ Speed Demon — hit 90 MPH',500,()=>_st('topMph')>=90,'ach-speeddemon'],
-['speed107','🚀 Mach Owner — hit 107 MPH',1500,()=>_st('topMph')>=107,'ach-mach'],
+['speed107','🚀 Mach Owner — hit 109 MPH',1500,()=>_st('topMph')>=109,'ach-mach'],
 ['nitro30','🔥 Nitro Addict — 30s of nitro total',400,()=>_st('nitroSec')>=30,'ach-nitro'],
 ['nitro180','🌋 Afterburner — 3 minutes of nitro total',1500,()=>_st('nitroSec')>=180,'ach-afterburner'],
 ['smash50','💥 Wrecker — 50 smashes',600,()=>(_st('smashes')+_st('crashes'))>=50,'ach-wrecker'],
@@ -3416,7 +3511,7 @@ const ACH=[
 ['tierExe','😈 EXE Owner — own an EXE car',4000,()=>_ownTier('EXE'),'ach-exeowner'],
 ['abil5','🎡 Power Collector — own 5 abilities',500,()=>(save.abilities||[]).length>=5],
 ['abil15','🌀 Ability Arsenal — own 15 abilities',2000,()=>(save.abilities||[]).length>=15,'ach-arsenal'],
-['abilAll','♾️ Power Overwhelming — own all 27 abilities',6000,()=>(save.abilities||[]).length>=27,'ach-power'],
+['abilAll','♾️ Power Overwhelming — own all 28 abilities',6000,()=>(save.abilities||[]).length>=28,'ach-power'],
 ['secret3','🤫 Secret Hunter — find 3 secret spots',1200,()=>(save.secretFound||[]).length>=3],
 ['secret6','🌑 Secret Master — find all 6 secret spots',3000,()=>(save.secretFound||[]).length>=6,'ach-secretmaster'],
 ['boat60','⛵ Captain — sail a boat for 60s total',800,()=>_st('boatSec')>=60,'ach-captain'],
@@ -3522,8 +3617,8 @@ const ABIL=[["Shockwave","COMMON"],["Turbo Boost","COMMON"],["Quick Repair","COM
 ["Void Explosion","VOID"],["Shadow Mode","VOID"],
 ["Omega Overdrive","OMEGA"],["Reality Break","SECRET"],
 ["Cursed.exe Rampage","EXE"],["Haunted.exe Scream","EXE"],
-["Owner Wrath","ADMIN ONLY"],["God Mode","ADMIN ONLY"],["Admin Black Hole","ADMIN ONLY"]]; // Stage45: 27 abilities (24 wheel/event + 3 admin-only OP)
-const ADMIN_ABILITIES=['Owner Wrath','God Mode','Admin Black Hole'];
+["Owner Wrath","ADMIN ONLY"],["God Mode","ADMIN ONLY"],["Admin Black Hole","ADMIN ONLY"],["Owner Everything","ADMIN ONLY"]]; // Stage52: 28 abilities (24 wheel/event + 4 admin-only OP)
+const ADMIN_ABILITIES=['Owner Everything','Owner Wrath','God Mode','Admin Black Hole'];
 const EXE_ABILITIES=['Cursed.exe Rampage','Haunted.exe Scream'];
 /* EXE abilities are EVENT ONLY: they can drop from the wheel only while an
    EXE event is live (Dec 18-31 + Oct 25-31, Los Angeles dates). Outside the
@@ -3566,7 +3661,8 @@ const ABIL_META={
 'Haunted.exe Scream':['👻','EVENT ONLY. Freeze + vanish: everything near spins out, police lose you + $150.',22,'6s',10],
 'Owner Wrath':['👑','ADMIN ONLY OP. Launch EVERYTHING near you, reset wanted to ★1, shield + repair + $500.',12,'10s shield',15],
 'God Mode':['👑','ADMIN ONLY OP. 15s untouchable: shield + ghost + invisible + max speed + freeze + ram aura that launches cars you touch.',20,'15s',15],
-'Admin Black Hole':['👑','ADMIN ONLY OP. 2.2s pull: every car + gift spirals in, then BLAST launches them very far + $1,000.',16,'2.2s pull + blast',15]};
+'Admin Black Hole':['👑','ADMIN ONLY OP. 2.2s pull: every car + gift spirals in, then BLAST launches them very far + $1,000.',16,'2.2s pull + blast',15],
+'Owner Everything':['👑','ADMIN ONLY. EVERY ability combined: god mode + black hole pull/blast + wrath launch + starfall/meteor + freeze/shadow + wanted reset ★1 + omega boost + repair + cash.',30,'12s god mode + pull/blast',15]};
 let packFilter='ALL',packPreview=null;
 window.__packFilter=f=>{packFilter=f;renderPack()};
 window.__packPreview=a=>{packPreview=a;renderPack()};
@@ -3601,7 +3697,7 @@ function wheelOddsHtml(){return '<h4>🎡 TRUE DROP RATES — every $1,788 spin<
  wheelTable().map(([t,w])=>'<span><i style="color:'+(TIER_COLOR[t]||'#5eead4')+';font-style:normal">'+t+'</i><b>'+w+'%</b></span>').join('')+
  '<span><i style="color:#f87171;font-style:normal">EXE</i><b>'+(exeEventActive()?'0.1% · EVENT LIVE':'0% · EVENT ONLY')+'</b></span>'+
  '<span><i style="color:#facc15;font-style:normal">ADMIN ONLY</i><b>0% · owner only</b></span></div>'+
- '<div class="note">27 abilities: 24 from the wheel (EXE only during EXE events Dec 18–31 + Oct 25–31) + 3 ADMIN ONLY OP abilities that never drop. '+
+ '<div class="note">28 abilities: 24 from the wheel (EXE only during EXE events Dec 18–31 + Oct 25–31) + 4 ADMIN ONLY OP abilities that never drop. '+
  'No pity, no hidden boosts, odds never change as you collect. '+
  'If you already own every ability in the rolled tier, that spin pays a cash prize ($250–$5,000) instead.</div>'}
 function wheelMeta(msg){let el=document.getElementById('wheelMeta');if(!el)return;
@@ -3616,12 +3712,12 @@ function renderPack(){sanitizeAbilities();
     can always find them; non-owners never see them in the backpack. */
  const visAbil=save.owner?ABIL:ABIL.filter(([a,r])=>r!=='ADMIN ONLY');
  if(!packPreview||!visAbil.some(a=>a[0]===packPreview))packPreview=eq;
- const tiers=[...new Set(visAbil.map(a=>a[1]))];
+ const tiers=[...new Set(visAbil.map(a=>a[1]))].filter(t=>t!=='ADMIN ONLY'); // admin lives only in the pinned section
  const drop=t=>(wheelTable().find(([x])=>x===t)||[])[1];
  const dropLabel=t=>t==='ADMIN ONLY'?'👑 ADMIN ONLY · 0% wheel — owner unlock'
   :t==='EXE'?(exeEventActive()?'😈 EXE EVENT LIVE · 0.1% drop':'😈 EXE EVENT ONLY · 0% right now')
   :drop(t)+'% drop chance';
- const shown=visAbil.filter(([a,r])=>packFilter==='ALL'||(packFilter==='OWNED'&&owned.includes(a))||(packFilter==='LOCKED'&&!owned.includes(a))||packFilter===r);
+ const shown=visAbil.filter(([a,r])=>r!=='ADMIN ONLY'&&(packFilter==='ALL'||(packFilter==='OWNED'&&owned.includes(a))||(packFilter==='LOCKED'&&!owned.includes(a))||packFilter===r)); // Stage52: no admin duplicates at grid bottom
  const [ha,hr]=visAbil.find(a=>a[0]===packPreview)||visAbil[0],hm=ABIL_META[ha],hOwned=owned.includes(ha),hEq=ha===eq;
  const hc=TIER_COLOR[hr]||'#5eead4';
  const hero='<div class="packHero" style="--rc:'+hc+';--rcg:'+hc+'55">'
@@ -3646,9 +3742,9 @@ function renderPack(){sanitizeAbilities();
      +'<span class="adminPinState">'+(isEq?'✓ EQUIPPED — press E':'⚡ TAP TO EQUIP')+'</span>'
      +' <span class="packCd">⏱ '+m[2]+'s cooldown</span></button>'}).join('')
   +'</div></div>'):'';
- backpack.innerHTML='<div class="packHead"><h2>🎒 ABILITY BACKPACK</h2>'
+ backpack.innerHTML=adminPin // Stage52: owner abilities FIRST, visible without scrolling
+  +'<div class="packHead"><h2>🎒 ABILITY BACKPACK</h2>'
   +'<div class="packCount"><b>'+owned.length+'</b> / '+ABIL.length+' collected · equipped: <b style="font-size:16px">'+eq+'</b></div></div>'
-  +adminPin
   +'<div class="packBar"><i style="width:'+Math.round(owned.length/ABIL.length*100)+'%"></i></div>'
   +'<div class="packTiers">'+tiers.map(t=>{let tot=ABIL.filter(a=>a[1]===t).length,got=ABIL.filter(a=>a[1]===t&&owned.includes(a[0])).length;
      return '<span style="color:'+(TIER_COLOR[t]||'#5eead4')+';border-color:'+(TIER_COLOR[t]||'#5eead4')+'88">'+t+' '+got+'/'+tot+(got===tot?' ✓':'')+'</span>'}).join('')+'</div>'
@@ -3684,7 +3780,7 @@ async function wheelFetchResult(){if(!rngOnline())return wheelLocalSpin(save.abi
  catch(e){clearTimeout(to);throw e}}
 spinBtn.onclick=async()=>{if(wheelBusy)return;sanitizeAbilities();
  const wheelAbil=ABIL.filter(a=>a[1]!=='ADMIN ONLY');
- if(wheelAbil.every(a=>save.abilities.includes(a[0]))){toast('🎒 All wheel abilities owned — no charge');wheelMeta('🎒 All '+wheelAbil.length+' wheel/event abilities owned — no charge. (3 ADMIN ONLY OP abilities are owner unlock only.)');return}
+ if(wheelAbil.every(a=>save.abilities.includes(a[0]))){toast('🎒 All wheel abilities owned — no charge');wheelMeta('🎒 All '+wheelAbil.length+' wheel/event abilities owned — no charge. (4 ADMIN ONLY OP abilities are owner unlock only.)');return}
  if(save.cash<1788){toast('Need $1,788');wheelMeta('Need $1,788 — go grab some cash pickups!');return}
  wheelBusy=true;spinBtn.disabled=true;spinBtn.textContent='SPINNING…';
  wheelOut.style.color='';wheelOut.textContent='🎡 ···';wheelMeta('🌐 Asking the server…');
@@ -4511,6 +4607,33 @@ function car3D(x,y,a,car,sc,pol,steer,detail){detail=detail===undefined?1:detail
   lbox(-L*.545,by+bh*.38,0,3*sc,8*sc,W*.3,fx,0,trim,1.5);
   lbox(-L*.54,by-bh*.28,0,3*sc,12*sc,24*sc,fx,0,dark,1);
   lbox(-L*.535,by-bh*.12,0,3*sc,4*sc,W*.7,fx,0,[1,.3,.35],1.45)}
+ if(detail&&car._batch&&!pol){/* Stage52 batch model upgrade (13 cars):
+    sculpted haunches, door sculpt, chrome glass surround, bigger mirrors,
+    headlight housings, side skirts, roof scoop, tier spoiler. Same builder
+    feeds garage detail + gameplay. Vertex-capped boxes only. */
+  const rank=['COMMON','RARE','EPIC','LEGENDARY','MYTHIC','GODLY','CELESTIAL','VOID','OMEGA','SECRET','GLITCH','EXE','ADMIN ONLY'].indexOf(car.tier);
+  for(const sd of[1,-1]){
+   lbox(-L*.3,by+bh*.18,sd*W*.545,L*.4,bh*.52,5*sc,fx,0,c1,1.06);      // rear haunch
+   lbox(L*.32,by+bh*.14,sd*W*.54,L*.34,bh*.44,5*sc,fx,0,c1,1.04);       // front fender
+   lbox(-L*.02,by-bh*.02,sd*W*.55,L*.52,bh*.34,3*sc,fx,0,c2,1.1);       // door sculpt
+   lbox(-L*.02,by+bh*.3,sd*W*.555,L*.56,3*sc,3*sc,fx,0,trim,1.4);       // shoulder line
+   lbox(-L*.06,cabY+cabH*.5,sd*W*.42,cabL*.96,3.5*sc,3*sc,fx,0,[.9,.93,.97],1.4); // chrome glass top
+   lbox(L*.17,cabY+3*sc,sd*W*.57,14*sc,9*sc,7*sc,fx,0,c2,1.08);         // bigger mirror
+   lbox(L*.17,cabY+3*sc,sd*W*.61,11*sc,7*sc,2.5*sc,fx,0,[.8,.92,1],1.5); // mirror glass
+   lbox(0,by-bh*.52,sd*W*.55,L*.8,7*sc,5*sc,fx,0,[.07,.08,.1],1);       // side skirt
+   lbox(L*.5,by+bh*.22,sd*W*.33,7*sc,12*sc,22*sc,fx,0,[.12,.14,.2],1);  // headlight housing
+   lbox(L*.545,by+bh*.22,sd*W*.33,3*sc,7*sc,18*sc,fx,0,[.85,.95,1],1.8); // lens
+   lbox(-L*.52,by+bh*.3,sd*W*.3,6*sc,9*sc,20*sc,fx,0,[.6,.05,.1],1.2);  // tail housing
+   if(rank>=5)lbox(-L*.14,by+bh*.02,sd*W*.565,L*.2,bh*.26,3*sc,fx,0,trim,1.5); // premium intake blade
+   if(rank>=8)lbox(L*.05,cabY+cabH*.1,sd*W*.44,L*.4,3*sc,3*sc,fx,0,trim,1.7)} // exclusive light line
+  lbox(L*.28,top+2*sc,0,L*.24,6*sc,W*.3,fx,0,c2,1.08);                  // hood power dome
+  lbox(-L*.08,cabY+cabH/2+9*sc,0,L*.2,7*sc,W*.34,fx,0,c2,1.1);          // roof scoop
+  if(rank>=3&&car.body!=='suv'&&car.body!=='f1'){                        // tier spoiler
+   lbox(-L*.5,cabY+8*sc+rank*sc,0,15*sc,4*sc,W*(.95+rank*.015),fx,0,c2,1.12);
+   lbox(-L*.5,cabY+11*sc+rank*sc,0,11*sc,2.5*sc,W*(.95+rank*.015),fx,0,trim,1.45);
+   for(const sd of[1,-1])lbox(-L*.48,by+bh*.72,sd*W*.28,5*sc,20*sc,5*sc,fx,0,dark,1)}
+  if(rank>=9)for(let i=0;i<6;i++)                                       // exclusive rear light segments
+   lbox(-L*.555,by+bh*.3,(i-2.5)*W*.14,3*sc,5*sc,8*sc,fx,0,trim,1.8)}
  if(pol){/* Stage28 smooth police sedan (original, reference-style):
     black hood/trunk/fenders, white doors+roof, smooth vector POLICE
     lettering (curved strokes, no pixel blocks), red/blue light bar. */
@@ -5181,7 +5304,7 @@ render=function(){
   if(blueFrac>0.82||window.__blackFrac>0.82){const sp=makeProg(FS_SIMPLE);
    if(sp){bindProgram(sp);safeMode=true;window.__safeMode=true;
     try{toast('🛠️ Graphics safe mode on')}catch(e){}}}}catch(e){}}
- if(P.damage>38&&Math.random()<.3)particles.push({x:P.x,y:P.y,vx:0,vy:0,life:.7,col:'#f97316'});
+ if(P.damage>38&&Math.random()<.15)spawnParticle({x:P.x,y:P.y,vx:0,vy:0,life:.45,col:'#f97316'});
  if((render._f=(render._f||0)+1)%2===0)drawMinimap();
 };
 window.__stage13={gl:true,verts:()=>window.__totalVerts||0,carScale:CAR_SCALE,roadWidth:RW,block:ROAD,carWidth:60*CAR_SCALE,carLength:142*CAR_SCALE,maxV:368};
@@ -5193,7 +5316,7 @@ window.__stage24={road:'2048-atlas/asphalt-HQ/aniso/wheel-wear/gutters/curbs/arr
 window.__stage26={road:'smooth-gray/clean-surface/crisp-white-edge/crisp-double-yellow/no-clutter',aa:'SSAA-2.0-start/1.25-2.25/cap3.25',roadTex:()=>window.__roadTex||0};
 window.__stage29={lighting:'smooth-normals/shadowmap-2048-PCF/sky-dome-sun-clouds/ACES-filmic',stride:10,shadowOK:()=>shadowOK,verts:()=>window.__totalVerts||0};
 window.__stage31={fix:'shadow-feedback-loop-unbind/black-map-guard/shadow-floor-0.38'};
-window.__stage45={abilities:27,wheel:22,exeEventOnly:2,adminOnlyOP:3,exeEvent:()=>exeEventActive()};
+window.__stage45={abilities:28,wheel:22,exeEventOnly:2,adminOnlyOP:4,exeEvent:()=>exeEventActive()};
 window.__stage44={menu:'dock-below-pill/scroll/no-overlap/home-pill-H',traffic:'lane-spots/lane-keeping/topup-14/no-ocean-spawn',mode:'police-chase/free-roam-toggle-settings',secrets:'6-hidden-hyper-spots/no-minimap/gold-glow-close/first-find-1000',boats:'8-harbor+ocean/enter-space/water-fast/land-crawl',grip:'lateral-decay-restored/grip-11.5'};
 window.__stage43={passGate:'after-login',exitCar:'tap-space-or-F-or-button',police:'patrols-2/hud-arrow-distance/minimap-pulse/beacon',dealer:'grid+aspect-ratio',garage:'thumb-cache-420/lazy-scroll/equip-in-place/detail-cache/render-paused-behind-panels',menu:'hide-while-driving/toggle-M/autohide',settings:'home/exit-title/toggles/logout',cloud:'server-accounts/scrypt/sessions-per-device/save-sync/local-fallback',thumbCache:()=>thumbCache.size};
 window.__stage42={fix:'shader-header-first/texture-floor-0.62/normal-guard/brightness-floor/atlas-1024/road-512/context-fallback/blue-or-black-selfcheck/no-auto-open-log',safeMode:()=>safeMode,blueFrac:()=>blueFrac,blackFrac:()=>window.__blackFrac||0,mainShaderOK:()=>mainShaderOK,maxTex:()=>{try{return gl.getParameter(gl.MAX_TEXTURE_SIZE)}catch(e){return 0}}};
@@ -5272,7 +5395,7 @@ window.__stage21={cars:CARS.length,abilities:9};})();
 (function(){const MULT={RARE:4,EPIC:6,LEGENDARY:9,MYTHIC:14};
  for(const c of CARS)if(MULT[c.tier])c.price=Math.round(c.price*MULT[c.tier]/100)*100;
  CARS.push({name:"EASON DEMON X",tier:"ADMIN ONLY",body:"stream",c1:"#d9e2ef",c2:"#27306e",
-  trim:"#22aaff",price:0,speed:107,accel:85,grip:80,ownerOnly:true});
+  trim:"#22aaff",price:0,speed:109,accel:85,grip:80,ownerOnly:true});
  window.__ownerCar=CARS.length-1;window.__carCount=CARS.length;
  if(!save.owner){save.owned=(save.owned||[]).filter(i=>i!==window.__ownerCar);
   if(save.car===window.__ownerCar)save.car=0}
@@ -5353,6 +5476,10 @@ function mergeSave(a,b){if(!a)return migrateSave(b||{});if(!b)return migrateSave
  for(const k of Object.keys(out.stats))out.stats[k]=Math.max(A.stats[k]||0,B.stats[k]||0);
  out.profile=(B.profile&&B.profile.title&&B.profile.title!=='rookie')?B.profile:A.profile;
  out.titlesSeen=uni(A.titlesSeen||[],B.titlesSeen||[]);if(!out.titlesSeen.length)out.titlesSeen=null;
+ out.nitroUp={};for(const src of[A.nitroUp||{},B.nitroUp||{}])
+  for(const k of Object.keys(src))out.nitroUp[k]=Math.max(out.nitroUp[k]||0,+src[k]||0);
+ out.nitroCdEnd=Math.max(+A.nitroCdEnd||0,+B.nitroCdEnd||0);
+ out.nitroPrefs=B.nitroPrefs||A.nitroPrefs;
  out.name=B.name||A.name;return migrateSave(out)}
 async function localAuth(signup,user,pw,msg){
  let accts=loadAccts(),k=user.toLowerCase();
@@ -5791,7 +5918,8 @@ $('adminBtn').addEventListener('click',()=>setTimeout(()=>{refresh();
 <script>
 /* STAGE41 update log + save export/import */
 (function(){const $=id=>document.getElementById(id);
-const ENTRIES=[[51,'Dec 18, 2026','Road Fix + Destructibles + Codes + Battle Pass + Every Button Fixed',[
+const ENTRIES=[[52,'Dec 18, 2026','Global Codes + Roles + Owner Everything',['🌍 Gifting codes are GLOBAL now: signed codes work on any device, offline, even after updates.','👑 New owner ability OWNER EVERYTHING (all abilities combined) pinned at the top of the backpack.','🛡️ DEV MOD + 📣 ANNOUNCER roles the owner can give by username.','🔥 Nitro cooldown 5s for normal players + per-car Garage upgrades (owner/DEV MOD none).','🏎️ Tier badges on every car card + 13-car model batch (one per tier) for approval.','⚡ Lighter particles, owner car 109 MPH base, admin panel history + confirmations.']],
+[51,'Dec 18, 2026','Road Fix + Destructibles + Codes + Battle Pass + Every Button Fixed',[
  '🌊 ROAD FIX: roads now END at the harbor beach. Before, fake roads/intersections were drawn over the ocean and driving on them crawled at 29 MPH like deep water. Every real road is full speed; only actual deep ocean slows cars (boats still fast there).',
  '👑 Your 3 OWNER abilities (Owner Wrath, God Mode, Admin Black Hole) are now PINNED at the top of the 🎒 BACKPACK in gold — tap to equip, press E. Other players never see them.',
  '🛞 Police can\'t pin you sideways at 0 MPH anymore: steering works at crawl speed, wedged cars rock free with a shove, and close police back off to leave a gap.',
@@ -5799,7 +5927,7 @@ const ENTRIES=[[51,'Dec 18, 2026','Road Fix + Destructibles + Codes + Battle Pas
  '💥 DESTRUCTIBLE CITY: hard hits bend/break traffic lights, streetlights (sparks!), signs, trees (colorful pixel explosion), trash cans, benches, hydrants and hedges. Light touches just bump. Broken stuff respawns, debris never traps you, and destruction syncs in multiplayer.',
  '🎟️ CODE GENERATOR (owner): Admin → 🎟️ CODES makes cash/car codes with limits + expiry. Players redeem in 🎁 GIFT / REDEEM, once each. Admin Only cars can never be coded.',
  '⭐ BEST SCORE: leaderboard now ranks your personal best run — runs never add together. Your old huge score became your best.',
- '🏎️ Owner car top speed is now 107 MPH (nitro goes higher). Every other car keeps the same equal speed.',
+ '🏎️ Owner car base top speed is 109 MPH before nitro (nitro goes higher). Every other car keeps the same equal speed.',
  '🎫 BATTLE PASS REDESIGN: purple full-screen pass, season card, XP bar, sideways reward track with premium preview row + free row, REWARDS/QUESTS tabs.',
  '🏆 47 achievements + 34 new earnable titles (distance, speed, nitro, smashes, stars, tiers, boats, props, RNG, wheel, multiplayer…). Claim in 🏆 ACHIEVEMENTS, equip titles in 👤 PROFILE.',
  '🖱️ EVERY BUTTON FIXED: garage/RNG/multiplayer/dealership/quests/achievements/pass/wheel/backpack/admin/redeem/updates/settings/profile/logout all open reliably again, even after HOME/Escape.']],[50,'Dec 18, 2026','Owner Streamliner + Real Abilities + Nitro',[
@@ -5956,7 +6084,7 @@ const TITLES=[
  ['ach-roadtrip','🛣️ ROAD TRIPPER','Achievement: drive 10 km',()=>save.ach.includes('dist10k')],
  ['ach-crosscountry','🌎 CROSS COUNTRY','Achievement: drive 100 km',()=>save.ach.includes('dist100k')],
  ['ach-speeddemon','🏎️ SPEED DEMON','Achievement: hit 90 MPH',()=>save.ach.includes('speed90')],
- ['ach-mach','🚀 MACH OWNER','Achievement: hit 107 MPH',()=>save.ach.includes('speed107')],
+ ['ach-mach','🚀 MACH OWNER','Achievement: hit 109 MPH',()=>save.ach.includes('speed107')],
  ['ach-nitro','🔥 NITRO ADDICT','Achievement: 30s of nitro',()=>save.ach.includes('nitro30')],
  ['ach-afterburner','🌋 AFTERBURNER','Achievement: 3 min of nitro',()=>save.ach.includes('nitro180')],
  ['ach-wrecker','💥 WRECKER','Achievement: 50 smashes',()=>save.ach.includes('smash50')],
@@ -5972,7 +6100,7 @@ const TITLES=[
  ['ach-celestial','🌌 CELESTIAL KEEPER','Achievement: own CELESTIAL+ car',()=>save.ach.includes('tierCelestial')],
  ['ach-exeowner','😈 EXE OWNER','Achievement: own an EXE car',()=>save.ach.includes('tierExe')],
  ['ach-arsenal','🌀 ABILITY ARSENAL','Achievement: own 15 abilities',()=>save.ach.includes('abil15')],
- ['ach-power','♾️ POWER OVERWHELMING','Achievement: own all 27 abilities',()=>save.ach.includes('abilAll')],
+ ['ach-power','♾️ POWER OVERWHELMING','Achievement: own all 28 abilities',()=>save.ach.includes('abilAll')],
  ['ach-secretmaster','🌑 SECRET MASTER','Achievement: all 6 secret spots',()=>save.ach.includes('secret6')],
  ['ach-captain','⛵ CAPTAIN','Achievement: sail 60s',()=>save.ach.includes('boat60')],
  ['ach-questmaster','🎯 QUEST MASTER','Achievement: claim all quests',()=>save.ach.includes('questAll')],
@@ -6100,19 +6228,19 @@ function rowHtml(r,rank){
  return '<div class="lbRow'+(r.me?' me':'')+'"><div class="lbRank">'+rank+'</div>'+
   '<div class="lbAv" style="'+fr.css+'">'+av+'</div>'+
   '<div class="lbWho"><div class="lbName" style="color:'+(r.me?'#92400e':col==='#ffffff'?'#123a5c':col)+'">'+
-  esc(r.name)+(r.me?' (you)':'')+'</div>'+
+  esc(r.name)+(r.me?' (you)':'')+(r.role&&window.__roleLabel?' <span style="color:#7c3aed">'+window.__roleLabel(r.role)+'</span>':'')+'</div>'+
   '<div class="lbTitle">'+esc(titleDef(pf.title)[1])+'</div></div>'+
   '<div class="lbScore">⭐ '+Math.floor(r.score||0).toLocaleString()+(r.run!==undefined?'<div style="font-size:10px;color:#5b84a3">run '+Math.floor(r.run||0).toLocaleString()+'</div>':'')+'</div></div>'}
 function renderLeaderboard(){
  const pf=sanitizeProfile();
- const me={name:save.name||'PLAYER',score:bestScore(),run:Math.floor(score),profile:pf,me:true}; // Stage51 rank by BEST
+ const me={name:save.name||'PLAYER',score:bestScore(),run:Math.floor(score),profile:pf,me:true,role:window.__myRole?window.__myRole():null}; // Stage51 rank by BEST
  let rows,src;
  const peers=[...MP.peers.values()].map(rp=>({name:rp.name||'Player',
   score:Math.floor(rp.score||0),run:Math.floor(rp.runScore||0),
-  profile:{title:rp.title,avatar:rp.avatar,frame:rp.frame,banner:rp.banner,color:rp.color}}));
+  profile:{title:rp.title,avatar:rp.avatar,frame:rp.frame,banner:rp.banner,color:rp.color},role:rp.role||null}));
  if(peers.length){rows=[me,...peers].sort((a,b)=>b.score-a.score);src='ROOM '+MP.room}
  else if(globalRows&&globalRows.length){
-  rows=globalRows.map(r=>({name:r.name,score:r.score,profile:r.profile||{},
+  rows=globalRows.map(r=>({name:r.name,score:r.score,profile:r.profile||{},role:r.role||null,
    me:(r.name||'').toLowerCase()===(save.name||'').toLowerCase()}));
   if(!rows.some(r=>r.me))rows.push(me);
   else rows.forEach(r=>{if(r.me)r.score=Math.max(r.score,me.score)});
@@ -6144,15 +6272,20 @@ window.__stage46={titles:TITLES.map(t=>t[0]),titleUnlocked,myTitleLabel,
 </script>
 
 <script>
-/* STAGE51 code generator client + achievement stat tracking.
-   Online: server-validated codes (hashed server-side, atomic claims).
-   Offline/unreachable: LOCAL codes on this device only, clearly labeled. */
+/* STAGE52 GLOBAL signed codes + code generator client.
+   Codes are self-contained signed tokens: reward payload + ECDSA P-256
+   signature inside the code text. Redeem works any device, offline, and
+   after server storage wipes. Signing key is derived in memory from the
+   owner code typed at authorize-time — never stored or embedded; only
+   the public verification key is in the game. Server (when online)
+   tracks counts/claims/revocations and verifies signatures too.
+   Legacy Stage51 server codes + local codes still redeem. */
 (function(){
 const $=id=>document.getElementById(id);
 const norm=c=>String(c||'').replace(/[^A-Za-z0-9]/g,'').toUpperCase();
 const online=()=>/^https?:$/.test(location.protocol);
 let codeToken='';try{codeToken=sessionStorage.getItem('nv_code_token')||''}catch(e){}
-let localMode=false;
+let signKey=null; // BigInt private scalar, memory only
 function deviceId(){try{let d=localStorage.getItem('nv_device_id');
  if(!d){d='d'+Math.random().toString(36).slice(2)+Date.now().toString(36);
   localStorage.setItem('nv_device_id',d)}return d}catch(e){return 'device'}}
@@ -6163,6 +6296,10 @@ const saveLocal=o=>{try{localStorage.setItem('nitroverse_local_codes_v1',JSON.st
 const loadCache=()=>{try{return JSON.parse(localStorage.getItem('nitroverse_code_cache_v1'))||{}}catch(e){return{}}};
 function cacheCode(id,code){const c=loadCache();c[id]=code;
  try{localStorage.setItem('nitroverse_code_cache_v1',JSON.stringify(c))}catch(e){}}
+const loadGlobal=()=>{try{return JSON.parse(localStorage.getItem('nitroverse_global_codes_v1'))||{}}catch(e){return{}}};
+const saveGlobal=o=>{try{localStorage.setItem('nitroverse_global_codes_v1',JSON.stringify(o))}catch(e){}};
+const loadQueue=()=>{try{return JSON.parse(localStorage.getItem('nitroverse_code_queue_v1'))||[]}catch(e){return[]}};
+const saveQueue=q=>{try{localStorage.setItem('nitroverse_code_queue_v1',JSON.stringify(q.slice(-50)))}catch(e){}};
 async function api(path,body,timeoutMs){const ctl=new AbortController();
  const to=setTimeout(()=>ctl.abort(),timeoutMs||65000);
  try{const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},
@@ -6176,6 +6313,98 @@ function statusOf(r){const now=Date.now();
  if(r.disabled)return '🚫 DISABLED';
  if(r.expiresAt&&r.expiresAt<now)return '⌛ EXPIRED';
  if(r.used>=r.max)return '✅ MAXED OUT';return '🟢 ACTIVE'}
+/* --- SHA-256 (pure JS, for signing/verify offline) --- */
+function sha256(bytes){const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+ let H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+ const msg=[...bytes],bitLen=bytes.length*8;
+ msg.push(0x80);while(msg.length%64!==56)msg.push(0);
+ for(let i=7;i>=0;i--)msg.push(Math.floor(bitLen/Math.pow(2,i*8))&255);
+ const rr=(x,n)=>(x>>>n)|(x<<(32-n));
+ for(let off=0;off<msg.length;off+=64){const w=new Array(64);
+  for(let i=0;i<16;i++)w[i]=(msg[off+i*4]<<24)|(msg[off+i*4+1]<<16)|(msg[off+i*4+2]<<8)|msg[off+i*4+3];
+  for(let i=16;i<64;i++){const s0=rr(w[i-15],7)^rr(w[i-15],18)^(w[i-15]>>>3);
+   const s1=rr(w[i-2],17)^rr(w[i-2],19)^(w[i-2]>>>10);
+   w[i]=(w[i-16]+s0+w[i-7]+s1)|0}
+  let[a,b,c,d,e,f,g,h]=H;
+  for(let i=0;i<64;i++){const S1=rr(e,6)^rr(e,11)^rr(e,25),ch=(e&f)^(~e&g);
+   const t1=(h+S1+ch+K[i]+w[i])|0,S0=rr(a,2)^rr(a,13)^rr(a,22),mj=(a&b)^(a&c)^(b&c);
+   const t2=(S0+mj)|0;h=g;g=f;f=e;e=(d+t1)|0;d=c;c=b;b=a;a=(t1+t2)|0}
+  H=H.map((v,i)=>(v+[a,b,c,d,e,f,g,h][i])|0)}
+ const out=[];for(const v of H)for(let i=3;i>=0;i--)out.push((v>>>(i*8))&255);
+ return out}
+const utf8=s=>[...new TextEncoder().encode(s)];
+const hexOf=bytes=>bytes.map(b=>b.toString(16).padStart(2,'0')).join('');
+/* --- ECDSA P-256 (BigInt) --- */
+const EC={p:2n**256n-2n**224n+2n**192n+2n**96n-1n,
+ n:0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551n,
+ gx:0x6b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296n,
+ gy:0x4fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5n,
+ qx:0x92f99ab171b0a638da41b9a1e7bef41bfa907510ccc2bb852b9dd5f7c8f40cacn,
+ qy:0x61ec5f23b0304130d996fb3898abd98a91c92f29fcecd1850f0f3eb71c2533d7n};
+EC.a=EC.p-3n;
+const ecMod=(a,m)=>{m=m||EC.p;return((a%m)+m)%m};
+function ecPow(a,e,m){let r=1n;a=ecMod(a,m);while(e){if(e&1n)r=r*a%m;a=a*a%m;e>>=1n}return r}
+const ecInv=(a,m)=>ecPow(a,(m||EC.p)-2n,m||EC.p);
+function ecAdd(p,q){if(!p)return q;if(!q)return p;const[x1,y1]=p,[x2,y2]=q;
+ if(x1===x2&&ecMod(y1+y2)===0n)return null;
+ const l=x1===x2?ecMod((3n*x1*x1+EC.a)*ecInv(2n*y1)):ecMod((y2-y1)*ecInv(x2-x1));
+ const x3=ecMod(l*l-x1-x2);return[x3,ecMod(l*(x1-x3)-y1)]}
+function ecMul(k,p){p=p||[EC.gx,EC.gy];let r=null;
+ while(k){if(k&1n)r=ecAdd(r,p);p=ecAdd(p,p);k>>=1n}return r}
+function deriveKey(ownerCode){const h=sha256(utf8('nitroverse-global-code-signing-v1:'+norm(ownerCode)));
+ return (BigInt('0x'+hexOf(h))%(EC.n-1n))+1n}
+const B32='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+function b32enc(bytes){let bits=0,val=0,out='';
+ for(const b of bytes){val=(val<<8)|b;bits+=8;
+  while(bits>=5){bits-=5;out+=B32[(val>>bits)&31]}}
+ if(bits>0)out+=B32[(val<<(5-bits))&31];return out}
+function b32dec(str){let bits=0,val=0;const out=[];
+ for(const ch of str){const i=B32.indexOf(ch);if(i<0)return null;
+  val=(val<<5)|i;bits+=5;if(bits>=8){bits-=8;out.push((val>>bits)&255)}}
+ return out}
+function payloadBytes(r,idBytes){const expDays=r.expiresAt?Math.ceil(r.expiresAt/86400000):0;
+ return [2,r.type==='car'?1:0,
+  (r.amount>>16)&255,(r.amount>>8)&255,r.amount&255,
+  r.type==='car'?r.car:0,
+  (r.max>>16)&255,(r.max>>8)&255,r.max&255,
+  (expDays>>8)&255,expDays&255,...idBytes]}
+function signPayload(payload,d){
+ const z=BigInt('0x'+hexOf(sha256([...utf8('nitroverse-global-code-v2:'),...payload])));
+ for(;;){const kb=new Uint8Array(32);crypto.getRandomValues(kb);
+  const k=(BigInt('0x'+hexOf([...kb]))%(EC.n-1n))+1n;
+  const R=ecMul(k),r=ecMod(R[0],EC.n);if(!r)continue;
+  const s=ecMod(ecInv(k,EC.n)*(z+r*d),EC.n);if(!s)continue;
+  const rb=r.toString(16).padStart(64,'0'),sb=s.toString(16).padStart(64,'0');
+  const bytes=[];for(let i=0;i<64;i++)bytes.push(parseInt((rb+sb).substr(i*2,2),16));
+  return bytes}}
+function parseGlobal(raw){const clean=String(raw||'').toUpperCase().replace(/[^A-Z0-9-]/g,'');
+ const m=clean.match(/^NV2-([A-Z0-9]{1,24})-([A-Z2-7]+)-([A-Z2-7]+)$/);
+ if(!m)return null;
+ const payload=b32dec(m[2]),sig=b32dec(m[3]);
+ if(!payload||payload.length!==17||!sig||sig.length!==64||payload[0]!==2)return null;
+ const type=payload[1]===1?'car':payload[1]===0?'cash':null;if(!type)return null;
+ const amount=(payload[2]<<16)|(payload[3]<<8)|payload[4],car=payload[5];
+ const max=(payload[6]<<16)|(payload[7]<<8)|payload[8];
+ const expDays=(payload[9]<<8)|payload[10];
+ if(max<1||max>100000)return null;
+ if(type==='cash'&&(amount<1||amount>10000000))return null;
+ if(type==='car'&&car>=CARS.length)return null;
+ return{label:m[1],payload,sig,type,amount,car,max,
+  id:hexOf(payload.slice(11,17)),expiresAt:expDays?expDays*86400000:null,
+  code:'NV2-'+m[1]+'-'+m[2]+'-'+m[3]}}
+function verifyGlobal(g){try{
+ const r=BigInt('0x'+hexOf(g.sig.slice(0,32))),s=BigInt('0x'+hexOf(g.sig.slice(32,64)));
+ if(r<1n||r>=EC.n||s<1n||s>=EC.n)return false;
+ const z=BigInt('0x'+hexOf(sha256([...utf8('nitroverse-global-code-v2:'),...g.payload])));
+ const w=ecInv(s,EC.n),u1=ecMod(z*w,EC.n),u2=ecMod(r*w,EC.n);
+ const pt=ecAdd(ecMul(u1),ecMul(u2,[EC.qx,EC.qy]));
+ return !!pt&&ecMod(pt[0],EC.n)===r}catch(e){return false}}
+function makeGlobalCode(r,label,d){
+ const idB=new Uint8Array(6);crypto.getRandomValues(idB);
+ const payload=payloadBytes(r,[...idB]);
+ const sig=signPayload(payload,d);
+ return{code:'NV2-'+label+'-'+b32enc(payload)+'-'+b32enc(sig),
+  id:hexOf([...idB])}}
 /* --- car selector: Admin Only excluded, never codable --- */
 function fillCars(){const sel=$('codeCar');if(!sel||(sel.options&&sel.options.length))return;
  CARS.forEach((c,i)=>{if(c.tier==='ADMIN ONLY'||c.ownerOnly)return;
@@ -6189,94 +6418,106 @@ if($('codeType'))$('codeType').onchange=()=>{const car=$('codeType').value==='ca
 const randCode=()=>{const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let c='';
  for(let i=0;i<10;i++)c+=A[Math.floor(Math.random()*A.length)];return c};
 if($('codeRandom'))$('codeRandom').onclick=()=>{$('codeCustom').value=randCode()};
-/* --- authorize --- */
+/* --- authorize: owner code -> signing key (memory) + server token --- */
 async function authorize(){const code=$('codeAuthInput').value;
  const msg=$('codeAuthMsg');
  if(!save.owner){msg.textContent='🔒 Owner only — redeem the owner code in 🎁 REDEEM first.';return false}
+ if(ownerHash(norm(code))!==OWNER_HASH){msg.textContent='❌ Wrong owner code.';return false}
+ signKey=deriveKey(code);
  if(online()){try{const r=await api('/api/codes/auth',{ownerCode:code});
-   if(r.ok&&r.j.token){codeToken=r.j.token;localMode=false;
+   if(r.ok&&r.j.token){codeToken=r.j.token;
     try{sessionStorage.setItem('nv_code_token',codeToken)}catch(e){}
-    msg.textContent='✅ Authorized — server codes enabled (hashed, rate-limited, atomic claims).';
-    $('codeAuthInput').value='';refreshList();return true}
-   msg.textContent='❌ '+(r.j&&r.j.error||'Authorization failed.');return false}
-  catch(e){/* fall through to local */}}
- if(ownerHash(norm(code))===OWNER_HASH){localMode=true;codeToken='';
-  msg.textContent='📁 Server unreachable — LOCAL mode: codes you make work only on this device.';
-  $('codeAuthInput').value='';refreshList();return true}
- msg.textContent='❌ Wrong owner code.';return false}
+    msg.textContent='✅ Authorized — GLOBAL signed codes enabled (work any device, offline, after updates).';
+    $('codeAuthInput').value='';refreshList();return true}}
+  catch(e){/* offline signing still works */}}
+ codeToken='';
+ msg.textContent='✅ Authorized offline — GLOBAL signed codes still work everywhere. Server counts/revocation sync when back online.';
+ $('codeAuthInput').value='';refreshList();return true}
 if($('codeAuthBtn'))$('codeAuthBtn').onclick=authorize;
-/* --- create --- */
+/* --- create GLOBAL code --- */
 async function createCode(){const msg=$('codeCreateMsg');
  if(!save.owner){msg.textContent='🔒 Owner only.';return null}
+ if(!signKey){msg.textContent='🔐 Authorize with your owner code first (step 1) — that unlocks code signing.';return null}
  const type=$('codeType').value;
  const amount=Math.round(+$('codeAmt').value||0);
  const car=+$('codeCar').value;
  const max=Math.max(1,Math.min(100000,Math.round(+$('codeMax').value||1)));
  const days=Math.max(0,Math.min(3650,Math.round(+$('codeDays').value||0)));
  const expiresAt=days?Date.now()+days*86400000:null;
- let code=norm($('codeCustom').value)||randCode();
- if(code.length<4||code.length>24){msg.textContent='❌ Code must be 4–24 letters/numbers.';return null}
+ const label=norm($('codeCustom').value)||randCode();
+ if(label.length<1||label.length>24){msg.textContent='❌ Code name must be 1–24 letters/numbers.';return null}
  if(type==='car'&&(!CARS[car]||CARS[car].tier==='ADMIN ONLY'||CARS[car].ownerOnly)){
   msg.textContent='🔒 Admin Only / owner cars can never be put in a code.';return null}
  if(type==='cash'&&(amount<1||amount>10000000)){
   msg.textContent='❌ Cash amount must be $1–$10,000,000.';return null}
- const payload={type,amount:type==='cash'?amount:0,car:type==='car'?car:-1,
-  max,expiresAt,code};
- if(online()&&codeToken&&!localMode){
-  try{const r=await api('/api/codes/create',Object.assign({token:codeToken},payload));
-   if(r.ok){cacheCode(r.j.id,code);
-    msg.innerHTML='✅ Server code created: <b>'+code+'</b> → '+rewardText(payload)+
-     ' · max '+max+' · '+(expiresAt?'expires '+new Date(expiresAt).toLocaleDateString():'permanent');
-    refreshList();return r.j}
-   msg.textContent='❌ '+(r.j&&r.j.error||'Create failed.');return null}
-  catch(e){msg.textContent='📁 Server unreachable — saved as LOCAL code (this device only).'}}
- const local=loadLocal();
- if(local[code]){msg.textContent='❌ That local code already exists.';return null}
- local[code]=Object.assign({},payload,{used:0,claims:[],disabled:false,
-  created:Date.now(),local:true});
- saveLocal(local);
- msg.innerHTML='📁 LOCAL code created (this device only): <b>'+code+'</b> → '+rewardText(payload);
- refreshList();return local[code]}
+ const reward={type,amount:type==='cash'?amount:0,car:type==='car'?car:-1,max,expiresAt};
+ const made=makeGlobalCode(reward,label,signKey);
+ const reg=loadGlobal();
+ reg[made.id]={code:made.code,label,...reward,used:0,disabled:false,created:Date.now()};
+ saveGlobal(reg);
+ let serverNote='';
+ if(online()&&codeToken){try{const r=await api('/api/codes/global-register',
+    {token:codeToken,code:made.code},20000);
+   serverNote=r.ok?' Server is tracking counts/revocation.':' Server register failed — code still works globally.'}
+  catch(e){serverNote=' Server unreachable — code still works globally.'}}
+ msg.innerHTML='🌍 GLOBAL code created: <b style="word-break:break-all">'+made.code+'</b><br>→ '+
+  rewardText(reward)+' · max '+max+' · '+
+  (expiresAt?'expires '+new Date(expiresAt).toLocaleDateString():'permanent')+
+  '<br>Works on any device, offline, even after game updates.'+serverNote;
+ refreshList();return made}
 if($('codeCreate'))$('codeCreate').onclick=createCode;
 /* --- list / edit / disable / delete / copy --- */
-let serverCodes=[];
+let serverCodes=[],serverGlobal=[];
 async function refreshList(){const box=$('codeList');if(!box)return;
- serverCodes=[];
- if(online()&&codeToken&&!localMode){
+ serverCodes=[];serverGlobal=[];
+ if(online()&&codeToken){
   try{const r=await api('/api/codes/list',{token:codeToken},20000);
    if(r.ok)serverCodes=r.j.codes||[];
-   else if(r.status===401){codeToken='';try{sessionStorage.removeItem('nv_code_token')}catch(e){}
-    $('codeAuthMsg').textContent='🔐 Session expired — authorize again.'}}
-  catch(e){}}
- const local=loadLocal(),cache=loadCache();
- const items=[...serverCodes.map(c=>Object.assign({},c,{src:'server'})),
+   else if(r.status===401){codeToken='';try{sessionStorage.removeItem('nv_code_token')}catch(e){}}}
+  catch(e){}
+  try{const r=await api('/api/codes/global-list',{token:codeToken},20000);
+   if(r.ok)serverGlobal=r.j.codes||[]}catch(e){}}
+ const local=loadLocal(),cache=loadCache(),greg=loadGlobal();
+ const gById={};serverGlobal.forEach(c=>gById[c.id]=c);
+ const items=[
+  ...Object.keys(greg).map(id=>{const g=greg[id],sv=gById[id];
+    return{...g,id,src:'global',plain:g.code,
+     used:sv?sv.used:(g.used||0),disabled:sv?sv.disabled:!!g.disabled,
+     max:sv?sv.max:g.max};}),
+  ...serverGlobal.filter(c=>!greg[c.id]).map(c=>Object.assign({},c,{src:'global',plain:''})),
+  ...serverCodes.map(c=>Object.assign({},c,{src:'server'})),
   ...Object.keys(local).map(k=>Object.assign({},local[k],{id:k,src:'local',plain:k}))];
- if(!items.length){box.innerHTML='<p class="aHelp">No codes yet. '+
-  (codeToken?'Create one above.':'Authorize to load server codes, or create a LOCAL code.')+'</p>';return}
+ if(!items.length){box.innerHTML='<p class="aHelp">No codes yet. Authorize, then create a GLOBAL code above.</p>';return}
  box.innerHTML='';
  items.sort((a,b)=>(b.created||0)-(a.created||0)).forEach(c=>{
   const plain=c.plain||cache[c.id]||'';
   const d=document.createElement('div');d.className='codeItem';
-  d.innerHTML='<b>'+(plain||'••••••••')+'</b> '+(c.src==='local'?'📁 LOCAL (this device)':'🌐 SERVER')+
+  d.innerHTML='<b style="word-break:break-all">'+(plain||'••••••••')+'</b> '+
+   (c.src==='global'?'🌍 GLOBAL (any device)':c.src==='local'?'📁 LOCAL (old, this device)':'🌐 SERVER (old)')+
    '<div class="codeMeta">'+rewardText(c)+' · '+statusOf(c)+
    '<br>Redeemed '+c.used+' / '+c.max+' · '+
    (c.expiresAt?'expires '+new Date(c.expiresAt).toLocaleString():'permanent')+
-   (plain?'':'<br>(code text not stored on server — copy unavailable on this device)')+'</div>';
+   (c.src==='global'?'<br>Counts are server-tracked when players are online; offline redemptions report back on reconnect.':'')+
+   (plain?'':'<br>(code text not on this device — copy unavailable here)')+'</div>';
   const mk=(label,fn,dis)=>{const b=document.createElement('button');b.type='button';
    b.className='btn';b.textContent=label;b.disabled=!!dis;b.onclick=fn;d.appendChild(b);return b};
   mk('📋 COPY',()=>{if(!plain)return;
    if(navigator.clipboard)navigator.clipboard.writeText(plain).catch(()=>{});
-   $('codeCreateMsg').textContent='📋 Copied: '+plain},!plain);
+   $('codeCreateMsg').textContent='📋 Copied code.'},!plain);
   mk(c.disabled?'✅ ENABLE':'🚫 DISABLE',()=>updateCode(c,{disabled:!c.disabled}));
   mk('✏️ EDIT',()=>{const m=prompt('Max redemptions (now '+c.max+'):',c.max);
-   if(m===null)return;const days=prompt('Expires in days from now (0 = permanent, blank = keep):','');
-   const patch={max:Math.max(1,Math.min(100000,Math.round(+m||c.max)))};
-   if(days!==null&&days.trim()!==''){const dd=Math.max(0,Math.round(+days||0));
-    patch.expiresAt=dd?Date.now()+dd*86400000:null}
-   updateCode(c,patch)});
-  mk('🗑️ DELETE',()=>{if(confirm('Delete this code?'))deleteCode(c)});
+   if(m===null)return;
+   updateCode(c,{max:Math.max(1,Math.min(100000,Math.round(+m||c.max)))})});
+  mk('🗑️ DELETE',()=>{if(confirm(c.src==='global'
+    ?'Delete = revoke this global code online. Copies already shared stop working when players are online; fully-offline copies cannot be recalled.'
+    :'Delete this code?'))deleteCode(c)});
   box.appendChild(d)})}
 async function updateCode(c,patch){
+ if(c.src==='global'){const reg=loadGlobal();
+  if(reg[c.id]){Object.assign(reg[c.id],patch);saveGlobal(reg)}
+  if(online()&&codeToken){try{await api('/api/codes/global-update',
+    Object.assign({token:codeToken,id:c.id},patch),20000)}catch(e){}}
+  refreshList();return}
  if(c.src==='local'){const local=loadLocal();if(local[c.id]){
    Object.assign(local[c.id],patch);saveLocal(local)}refreshList();return}
  try{const r=await api('/api/codes/update',Object.assign({token:codeToken,id:c.id},patch),20000);
@@ -6284,14 +6525,18 @@ async function updateCode(c,patch){
  catch(e){$('codeCreateMsg').textContent='📁 Server unreachable — try again when online.'}
  refreshList()}
 async function deleteCode(c){
+ if(c.src==='global'){const reg=loadGlobal();delete reg[c.id];saveGlobal(reg);
+  if(online()&&codeToken){try{await api('/api/codes/global-delete',
+    {token:codeToken,id:c.id},20000)}catch(e){}}
+  refreshList();return}
  if(c.src==='local'){const local=loadLocal();delete local[c.id];saveLocal(local);
   refreshList();return}
  try{await api('/api/codes/delete',{token:codeToken,id:c.id},20000)}catch(e){}
  refreshList()}
 if($('codeRefresh'))$('codeRefresh').onclick=refreshList;
 /* --- redeem --- */
-function applyReward(r,code){save.redeemedCodes=save.redeemedCodes||[];
- if(!save.redeemedCodes.includes(code))save.redeemedCodes.push(code);
+function applyReward(r,key){save.redeemedCodes=save.redeemedCodes||[];
+ if(!save.redeemedCodes.includes(key))save.redeemedCodes.push(key);
  if(r.type==='car'){const i=r.car;
   if(!CARS[i]||CARS[i].tier==='ADMIN ONLY'||CARS[i].ownerOnly){
    redeemOut.textContent='🔒 Admin Only cars can never come from a code.';return false}
@@ -6314,8 +6559,39 @@ function redeemLocal(code){const local=loadLocal(),c=local[code];
   return{error:'Admin Only cars can never come from a code.'};
  c.used++;c.claims.push(who);saveLocal(local);
  return{reward:c,local:true}}
-async function redeemGenerated(raw){const code=norm(raw);
+async function flushQueue(){if(!online())return;let q=loadQueue();if(!q.length)return;
+ const left=[];
+ for(const item of q){try{const r=await api('/api/codes/global-report',
+    {code:item.code,deviceId:deviceId(),cloudToken:cloudToken()},20000);
+   if(!r.ok&&r.status>=500)left.push(item)}
+  catch(e){left.push(item)}}
+ saveQueue(left)}
+async function redeemGlobal(g){
+ const key='G:'+g.id;
+ if(save.redeemedCodes.includes(key)){
+  redeemOut.textContent='🎟️ You already redeemed that code.';return false}
+ if(!verifyGlobal(g)){redeemOut.textContent='❌ Wrong code (signature check failed).';return false}
+ if(g.type==='car'&&(!CARS[g.car]||CARS[g.car].tier==='ADMIN ONLY'||CARS[g.car].ownerOnly)){
+  redeemOut.textContent='🔒 Admin Only cars can never come from a code.';return false}
+ if(g.expiresAt&&g.expiresAt<Date.now()){
+  redeemOut.textContent='⌛ That code expired.';return false}
+ if(online()){try{const r=await api('/api/codes/global-redeem',
+    {code:g.code,deviceId:deviceId(),cloudToken:cloudToken()},30000);
+   if(r.ok&&r.j.reward){
+    if(r.j.already){save.redeemedCodes.push(key);persist();
+     redeemOut.textContent='🎟️ You already redeemed that code.';return false}
+    return applyReward(r.j.reward,key)}
+   redeemOut.textContent='❌ '+((r.j&&r.j.error)||'Wrong code.');return false}
+  catch(e){/* offline grant + report later */}}
+ const ok=applyReward(g,key);
+ if(ok){const q=loadQueue();q.push({code:g.code,at:Date.now()});saveQueue(q);
+  redeemOut.textContent+=' (offline — will report to server on reconnect)'}
+ return ok}
+async function redeemGenerated(raw){
  save.redeemedCodes=save.redeemedCodes||[];
+ const g=parseGlobal(raw);
+ if(g)return redeemGlobal(g);
+ const code=norm(raw);
  if(save.redeemedCodes.includes(code)){
   redeemOut.textContent='🎟️ You already redeemed that code.';return false}
  if(online()){try{const r=await api('/api/codes/redeem',
@@ -6331,11 +6607,15 @@ async function redeemGenerated(raw){const code=norm(raw);
    return false}}
  const loc=redeemLocal(code);
  if(loc&&loc.reward)return applyReward(loc.reward,code);
- redeemOut.textContent='❌ '+((loc&&loc.error)||'Wrong code (offline: local codes only).');
+ redeemOut.textContent='❌ '+((loc&&loc.error)||'Wrong code (offline: global + local codes only).');
  return false}
-if($('camBtn')&&!$('camBtn').onclick)$('camBtn').onclick=()=>$('camPanel').classList.toggle('open'); /* Stage51: camera button works even if WebGL renderer fell back */
+if($('camBtn')&&!$('camBtn').onclick)$('camBtn').onclick=()=>$('camPanel').classList.toggle('open');
 window.__codes={redeem:redeemGenerated,create:createCode,authorize,
- refresh:refreshList,local:loadLocal,rand:randCode};
+ refresh:refreshList,local:loadLocal,rand:randCode,
+ parseGlobal,verifyGlobal,makeGlobalCode,deriveKey,flushQueue,
+ globalRegistry:loadGlobal,queue:loadQueue};
+flushQueue();setInterval(flushQueue,60000);
+
 /* --- achievement stat tracking (additive, merge = max per stat) --- */
 save.stats=save.stats||{};
 const S=save.stats;
@@ -6370,4 +6650,412 @@ setInterval(()=>{const now=Date.now(),dt=Math.min(2,(now-lastTick)/1000);lastTic
 window.__stats=()=>Object.assign({},S);
 })();
 </script>
+<script>
+/* STAGE52 roles: DEV MOD + ANNOUNCER, owner-assigned by account username.
+   Server enforces every role action online; offline a cached/local role
+   is device-only and labeled as such. */
+(function(){
+const $=id=>document.getElementById(id);
+const online=()=>/^https?:$/.test(location.protocol);
+let myRole=null,myUser='';
+try{const c=JSON.parse(localStorage.getItem('nv_role_v1'));
+ if(c){myRole=c.role||null;myUser=c.user||''}}catch(e){}
+const loadLocalRoles=()=>{try{return JSON.parse(localStorage.getItem('nv_local_roles_v1'))||{}}catch(e){return{}}};
+const saveLocalRoles=o=>{try{localStorage.setItem('nv_local_roles_v1',JSON.stringify(o))}catch(e){}};
+function cloud(){try{return JSON.parse(localStorage.getItem('nitroverse_cloud_v1'))}catch(e){return null}}
+function ownerToken(){try{return sessionStorage.getItem('nv_code_token')||''}catch(e){return ''}}
+const roleLabel=r=>r==='devmod'?'🛡️ DEV MOD':r==='announcer'?'📣 ANNOUNCER':r==='owner'?'👑 OWNER':'';
+window.__myRole=()=>save.owner?'owner':myRole;
+window.__roleLabel=roleLabel;
+const can=perm=>save.owner||(myRole==='devmod'&&
+ ['announce','kick','gift','giftcar','wanted','teleport','settings','spawn','debug'].includes(perm))||
+ (myRole==='announcer'&&perm==='announce');
+window.__canRole=can;
+async function api(path,body,timeoutMs){const ctl=new AbortController();
+ const to=setTimeout(()=>ctl.abort(),timeoutMs||30000);
+ try{const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify(body||{}),signal:ctl.signal});clearTimeout(to);
+  const j=await r.json().catch(()=>null);return{status:r.status,ok:r.ok,j}}
+ catch(e){clearTimeout(to);throw e}}
+async function fetchMyRole(){const c=cloud();
+ if(!online()||!c||!c.token){ // local device-only role by username
+  const lr=loadLocalRoles(),u=(c&&c.user)||myUser;
+  if(u&&lr[u.toLowerCase()]){myRole=lr[u.toLowerCase()].role;myUser=u}
+  return myRole}
+ try{const r=await api('/api/roles/me',{cloudToken:c.token},20000);
+  if(r.ok){myRole=r.j.role||null;myUser=r.j.user||c.user;
+   try{localStorage.setItem('nv_role_v1',JSON.stringify({user:myUser,role:myRole}))}catch(e){}
+   const el=$('roleMine');if(el)el.textContent=myRole
+    ?'Your role: '+roleLabel(myRole)+' ('+myUser+')':'You have no role.';
+   try{renderLeaderboard()}catch(e){}}
+ }catch(e){}
+ return myRole}
+window.__fetchMyRole=fetchMyRole;
+fetchMyRole();setInterval(fetchMyRole,30000);
+/* server-validated role action; offline cached role = device-only self actions */
+async function roleAct(type,extra){
+ if(save.owner)return{ok:true,owner:true};
+ if(!can(type))return{ok:false,error:'Your role ('+(myRole||'none')+') cannot do that.'};
+ const c=cloud();
+ if(online()&&c&&c.token){try{const r=await api('/api/roles/action',
+    Object.assign({cloudToken:c.token,type},extra||{}));
+   return r.ok?{ok:true,j:r.j}:{ok:false,error:(r.j&&r.j.error)||'Server blocked that.'}}
+  catch(e){return{ok:false,error:'Server unreachable — role actions need the server.'}}}
+ if(['wanted','teleport','settings','spawn','debug'].includes(type))
+  return{ok:true,offline:true};
+ return{ok:false,error:'Offline: that role action needs the server.'}}
+window.__roleAct=roleAct;
+const out=t=>{const e=$('adminOut');if(e)e.textContent=t};
+/* --- panel access + section gating --- */
+function gatePanel(){
+ const role=save.owner?'owner':myRole;
+ const show=(tab,on)=>{const b=document.querySelector('[data-atab="'+tab+'"]');
+  if(b)b.style.display=on?'':'none';
+  const sec=$('atab-'+tab);if(sec&&!on)sec.classList.remove('on')};
+ show('ov',role==='owner');show('cash',role==='owner');
+ show('veh',role==='owner');show('codes',role==='owner');
+ show('srv',!!role);show('set',role==='owner'||role==='devmod');
+ const intro=document.querySelector('#admin .aIntro');
+ if(intro)intro.textContent=role==='owner'
+  ?'Only you can open this. Pick a section on the left — everything saves by itself.'
+  :role==='devmod'?'🛡️ DEV MOD: announce, kick, gift, stars, teleport, settings. No ban, no codes, no roles, no owner stuff.'
+  :'📣 ANNOUNCER: you can send announcement banners. Nothing else.';
+ const ban=$('adminBan'),unban=$('adminUnban');
+ if(ban)ban.style.display=role==='owner'?'':'none';
+ if(unban)unban.style.display=role==='owner'?'':'none';
+ const kick=$('adminKick');if(kick)kick.style.display=(role==='owner'||role==='devmod')?'':'none';
+ const grant=$('adminGrant');if(grant)grant.style.display=(role==='owner'||role==='devmod')?'':'none';
+ const gc=$('adminGiftCarBtn');if(gc)gc.style.display=(role==='owner'||role==='devmod')?'':'none';
+ const rolesBox=$('roleBox');if(rolesBox)rolesBox.style.display=role==='owner'?'':'none';
+ if(role&&role!=='owner'){ // land on PLAYERS
+  document.querySelectorAll('[data-atab]').forEach(b=>b.classList.toggle('on',b.dataset.atab==='srv'));
+  document.querySelectorAll('.adminSec').forEach(sec=>sec.classList.toggle('on',sec.id==='atab-srv'))}
+ refreshRoleList();refreshDebug()}
+window.__gatePanel=gatePanel;
+const _adminBtn=$('adminBtn');
+if(_adminBtn)_adminBtn.onclick=async()=>{await fetchMyRole();
+ if(save.owner||myRole){open('admin');gatePanel();
+  out(save.owner?'👑 Owner panel.':roleLabel(myRole)+' panel — limited powers, server-checked.')}
+ else openRedeem('🔒 Admin is owner-only. DEV MOD / ANNOUNCER roles are given by the owner.')};
+/* --- role assignment (owner) --- */
+async function refreshRoleList(){const box=$('roleList');if(!box)return;
+ let rows=[],note='';
+ if(online()){try{const r=await api('/api/roles/list',{},20000);
+   if(r.ok){rows=r.j.roles||[];note=r.j.storage==='disk'?'':' (free server: roles reset on update — re-assign after)'}}
+  catch(e){}}
+ const local=loadLocalRoles();
+ const localRows=Object.values(local).filter(l=>!rows.some(r=>r.user.toLowerCase()===l.user.toLowerCase()))
+  .map(l=>({...l,local:true}));
+ const all=[...rows,...localRows];
+ box.innerHTML=all.length?all.map(r=>'<div class="codeItem"><b>'+r.user+'</b> — '+
+   roleLabel(r.role)+(r.local?' 📁 device-only':' 🌍 global')+'</div>').join('')
+  :'<p class="aHelp">Nobody has a role yet.</p>';
+ const n=$('roleNote');if(n)n.textContent=note}
+window.__refreshRoleList=refreshRoleList;
+async function assignRole(role){if(!save.owner){out('🔒 Owner only — roles are assigned by the owner.');return}
+ const user=($('roleUser').value||'').trim();
+ if(!/^[A-Za-z0-9_]{3,24}$/.test(user)){out('👤 Type their exact account username (3-24 letters/numbers/_).');return}
+ if(online()){let token=ownerToken();
+  if(!token){const code=$('roleOwnerCode').value;
+   if(!code){out('🔐 Type your owner code in the role box first (once per session).');return}
+   try{const a=await api('/api/codes/auth',{ownerCode:code});
+    if(!a.ok){out('❌ Wrong owner code.');return}
+    token=a.j.token;try{sessionStorage.setItem('nv_code_token',token)}catch(e){}
+    $('roleOwnerCode').value=''}catch(e){/* fall to local */}}
+  if(token){try{const r=await api('/api/roles/assign',{token,user,role});
+    if(r.ok){out(role==='none'?'✅ Role removed from '+user+'.'
+      :'✅ '+user+' is now '+roleLabel(role)+' — global on every device when logged in.');
+     refreshRoleList();return}
+    out('❌ '+((r.j&&r.j.error)||'Assign failed.'));return}
+   catch(e){}}}
+ const local=loadLocalRoles();
+ if(role==='none')delete local[user.toLowerCase()];
+ else local[user.toLowerCase()]={user,role,at:Date.now()};
+ saveLocalRoles(local);
+ out('📁 '+(role==='none'?'Role removed from '+user:user+' is now '+roleLabel(role))+
+  ' on THIS DEVICE only (server unreachable/offline).');
+ refreshRoleList()}
+if($('roleDev'))$('roleDev').onclick=()=>assignRole('devmod');
+if($('roleAnn'))$('roleAnn').onclick=()=>assignRole('announcer');
+if($('roleNone'))$('roleNone').onclick=()=>assignRole('none');
+window.__assignRole=assignRole;
+/* --- debug + spawn/clear (devmod+) --- */
+function refreshDebug(){const el=$('debugStats');if(!el)return;
+ el.textContent='FPS '+(window.__perf?window.__perf.fps:'?')+
+  ' · particles '+particles.length+'/'+(window.__perf?window.__perf.cap:'?')+
+  ' · traffic '+traffic.length+' · police '+police.length+
+  ' · peers '+MP.peers.size+' · wanted ★'+wanted+
+  ' · pos '+Math.round(P.x)+','+Math.round(P.y)+
+  ' · role '+(save.owner?'OWNER':(myRole||'none'))}
+window.__refreshDebug=refreshDebug;
+async function devGate(type){if(save.owner)return true;
+ const r=await roleAct(type,{});
+ if(!r.ok){out('🔒 '+r.error);return false}return true}
+if($('spawnTrafficBtn'))$('spawnTrafficBtn').onclick=async()=>{
+ if(!await devGate('spawn'))return;spawnTraffic(6);out('🚗 Spawned traffic ('+traffic.length+' total)')};
+if($('clearTrafficBtn'))$('clearTrafficBtn').onclick=async()=>{
+ if(!await devGate('spawn'))return;traffic.length=0;out('🚗 Traffic cleared')};
+if($('spawnPoliceBtn'))$('spawnPoliceBtn').onclick=async()=>{
+ if(!await devGate('spawn'))return;policeSpawnT=0;
+ out('🚔 Police reinforcements called (wanted ★'+wanted+')')};
+if($('clearPoliceBtn'))$('clearPoliceBtn').onclick=async()=>{
+ if(!await devGate('spawn'))return;police.length=0;updateHud();out('🚔 Police cleared (stars stay ★'+wanted+')')};
+if($('debugBtn'))$('debugBtn').onclick=async()=>{
+ if(!await devGate('debug'))return;refreshDebug();out('🐛 Debug stats refreshed below.')};
+/* --- override player actions with role-aware versions --- */
+if($('adminAnnounce'))$('adminAnnounce').onclick=async()=>{
+ const msg=$('adminAnn').value.trim();if(!msg){out('📣 Type a message first.');return}
+ if(save.owner){showAnnounce(msg);try{mpSend('announce',msg)}catch(e){}
+  const r=await roleAct('announce',{message:msg}).catch(()=>null);
+  out('📣 Announcement sent (big banner)');return}
+ const r=await roleAct('announce',{message:msg});
+ if(r.ok){showAnnounce(msg,myUser);out('📣 Announcement sent to everyone online'+
+  (r.j&&typeof r.j.delivered==='number'?' · '+r.j.delivered+' player(s) saw it':''))}
+ else out('🔒 '+r.error)};
+if($('adminKick'))$('adminKick').onclick=async()=>{
+ const room=$('adminRoom').value.trim().toUpperCase(),pid=$('adminPid').value.trim();
+ if(!pid){out('👥 Pick a player above first (tap their name).');return}
+ if(save.owner){const peerOk=window.__peerCmd&&window.__peerCmd('kick',pid);
+  const r=await roleAct('kick',{room,id:pid});
+  out('👢 Kicked'+(r.ok?' (server enforced)':peerOk?' from room '+room:''));return}
+ const r=await roleAct('kick',{room,id:pid});
+ out(r.ok?'👢 Kicked (server enforced).':'🔒 '+r.error)};
+if($('adminGrant'))$('adminGrant').onclick=async()=>{
+ const room=$('adminRoom').value.trim().toUpperCase(),pid=$('adminPid').value.trim();
+ const amount=Math.abs(Math.round(+($('adminGrantAmt')||$('adminAmt')).value||0));
+ if(!pid||!amount){out('👥 Pick a player and type an amount first.');return}
+ if(save.owner){if(window.__peerCmd&&window.__peerCmd('gift',pid,{amt:amount}))
+   out('🎁✅ Gifted $'+amount.toLocaleString()+' in room '+room+'!');
+  else{const r=await roleAct('gift',{room,id:pid,amount});
+   out(r.ok?'🎁✅ Gifted $'+amount.toLocaleString()+'!':'🎁 Join their room first.')}return}
+ const r=await roleAct('gift',{room,id:pid,amount});
+ out(r.ok?'🎁✅ Gifted $'+amount.toLocaleString()+'!':'🔒 '+r.error)};
+if($('adminGiftCarBtn'))$('adminGiftCarBtn').onclick=async()=>{
+ const raw=($('adminGiftCar').value||'').trim();let gi=-1;
+ const m=raw.match(/^#?(\d{1,3})$/);
+ if(m&&CARS[+m[1]])gi=+m[1];
+ else gi=CARS.findIndex(c=>c.name.toLowerCase()===raw.toLowerCase());
+ if(gi<0){out('🏎️ Type a car #number (0-'+(CARS.length-1)+') or the exact car name.');return}
+ if(CARS[gi].ownerOnly||CARS[gi].tier==='ADMIN ONLY'){out('👑 Admin Only / owner cars cannot be gifted.');return}
+ const room=$('adminRoom').value.trim().toUpperCase(),pid=$('adminPid').value.trim();
+ if(!room||!pid){out('👥 Pick a player above first (tap their name).');return}
+ if(save.owner){if(window.__peerCmd&&window.__peerCmd('giftcar',pid,{giftCar:gi}))
+   out('🎁✅ Gifted '+CARS[gi].name+' ('+CARS[gi].tier+') — they keep it forever.');
+  else{const r=await roleAct('giftcar',{room,id:pid,car:gi});
+   out(r.ok?'🎁✅ Gifted '+CARS[gi].name+'!':'🎁 Join the same room as them first.')}return}
+ const r=await roleAct('giftcar',{room,id:pid,car:gi});
+ out(r.ok?'🎁✅ Gifted '+CARS[gi].name+' ('+CARS[gi].tier+')!':'🔒 '+r.error)};
+/* wanted/teleport/toggles: devmod server-validated, then applied */
+const wrapDev=(id,type,fn)=>{const el=$(id);if(!el)return;
+ el.onclick=async()=>{if(!await devGate(type))return;fn()}};
+wrapDev('adminSetWanted','wanted',()=>{save.settings.mode='chase';
+ setWanted(+$('adminWanted').value||1);policeSpawnT=0;
+ out('⭐ Wanted set to ★'+wanted)});
+wrapDev('adminClear','wanted',()=>{resetWantedByAbility();updateHud();
+ out('⭐ Wanted reset to ★'+wanted)});
+wrapDev('adminTeleport','teleport',()=>{
+ let[x,y]=$('adminTp').value.split(',').map(Number);
+ P.x=x;P.y=y;P.vx=P.vy=P.av=0;shake=0;out('🌀 Teleported.');toast('🌀 Teleported')});
+wrapDev('setRepair','settings',()=>{P.damage=0;P.squash=0;P.nitro=100;
+ out('🔧 Repaired + nitro full')});
+wrapDev('setResetCar','settings',()=>{P.x=Math.round(P.x/ROAD)*ROAD;
+ P.vx=P.vy=P.av=0;P.a=-Math.PI/2;shake=0;out('↺ Car reset to road')});
+for(const[id,key,label]of[['setTraffic','traffic','🚗 Traffic'],
+ ['setPolice','police','🚔 Police'],['setShake','shake','📳 Shake']]){
+ const el=$(id);if(!el)continue;
+ el.onclick=async()=>{if(!await devGate('settings'))return;
+  save.settings[key]=!save.settings[key];
+  if(key==='traffic'){if(save.settings.traffic)spawnTraffic(14-traffic.length);else traffic.length=0}
+  if(key==='police'&&!save.settings.police){police.length=0;updateHud()}
+  persist();el.textContent=label+': '+(save.settings[key]?'✅ ON':'❌ OFF');
+  out(label+': '+(save.settings[key]?'ON':'OFF'))}}
+/* --- slash commands: /role + role subset --- */
+function findP(name){name=(name||'').toLowerCase();
+ for(const[id,rp]of MP.peers)if((rp.name||'').toLowerCase()===name)return{id,rp};
+ for(const[id,rp]of MP.peers)if(name&&(rp.name||'').toLowerCase().includes(name))return{id,rp};
+ return null}
+async function roleCmd(raw){const parts=(raw||'').trim().split(/\s+/).filter(Boolean);
+ if(!parts.length){out('⌨️ Type a command first.');return}
+ const cmd=parts[0].toLowerCase().replace(/^\//,''),args=parts.slice(1);
+ if(cmd==='role'){if(!save.owner){out('🔒 Owner only — only the owner assigns roles.');return}
+  const role=(args[args.length-1]||'').toLowerCase();
+  const user=args.slice(0,-1).join(' ');
+  if(!user||!['devmod','announcer','none'].includes(role)){
+   out('👥 Use: /role USERNAME devmod  ·  /role USERNAME announcer  ·  /role USERNAME none');return}
+  $('roleUser').value=user;await assignRole(role);return}
+ if(save.owner){window.__stage36.cmd(raw);return} // owner: full original commands
+ if(!myRole){out('🔒 No role — commands are owner/DEV MOD/ANNOUNCER only.');return}
+ if(cmd==='announce'||cmd==='say'){const msg=args.join(' ');
+  if(!msg){out('📣 Use: /announce your message');return}
+  $('adminAnn').value=msg;$('adminAnnounce').click();return}
+ if(myRole!=='devmod'){out('📣 ANNOUNCER can only /announce.');return}
+ if(cmd==='kick'){const f=findP(args.join(' '));
+  if(!f){out('❓ No player called "'+args.join(' ')+'" in your room.');return}
+  $('adminRoom').value=MP.room;$('adminPid').value=f.id;$('adminKick').click();return}
+ if(cmd==='gift'){const amt=Math.abs(Math.round(+String(args[args.length-1]||'').replace(/[$,]/g,'')||0));
+  const f=findP(args.slice(0,-1).join(' '));
+  if(!f||!amt){out('🎁 Use: /gift NAME AMOUNT');return}
+  $('adminRoom').value=MP.room;$('adminPid').value=f.id;$('adminGrantAmt').value=amt;
+  $('adminGrant').click();return}
+ if(cmd==='giftcar'){const rest=args.join(' '),m=rest.match(/^(.*?)\s+#?(\d{1,3})\s*$/);
+  if(!m){out('🏎️ Use: /giftcar NAME #12');return}
+  const f=findP(m[1].trim());if(!f){out('❓ Player not in room.');return}
+  $('adminRoom').value=MP.room;$('adminPid').value=f.id;$('adminGiftCar').value='#'+m[2];
+  $('adminGiftCarBtn').click();return}
+ if(cmd==='wanted'||cmd==='stars'){const n=clamp(Math.round(+args[0]||1),1,7);
+  $('adminWanted').value=n;$('adminSetWanted').click();return}
+ if(cmd==='clear'){$('adminClear').click();return}
+ if(cmd==='tp'||cmd==='teleport'){const q=args.join(' ').toLowerCase(),sel=$('adminTp');
+  const opt=[...sel.options].find(o=>o.textContent.toLowerCase().includes(q));
+  if(!opt){out('🌀 Use: /tp downtown');return}
+  sel.value=opt.value;$('adminTeleport').click();return}
+ if(cmd==='help'){out('⌨️ '+(myRole==='devmod'
+  ?'DEV MOD: /announce MSG · /kick NAME · /gift NAME AMOUNT · /giftcar NAME #12 · /wanted 1-7 · /clear · /tp PLACE'
+  :'ANNOUNCER: /announce MSG'));return}
+ out('🔒 DEV MOD cannot /'+cmd+' (no ban/codes/roles/owner stuff). Try /help')}
+window.__roleCmd=roleCmd;
+if($('cmdRun'))$('cmdRun').onclick=()=>roleCmd($('cmdInput').value);
+if($('cmdInput')){const old=$('cmdInput'),fresh=old.cloneNode(true);
+ old.replaceWith(fresh);
+ fresh.addEventListener('keydown',e=>{e.stopPropagation();
+  if(e.key==='Enter'){e.preventDefault();roleCmd(fresh.value)}})}
+/* profile role line */
+const profSub=document.querySelector('#profilePanel .sub');
+if(profSub){const d=document.createElement('div');d.id='roleMine';
+ d.style.cssText='font-weight:950;margin:6px 0;color:#7c3aed';
+ d.textContent=myRole?'Your role: '+roleLabel(myRole):'You have no role.';
+ profSub.after(d)}
+window.__stage52={codes:'global-signed/any-device/offline/revocation-online',
+ roles:'devmod+announcer/server-enforced',ownerEverything:true,
+ particles:'cap+pool+fps-autoscale',ownerCarMph:109,tierBadges:true};
+})();
+</script>
+
+<script>
+/* STAGE52 nitro cooldown+upgrades, car batch, admin history/confirm */
+(function(){
+const $=id=>document.getElementById(id);
+FLAGSHIP.forEach(i=>{if(CARS[i])CARS[i]._batch=1});
+/* ---- nitro cooldown ---- */
+const NITRO_MAX={COMMON:20,RARE:35,EPIC:50,LEGENDARY:65,MYTHIC:80,GODLY:90,
+ CELESTIAL:95,VOID:100,OMEGA:105,SECRET:108,GLITCH:110,EXE:110,'ADMIN ONLY':110};
+save.nitroUp=save.nitroUp&&typeof save.nitroUp==='object'?save.nitroUp:{};
+save.nitroPrefs=save.nitroPrefs||{mine:null};
+let nitroRules={devmod:0,announcer:'normal'};
+try{const r=JSON.parse(localStorage.getItem('nv_nitro_rules'));if(r)nitroRules=r}catch(e){}
+const lvlOf=i=>Math.max(0,Math.min(NITRO_MAX[CARS[i].tier]||20,Math.round(+save.nitroUp[i]||0)));
+const cdFor=(i,lvl)=>{lvl=lvl===undefined?lvlOf(i):lvl;
+ return +(0.5+4.5*Math.pow(1-lvl/110,1.6)).toFixed(2)};
+const costFor=lvl=>Math.round(250*Math.pow(lvl+1,1.35)/50)*50;
+function roleCd(){const role=window.__myRole?window.__myRole():null;
+ if(save.owner)return save.nitroPrefs.mine===null?0:+save.nitroPrefs.mine;
+ if(role==='devmod'){if(nitroRules.devmod==='normal')return null;
+  return save.nitroPrefs.mine===null?0:+save.nitroPrefs.mine}
+ if(role==='announcer'&&nitroRules.announcer!=='normal')
+  return save.nitroPrefs.mine===null?0:+save.nitroPrefs.mine;
+ return null} // null = normal per-car cooldown
+function cdRemaining(){return Math.max(0,((+save.nitroCdEnd||0)-Date.now())/1000)}
+let nitroWasOn=false;
+window.__nitroCd={remaining:cdRemaining,cdFor,lvlOf,costFor,max:NITRO_MAX,
+ rules:()=>nitroRules,setRules:r=>{nitroRules=r;
+  try{localStorage.setItem('nv_nitro_rules',JSON.stringify(r))}catch(e){}},
+ gate:function(want){ // called each step with shift held
+  const special=roleCd();
+  if(special!==null&&special<=0){nitroWasOn=want;return want}
+  if(want&&!nitroWasOn&&cdRemaining()>0)return false; // blocked reactivation
+  if(!want&&nitroWasOn){ // activation ended -> cooldown starts, persisted
+   const dur=special!==null?special:cdFor(save.car);
+   if(dur>0){save.nitroCdEnd=Date.now()+dur*1000;save.nitroCdTotal=dur;persist()}}
+  nitroWasOn=want&&cdRemaining()<=0;
+  return want&&cdRemaining()<=0}};
+setInterval(()=>{const el=$('nitroCd');if(!el)return;
+ const rem=cdRemaining();
+ if(rem>0&&playing){const total=+save.nitroCdTotal||5;
+  const pct=Math.max(0,Math.min(100,(1-rem/total)*100));
+  el.style.display='flex';
+  el.style.background='conic-gradient(rgba(249,115,22,.85) '+pct+'%,rgba(15,23,42,.75) '+pct+'%)';
+  el.textContent='🔥 '+rem.toFixed(1)}
+ else el.style.display='none'},100);
+/* garage upgrade box */
+function renderUp(i){const box=$('nitroUpBox');if(!box)return;const car=CARS[i];
+ const lvl=lvlOf(i),max=NITRO_MAX[car.tier]||20,cd=cdFor(i);
+ const special=roleCd();
+ box.innerHTML='<b>🔥 NITRO COOLDOWN UPGRADE</b> '+tierBadge(car)+
+  '<div style="font-weight:800;margin:6px 0">Level <b>'+lvl+' / '+max+'</b> · cooldown <b>'+cd.toFixed(2)+'s</b>'+
+  (lvl<max?' → next <b>'+cdFor(i,lvl+1).toFixed(2)+'s</b>':' · MAX')+
+  (special!==null?'<br>👑 Your role cooldown: <b>'+special.toFixed(1)+'s</b> (upgrade still saved for normal play)':'')+
+  '<br>Normal cooldown starts at 5.00s, best possible 0.50s at level 110. Saved per car forever.</div>'+
+  (lvl>=max?'<button class="btn" disabled>⭐ MAX LEVEL FOR '+car.tier+'</button>'
+   :'<button class="btn good" id="nitroUpBtn">⬆️ UPGRADE — $'+costFor(lvl).toLocaleString()+' Custom Cash</button>')+
+  '<div id="nitroUpMsg" style="font-weight:850;color:#9a3412"></div>';
+ const b=$('nitroUpBtn');if(b)b.onclick=()=>buyUp(i)}
+function buyUp(i){const lvl=lvlOf(i),max=NITRO_MAX[CARS[i].tier]||20;
+ const msg=$('nitroUpMsg');
+ if(lvl>=max){if(msg)msg.textContent='⭐ Already max for this rarity.';return false}
+ const cost=costFor(lvl);
+ if(save.cash<cost){if(msg)msg.textContent='❌ Need $'+(cost-save.cash).toLocaleString()+' more Custom Cash.';
+  toast('❌ Not enough Custom Cash');return false}
+ addCash(-cost,'nitro upgrade');save.nitroUp[i]=lvl+1;persist();updateHud();
+ renderUp(i);toast('🔥 '+CARS[i].name+' nitro level '+(lvl+1)+' — cooldown '+cdFor(i).toFixed(2)+'s');
+ return true}
+window.__nitroUp={render:renderUp,buy:buyUp,lvlOf,cdFor,costFor};
+/* admin nitro settings */
+function nitroMsg(t){const e=$('nitroCdMsg');if(e)e.textContent=t;
+ const o=$('adminOut');if(o)o.textContent=t}
+if($('nitroMyCdSet'))$('nitroMyCdSet').onclick=()=>{
+ const role=window.__myRole?window.__myRole():null;
+ const granted=save.owner||role==='devmod'||(role==='announcer'&&nitroRules.announcer!=='normal');
+ if(!granted){nitroMsg('🔒 Your role uses the normal cooldown (owner can grant).');return}
+ const v=Math.max(0,Math.min(30,+$('nitroMyCd').value||0));
+ save.nitroPrefs.mine=v;save.nitroCdEnd=0;persist();
+ nitroMsg('🔥 Your nitro cooldown is now '+v.toFixed(1)+'s'+(v===0?' (none!)':'')+'. Saved.')};
+if($('nitroRoleCdSet'))$('nitroRoleCdSet').onclick=async()=>{
+ if(!save.owner){nitroMsg('🔒 Owner only — role cooldown rules are set by the owner.');return}
+ nitroRules={devmod:$('nitroDevCd').value==='normal'?'normal':0,
+  announcer:$('nitroAnnCd').value==='normal'?'normal':0};
+ window.__nitroCd.setRules(nitroRules);
+ let note='saved on this device';
+ try{const token=sessionStorage.getItem('nv_code_token')||'';
+  if(token&&/^https?:$/.test(location.protocol)){
+   const r=await fetch('/api/nitro/rules',{method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({token,rules:nitroRules})});
+   if(r.ok)note='saved on server for everyone'}}
+ catch(e){}
+ nitroMsg('🔥 Role nitro rules '+note+': DEV MOD '+
+  (nitroRules.devmod==='normal'?'normal 5s':'no cooldown')+', ANNOUNCER '+
+  (nitroRules.announcer==='normal'?'normal 5s':'no cooldown')+'.')};
+/* fetch server nitro rules */
+if(/^https?:$/.test(location.protocol))
+ fetch('/api/nitro/rules',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})
+  .then(r=>r.json()).then(j=>{if(j&&j.rules)window.__nitroCd.setRules(j.rules)}).catch(()=>{});
+/* ---- admin history + destructive confirmations ---- */
+const hist=[];try{hist.push(...(JSON.parse(localStorage.getItem('nv_admin_hist'))||[]))}catch(e){}
+function renderHist(){const el=$('adminHist');if(!el)return;
+ el.innerHTML=hist.length?hist.slice(-15).reverse().map(h=>
+  '<div>'+new Date(h.at).toLocaleTimeString()+' — '+h.text.replace(/</g,'&lt;')+'</div>').join('')
+  :'No actions yet this device.'}
+window.__adminHist=()=>hist;
+const outEl=$('adminOut');
+if(outEl)new MutationObserver(()=>{const t=outEl.textContent.trim();
+ if(t&&(!hist.length||hist[hist.length-1].text!==t)){
+  hist.push({at:Date.now(),text:t.slice(0,180)});
+  try{localStorage.setItem('nv_admin_hist',JSON.stringify(hist.slice(-40)))}catch(e){}
+  renderHist()}}).observe(outEl,{childList:true,characterData:true,subtree:true});
+renderHist();
+for(const[id,msg]of[['adminBan','Ban this player forever?'],
+ ['quickUnlock','Unlock ALL cars + abilities?'],
+ ['adminRelock','Lock admin on this device?']]){
+ const el=$(id);if(!el||!el.onclick)continue;const orig=el.onclick;
+ el.onclick=e=>{if(confirm(msg))return orig.call(el,e)}};
+/* cache caps (perf/size): detail + thumb caches bounded */
+setInterval(()=>{try{
+ while(detailCache.size>26)detailCache.delete(detailCache.keys().next().value);
+ while(thumbCache.size>60)thumbCache.delete(thumbCache.keys().next().value)}catch(e){}},5000);
+window.__batch52={cars:FLAGSHIP.slice(),names:FLAGSHIP.map(i=>CARS[i].name),
+ tiers:FLAGSHIP.map(i=>CARS[i].tier),
+ verts:i=>window.__car3DTest?window.__car3DTest(CARS[i]).verts:null};
+})();
+</script>
+
 </body></html>
