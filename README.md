@@ -1,4 +1,10 @@
-# Nitroverse Demo — Stage 114
+# Nitroverse Demo — Stage 116
+
+## Nitroverse Demo — Stage 116
+- Stage116 smoother car/pedestrian/building models + natural lighting/depth.
+
+## Nitroverse Demo — Stage 115
+- Stage115 P0 sync/input/ammo/collision audit fixes.
 
 ## Nitroverse Demo — Stage 114
 - Stage114 comment bug fix.
