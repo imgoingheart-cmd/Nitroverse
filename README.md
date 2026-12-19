@@ -1520,3 +1520,16 @@ error (exactly the video). Stage 59/62 used a `<div id="login">`
   speed, new default 130; pre-Stage71 saves with the old 109 default
   migrate to 130 once. Displayed speed = tierMph() actual base top
   speed; changing the setting updates displayed stats live.
+
+## Nitroverse Demo — Stage 72 (Dec 18) — Nitro Upgrades ~80% Cheaper
+
+- Per-car nitro cooldown upgrade cost curve cut ~80% at every level/
+  rarity: `250*(lvl+1)^1.35` rounded to $50 ->
+  `50*(lvl+1)^1.35` rounded to $10 (client `costFor` and server
+  `nitroCostFor` identical, so garage, in-game Admin UPGRADE ALL
+  VEHICLES and /admin upgrade-all totals all match what is charged).
+- Examples: level 0->1 $250 -> $50; level 9->10 $5,600 -> $1,120;
+  level 19->20 $14,250 -> $2,850.
+- Existing nitro levels untouched; caps/cooldowns/owned-only rules
+  unchanged. Naming: "Nitroverse Demo — Stage 72" everywhere;
+  health 72.
