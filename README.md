@@ -1,4 +1,28 @@
-# Nitroverse Demo — Stage 118
+# Nitroverse Demo — Stage 123
+
+## Nitroverse Demo — Stage 123
+- Game-access pass gate removed entirely; login straight to game; accounts/saves/cloud/admin owner code preserved (owner code separate). Rollback: Stage122 package.
+
+## Nitroverse Demo — Stage 122
+- Audit + license register + banner refresh. Rollback: Stage121 package.
+
+## Free-resource license register (checked Dec 18, 2026)
+- CC0, commercial, no attribution required: Poly Haven (assets only; site text/logo excluded, no scraping), ambientCG, Kenney (logo excluded), cgbookcase.
+- Per-asset license required: Sketchfab (CC0/CC BY only; avoid NC/ND/NoAI/Editorial), Freesound (CC0/CC BY only; avoid CC BY-NC/Sampling+), OpenGameArt (prefer CC0; CC BY/OGA-BY need credit; avoid SA/GPL for closed builds), itch.io (no site-wide license; read each pack page + LICENSE.txt).
+- Custom terms, commercial in-game OK, no standalone redistribution: ShareTextures, Sonniss GDC bundle (also no AI training), Pixabay Content License (pre-2019-01-09 = CC0).
+- game-icons.net: mostly CC BY 3.0 — credit author/game-icons.net if used. Blender: GPL software, output is yours; third-party assets keep their own licenses. Quaternius: most packs CC0, newest under QAL (commercial OK, no credit, no redistributing assets themselves) — check each pack.
+- Nitroverse currently ships original procedural code/assets only; no external asset files are embedded. Any future external asset must be logged here with source, license, and attribution before shipping.
+
+## Nitroverse Demo — Stage 121
+- PBR clearcoat/PCF/env + spline memoization perf + weapon guards. Rollback: Stage120 package.
+
+## Nitroverse Demo — Stage 120
+- Building depth citywide + pedestrian detail + mesh LOD optimization. Rollback: Stage119 package.
+
+## Nitroverse Demo — Stage 119
+- Authored mesh generalized to all non-special cars + shTex TDZ P0 fix + cache cap + exact MAX warning. Rollback: Stage118 package.
+
+## Nitroverse Demo — Stage 118
 
 Overnight optimization stage: leaner MAX loft for non-sample cars (~28% fewer triangles, same silhouette), cached City Hatch authored-mesh template replay. Stage 117 approval sample (City Hatch custom mesh + finished downtown block, PBR/shadow maps/reflections, MAX default) preserved. Rollback packages: Stage 117 and Stage 116 in your_files/nitroverse/.
 
