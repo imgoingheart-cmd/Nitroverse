@@ -1,4 +1,37 @@
-# Nitroverse Demo — Stage 86
+# Nitroverse Demo — Stage 95
+
+## Nitroverse Demo — Stage 95
+- 🌧️ Rain overlay canvas + settings toggle, save.settings.rain local+cloud.
+
+## Nitroverse Demo — Stage 94
+- 🚁 Helicopter overlay at wanted>=5 chase-only, orbiting + searchlight cone, updateHud-driven.
+
+## Nitroverse Demo — Stage 93
+- 🧰 Daily treasure: deterministic daily spot, proximity claim +$5,000, save.treasureDay local+server sanitize, window.__treasure.
+
+## Nitroverse Demo — Stage 92
+- 🌇 Time-of-day tint overlay (auto by local hour / day / dusk / night), settings button, save.settings.timeOfDay local+cloud sanitize.
+
+## Nitroverse Demo — Stage 91
+- 🏎️ Garage turntable interval (garage-open only, manual hold 20s) + stat delta vs equipped in renderDetail.
+
+## Nitroverse Demo — Stage 90
+- 💥 Blast-ability shockwave ring particles (44, capped pool) in useAbility blastFx path.
+
+## Nitroverse Demo — Stage 89
+- 🏁 Racing HUD: #scorePanel SCORE/COMBO (chase-only visibility via updateHud), circular conic-gradient speedometer ring (--spd updated at HUD rate).
+
+## Nitroverse Demo — Stage 88
+- 🌆 Cinematic dusk lighting: shader sun lowered/warmed, teal-shadow ambient, split-tone grade, wet-road env sheen + sun streaks (material 4), neon emissive boost scaled by uGfx, dusk-blue clear color. Stylized procedural, not photoreal.
+
+## Nitroverse Demo — Stage 87
+- 🎨 GRAPHICS SETTING (⚙️ SETTINGS): LOW / MEDIUM / HIGH / ULTRA / MAX, manual + saved in save.settings.gfx (local + cloud sanitize/admin preserve), default MAX for everyone (first-join performance warning with 🎨 GRAPHICS SETTINGS / ✅ KEEP MAX, dismiss remembered in settings.gfxWarnSeen, manual choice remembered in settings.gfxChosen, never auto-lowered). Presets drive render resolution/AA (MAX aaStart 1.3, floor 1.0, hi 1.6, dprCap 1.85 = truly high-res; LOW .68/.55/.78/.8), texture anisotropy (2→16 live), shader uGfx reflections/AO/saturation/texture strength, baked building shadow strength/length, particle cap/scale, snow, alive pedestrians/birds, traffic/building detail distance, static draw radius + vehicle cull, car detail level (1 vs 2) + wheel segments (24→56). Dynamic resolution adapts inside the chosen level only. Switching rebuilds static city + clears garage caches; cloud/login/admin gfx changes apply live via settingsLabels hook.
+- 🏎️ Cars smoother/detailed all tiers: front wheels visibly steer (wheel steer transform), panel shut-lines, fog lamps, grille frame/mesh, rear light bar + reverse lamps, exhaust valance, rear bench/headrests/rearview/tint band/drip rails, nitro exhaust flames; detail 2 (HIGH+) dive planes, brake ducts, hood louvers, diffuser strakes, flat underbody, speed active rear flap, tire tread shoulder blocks + center cap + gold caliper, loft 64-pt profile/7 steps, owner crown halo + energy lines. Fixed custom-spoiler TDZ crash (`by` used before declaration).
+- 🚶 Pedestrians real models/animation/paths: tapered torso, neck/head/face/hair-or-cap, shoulders/upper+forearm/hands, thigh/shin/shoes, stride+knee+arm swing+bob+lean, clothes variety; paths along sidewalk → crosswalk → far sidewalk; caps 4/8/12/14/16 by level, birds 2→12.
+- 💥 Collisions anti-stuck: solver 10 iterations to <0.3 pen, building-corner escape slide when wedged deep. Physics otherwise preserved.
+- 🐛 Bug roots fixed: ability equip stamp (abilityEquipAt) newest-wins cloud merge + device-owner re-grant before strip (Owner Everything no longer flips to Shockwave after cooldown/sync); auto-shoot root was canvas click setting gun.hold AFTER mouseup (stuck fire) — hold only on mousedown/physical press, clears on mouseup/pointercancel/pointer-lock exit/blur/hidden/panel/car; flying particles clamped (velocity/size/life/z/distance) + NaN vehicle velocity guard + launchT decay; Police Chase score/leaderboard visible+counting, Free Roam none (headless idle/cooldown/release/blur/touch tested, 0 errors).
+- 👑 Owner ability customization (Admin Panel → 🎮 MY GAME): name/icon + Power x0.25-4 / Range x0.25-3 / Duration 3-40s / Cooldown 0-40s sliders, live + saved local/cloud (save.ownerAbility + ownerAbilityAt merge, server sanitize), applies to blasts/pull/nova/god/aura/cash. Internal id stays 'Owner Everything'. Never auto-switch/fire.
+- Preserved: Ember Vault, Free Roam no score, Crown Singularity, saves/accounts/Cash, Unlock Everything dynamic, owner-only. Honest limit: stylized procedural WebGL, not photoreal/AAA meshes; MAX is this engine's ceiling. Chromebook/phone play-test final.
 
 ## Nitroverse Demo — Stage 86
 - 👑 OWNER EVERYTHING = CROWN SINGULARITY (unique premium identity, not a Shockwave recolor): charge-up .45s (shader desaturate/vignette, contracting gold/violet/cyan crown rings, light pillar, crown spikes, inward spiral particles, riser sound) → singularity pull 2.2s (owner black-hole variant R1950, 1.3x pull/1.45x swirl, cars/gifts orbit) → CROWN NOVA (expanding rings+dome, flash, shake 16, 1.35x launch, props flattened in 620, sub-boom + chime arpeggio) → 12s crown aura (halo rings, spikes, orbiting shards, gold motes) with god mode. Screen grade via uFx uniform + #ownerFxScreen DOM vignette (pointer-events none). 10s cooldown; cooldown finishing NEVER auto-switches save.ability (headless-verified).
