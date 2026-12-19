@@ -67,6 +67,7 @@ const SESSION_SECRET=(process.env.SESSION_SECRET && process.env.SESSION_SECRET.l
   ? process.env.SESSION_SECRET : crypto.randomBytes(32).toString("hex");
 const BOOT_ID = crypto.randomBytes(6).toString("hex"); // Stage82 announce cursor reset detection
 const rooms = new Map();       // room -> Map(id -> {state,res,seen,joinedAt})
+const stateRate = new Map(); // Stage126 /state rate limit
 const roomMeta = new Map();    // Stage53 room -> {created,lastActive,hostId}
 const bans = new Set();        // banned player ids (server-authoritative)
 const kicks = new Map();       // room id -> until timestamp
@@ -181,7 +182,7 @@ function sendFile(res, file, type) {
 
 const ADMIN_PAGE = `<!DOCTYPE html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nitroverse Demo — Stage 123 · Admin</title><style>
+<title>Nitroverse Demo — Stage 128 · Admin</title><style>
 body{font-family:system-ui,Arial;background:#0b1026;color:#e2e8f0;margin:0;padding:18px}
 .card{max-width:1180px;margin:auto;background:#111827;border:1px solid #334155;border-radius:18px;padding:20px}
 h1{margin:0 0 6px}h3{margin:18px 0 8px}input,button,select{padding:10px 13px;border-radius:11px;border:1px solid #475569;background:#020617;color:#fff;font-weight:700;margin:4px 4px 4px 0}
@@ -203,8 +204,8 @@ table{width:100%;border-collapse:collapse;margin:10px 0}td,th{padding:7px;border
 .box{background:#0f172a;border:1px solid #334155;border-radius:14px;padding:14px;margin:12px 0}
 label{font-size:13px;color:#cbd5e1;font-weight:800}
 </style></head><body><div class="card">
-<h1>🛡️ Nitroverse Demo — Stage 123 · Admin FULL PANEL</h1>
-<p class="small">Nitroverse Demo — Stage 123 · Enter owner code to log in. Everything from the in-game admin panel is here too.</p>
+<h1>🛡️ Nitroverse Demo — Stage 128 · Admin FULL PANEL</h1>
+<p class="small">Nitroverse Demo — Stage 128 · Enter owner code to log in. Everything from the in-game admin panel is here too.</p>
 <div id="nvLoginBox"><input id="tok" name="nv-owner-code" type="password" placeholder="Enter owner code" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true">
 <button id="loginBtn" type="button" onclick="nvLogin()">LOGIN</button> <span id="lmsg" role="alert" style="font-weight:900;font-size:16px;color:#facc15">Type owner code, press LOGIN.</span></div>
 <script>
@@ -903,7 +904,7 @@ function sanitizeSave(s, acct) {
   if (!out.owned.length) out.owned = [24];
   out.car = Number.isInteger(out.car) && out.car >= 0 && out.car < 132 && out.owned.includes(out.car)
     ? out.car : (out.owned.includes(24) ? 24 : (out.owned.find(i => i !== 0) ?? 24)); // Stage58 never default to Godly index0
-  out.carAt = Number.isFinite(out.carAt) ? out.carAt : 0;
+  out.carAt = Number.isFinite(out.carAt) ? Math.max(0, Math.min(_tsCap, out.carAt)) : 0; // Stage124 future-cap like other stamps
   const ABILITY_WHITELIST = new Set(ABILITIES.map((a) => a[0]).concat(
     ["Owner Wrath", "God Mode", "Admin Black Hole", "Owner Everything"]));
   out.abilities = [...new Set((Array.isArray(out.abilities) ? out.abilities : ["Shockwave"])
@@ -915,7 +916,7 @@ function sanitizeSave(s, acct) {
   const WEAPON_MAG = [12,32,6,30,5,120,200]; // Stage84 Owner Gun mag 200 (best gun)
   out.weapons = [...new Set((Array.isArray(out.weapons) ? out.weapons : [])
     .filter((i) => Number.isInteger(i) && i >= 0 && i < 7))];
-  if (out.owner) out.weapons = [0,1,2,3,4,5,6,7];
+  if (out.owner) out.weapons = [0,1,2,3,4,5,6];
   else out.weapons = out.weapons.filter((i) => i !== 6);
   if (!out.weapons.includes(0)) out.weapons.unshift(0); // Stage84 starter Pistol everyone
   const wa = (out.weaponAmmo && typeof out.weaponAmmo === "object" && !Array.isArray(out.weaponAmmo)) ? out.weaponAmmo : {};
@@ -951,7 +952,7 @@ function sanitizeSave(s, acct) {
       out.weaponAmmo[i] = { mag: [12,32,6,30,5,120,200][i], reserve: i === 6 ? 9999 : 240 };
     out.ach = [...new Set([...(out.ach || []), ...['drive','pick25','shock10','cars10','score10k','dist10k','dist100k','speed90','speed107','nitro30','nitro180','smash50','smash250','prop25','prop100','wanted4','wanted7','escape5','gift50','gift250','cars25','cars75','carsAll','tierGodly','tierCelestial','tierExe','abil5','abil15','abilAll','secret3','secret6','boat60','questAll','bp10','bp25','bp50','rng10','rng50','wheel5','wheel25','mpJoin','mp5min','score25k','score100k','cashEarn10k','cashEarn100k','cash50k']])];
     out.bp = [...new Set([...(out.bp || []), ...Array.from({ length: 50 }, (_, i) => i + 1)])];
-    out.secretFound = [0,1,2,3,4,5,6]; // Stage83 7th Carnival secret
+    out.secretFound = [0,1,2,3,4,5,6,7]; // Stage124 8 secret spots
     out.secretMap = { shards: [0,1,2], unlocked: true, reward: true,
       visits: Math.max(1, (out.secretMap && out.secretMap.visits) || 0) }; // Stage85 unlock-all = Ember Vault
   }
@@ -1027,7 +1028,7 @@ function sanitizeSave(s, acct) {
   out.bp = [...new Set((Array.isArray(out.bp) ? out.bp : [])
     .filter((i) => Number.isInteger(i) && i >= 1 && i <= 50))];
   out.secretFound = [...new Set((Array.isArray(out.secretFound) ? out.secretFound : [])
-    .filter((i) => Number.isInteger(i) && i >= 0 && i < 7))]; // Stage85 all 7 spots
+    .filter((i) => Number.isInteger(i) && i >= 0 && i < 8))]; // Stage124 all 8 spots
   { const sm = (out.secretMap && typeof out.secretMap === "object" && !Array.isArray(out.secretMap)) ? out.secretMap : {};
     out.secretMap = { shards: [...new Set((Array.isArray(sm.shards) ? sm.shards : [])
         .filter((i) => Number.isInteger(i) && i >= 0 && i < 3))],
@@ -1433,7 +1434,7 @@ function handleRoles(req, res, u, ip) {
           created: meta.created, lastActive: meta.lastActive, players });
       }
       list.sort((a, b2) => b2.lastActive - a.lastActive);
-      return json(res, 200, { ok: true, stage: 123, rooms: list, players: total,
+      return json(res, 200, { ok: true, stage: 128, rooms: list, players: total,
         note: "Own-server rooms only; public relay rooms are not trackable." });
     }
     if (u.pathname === "/api/roles/me") {
@@ -1590,7 +1591,7 @@ function handleAccount(req, res, u, ip) {
         acctStore.users[fresh.id] = fresh;
         const { token, sess, persisted } = newSession(fresh, deviceLabel(req, b.device));
         return json(res, 200, { ok: true, user, id: fresh.id, token, save: fresh.save, updatedAt: fresh.updatedAt,
-          storage: STORAGE_MODE, persisted, stage: 123, cloudUsers: Object.keys(acctStore.users).length,
+          storage: STORAGE_MODE, persisted, stage: 128, cloudUsers: Object.keys(acctStore.users).length,
           devices: deviceList(fresh, sess.id) });
       }
       if (!sameName.length) return json(res, 404, { error: "No cloud account named \"" + user + "\" on the server. If you made it on another device, open the game there and login once to restore it — do not sign up again or you will start fresh.", code: "no-account", storage: STORAGE_MODE });
@@ -1601,7 +1602,7 @@ function handleAccount(req, res, u, ip) {
       if (acct.save) acct.save.playerId = acct.id;
       const { token, sess, persisted } = newSession(acct, deviceLabel(req, b.device));
       return json(res, 200, { ok: true, user: acct.user, id: acct.id, token, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 123, cloudUsers: Object.keys(acctStore.users).length,
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 128, cloudUsers: Object.keys(acctStore.users).length,
         devices: deviceList(acct, sess.id) });
     }
     const auth = authToken(b.token);
@@ -1620,11 +1621,11 @@ function handleAccount(req, res, u, ip) {
       const persisted = persistAccounts();
       auditLog("owner-verify", { id: acct.id, user: acct.user });
       return json(res, 200, { ok: true, owner: true, save: acct.save,
-        updatedAt: acct.updatedAt, persisted, stage: 123 });
+        updatedAt: acct.updatedAt, persisted, stage: 128 });
     }
     if (u.pathname === "/api/account/load")
       return json(res, 200, { ok: true, user: acct.user, id: acct.id, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 123,
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 128,
         devices: deviceList(acct, sess.id) });
     if (u.pathname === "/api/account/save") {
       const clean = sanitizeSave(b.save, acct);
@@ -1810,7 +1811,7 @@ function handleAdminPanel(req, res, ip) {
           created: meta.created || 0, lastActive: meta.lastActive || 0,
           playerList: [...m.entries()].filter(([, p]) => p.state)
             .map(([pid, p]) => ({ id: pid, playerId: p.state.playerId || null, name: p.state.name })) }; });
-      return json(res, 200, { ok: true, stage: 123,
+      return json(res, 200, { ok: true, stage: 128,
         stats: { rooms: rooms.size, players: players.length,
           cloudUsers: Object.keys(acctStore.users).length, bans: bans.size,
           codes: Object.keys(acctStore.codes).length +
@@ -2169,7 +2170,7 @@ const server = http.createServer((req, res) => {
   if (u.pathname === "/offline" || u.pathname === "/offline.html") return sendFile(res, "offline.html", "text/html; charset=utf-8");
   if (u.pathname === "/favicon.ico") { res.writeHead(204); return res.end(); }
   if (u.pathname === "/health")
-    return json(res, 200, { ok: true, game: "nitroverse", stage: 123, rooms: rooms.size,
+    return json(res, 200, { ok: true, game: "nitroverse", stage: 128, rooms: rooms.size,
       players: [...rooms.values()].reduce((n, m) => n + m.size, 0), admin: true,
       cloudAccounts: true, cloudStorage: STORAGE_MODE,
       cloudUsers: Object.keys(acctStore.users).length, roles: Object.keys(acctStore.roles).length, boot: BOOT_ID,
@@ -2620,6 +2621,19 @@ const server = http.createServer((req, res) => {
   }
   if (u.pathname === "/state" && req.method === "POST" && room && id) {
     if (blocked) return json(res, 403, { error: "removed by admin" });
+    /* Stage126: /state gets the same caps as /events + per-id rate limit
+       (was: unbounded rooms/players, spam broadcasts, impersonation churn) */
+    if (!rooms.has(room) && rooms.size >= 200)
+      return json(res, 429, { error: "too many rooms" });
+    const _rm = rooms.get(room);
+    if (_rm && !_rm.has(id) && _rm.size >= 32)
+      return json(res, 429, { error: "room full" });
+    const _now = Date.now(), _rl = stateRate.get(room + ":" + id) || { n: 0, t: _now };
+    if (_now - _rl.t > 1000) { _rl.n = 0; _rl.t = _now; }
+    if (++_rl.n > 40) return json(res, 429, { error: "slow down" });
+    stateRate.set(room + ":" + id, _rl);
+    if (stateRate.size > 5000) for (const [k, v] of stateRate)
+      if (_now - v.t > 60000) stateRate.delete(k);
     return readBody(req, 4096, (s, err) => {
       if (err) return json(res, err, { error: "bad state" });
       const num = (v, d) => (Number.isFinite(+v) ? +v : d);

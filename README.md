@@ -1,4 +1,19 @@
-# Nitroverse Demo — Stage 123
+# Nitroverse Demo — Stage 128
+
+## Nitroverse Demo — Stage 128
+- Stage128 dusk/night headlight road pools.
+
+## Nitroverse Demo — Stage 127
+- Stage127 time-of-day lit windows + phase-change city rebuild.
+
+## Nitroverse Demo — Stage 126
+- Stage126 multiplayer /state caps + rate limit.
+
+## Nitroverse Demo — Stage 125
+- Stage125 sky/frame-clear fix: gl.clear was comment-swallowed; time-of-day sky color unified with fog/reflections.
+
+## Nitroverse Demo — Stage 124
+- Stage124 bug fixes: remembered-session pass-gate crash, wheel auto-equip, on-foot collision radius, secret spot 8 cloud strip, carAt future cap, ammo merge, G repeat.
 
 ## Nitroverse Demo — Stage 123
 - Game-access pass gate removed entirely; login straight to game; accounts/saves/cloud/admin owner code preserved (owner code separate). Rollback: Stage122 package.
