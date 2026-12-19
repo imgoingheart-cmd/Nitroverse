@@ -298,7 +298,7 @@ function sendFile(req, res, file, type) {
 
 const ADMIN_PAGE = `<!DOCTYPE html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nitroverse Demo — Stage 544 · Admin</title><style>
+<title>Nitroverse Demo — Stage 557 · Admin</title><style>
 body{font-family:system-ui,Arial;background:#0b1026;color:#e2e8f0;margin:0;padding:18px}
 .card{max-width:1180px;margin:auto;background:#111827;border:1px solid #334155;border-radius:18px;padding:20px}
 h1{margin:0 0 6px}h3{margin:18px 0 8px}input,button,select{padding:10px 13px;border-radius:11px;border:1px solid #475569;background:#020617;color:#fff;font-weight:700;margin:4px 4px 4px 0}
@@ -320,7 +320,7 @@ table{width:100%;border-collapse:collapse;margin:10px 0}td,th{padding:7px;border
 .box{background:#0f172a;border:1px solid #334155;border-radius:14px;padding:14px;margin:12px 0}
 label{font-size:13px;color:#cbd5e1;font-weight:800}
 </style></head><body><div class="card">
-<h1>🛡️ Nitroverse Demo — Stage 544 · Admin FULL PANEL</h1>
+<h1>🛡️ Nitroverse Demo — Stage 557 · Admin FULL PANEL</h1>
 <p class="small">Nitroverse Demo — Stage 372 · Enter owner code to log in. Everything from the in-game admin panel is here too.</p>
 <div id="nvLoginBox"><input id="tok" name="nv-owner-code" type="password" placeholder="Enter owner code" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true">
 <button id="loginBtn" type="button" onclick="nvLogin()">LOGIN</button> <span id="lmsg" role="alert" style="font-weight:900;font-size:16px;color:#facc15">Type owner code, press LOGIN.</span></div>
@@ -1422,6 +1422,37 @@ function redeemAttemptOk(who) { const now = Date.now(), r = redeemAttempts.get(w
   if (!r || r.until <= now) redeemAttempts.set(who, { n: 1, until: now + 60000 });
   else r.n++;
   return true; }
+/* Stage545 per-player RNG/Wheel cap: the old 40/min per-IP cap locked a
+   whole school-NAT class out together. IP cap is now a flood ceiling;
+   the real limit follows the signed-in player ID (replays don't count). */
+function pidRateOk(map, pid, cap) { const now = Date.now(), k = "pid:" + pid, r = map.get(k);
+  if (r && r.until > now && r.n >= cap) return false;
+  if (!r || r.until <= now) map.set(k, { n: 1, until: now + 60000 });
+  else r.n++;
+  return true; }
+/* Stage556 online code reward credited server-side atomically with the
+   claim: crash/close after redeem can no longer burn the code. Returns
+   an undo closure for persist-failure rollback. Duplicate car = $1,000
+   (matches client). Offline global grant + report stays client-side:
+   reportOnly never credits here. */
+function creditCodeReward(acct, type, amount, car, key) {
+  if (!acct.save) acct.save = sanitizeSave({ name: acct.user }, acct);
+  const sv = acct.save, prevCash = sv.cash, prevCashAt = sv.cashAt;
+  const prevOwned = Array.isArray(sv.owned) ? sv.owned.slice() : sv.owned;
+  const prevKeys = Array.isArray(sv.redeemedCodes) ? sv.redeemedCodes.slice() : sv.redeemedCodes;
+  sv.redeemedCodes = [...new Set([...(Array.isArray(sv.redeemedCodes) ? sv.redeemedCodes : []), key])].slice(-500);
+  if (type === "car" && Number.isInteger(car)) {
+    if (Array.isArray(sv.owned) && sv.owned.includes(car))
+      sv.cash = clampCash((Number.isFinite(sv.cash) ? sv.cash : 0) + 1000);
+    else sv.owned = [...new Set([...(Array.isArray(sv.owned) ? sv.owned : []), car])];
+  } else {
+    sv.cash = clampCash((Number.isFinite(sv.cash) ? sv.cash : 0) +
+      Math.max(0, Math.min(10000000, Math.round(+amount) || 0)));
+  }
+  sv.cashAt = Date.now(); acct.updatedAt = Date.now();
+  return { cashBalance: sv.cash, cashAt: sv.cashAt,
+    undo() { sv.cash = prevCash; sv.cashAt = prevCashAt; sv.owned = prevOwned; sv.redeemedCodes = prevKeys; } };
+}
 function codePublic(id, c) { return { id, type: c.type, amount: c.amount || 0,
   car: Number.isInteger(c.car) ? c.car : -1, max: c.max, used: c.used,
   expiresAt: c.expiresAt || null, disabled: !!c.disabled, created: c.created }; }
@@ -1463,10 +1494,12 @@ function handleCodes(req, res, u, ip) {
       if (c.used >= c.max)
         return json(res, 400, { error: "That code is maxed out." });
       c.used++; c.claims.push(who); // atomic: no await between check + claim
-      if (!persistAccounts()) { c.used--; c.claims.pop(); /* Stage434 no fake success: claim rolls back if the store write fails */
+      const _cred = creditCodeReward(auth.acct, c.type, c.amount, c.car, code); /* Stage556 */
+      if (!persistAccounts()) { c.used--; c.claims.pop(); _cred.undo(); /* Stage434 no fake success: claim rolls back if the store write fails */
         return json(res, 503, { error: "Server save failed — try redeeming again in a few seconds." }); }
       return json(res, 200, { ok: true, reward: { type: c.type,
-        amount: c.amount || 0, car: Number.isInteger(c.car) ? c.car : -1 } });
+        amount: c.amount || 0, car: Number.isInteger(c.car) ? c.car : -1,
+        serverPaid: true, cashBalance: _cred.cashBalance, cashAt: _cred.cashAt } });
     }
     // everything below is owner-only management
     if (!codeTokenOk(b.token))
@@ -1643,11 +1676,15 @@ function handleGlobalCodes(req, res, u, ip) {
       if (rec.used >= rec.max)
         return json(res, 400, { error: "That code is maxed out." });
       rec.used++; rec.claims.push(who);
-      if (!persistAccounts()) { rec.used--; rec.claims.pop();
+      const _gauth = !reportOnly && b.cloudToken ? authToken(b.cloudToken) : null;
+      const _gcred = _gauth ? creditCodeReward(_gauth.acct, g.type, g.amount, g.car, "G:" + g.id) : null; /* Stage556 report path never credits (offline grant already applied) */
+      if (!persistAccounts()) { rec.used--; rec.claims.pop(); if (_gcred) _gcred.undo();
         return json(res, 503, { error: "Server save failed — try again in a moment." }); }
       return json(res, 200, { ok: true, used: rec.used, max: rec.max,
         revoked: false, reward: reportOnly ? undefined
-          : { type: g.type, amount: g.amount, car: g.car } });
+          : { type: g.type, amount: g.amount, car: g.car,
+              serverPaid: !!_gcred, cashBalance: _gcred ? _gcred.cashBalance : undefined,
+              cashAt: _gcred ? _gcred.cashAt : undefined } });
     }
     // owner-only management below
     if (!codeTokenOk(b.token))
@@ -1777,7 +1814,7 @@ function handleRoles(req, res, u, ip) {
           created: meta.created, lastActive: meta.lastActive, players });
       }
       list.sort((a, b2) => b2.lastActive - a.lastActive);
-      return json(res, 200, { ok: true, stage: 544, rooms: list, players: total,
+      return json(res, 200, { ok: true, stage: 557, rooms: list, players: total,
         note: "Own-server rooms only; public relay rooms are not trackable." });
     }
     if (u.pathname === "/api/roles/me") {
@@ -1981,7 +2018,7 @@ function handleAccount(req, res, u, ip) {
         acctStore.users[fresh.id] = fresh;
         const { token, sess, persisted } = newSession(fresh, deviceLabel(req, b.device));
         return json(res, 200, { ok: true, user, id: fresh.id, token, save: fresh.save, updatedAt: fresh.updatedAt,
-          storage: STORAGE_MODE, persisted, stage: 544, cloudUsers: Object.keys(acctStore.users).length,
+          storage: STORAGE_MODE, persisted, stage: 557, cloudUsers: Object.keys(acctStore.users).length,
           devices: deviceList(fresh, sess.id) });
       }
       if (!sameName.length) { authFail(ip, user); return json(res, 404, { error: "No cloud account named \"" + user + "\" on the server. If you made it on another device, open the game there and login once to restore it — do not sign up again or you will start fresh.", code: "no-account", storage: STORAGE_MODE }); }
@@ -1994,7 +2031,7 @@ function handleAccount(req, res, u, ip) {
       if (acct.save) acct.save.playerId = acct.id;
       const { token, sess, persisted } = newSession(acct, deviceLabel(req, b.device), true); // Stage488
       return json(res, 200, { ok: true, user: acct.user, id: acct.id, token, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 544, cloudUsers: Object.keys(acctStore.users).length,
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 557, cloudUsers: Object.keys(acctStore.users).length,
         devices: deviceList(acct, sess.id) });
       } catch (e) { if (e && e.code === "busy") return json(res, 429, { error: "Server busy — try again in a few seconds." });
         console.log("[account] auth failed:", e && e.message); return json(res, 500, { error: "Login failed — try again." }); } })();
@@ -2019,15 +2056,15 @@ function handleAccount(req, res, u, ip) {
       const persisted = persistAccounts();
       auditLog("owner-verify", { id: acct.id, user: acct.user });
       return json(res, 200, { ok: true, owner: true, save: acct.save,
-        updatedAt: acct.updatedAt, persisted, stage: 544 });
+        updatedAt: acct.updatedAt, persisted, stage: 557 });
     }
     if (u.pathname === "/api/account/load") {
       if (b.knownUpdatedAt && acct.updatedAt && +b.knownUpdatedAt === acct.updatedAt)
         return json(res, 200, { ok: true, unchanged: true, user: acct.user, id: acct.id,
-          updatedAt: acct.updatedAt, storage: STORAGE_MODE, stage: 544,
+          updatedAt: acct.updatedAt, storage: STORAGE_MODE, stage: 557,
           devices: deviceList(acct, sess.id) }); /* Stage515 no full save download when nothing changed */
       return json(res, 200, { ok: true, user: acct.user, id: acct.id, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 544,
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 557,
         devices: deviceList(acct, sess.id) }); }
     if (u.pathname === "/api/account/save") {
       const clean = sanitizeSave(b.save, acct);
@@ -2035,8 +2072,8 @@ function handleAccount(req, res, u, ip) {
       // Conflict guard: another device saved newer progress since this
       // device last synced — hand it back so the client merges instead
       // of overwriting (Stage49: a stale phone must not wipe progress).
-      if (Number.isFinite(b.baseUpdatedAt) && acct.save &&
-          (acct.updatedAt || 0) > b.baseUpdatedAt &&
+      if (acct.save && (acct.updatedAt || 0) > 0 &&
+          (!Number.isFinite(b.baseUpdatedAt) || (acct.updatedAt || 0) > b.baseUpdatedAt) && /* Stage555 missing base = conflict, not free overwrite; current clients always send it */
           JSON.stringify(acct.save) !== JSON.stringify(clean))
         return json(res, 409, { error: "Newer progress on another device.",
           code: "conflict", save: acct.save, updatedAt: acct.updatedAt || 0,
@@ -2240,7 +2277,7 @@ function handleAdminPanel(req, res, ip) {
           created: meta.created || 0, lastActive: meta.lastActive || 0,
           playerList: [...m.entries()].filter(([, p]) => p.state)
             .map(([pid, p]) => ({ id: pid, playerId: p.state.playerId || null, name: p.state.name })) }; });
-      return json(res, 200, { ok: true, stage: 544,
+      return json(res, 200, { ok: true, stage: 557,
         stats: { rooms: rooms.size, players: players.length,
           cloudUsers: Object.keys(acctStore.users).length, bans: bans.size,
           codes: Object.keys(acctStore.codes).length +
@@ -2580,7 +2617,7 @@ function handleAdminPanel(req, res, ip) {
     if (action === "code-update") {
       const kind = b.kind === "global" ? "global" : "server", id = String(b.id || "");
       if (!/^[A-Za-z0-9_-]{1,64}$/.test(id) || id === "__proto__" || id === "constructor" || id === "prototype") return fail("Bad code id.", 400); /* Stage393 prototype-pollution guard */
-      const rec = kind === "global" ? acctStore.globalCodes[id] : acctStore.codes[id];
+      const rec = kind === "global" ? (Object.hasOwn(acctStore.globalCodes, id) ? acctStore.globalCodes[id] : null) : (Object.hasOwn(acctStore.codes, id) ? acctStore.codes[id] : null); /* Stage555 id=toString must 404, not resolve inherited */
       if (!rec && kind === "server") return fail("Code not found.", 404);
       if (rec && Number.isFinite(b.max))
         rec.max = Math.max(rec.used || 0, Math.min(100000, Math.round(b.max)));
@@ -2602,11 +2639,11 @@ function handleAdminPanel(req, res, ip) {
       if (!/^[A-Za-z0-9_-]{1,64}$/.test(id) || id === "__proto__" || id === "constructor" || id === "prototype") return fail("Bad code id.", 400); /* Stage393 prototype-pollution guard */
       if (kind === "global") { // signed codes can't be un-issued: revoke online
         acctStore.revokedCodes[id] = Date.now();
-        if (acctStore.globalCodes[id]) acctStore.globalCodes[id].disabled = true;
+        if (Object.hasOwn(acctStore.globalCodes, id)) acctStore.globalCodes[id].disabled = true; /* Stage555 */
         persistAccounts();
         return done("Global code revoked (online redeem blocked; already-redeemed rewards stay).");
       }
-      if (!acctStore.codes[id]) return fail("Code not found.", 404);
+      if (!Object.hasOwn(acctStore.codes, id)) return fail("Code not found.", 404); /* Stage555 */
       delete acctStore.codes[id]; persistAccounts();
       return done("Server code deleted.");
     }
@@ -2635,7 +2672,7 @@ function handleRequest(req, res) { // Stage486 wrapped below: a throw returns 50
   if (u.pathname === "/offline" || u.pathname === "/offline.html") return sendFile(req, res, "offline.html", "text/html; charset=utf-8");
   if (u.pathname === "/favicon.ico") { res.writeHead(204); return res.end(); }
   if (u.pathname === "/health")
-    return json(res, 200, { ok: true, game: "nitroverse", stage: 544,
+    return json(res, 200, { ok: true, game: "nitroverse", stage: 557,
       cloudStorage: STORAGE_MODE, boot: BOOT_ID,
       now: Date.now(), questCycleMs: 90 * 60 * 1000 });
 
@@ -2705,7 +2742,7 @@ function handleRequest(req, res) { // Stage486 wrapped below: a throw returns 50
       note: "True odds sum 100: CASH 40, CHARACTER 15, car tiers 45. LIMITED Santa + Santa's Sleigh event-only (0%), ADMIN ONLY owner character/car 0%. No pity. Duplicates pay cash." });
   if (u.pathname === "/api/rng/roll" && req.method === "POST") {
     const now = Date.now(), rate = rngRate.get(ip);
-    if (rate && rate.until > now && rate.n >= 40)
+    if (rate && rate.until > now && rate.n >= 600) /* Stage545 flood ceiling only; per-player cap below */
       return json(res, 429, { error: "Too many rolls. Wait a minute." });
     if (!rate || rate.until <= now) rngRate.set(ip, { n: 1, until: now + 60000 });
     else rate.n++;
@@ -2727,6 +2764,8 @@ function handleRequest(req, res) { // Stage486 wrapped below: a throw returns 50
       if (_rsv && Array.isArray(_rsv.rngApplied) && _rsv.rngApplied.includes(rollId))
         return json(res, 200, { ok: true, replay: true, alreadySettled: true, serverPaid: true,
           rollId, cashBalance: _rsv.cash, cashAt: _rsv.cashAt });
+      if (!pidRateOk(rngRate, ensurePid(rngAuth.acct), 60)) /* Stage545 */
+        return json(res, 429, { error: "Too many rolls. Wait a minute." });
       if (!rngAuth.acct.save || !(rngAuth.acct.save.cash >= 500))
         return json(res, 402, { error: "Need $500 in your cloud balance for RNG.", code: "insufficient" });
       const storedSave = rngAuth && rngAuth.acct.save ? rngAuth.acct.save : null;
@@ -2751,7 +2790,7 @@ function handleRequest(req, res) { // Stage486 wrapped below: a throw returns 50
       note: "True per-spin odds. EXE event-only (0.1% during Dec 18-31 + Oct 25-31, else 0%). ADMIN ONLY abilities (incl. Owner Everything) never drop. No pity, no renormalization. Completed tier pays cash." });
   if (u.pathname === "/api/wheel/spin" && req.method === "POST") {
     const now = Date.now(), rate = wheelRate.get(ip);
-    if (rate && rate.until > now && rate.n >= 40)
+    if (rate && rate.until > now && rate.n >= 600) /* Stage545 flood ceiling only; per-player cap below */
       return json(res, 429, { error: "Too many spins. Wait a minute." });
     if (!rate || rate.until <= now) wheelRate.set(ip, { n: 1, until: now + 60000 });
     else rate.n++;
@@ -2770,6 +2809,8 @@ function handleRequest(req, res) { // Stage486 wrapped below: a throw returns 50
       if (_wsv && Array.isArray(_wsv.wheelApplied) && _wsv.wheelApplied.includes(spinId))
         return json(res, 200, { ok: true, replay: true, alreadySettled: true, serverPaid: true,
           spinId, cashBalance: _wsv.cash, cashAt: _wsv.cashAt });
+      if (!pidRateOk(wheelRate, ensurePid(wheelAuth.acct), 60)) /* Stage545 */
+        return json(res, 429, { error: "Too many spins. Wait a minute." });
       if (!wheelAuth.acct.save || !(wheelAuth.acct.save.cash >= 1788))
         return json(res, 402, { error: "Need $1,788 in your cloud balance for the Wheel.", code: "insufficient" });
       const known = new Set(ABILITIES.map((a) => a[0]));
@@ -3162,11 +3203,11 @@ function handleRequest(req, res) { // Stage486 wrapped below: a throw returns 50
        before the IP cap can reject them; hard size cap evicts oldest. */
     const _ipRl = stateRate.get("ip:" + ip) || { n: 0, t: _now }; // Stage222 rotating-id spam cap (school NAT generous)
     if (_now - _ipRl.t > 1000) { _ipRl.n = 0; _ipRl.t = _now; }
-    if (++_ipRl.n > 1200) return json(res, 429, { error: "slow down" });
+    if (++_ipRl.n > 600) return json(res, 429, { error: "slow down" }); /* Stage554 full 32-player school room ~320/s */
     stateRate.set("ip:" + ip, _ipRl);
     const _rl = stateRate.get(room + ":" + id) || { n: 0, t: _now };
     if (_now - _rl.t > 1000) { _rl.n = 0; _rl.t = _now; }
-    if (++_rl.n > 40) return json(res, 429, { error: "slow down" });
+    if (++_rl.n > 20) return json(res, 429, { error: "slow down" }); /* Stage554 client sends 10/s */
     stateRate.set(room + ":" + id, _rl);
     if (stateRate.size > 5000) { for (const [k, v] of stateRate)
       if (_now - v.t > 60000) stateRate.delete(k);
@@ -3183,7 +3224,7 @@ function handleRequest(req, res) { // Stage486 wrapped below: a throw returns 50
       // anti-teleport: server clamps movement to a physically possible step
       if (me.state) {
         const dt = Math.max(0.02, (Date.now() - me.state.t) / 1000);
-        const maxStep = 750 * dt + 140;
+        const maxStep = 750 * dt + 20; /* Stage554 slack was per-packet: 40/s x 140 = speed hack; dt is server-measured so lag self-compensates */
         const dx = x - me.state.x, dy = y - me.state.y, d = Math.hypot(dx, dy);
         /* Stage501 big snap only after a gap or once per 10s (portal/respawn), repeat snaps clamp */
         if (d > 3000 && (dt > 2 || Date.now() - (me._snapAt || 0) > 10000)) me._snapAt = Date.now();

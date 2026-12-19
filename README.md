@@ -1,4 +1,56 @@
-# Nitroverse Demo — Stage 544
+# Nitroverse Demo — Stage 557
+
+## Nitroverse Demo — Stage 557
+- 🎟️ Code redeem balance mirrors the server exactly — never double-counted.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 556
+- 🎟️ Code rewards now land in your cloud save instantly — closing the game mid-redeem can't burn a code.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 555
+- 🛡️ Cloud save guard: a sync without its base version can no longer silently overwrite newer progress.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 554
+- 🛡️ Multiplayer speed-hack clamp fixed: movement limit no longer scales with packet rate.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 553
+- ⚡ Smoother MAX: distant round props/trees finally use their leaner detail level (a naming bug had disabled it).
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 552
+- ⚡ Less per-frame garbage: district gate data built once instead of every frame.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 551
+- ⚡ Leaner MAX shadows: far shadow edges use half the samples — near shadows identical.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 550
+- ⚡ Leaner MAX shader: flat/matte/far surfaces skip invisible texture + specular math — near look unchanged.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 549
+- 🚦 Traffic lights fixed: only the active light glows now — red, yellow, green take turns like real ones.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 548
+- 🌆 Sky fixed: pale horizon fading to deep blue overhead, sunset orange at the horizon — matches the city fog now.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 547
+- ⚡ Smoother MAX: cars behind the camera no longer build/upload every frame — same picture, less work.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 546
+- ⚡ Smoother MAX: distant pedestrians use leaner bodies — near detail identical, far ones cost far fewer triangles.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 545
+- 🏫 RNG/Wheel limits now follow your player ID — a whole class on school Wi-Fi no longer locks each other out.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
 
 ## Nitroverse Demo — Stage 544
 - 🛡️ Admin panel can now revoke Owner / Unlock Everything — no grant is forever by accident.
