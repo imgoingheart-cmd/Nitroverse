@@ -1,4 +1,33 @@
-# Nitroverse Demo — Stage 174
+# Nitroverse Demo — Stage 180
+
+## Nitroverse Demo — Stage 180
+- ✨ Metallic paint flake sparkle in sunlight + asphalt aggregate glints — premium materials on MAX.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 179
+- 🌐 Rapid multiplayer events (minigun/prop breaks) no longer dropped as duplicates — per-sender sequence numbers.
+- 🚔 Friends see the car you're actually driving, including a stolen police car with livery/light bar. Peer bumps can't shove you through walls.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 178
+- 🛡️ Traffic respawns again (top-up was commented out); streets stay alive.
+- 🔫 Weapon switch can never auto-fire: key-repeat, touch-release and cloud-sync paths fixed. No driving behind MAX warning/login.
+- ☁️ Cash merge baseline is account-bound; multiplayer reconnect no longer marks you gone.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 177
+- 🏎️ F1 front wing/endplates/halo fixed, tier markers sit on the body, police badge/spotlight cleaned, windshield toned.
+- ⚡ Invisible mesh density tuned — same smooth MAX look, fewer triangles per car for smoother Chromebook play.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 176
+- 🚔 Police/interceptor/SWAT/armored/military/tank now use the smooth authored mesh + livery, POLICE lettering, light bar, push bumper — no more boxy police.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 175
+- 🏎️ Every body type has its own silhouette now — SUV upright, F1 low+narrow, wedge/super/gt/lux distinct cabin+hood curves, not one scaled shape.
+- 🛞 Wheel size/wheelbase per body (F1 wide rears, SUV tall tires); template cache no longer mixes body types.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
 
 ## Nitroverse Demo — Stage 174
 - 🛞 Real wheel-arch cutouts — tires sit in the body, not pasted on.
