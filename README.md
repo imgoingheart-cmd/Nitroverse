@@ -1440,3 +1440,20 @@ error (exactly the video). Stage 59/62 used a `<div id="login">`
 - Root cause: `\'` inside the ADMIN_PAGE template literal was served as a bare `'`, breaking JS string literals in renderPlayers/renderServers/renderCodes — the entire admin script had a syntax error, so LOGIN did nothing and showed no error (Stage 62-65).
 - Fix: correct `\\'` escaping; login moved to its own small script right after the login box (plain button onclick + Enter keydown, no form submit), always-visible status, fetch timeout, HTTP status/error shown, lockout countdown, success verifies cookie then loads panel (reload fallback).
 - Naming: "Nitroverse Demo — Stage 66" everywhere; health 66. Sleigh/quality/all systems preserved.
+
+## Nitroverse Demo — Stage 68 (Dec 18) — performance / glitch fix
+
+- Chromebook lag/glitch pass, no features removed, saves unchanged:
+  dynamic resolution starts 0.85x on ChromeOS (floor 0.62, cap 1.0) with
+  quantized canvas resize (no realloc glitch); particle/snow budgets scale
+  harder with frame time; HUD speed/ability DOM writes moved from every
+  physics substep to an ~8Hz change-only tick; leaderboard 2.5s + skip
+  unchanged DOM rebuild; minimap ~20Hz with cached context; announce poll
+  8s, cloud sync 20s, both skip hidden tabs; far vehicles culled >2350,
+  detail LOD <600; blue/black self-check samples 96x96 instead of a
+  full-frame readPixels stall; static city rebuild threshold 520->600;
+  physics substeps 240Hz only above launch speed, 140Hz otherwise;
+  persist() stringifies the save once; main loop skips hidden tabs and
+  caches the panel-open DOM query.
+- Naming: "Nitroverse Demo — Stage 68" everywhere; health 68.
+- Owner unlock-all fix: owner account (case-insensitive Eason5643 / owner flag) gets all 132 cars including LIMITED sleigh (131) + owner car (130) via /admin unlock, in-game UNLOCK EVERYTHING, live event, cloud merge and server sanitize; non-owner unlock-all stays 130 (excludes 130/131).
