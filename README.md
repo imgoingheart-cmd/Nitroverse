@@ -1652,3 +1652,16 @@ error (exactly the video). Stage 59/62 used a `<div id="login">`
   $303B -> $304B), commas/$/suffix cases, admin money add/remove/set
   by player ID end-to-end, health stage 78, admin scripts parse.
 - Naming Stage 78 everywhere.
+
+
+## Nitroverse Demo — Stage 79 (Dec 18) — Character Tier Hearts
+
+- Better character/avatar tier = more max hearts: Common 5 · Rare 6 ·
+  Epic 7 · Legendary 8 · Mythic 9 · LIMITED Santa 10 · Admin/Owner 12.
+- HUD heart row + character grid (❤️×N per character, equipped count
+  line) show max hearts. Equip rescales current hearts proportionally
+  (nearest half heart, never kills you); RNG/Santa auto-equip too.
+- Damage (explosion -2, officer shots), regen +½/40s, heart pickups +1,
+  respawn/home/admin heal all use the tier max. Hearts persist in
+  save + cloud (server clamps to tier max; merge keeps higher fraction).
+- Naming Stage 79 everywhere; health stage 79.
