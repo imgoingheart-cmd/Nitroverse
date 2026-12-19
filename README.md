@@ -1418,6 +1418,23 @@ error (exactly the video). Stage 59/62 used a `<div id="login">`
   small. Net growth is the sleigh, not bloat.
 - Naming: "Nitroverse Demo — Stage 65" everywhere; health 65.
 
+## Nitroverse Demo — Stage 67 (Dec 18) — cloud restore/lookup fix
+- Root cause: remembered session skipped to game-pass gate after a deploy
+  wiped cloud account+token; nothing re-registered without the password,
+  so /admin said “No cloud account”. Now reachable-server + dead/missing
+  cloud session forces one username+password login (once per tab), auth
+  re-registers/restores + uploads merged save immediately; upload failure
+  is shown and retried (syncedAt stays 0). Register can carry the device
+  save atomically. Homepage cloud pill (signed in as … / not connected,
+  tap = Settings restore); Settings RESTORE retries 3x; cloudInit retries.
+- Auto-login audit: remembered session same device/tab only; logout clears
+  session + cloud token (+ server logout) and needs password again; other
+  device has no session and must login; game pass asked every fresh entry.
+- /admin: HOME cloud accounts are tap-to-fill buttons; lookup/money/unlock/
+  commands accept case-insensitive unique partial names; not-found errors
+  list existing accounts (or explain 0 accounts + login-not-pass).
+- Naming: "Nitroverse Demo — Stage 67" everywhere; health 67.
+
 ## Nitroverse Demo — Stage 66 (Dec 18) — EMERGENCY /admin login fix
 
 - Root cause: `\'` inside the ADMIN_PAGE template literal was served as a bare `'`, breaking JS string literals in renderPlayers/renderServers/renderCodes — the entire admin script had a syntax error, so LOGIN did nothing and showed no error (Stage 62-65).
