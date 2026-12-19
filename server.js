@@ -368,6 +368,20 @@ function sanitizeSave(s) {
     const i = Number(k); if (Number.isInteger(i) && i >= 0 && i < 131)
       out.nitroUp[i] = Math.max(0, Math.min(110, Math.round(+nu[k] || 0))); }
   out.nitroCdEnd = Number.isFinite(out.nitroCdEnd) ? Math.min(out.nitroCdEnd, Date.now() + 30000) : 0;
+  // Stage56 quest refresh: persisted 90-min cycle (clamped to a real
+  // cycle boundary, never in the future) + baseline + cumulative total
+  const QC = 90 * 60 * 1000;
+  out.questCycle = Number.isFinite(out.questCycle)
+    ? Math.min(Math.floor(out.questCycle / QC) * QC, Math.floor(Date.now() / QC) * QC) : 0;
+  const qb = (out.questBase && typeof out.questBase === "object") ? out.questBase : null;
+  out.questBase = qb ? { pickups: Math.max(0, Math.round(+qb.pickups || 0)),
+    shocks: Math.max(0, Math.round(+qb.shocks || 0)),
+    smashes: Math.max(0, Math.round(+qb.smashes || 0)),
+    crashes: Math.max(0, Math.round(+qb.crashes || 0)) } : null;
+  out.quests = [...new Set((Array.isArray(out.quests) ? out.quests : [])
+    .filter((q) => typeof q === "string" && q.length <= 24))].slice(0, 6);
+  out.questTotal = Number.isFinite(out.questTotal)
+    ? Math.max(0, Math.min(1e6, Math.round(out.questTotal))) : out.quests.length;
   out.name = String(out.name || "PLAYER").replace(/[<>&"']/g, "").slice(0, 24);
   // Stage46 profile decoration: whitelist-shaped ids only
   const pf = (out.profile && typeof out.profile === "object" && !Array.isArray(out.profile))
@@ -740,7 +754,7 @@ function handleRoles(req, res, u, ip) {
           created: meta.created, lastActive: meta.lastActive, players });
       }
       list.sort((a, b2) => b2.lastActive - a.lastActive);
-      return json(res, 200, { ok: true, stage: 55, rooms: list, players: total,
+      return json(res, 200, { ok: true, stage: 56, rooms: list, players: total,
         note: "Own-server rooms only; public relay rooms are not trackable." });
     }
     if (u.pathname === "/api/roles/me") {
@@ -864,7 +878,7 @@ function handleAccount(req, res, u, ip) {
         acctStore.users[k] = fresh;
         const { token, sess, persisted } = newSession(fresh, deviceLabel(req, b.device));
         return json(res, 200, { ok: true, user, token, save: null, updatedAt: 0,
-          storage: STORAGE_MODE, persisted, stage: 55,
+          storage: STORAGE_MODE, persisted, stage: 56,
           devices: deviceList(fresh, sess.id) });
       }
       if (!acct) return json(res, 404, { error: "No cloud account named \"" + user + "\" on the server. If you made it on another device, open the game there and login once to restore it — do not sign up again or you will start fresh.", code: "no-account", storage: STORAGE_MODE });
@@ -874,7 +888,7 @@ function handleAccount(req, res, u, ip) {
         return json(res, 401, { error: "Wrong password for \"" + acct.user + "\". Check caps lock and try again.", code: "wrong-pass" });
       const { token, sess, persisted } = newSession(acct, deviceLabel(req, b.device));
       return json(res, 200, { ok: true, user: acct.user, token, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 55,
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 56,
         devices: deviceList(acct, sess.id) });
     }
     const auth = authToken(b.token);
@@ -882,7 +896,7 @@ function handleAccount(req, res, u, ip) {
     const { acct, sess } = auth;
     if (u.pathname === "/api/account/load")
       return json(res, 200, { ok: true, user: acct.user, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 55,
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 56,
         devices: deviceList(acct, sess.id) });
     if (u.pathname === "/api/account/save") {
       const clean = sanitizeSave(b.save);
@@ -928,10 +942,11 @@ const server = http.createServer((req, res) => {
   if (u.pathname === "/offline" || u.pathname === "/offline.html") return sendFile(res, "offline.html", "text/html; charset=utf-8");
   if (u.pathname === "/favicon.ico") { res.writeHead(204); return res.end(); }
   if (u.pathname === "/health")
-    return json(res, 200, { ok: true, game: "nitroverse", stage: 55, rooms: rooms.size,
+    return json(res, 200, { ok: true, game: "nitroverse", stage: 56, rooms: rooms.size,
       players: [...rooms.values()].reduce((n, m) => n + m.size, 0), admin: true,
       cloudAccounts: true, cloudStorage: STORAGE_MODE,
-      cloudUsers: Object.keys(acctStore.users).length, roles: Object.keys(acctStore.roles).length });
+      cloudUsers: Object.keys(acctStore.users).length, roles: Object.keys(acctStore.roles).length,
+      now: Date.now(), questCycleMs: 90 * 60 * 1000 });
 
 
   if (handleAccount(req, res, u, ip)) return;

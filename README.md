@@ -1088,3 +1088,31 @@ Root causes of "cloud doesn't save / can't login on phone":
   room no longer writes ?room= into the URL (that caused auto-rejoin on
   refresh); invite links are consumed once, stripped from the URL, and
   join after login + game pass. Leaving a room returns to solo.
+
+## Stage 56 (Dec 18) — Owner Car v5 Even More Futuristic
+- 👑 Owner car v5 pushed further futuristic after Eason approved v4
+  ("Way better") and asked for more: floating aero blades hovering
+  detached off both flanks with glowing cyan/purple edges, front
+  canard blades, glowing energy lines flowing nose→tail over the
+  shoulders, hover-glow pads under the bright turbine wheels,
+  bigger active rear wing + taller centre fin, cockpit HUD glow
+  (reticle + data bars) inside the canopy, underglow trail behind
+  the car. Still a recognizable sleek concept hypercar, original
+  model, same design in garage side/front/rear, gameplay 3D and
+  2D top view. Owner-only, 109 MPH base, physics box, particle
+  caps and all Stage 55 starter/solo/admin-login fixes preserved.
+- 🎲 RNG machine futuristic redesign: dark-glass machine, neon
+  cyan/purple glowing energy core with spinning holo rings,
+  holographic tier/cash windows, animated energy light bar,
+  premium gradient ROLL $500 button, neon name bar + odds panel.
+  True odds, server roll, $500 price, Admin Only 0% and reward
+  saving unchanged; reveal particles remain capped.
+- 🎯 Quest refresh every 1h 30m: rotating set of 6 quests (seeded
+  by cycle from a 12-quest pool), progress measured from a stat
+  baseline snapshot so progress + claimed reset each cycle, reward
+  still exactly $50 claim-once per cycle. Countdown shown in
+  🎯 QUESTS and Battle Pass QUESTS tab. Cycle start persisted in
+  save/cloud, merge by latest cycle (same cycle unions claimed),
+  cumulative questTotal preserved for Battle Pass XP/achievements.
+  Online the cycle uses server time from /health (clock-exploit
+  resistant); offline uses the local timer and says so.

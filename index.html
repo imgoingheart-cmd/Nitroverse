@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Nitroverse — Stage 55 · Futuristic Owner Car v4 + Starter Fix</title>
+<title>Nitroverse — Stage 56 · Owner Car v5 Even More Futuristic</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;height:100%;overflow:hidden;background:#070a18;color:#fff}
@@ -300,6 +300,37 @@ body{background:#7ec8f7}
 @keyframes rnghue{to{filter:hue-rotate(360deg)}}
 @keyframes rngglitch{0%{transform:translate(0)}25%{transform:translate(-6px,2px) skewX(-2deg)}50%{transform:translate(6px,-2px)}75%{transform:translate(-3px,-3px) skewX(2deg)}100%{transform:translate(0)}}
 @keyframes rngflicker{from{filter:brightness(.75)}to{filter:brightness(1.15)}}
+/* ===== STAGE56 RNG FUTURISTIC redesign: dark glass + neon energy core ===== */
+#rngPanel{background:radial-gradient(900px 620px at 50% 26%,rgba(34,211,238,.34),transparent 60%),radial-gradient(760px 560px at 82% 88%,rgba(168,85,247,.34),transparent 62%),linear-gradient(165deg,#020617,#0b1030 52%,#150a33);overflow:hidden}
+#rngPanel:before{opacity:.1;background-image:linear-gradient(rgba(56,189,248,.5) 1px,transparent 1px),linear-gradient(90deg,rgba(168,85,247,.5) 1px,transparent 1px);background-size:44px 44px;transform:none;animation:rnggrid 9s linear infinite}
+@keyframes rnggrid{to{background-position:44px 88px,88px 44px}}
+#rngMachine{filter:drop-shadow(0 0 42px rgba(34,211,238,.45)) drop-shadow(0 34px 34px rgba(0,0,0,.6))}
+.rngTop{background:linear-gradient(90deg,#0e7490,#22d3ee 45%,#a855f7);box-shadow:0 0 26px rgba(34,211,238,.8)}
+.rngSide{background:linear-gradient(180deg,#111a3d,#050816)}
+.rngFront{background:linear-gradient(165deg,rgba(15,23,52,.96),rgba(5,8,26,.97) 55%,rgba(24,8,52,.96));border:3px solid rgba(56,189,248,.95);border-radius:24px;box-shadow:inset 0 0 0 2px rgba(168,85,247,.55),inset 0 -34px 52px rgba(76,29,149,.5),0 0 44px rgba(34,211,238,.45)}
+.rngWin{background:linear-gradient(180deg,rgba(8,20,48,.94),rgba(2,6,23,.96));border:2px solid rgba(56,189,248,.9);border-radius:14px;box-shadow:inset 0 0 26px rgba(34,211,238,.35),0 0 18px rgba(34,211,238,.35)}
+.rngWin b{color:#67e8f9;text-shadow:0 0 18px #22d3ee,0 0 4px #a5f3fc}
+#rngType b{color:#d8b4fe;text-shadow:0 0 18px #a855f7,0 0 4px #e9d5ff}
+.rngCore{position:relative;align-self:center;width:21%;aspect-ratio:1;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 50% 50%,#ecfeff 0 12%,#67e8f9 26%,#2563eb 48%,rgba(168,85,247,.85) 68%,rgba(2,6,23,.1) 78%);box-shadow:0 0 34px rgba(34,211,238,.95),0 0 74px rgba(168,85,247,.65),inset 0 0 22px rgba(255,255,255,.65);animation:rngcore 1.7s ease-in-out infinite alternate}
+.rngCore:before,.rngCore:after{content:"";position:absolute;inset:-17%;border-radius:50%;border:3px dashed rgba(103,232,249,.9);animation:rngspin 7s linear infinite}
+.rngCore:after{inset:-30%;border:2px solid rgba(192,132,252,.55);border-top-color:#e9d5ff;animation:rngspin 11s linear infinite reverse}
+@keyframes rngcore{from{transform:scale(.94);filter:brightness(1)}to{transform:scale(1.07);filter:brightness(1.35)}}
+@keyframes rngspin{to{transform:rotate(360deg)}}
+#rngMachine.shake .rngCore{animation:rngcore .22s ease-in-out infinite alternate}
+#rngRoll{width:38%;border:2px solid rgba(165,243,252,.95);border-radius:18px;background:linear-gradient(135deg,#0891b2,#2563eb 42%,#7c3aed 78%,#db2777);color:#fff;letter-spacing:.08em;text-shadow:0 0 12px rgba(165,243,252,.9);box-shadow:0 0 30px rgba(34,211,238,.75),0 9px 0 #1e1b4b,0 18px 30px rgba(0,0,0,.55),inset 0 2px 0 rgba(255,255,255,.75)}
+#rngRoll:active:not(:disabled){transform:translateY(7px) scale(.98);box-shadow:0 0 38px rgba(168,85,247,.95),0 2px 0 #1e1b4b}
+.rngSlotCoin{background:rgba(2,6,23,.92);border:2px solid rgba(192,132,252,.95);border-radius:12px;color:#e9d5ff;box-shadow:inset 0 0 18px rgba(168,85,247,.6),0 0 16px rgba(168,85,247,.5)}
+.rngBar{height:5.5%;border:0;border-radius:999px;background:linear-gradient(90deg,#22d3ee,#818cf8,#e879f9,#22d3ee);background-size:220% 100%;box-shadow:0 0 22px rgba(56,189,248,.85);animation:rngflow 2.2s linear infinite}
+@keyframes rngflow{to{background-position:220% 0}}
+.rngDispense{background:rgba(2,6,23,.88);border:2px solid rgba(103,232,249,.75);border-radius:16px;box-shadow:inset 0 0 34px rgba(37,99,235,.5),0 0 22px rgba(34,211,238,.3)}
+.rngTray{background:linear-gradient(180deg,rgba(30,27,75,.94),rgba(5,8,26,.97));border:2px solid rgba(129,140,248,.55);border-radius:12px;color:#c7d2fe}
+.rngTray.win{box-shadow:0 0 34px rgba(34,211,238,.95),inset 0 0 24px rgba(168,85,247,.65);border-color:#67e8f9}
+#rngNameBar{background:linear-gradient(90deg,rgba(8,47,73,.96),rgba(76,29,149,.96));color:#ecfeff;border:2px solid rgba(103,232,249,.9);border-radius:16px;text-shadow:0 0 16px #22d3ee;box-shadow:0 0 32px rgba(34,211,238,.55),0 14px 30px rgba(0,0,0,.5)}
+#rngMeta{color:#bae6fd}#rngMeta b{color:#e9d5ff}
+#rngOdds{background:rgba(2,6,23,.86);border:2px solid rgba(56,189,248,.65);box-shadow:0 0 24px rgba(34,211,238,.3),inset 0 0 24px rgba(76,29,149,.4)}
+#rngOdds h4{color:#67e8f9;text-shadow:0 0 12px #22d3ee}
+.rngParticle{box-shadow:0 0 12px currentColor}
+
 
 /* ===== STAGE40 premium backpack ===== */
 #wheel .card{width:min(1180px,97vw);background:radial-gradient(900px 480px at 85% -10%,#7c3aed55,transparent),radial-gradient(700px 420px at 0% 110%,#0891b244,transparent),linear-gradient(160deg,#0b1120,#1e1b4b 55%,#3b0764)}
@@ -531,7 +562,7 @@ body{background:#2b3440}
 <input id="passInput" type="password" inputmode="numeric" maxlength="24" placeholder="GAME PASS" autocomplete="off">
 <div id="passMsg"></div><button class="btn" id="passBtn">🔓 ENTER GAME</button>
 <button class="btn alt" id="passLogout">LOGOUT</button></div></div>
-<div id="loader"><div class="logo">NITROVERSE</div><div class="sub2">STAGE 55 · FUTURISTIC OWNER CAR V4 + STARTER FIX</div>
+<div id="loader"><div class="logo">NITROVERSE</div><div class="sub2">STAGE 56 · OWNER CAR V5 EVEN MORE FUTURISTIC</div>
 <canvas id="loadCar" width="1120" height="380"></canvas>
 <div id="loadBarWrap"><div id="loadBar"></div></div>
 <div id="loadTip">Building the new city…</div><div class="spinRing"></div></div>
@@ -560,7 +591,7 @@ body{background:#2b3440}
 <div id="camHint">C switch view · scroll / pinch zoom · drag screen to orbit · R/F height · , . angle · − / = zoom · 0 reset. Saved automatically.</div>
 </div>
 <div class="hud" id="help">WASD drive/walk · SPACE tap = get out/in car/boat · hold SPACE drift · SHIFT nitro/run · E ability · M menu · H home · C camera</div>
-<div id="title"><h1>NITROVERSE</h1><p>STAGE 55 · FUTURISTIC OWNER CAR V4 — angular silver/black concept, cyan LED blade, turbine rings, rear wing · owner car 109 MPH · new players start Common</p><button class="btn" id="playBtn">▶ DRIVE</button></div>
+<div id="title"><h1>NITROVERSE</h1><p>STAGE 56 · OWNER CAR V5 + FUTURISTIC RNG — floating aero blades, energy core machine · owner car 109 MPH</p><button class="btn" id="playBtn">▶ DRIVE</button></div>
 <div class="touch" id="touchL"><button data-k="left">◀</button><button data-k="right">▶</button></div>
 <div id="nitroCd">🔥</div><div class="touch" id="touchR"><button data-k="shift" title="Nitro">🔥</button><button data-k="up">▲</button><button data-k="down">▼</button></div>
 <div class="panel" id="profilePanel"><div class="card" style="width:min(860px,96vw)">
@@ -631,7 +662,7 @@ body{background:#2b3440}
 <div id="rngWrap"><div id="rngMachine"><div class="rngTop"></div><div class="rngSide"></div>
 <div class="rngFront">
 <div class="rngWins"><div class="rngWin" id="rngTier"><b>READY</b></div><div class="rngWin" id="rngType"><b>CAR?</b></div></div>
-<div class="rngMid"><button id="rngRoll">ROLL<br>$500</button><div class="rngSlotCoin">$</div></div>
+<div class="rngMid"><button id="rngRoll">⚡ ROLL<br>$500</button><div class="rngCore" aria-hidden="true"></div><div class="rngSlotCoin">◈</div></div>
 <div class="rngBar"></div>
 <div class="rngDispense">
 <div class="rngTray" id="rngTrayCar"><canvas id="rngCarCv" width="420" height="220"></canvas><span>CAR</span></div>
@@ -641,7 +672,7 @@ body{background:#2b3440}
 <div id="rngMeta"></div><div id="rngOdds"></div>
 </div></div>
 <div class="panel" id="dealer"><div class="card"><button class="btn close" id="closeDealer">✕</button><h1>🏪 DEALERSHIP</h1><p class="sub">Rare cars are EXPENSIVE here (RARE x4 · EPIC x6 · LEGENDARY x9 · MYTHIC x14) · stock refreshes every 25 minutes · <b id="dealerTimer"></b> · bought cars stay yours forever · 🔒 GODLY+ cars are RNG only, never sold here</p><div id="dealerCars"></div></div></div>
-<div class="panel" id="quests"><div class="card"><button class="btn close" id="closeQuests">✕</button><h1>🎯 QUESTS & REWARDS</h1><p class="sub">Every quest pays exactly $50 Custom Cash · daily login $250</p><div id="questList"></div></div></div>
+<div class="panel" id="quests"><div class="card"><button class="btn close" id="closeQuests">✕</button><h1>🎯 QUESTS & REWARDS</h1><p class="sub">Every quest pays exactly $50 Custom Cash · new quests every 1h 30m · daily login $250</p><div id="questTimer" style="font-weight:1000;color:#67e8f9;text-shadow:0 0 12px #22d3ee;margin:6px 0"></div><div id="questList"></div></div></div>
 <div class="panel" id="ach"><div class="card"><button class="btn close" data-close="ach">✕</button><h1>🏆 ACHIEVEMENTS</h1><p class="sub">Rewards pay Custom Cash into your one wallet</p><div id="achList"></div></div></div>
 <div class="panel" id="bp"><div class="bpCard"><button class="btn close" data-close="bp">✕</button>
 <div class="bpTop"><div class="bpSeason"><span class="bpSeasonTag">NITRO PASS</span><div class="bpCar">🏎️</div><h2>SEASON 1</h2><div style="font-weight:900">50 LEVELS</div><div style="font-weight:750;font-size:13px;margin-top:6px">Free track pays Custom Cash.<br>Premium row is a locked preview — no real-money paywall in Nitroverse.</div></div>
@@ -652,7 +683,7 @@ body{background:#2b3440}
 </div></div>
 <div id="bpRewardsView"><div class="bpTrackWrap" id="bpTrackWrap"><div class="bpTrack" id="bpTrack"></div></div>
 <div style="font-weight:850;color:#ddd6fe;text-align:center">👑 PREMIUM row (locked preview) · ⭐ level track · 🎁 FREE row below — scroll sideways</div></div>
-<div id="bpQuestsView" style="display:none"><div class="bpQuestGrid" id="bpQuestGrid"></div></div>
+<div id="bpQuestsView" style="display:none"><div id="bpQuestTimer" style="font-weight:1000;color:#67e8f9;text-shadow:0 0 12px #22d3ee;margin:8px 0"></div><div class="bpQuestGrid" id="bpQuestGrid"></div></div>
 <div id="bpList" style="display:none"></div>
 </div></div>
 <div class="panel" id="wheel"><div class="card"><button class="btn close" data-close="wheel">✕</button><h1>🎡 ABILITY WHEEL / 🎒 BACKPACK</h1><p class="sub">🎄 <b style="color:#4ade80">HOLIDAY DISCOUNT</b> <s>$2,000</s> → <b>$1,788</b> Custom Cash · spin for new abilities, equip one in your backpack, press <b>E</b> in game to use it</p><div class="packTabs"><button onclick="document.getElementById('wheelOut').scrollIntoView({behavior:'smooth',block:'center'})">🎡 WHEEL</button><button onclick="document.getElementById('backpack').scrollIntoView({behavior:'smooth'})">🎒 BACKPACK</button></div><div id="wheelOut" style="font-size:30px;font-weight:950;margin:18px 0;min-height:44px;transition:transform .15s">🎡</div><button class="btn" id="spinBtn">🎄 SPIN <s>$2,000</s> $1,788</button><div id="wheelMeta" class="sub" style="margin-top:12px"></div><div id="wheelOdds" style="margin-top:10px;text-align:left"></div><div id="backpack" style="margin-top:18px"></div></div></div>
@@ -863,6 +894,10 @@ function migrateSave(s){if(!s||typeof s!=='object'||Array.isArray(s))s={};
    s.owned=[STARTER_CAR];s.car=STARTER_CAR;
    if(!Number.isFinite(s.cash)||s.cash===10830)s.cash=500;}}
  if(!Array.isArray(s.quests))s.quests=[];
+ /* Stage56 quest refresh: persisted 90-min cycle start + stat baseline */
+ if(!Number.isFinite(s.questCycle))s.questCycle=0;
+ if(!s.questBase||typeof s.questBase!=='object')s.questBase=null;
+ if(!Number.isFinite(s.questTotal))s.questTotal=s.quests.length;
  if(!Array.isArray(s.ach))s.ach=[];
  if(!Array.isArray(s.bp))s.bp=[];
  if(!Array.isArray(s.abilities)||!s.abilities.length)s.abilities=['Shockwave'];
@@ -1216,17 +1251,38 @@ function turbineWheel2D(c,x,y,r,rot){
  c.fillStyle='#e0f4ff';c.beginPath();c.arc(0,0,r*.05,0,7);c.fill();
  c.restore()}
 function drawStreamTop(c,car,wheelRot,steerVis){
- const L=148,Wd=62; // Stage55 v4 futuristic angular proportions
+ const L=152,Wd=64; // Stage56 v5 even more futuristic angular proportions
  c.shadowBlur=22;c.shadowColor='#2563eb';
  c.fillStyle='rgba(37,64,235,.5)';c.beginPath();c.ellipse(0,4,L*.55,Wd*.64,0,0,7);c.fill();
  c.shadowBlur=0;
  c.fillStyle='rgba(2,6,23,.5)';c.beginPath();c.ellipse(6,10,L*.54,Wd*.6,0,0,7);c.fill();
- // rear wing (behind body) + endplates
- c.fillStyle='#0a0f1e';c.strokeStyle='rgba(56,189,248,.85)';c.lineWidth=1.4;
- c.beginPath();c.moveTo(-L*.56,-Wd*.58);c.lineTo(-L*.47,-Wd*.5);c.lineTo(-L*.47,Wd*.5);
- c.lineTo(-L*.56,Wd*.58);c.closePath();c.fill();c.stroke();
+ // v5: hover glow pads under turbine wheels
+ for(const [hx,hy] of [[L*.35,-Wd*.43],[L*.35,Wd*.43],[-L*.35,-Wd*.43],[-L*.35,Wd*.43]]){
+  let hg=c.createRadialGradient(hx,hy,2,hx,hy,24);
+  hg.addColorStop(0,'rgba(56,189,248,.75)');hg.addColorStop(.55,'rgba(168,85,247,.4)');
+  hg.addColorStop(1,'rgba(2,6,23,0)');c.fillStyle=hg;
+  c.beginPath();c.ellipse(hx,hy,24,15,0,0,7);c.fill()}
+ // v5: floating aero blades beside body (detached, glowing edges)
+ for(const sy of[-1,1]){
+  c.fillStyle='rgba(8,12,28,.96)';c.strokeStyle=sy<0?'#22d3ee':'#c084fc';c.lineWidth=1.8;
+  c.shadowBlur=10;c.shadowColor=c.strokeStyle;c.beginPath();
+  c.moveTo(L*.34,sy*Wd*.68);c.lineTo(L*.02,sy*Wd*.74);c.lineTo(-L*.3,sy*Wd*.66);
+  c.lineTo(-L*.06,sy*Wd*.58);c.lineTo(L*.22,sy*Wd*.57);c.closePath();c.fill();c.stroke();
+  c.shadowBlur=0;c.strokeStyle='rgba(165,243,252,.9)';c.lineWidth=1.4;c.beginPath();
+  c.moveTo(L*.3,sy*Wd*.66);c.lineTo(-L*.24,sy*Wd*.65);c.stroke();
+  // front canard blades
+  c.fillStyle='#070b16';c.strokeStyle='#22d3ee';c.beginPath();
+  c.moveTo(L*.52,sy*Wd*.34);c.lineTo(L*.42,sy*Wd*.62);c.lineTo(L*.34,sy*Wd*.58);
+  c.lineTo(L*.44,sy*Wd*.3);c.closePath();c.fill();c.stroke();c.shadowBlur=0}
+ // rear wing v5 BIGGER (behind body) + endplates
+ c.fillStyle='#0a0f1e';c.strokeStyle='rgba(56,189,248,.95)';c.lineWidth=1.8;
+ c.beginPath();c.moveTo(-L*.62,-Wd*.72);c.lineTo(-L*.48,-Wd*.58);c.lineTo(-L*.48,Wd*.58);
+ c.lineTo(-L*.62,Wd*.72);c.closePath();c.fill();c.stroke();
+ c.strokeStyle='rgba(168,85,247,.9)';c.lineWidth=1.4;c.beginPath();
+ c.moveTo(-L*.58,-Wd*.64);c.lineTo(-L*.5,-Wd*.54);c.lineTo(-L*.5,Wd*.54);
+ c.lineTo(-L*.58,Wd*.64);c.stroke();
  c.strokeStyle='#fb2c6d';c.lineWidth=2;c.shadowBlur=8;c.shadowColor='#fb2c6d';
- c.beginPath();c.moveTo(-L*.545,-Wd*.52);c.lineTo(-L*.545,Wd*.52);c.stroke();c.shadowBlur=0;
+ c.beginPath();c.moveTo(-L*.6,-Wd*.66);c.lineTo(-L*.6,Wd*.66);c.stroke();c.shadowBlur=0;
  // turbine wheels tucked under angular arches
  for(const [x,y,r,front] of [[L*.35,-Wd*.43,16,1],[L*.35,Wd*.43,16,1],[-L*.35,-Wd*.43,17.5,0],[-L*.35,Wd*.43,17.5,0]]){
   c.save();c.translate(x,y);c.scale(1,.58);if(front)c.rotate(steerVis*.3);
@@ -1293,8 +1349,22 @@ function drawStreamTop(c,car,wheelRot,steerVis){
   c.moveTo(L*.2,sy*Wd*(.14-i*.035));c.lineTo(-L*.02,sy*Wd*(.2-i*.035));
   c.lineTo(-L*.17,sy*Wd*(.08-i*.02));c.stroke()}
  c.shadowBlur=0;
+ // v5 cockpit HUD glow: reticle + data bars inside canopy
+ c.strokeStyle='rgba(103,232,249,.95)';c.lineWidth=1.5;c.shadowBlur=8;c.shadowColor='#22d3ee';
+ c.beginPath();c.arc(L*.12,0,Wd*.11,0,7);c.stroke();
+ c.beginPath();c.moveTo(L*.12-Wd*.16,0);c.lineTo(L*.12+Wd*.16,0);
+ c.moveTo(L*.12,-Wd*.16);c.lineTo(L*.12,Wd*.16);c.stroke();
+ for(let i=0;i<4;i++){c.fillStyle=i%2?'rgba(168,85,247,.9)':'rgba(34,211,238,.9)';
+  c.fillRect(-L*.14+i*L*.045,-Wd*.2,Wd*.05*(1+i*.35),2.2)}
+ c.shadowBlur=0;
  c.fillStyle='rgba(255,255,255,.45)';c.beginPath();
  c.ellipse(L*.1,-Wd*.11,L*.11,Wd*.055,-.2,0,7);c.fill();
+ // v5 energy lines flowing nose->tail over the body
+ for(const sy of[-1,1]){c.strokeStyle=sy<0?'rgba(34,211,238,.95)':'rgba(192,132,252,.95)';
+  c.lineWidth=2;c.shadowBlur=10;c.shadowColor=c.strokeStyle;c.beginPath();
+  c.moveTo(L*.5,sy*Wd*.2);c.lineTo(L*.22,sy*Wd*.4);c.lineTo(-L*.08,sy*Wd*.44);
+  c.lineTo(-L*.44,sy*Wd*.36);c.stroke()}
+ c.shadowBlur=0;
  // full-width cyan LED blade across nose
  c.strokeStyle='#a5f3fc';c.lineWidth=3.4;c.lineCap='round';
  c.shadowBlur=13;c.shadowColor='#22d3ee';c.beginPath();
@@ -1446,15 +1516,21 @@ function drawStreamDetail(c,car,view){
  if(view==='side'){
   const L=w*.86,roofY=gy-h*.42;
   const wxF=cx+L*.35,wxR=cx-L*.35,wrF=h*.13,wrR=h*.145;
-  // active rear wing on struts + centre fin (behind body)
-  c.fillStyle='#070b16';c.strokeStyle='rgba(56,189,248,.9)';c.lineWidth=1.8;
-  c.beginPath();c.moveTo(cx-L*.58,gy-h*.4);c.lineTo(cx-L*.4,gy-h*.43);
-  c.lineTo(cx-L*.38,gy-h*.39);c.lineTo(cx-L*.55,gy-h*.36);c.closePath();c.fill();c.stroke();
-  glowLine([[cx-L*.57,gy-h*.395],[cx-L*.4,gy-h*.425]],'#fb2c6d',3);
+  // v5 hover glow under wheels
+  for(const hx of[cx+L*.35,cx-L*.35]){let hg=c.createRadialGradient(hx,gy,4,hx,gy,L*.16);
+   hg.addColorStop(0,'rgba(56,189,248,.65)');hg.addColorStop(.6,'rgba(168,85,247,.32)');
+   hg.addColorStop(1,'rgba(2,6,23,0)');c.fillStyle=hg;
+   c.beginPath();c.ellipse(hx,gy+4,L*.16,h*.045,0,0,7);c.fill()}
+  // active rear wing v5 BIGGER on struts + centre fin (behind body)
+  c.fillStyle='#070b16';c.strokeStyle='rgba(56,189,248,.95)';c.lineWidth=2.2;
+  c.beginPath();c.moveTo(cx-L*.64,gy-h*.46);c.lineTo(cx-L*.38,gy-h*.5);
+  c.lineTo(cx-L*.35,gy-h*.44);c.lineTo(cx-L*.6,gy-h*.4);c.closePath();c.fill();c.stroke();
+  glowLine([[cx-L*.63,gy-h*.455],[cx-L*.39,gy-h*.495]],'#fb2c6d',3.6);
+  glowLine([[cx-L*.6,gy-h*.415],[cx-L*.38,gy-h*.45]],'#22d3ee',2.4);
   c.fillStyle='#0a0f1e';
-  c.beginPath();c.moveTo(cx-L*.5,gy-h*.38);c.lineTo(cx-L*.46,gy-h*.38);
+  c.beginPath();c.moveTo(cx-L*.52,gy-h*.42);c.lineTo(cx-L*.47,gy-h*.42);
   c.lineTo(cx-L*.42,gy-h*.24);c.lineTo(cx-L*.47,gy-h*.24);c.closePath();c.fill();
-  c.beginPath();c.moveTo(cx-L*.18,roofY+h*.03);c.lineTo(cx-L*.5,gy-h*.36);
+  c.beginPath();c.moveTo(cx-L*.18,roofY+h*.03);c.lineTo(cx-L*.54,gy-h*.42);
   c.lineTo(cx-L*.44,gy-h*.2);c.lineTo(cx-L*.2,gy-h*.22);c.closePath();
   c.fillStyle='rgba(10,15,30,.94)';c.fill();
   c.strokeStyle='rgba(168,85,247,.95)';c.lineWidth=2;c.stroke();
@@ -1498,7 +1574,20 @@ function drawStreamDetail(c,car,view){
   // glowing body light line nose -> tail
   glowLine([[cx+L*.5,gy-h*.14],[cx+L*.28,gy-h*.19],[cx-L*.02,gy-h*.225],[cx-L*.42,gy-h*.21]],'#22d3ee',3.2);
   glowLine([[cx+L*.34,gy-h*.1],[cx,gy-h*.075],[cx-L*.36,gy-h*.085]],'#a855f7',2.4);
-  // smaller angular canopy + blue interior lines
+  // v5 floating aero blade hovering off the flank + canard
+  c.fillStyle='rgba(8,12,28,.96)';c.strokeStyle='#22d3ee';c.lineWidth=2.2;
+  c.shadowBlur=13;c.shadowColor='#22d3ee';c.beginPath();
+  c.moveTo(cx+L*.34,gy-h*.3);c.lineTo(cx-L*.02,gy-h*.34);c.lineTo(cx-L*.34,gy-h*.28);
+  c.lineTo(cx-L*.08,gy-h*.24);c.lineTo(cx+L*.22,gy-h*.24);c.closePath();c.fill();c.stroke();
+  c.shadowBlur=0;
+  glowLine([[cx+L*.3,gy-h*.295],[cx-L*.28,gy-h*.285]],'#c084fc',2.6);
+  c.fillStyle='#070b16';c.strokeStyle='#22d3ee';c.lineWidth=2;c.beginPath();
+  c.moveTo(cx+L*.52,gy-h*.2);c.lineTo(cx+L*.4,gy-h*.3);c.lineTo(cx+L*.34,gy-h*.27);
+  c.lineTo(cx+L*.44,gy-h*.16);c.closePath();c.fill();c.stroke();
+  // v5 energy lines over body
+  glowLine([[cx+L*.5,gy-h*.18],[cx+L*.2,gy-h*.27],[cx-L*.16,gy-h*.3],[cx-L*.46,gy-h*.26]],'#67e8f9',2.6);
+  glowLine([[cx+L*.42,gy-h*.09],[cx,gy-h*.12],[cx-L*.4,gy-h*.1]],'#c084fc',2.2);
+  // smaller angular canopy + blue HUD interior lines
   c.beginPath();
   c.moveTo(cx-L*.17,gy-h*.24);c.lineTo(cx-L*.1,roofY+h*.035);c.lineTo(cx+L*.08,roofY+h*.04);
   c.lineTo(cx+L*.2,gy-h*.27);c.lineTo(cx+L*.23,gy-h*.215);c.lineTo(cx-L*.08,gy-h*.2);
@@ -1506,6 +1595,11 @@ function drawStreamDetail(c,car,view){
   c.strokeStyle='rgba(190,225,255,.95)';c.lineWidth=2;c.stroke();
   for(let i=0;i<3;i++)
    glowLine([[cx+L*.18,gy-h*(.225+i*.026)],[cx+L*.02,gy-h*(.29+i*.026)],[cx-L*.12,gy-h*(.235+i*.02)]],'#38bdf8',2.4);
+  // v5 HUD reticle in canopy
+  c.strokeStyle='rgba(103,232,249,.95)';c.lineWidth=2;c.shadowBlur=9;c.shadowColor='#22d3ee';
+  c.beginPath();c.arc(cx+L*.05,gy-h*.3,h*.035,0,7);c.stroke();
+  c.beginPath();c.moveTo(cx+L*.05-h*.05,gy-h*.3);c.lineTo(cx+L*.05+h*.05,gy-h*.3);c.stroke();
+  c.shadowBlur=0;
   c.fillStyle='rgba(255,255,255,.4)';c.beginPath();
   c.ellipse(cx+L*.03,gy-h*.32,L*.09,h*.024,-.12,0,7);c.fill();
   // red chevron spine scales, rear deck only
@@ -1532,9 +1626,17 @@ function drawStreamDetail(c,car,view){
  const front=view==='front',cw=w*.68,ch=h*.4,topY=gy-ch;
  if(!front){ // rear wing behind body
   c.fillStyle='#070b16';c.strokeStyle='rgba(56,189,248,.9)';c.lineWidth=2;
-  c.beginPath();c.moveTo(cx-cw*.58,topY-ch*.12);c.lineTo(cx+cw*.58,topY-ch*.12);
-  c.lineTo(cx+cw*.52,topY+ch*.02);c.lineTo(cx-cw*.52,topY+ch*.02);c.closePath();c.fill();c.stroke();
-  glowLine([[cx-cw*.56,topY-ch*.1],[cx+cw*.56,topY-ch*.1]],'#fb2c6d',4);
+  c.beginPath();c.moveTo(cx-cw*.68,topY-ch*.2);c.lineTo(cx+cw*.68,topY-ch*.2);
+  c.lineTo(cx+cw*.6,topY+ch*.02);c.lineTo(cx-cw*.6,topY+ch*.02);c.closePath();c.fill();c.stroke();
+  glowLine([[cx-cw*.66,topY-ch*.18],[cx+cw*.66,topY-ch*.18]],'#fb2c6d',4.4);
+  glowLine([[cx-cw*.62,topY-ch*.06],[cx+cw*.62,topY-ch*.06]],'#22d3ee',2.6);
+  // v5 floating aero blades front/rear
+  for(const sd of[-1,1]){c.fillStyle='rgba(8,12,28,.96)';
+   c.strokeStyle=sd<0?'#22d3ee':'#c084fc';c.lineWidth=2;c.shadowBlur=11;
+   c.shadowColor=c.strokeStyle;c.beginPath();
+   c.moveTo(cx+sd*cw*.56,gy-ch*.3);c.lineTo(cx+sd*cw*.78,gy-ch*.22);
+   c.lineTo(cx+sd*cw*.74,gy-ch*.12);c.lineTo(cx+sd*cw*.54,gy-ch*.16);
+   c.closePath();c.fill();c.stroke();c.shadowBlur=0}
   c.fillStyle='#0a0f1e';
   c.fillRect(cx-cw*.3,topY,10,ch*.34);c.fillRect(cx+cw*.3-10,topY,10,ch*.34);
   c.beginPath();c.moveTo(cx-7,topY+ch*.3);c.lineTo(cx+7,topY+ch*.3);
@@ -3227,11 +3329,68 @@ function buildDealer(){let left=1500000-(Date.now()%1500000);dealerTimer.textCon
 dealerBtn.onclick=()=>{buildDealer();openPanelEl(dealerEl)};
 closeDealer.onclick=()=>closePanelEl(dealerEl);dealerEl.onclick=e=>{if(e.target===dealerEl)closePanelEl(dealerEl)};
 setInterval(()=>{if(dealerEl.classList.contains('open')){let left=1500000-(Date.now()%1500000);dealerTimer.textContent='next stock in '+Math.floor(left/60000)+'m '+String(Math.floor(left/1000)%60).padStart(2,'0')+'s'}},1000);
-const QUESTS=[['first','First Drive — reach 500 crown score',()=>bestScore()>=500],['cash10','Cash Collector — grab 10 cash pickups',()=>save.stats.pickups>=10],['cash25','Cash Magnet — grab 25 cash pickups',()=>save.stats.pickups>=25],['shock','Shockwave — use ability 3 times',()=>save.stats.shocks>=3],['garage','Collector — own 3 cars',()=>save.owned.length>=3],['score5k','Road Legend — reach 5,000 crown score',()=>bestScore()>=5000]];
-function claimQuest(id,done){if(save.quests.includes(id)){toast('Already claimed');return false}
+/* Stage56 QUEST REFRESH every 1h30m: rotating set of 6 from a 12-quest
+   pool, seeded by cycle. Progress is delta vs questBase snapshot at
+   cycle start, so progress + claimed reset each cycle. Reward exactly
+   $50, claim once per cycle. Cycle start persisted in save/cloud.
+   Online, server time (from /health) drives the cycle so changing the
+   device clock can't farm refreshes; offline uses the local clock. */
+const QUEST_CYCLE_MS=90*60*1000;
+let questTimeOffset=0,questServerTime=false;
+const questNow=()=>Date.now()+questTimeOffset;
+const questCycleStart=(now)=>Math.floor((now===undefined?questNow():now)/QUEST_CYCLE_MS)*QUEST_CYCLE_MS;
+const questSnap=()=>({pickups:save.stats.pickups||0,shocks:save.stats.shocks||0,
+ smashes:save.stats.smashes||0,crashes:save.stats.crashes||0});
+const qDelta=k=>(save.stats[k]||0)-((save.questBase&&save.questBase[k])||0);
+const QUEST_POOL=[
+ ['gift5','🎁 Gift Grabber — grab 5 road gifts',()=>qDelta('pickups')>=5],
+ ['gift10','🎁 Cash Collector — grab 10 road gifts',()=>qDelta('pickups')>=10],
+ ['gift20','🧲 Cash Magnet — grab 20 road gifts',()=>qDelta('pickups')>=20],
+ ['shock2','⚡ Ability User — use abilities 2 times',()=>qDelta('shocks')>=2],
+ ['shock3','⚡ Shockwave Pro — use abilities 3 times',()=>qDelta('shocks')>=3],
+ ['shock6','⚡ Ability Master — use abilities 6 times',()=>qDelta('shocks')>=6],
+ ['smash5','💥 Crash Test — smash 5 times',()=>(qDelta('smashes')+qDelta('crashes'))>=5],
+ ['smash12','💥 Demolition — smash 12 times',()=>(qDelta('smashes')+qDelta('crashes'))>=12],
+ ['smash25','💥 Crash King — smash 25 times',()=>(qDelta('smashes')+qDelta('crashes'))>=25],
+ ['mix1','🔥 Combo Run — 5 gifts + 2 abilities',()=>qDelta('pickups')>=5&&qDelta('shocks')>=2],
+ ['mix2','🔥 Chaos Run — 8 gifts + 8 smashes',()=>qDelta('pickups')>=8&&(qDelta('smashes')+qDelta('crashes'))>=8],
+ ['mix3','👑 Legend Run — 15 gifts + 4 abilities',()=>qDelta('pickups')>=15&&qDelta('shocks')>=4]];
+let QUESTS=[];
+function questSetFor(cycleStart){let seed=Math.floor(cycleStart/QUEST_CYCLE_MS)*7919+17;
+ const idx=QUEST_POOL.map((_,i)=>i);
+ for(let i=idx.length-1;i>0;i--){seed=(seed*9301+49297)%233280;
+  const j=Math.floor(seed/233280*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}
+ return idx.slice(0,6).map(i=>QUEST_POOL[i])}
+function ensureQuestCycle(){const cs=questCycleStart();
+ if(save.questCycle!==cs){const had=!!save.questCycle;
+  if(!had&&save.quests.length&&!save.questTotal)save.questTotal=save.quests.length;
+  save.questCycle=cs;save.questBase=questSnap();save.quests=[];persist();
+  if(had)setTimeout(()=>toast('🎯 New quests! Fresh set — refreshes every 1h 30m'),400)}
+ QUESTS=questSetFor(save.questCycle);return save.questCycle}
+function questCountdownText(){const left=save.questCycle+QUEST_CYCLE_MS-questNow();
+ const t=Math.max(0,Math.floor(left/1000));
+ return '⏳ New quests in '+Math.floor(t/3600)+'h '+String(Math.floor(t/60)%60).padStart(2,'0')+'m '+
+  String(t%60).padStart(2,'0')+'s'+(questServerTime?'':' (offline timer)')}
+function questTick(){const before=save.questCycle;ensureQuestCycle();
+ const txt=questCountdownText();
+ const a=document.getElementById('questTimer');if(a)a.textContent=txt;
+ const b=document.getElementById('bpQuestTimer');if(b)b.textContent=txt;
+ if(before&&before!==save.questCycle){
+  if(questsEl.classList.contains('open'))buildQuests();
+  if(typeof renderBpQuests==='function'&&document.getElementById('bpQuestsView')&&
+     document.getElementById('bpQuestsView').style.display!=='none')renderBpQuests()}}
+ensureQuestCycle();setInterval(questTick,1000);
+if(location.protocol.startsWith('http'))
+ fetch('/health').then(r=>r.json()).then(j=>{if(j&&Number.isFinite(j.now)){
+  questTimeOffset=j.now-Date.now();questServerTime=true;questTick()}}).catch(()=>{});
+window.__quests={cycleMs:QUEST_CYCLE_MS,ensure:ensureQuestCycle,
+ countdown:questCountdownText,setFor:questSetFor,now:questNow};
+function claimQuest(id,done){ensureQuestCycle();
+ if(save.quests.includes(id)){toast('Already claimed this cycle');return false}
  if(done&&!done()){toast('Not done yet');return false}
- save.quests.push(id);addCash(50,'quest reward');persist();return true}
-function buildQuests(){const box=document.getElementById('questList');box.innerHTML='';
+ save.quests.push(id);save.questTotal=(save.questTotal||0)+1;
+ addCash(50,'quest reward');persist();return true}
+function buildQuests(){ensureQuestCycle();questTick();const box=document.getElementById('questList');box.innerHTML='';
  QUESTS.forEach(([id,label,done])=>{let claimed=save.quests.includes(id),d=document.createElement('div');d.className='car';
   d.innerHTML=`<h3>${label}</h3><div class="price">${claimed?'✅ CLAIMED $50':done()?'🎁 READY — $50':'🔒 $50'}</div>`;
   let b=document.createElement('button');b.type='button';b.className='btn';b.textContent=claimed?'✅ CLAIMED':'🎁 CLAIM $50';
@@ -3657,12 +3816,12 @@ window.__ach={list:ACH.map(a=>a[0]),render:renderAch};
    the level line, free claimable row below. Same 50 levels / XP / rewards /
    claimed state as before; QUESTS tab claims the same $50 quests. */
 let bpTab='rewards';
-function bpXp(){return bestScore()+(save.stats.pickups||0)*50+(save.quests||[]).length*200}
+function bpXp(){return bestScore()+(save.stats.pickups||0)*50+Math.max(save.questTotal||0,(save.quests||[]).length)*200}
 function bpLevel(xp){return Math.max(1,Math.min(50,Math.floor(xp/300)+1))}
 function claimBp(lv){if(save.bp.includes(lv))return false;
  if(bpXp()<lv*300)return false;
  save.bp.push(lv);addCash(100+lv*10,'Battle Pass');persist();return true}
-function renderBpQuests(){const grid=document.getElementById('bpQuestGrid');if(!grid)return;
+function renderBpQuests(){ensureQuestCycle();questTick();const grid=document.getElementById('bpQuestGrid');if(!grid)return;
  grid.innerHTML='';
  QUESTS.forEach(([id,label,done])=>{const claimed=save.quests.includes(id);
   const d=document.createElement('div');d.className='bpQuest';
@@ -4460,7 +4619,7 @@ function boat3D(x,y,a,car,phase){
  lbox(-L*.56,40+bob,0,16,8,18,fx,0,trim,1.25);
  lbox(L*.3,36+bob,roll*.4,L*.2,3,W*.3,fx,0,trim,1.2)}      // bow trim
 
-/* Stage55 owner car v4 3D FUTURISTIC (original procedural geometry):
+/* Stage56 owner car v5 3D EVEN MORE FUTURISTIC (v4 base + floating aero blades, energy lines, hover glow, bigger wing/fin, HUD canopy). Stage55 v4 (original procedural geometry):
    sharp angular silver/black loft, cyan LED blade + splitter, sculpted
    side intakes, floating aero panels, active rear wing + fin, glowing
    cyan/purple light lines, bright turbine wheels with glowing rings,
@@ -4511,13 +4670,17 @@ function turbineWheel3D(cx,cy,cz,r,wd,fx,detail){
        P(cx+Math.cos(a2)*r*.15,cy+Math.sin(a2)*r*.15,zo+sd*.5),ice,1.6)}}
  MAT=keepM}
 function streamCar3D(x,y,a,car,sc,fx,detail){
- const L=172*sc,W=66*sc; // Stage55 v4 futuristic, physics box unchanged
+ const L=176*sc,W=68*sc; // Stage56 v5 futuristic, physics box unchanged
  const silver=[.88,.92,.97],silverD=[.52,.61,.78],dark=[.035,.045,.09],
        blue=[.08,.55,1],cyan=[.45,.9,1],ice=[.85,.96,1],purple=[.55,.25,1],
        red=[.95,.12,.22],pink=[1,.16,.45];
- // cyan/purple underglow
- lbox(0,2,0,L*1.0,1.6,W*1.12,fx,0,[.05,.55,.95],1.5);
- lbox(-L*.08,3,0,L*.78,1.4,W*.98,fx,0,purple,1.25);
+ // cyan/purple underglow + v5 hover glow pads + underglow trail
+ lbox(0,2,0,L*1.06,1.6,W*1.2,fx,0,[.05,.55,.95],1.65);
+ lbox(-L*.08,3,0,L*.82,1.4,W*1.04,fx,0,purple,1.4);
+ lbox(-L*.68,2.4,0,L*.34,1.3,W*.62,fx,0,purple,1.15); // trail behind car
+ lbox(-L*.62,2.8,0,L*.26,1.2,W*.4,fx,0,cyan,1.3);
+ for(const [hx,hz] of [[L*.35,W*.4],[L*.35,-W*.4],[-L*.35,W*.4],[-L*.35,-W*.4]])
+  lbox(hx,2.6,hz,L*.24,1.5,W*.3,fx,0,cyan,1.8); // hover pads under turbines
  // angular silver body loft: sharp nose, wide haunches, cut tail
  const bot=6*sc,top=27*sc;
  loft([[.58,.05,.22],[.54,.24,.38],[.45,.42,.58],[.3,.5,.76],[.06,.53,.9],
@@ -4548,6 +4711,17 @@ function streamCar3D(x,y,a,car,sc,fx,detail){
   // glowing light lines nose->tail (cyan upper, purple lower)
   lbox(L*.08,19.5*sc,sd*W*.545,L*.78,1.7*sc,1.7*sc,fx,0,cyan,2);
   lbox(L*.02,10*sc,sd*W*.54,L*.72,1.6*sc,1.7*sc,fx,0,purple,1.85);
+  // v5 floating aero blade hovering off flank (detached) + glowing edges
+  lbox(-L*.02,27*sc,sd*W*.66,L*.62,2.6*sc,7*sc,fx,0,dark,1.1);
+  lbox(-L*.02,28.6*sc,sd*W*.66,L*.58,1.5*sc,7.6*sc,fx,0,sd>0?cyan:purple,2);
+  lbox(L*.28,26*sc,sd*W*.64,L*.1,2*sc,6*sc,fx,0,cyan,1.9);
+  // v5 front canard blade
+  lbox(L*.46,17*sc,sd*W*.58,L*.16,2.2*sc,9*sc,fx,0,dark,1.05);
+  lbox(L*.46,18.4*sc,sd*W*.58,L*.15,1.3*sc,9.4*sc,fx,0,cyan,1.95);
+  // v5 energy line segments flowing over shoulder
+  lbox(L*.34,25.5*sc,sd*W*.5,L*.26,1.6*sc,1.8*sc,fx,0,ice,2.1);
+  lbox(L*.05,27.5*sc,sd*W*.53,L*.3,1.6*sc,1.8*sc,fx,0,cyan,2.05);
+  lbox(-L*.26,26.5*sc,sd*W*.53,L*.28,1.6*sc,1.8*sc,fx,0,purple,1.95);
   // camera mirrors
   lbox(L*.21,26*sc,sd*W*.46,8*sc,2*sc,7*sc,fx,0,dark,1);
   lbox(L*.2,28.5*sc,sd*W*.53,11*sc,5*sc,3.4*sc,fx,0,dark,1.1);
@@ -4562,18 +4736,24 @@ function streamCar3D(x,y,a,car,sc,fx,detail){
  for(const sd of[1,-1])for(let i=0;i<3;i++)
   lbox(-L*.01,(26.5+i*3.4)*sc,sd*W*(.26-i*.022),L*.36,1.6*sc,1.8*sc,fx,0,i%2?cyan:blue,1.95);
  lbox(L*.09,30*sc,0,L*.12,2.6*sc,W*.34,fx,0,purple,1.65);
+ // v5 cockpit HUD glow bars
+ lbox(L*.16,33*sc,0,L*.08,1.8*sc,W*.3,fx,0,ice,2.15);
+ lbox(L*.02,35*sc,0,L*.14,1.6*sc,W*.22,fx,0,cyan,2.05);
+ for(let i=0;i<4;i++)lbox(-L*(.02+i*.045),31.5*sc,W*.14,L*.03,1.5*sc,W*(.05+i*.03),fx,0,i%2?purple:cyan,1.95);
  lbox(-L*.09,26*sc,0,L*.11,8*sc,W*.3,fx,0,[.08,.1,.26],1);
  lbox(-L*.03,cabTop+.8*sc,0,L*.4,2*sc,W*.16,fx,0,silver,1.25); // roof spine
- // centre fin canopy -> rear wing
- lbox(-L*.34,34*sc,0,L*.34,13*sc,2.4*sc,fx,0,dark,1.05);
- lbox(-L*.34,40.5*sc,0,L*.32,1.8*sc,2.8*sc,fx,0,purple,1.9);
- // active rear wing + endplates + struts + pink edge
- lbox(-L*.55,42*sc,0,13*sc,3*sc,W*1.08,fx,0,dark,1.1);
- lbox(-L*.575,43.8*sc,0,7*sc,1.7*sc,W*1.02,fx,0,pink,2.05);
+ // centre fin canopy -> rear wing (v5 taller)
+ lbox(-L*.34,36*sc,0,L*.36,17*sc,2.6*sc,fx,0,dark,1.05);
+ lbox(-L*.34,44.5*sc,0,L*.34,1.9*sc,3*sc,fx,0,purple,2);
+ lbox(-L*.2,40*sc,0,L*.16,1.6*sc,3*sc,fx,0,cyan,1.95);
+ // active rear wing v5 BIGGER + endplates + struts + pink/cyan edges
+ lbox(-L*.57,46*sc,0,15*sc,3.2*sc,W*1.24,fx,0,dark,1.1);
+ lbox(-L*.6,47.9*sc,0,8*sc,1.8*sc,W*1.18,fx,0,pink,2.1);
+ lbox(-L*.53,44.2*sc,0,9*sc,1.5*sc,W*1.16,fx,0,cyan,1.95);
  for(const sd of[1,-1]){
-  lbox(-L*.55,42*sc,sd*W*.55,16*sc,11*sc,2.4*sc,fx,0,dark,1.05);
-  lbox(-L*.55,46*sc,sd*W*.55,16*sc,2*sc,2.8*sc,fx,0,cyan,1.9);
-  lbox(-L*.5,34*sc,sd*W*.28,5*sc,14*sc,3*sc,fx,0,dark,1)}
+  lbox(-L*.57,46*sc,sd*W*.63,18*sc,13*sc,2.6*sc,fx,0,dark,1.05);
+  lbox(-L*.57,51*sc,sd*W*.63,18*sc,2.2*sc,3*sc,fx,0,cyan,1.95);
+  lbox(-L*.52,37*sc,sd*W*.3,5*sc,17*sc,3*sc,fx,0,dark,1)}
  // red chevron spine scales on rear deck (neat rows)
  const rows=detail?4:3,per=5;
  for(let row=0;row<rows;row++)for(let i=0;i<per;i++){
@@ -5555,7 +5735,7 @@ async function hashPw(salt,pw){let t=salt+':'+pw;
   let h=2166136261;for(let r=0;r<5000;r++)for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}
   return 'fnv'+(h>>>0).toString(16)}}
 function freshSave(name){return{cash:500,score:0,owned:[STARTER_CAR],car:STARTER_CAR,name,stats:{pickups:0,crashes:0,shocks:0,smashes:0},
- quests:[],ach:[],bp:[],abilities:['Shockwave'],ability:'Shockwave',redeemed:[],redeemedCodes:[],bestScore:0,owner:false,
+ quests:[],questCycle:0,questBase:null,questTotal:0,ach:[],bp:[],abilities:['Shockwave'],ability:'Shockwave',redeemed:[],redeemedCodes:[],bestScore:0,owner:false,
  profile:{title:'rookie',avatar:'racer',frame:'classic',banner:'midnight',color:'white'},titlesSeen:null}}
 /* STAGE43 cloud accounts: online login works on any device, progress
    syncs to the server. Offline file / unreachable server falls back to
@@ -5603,7 +5783,14 @@ function mergeSave(a,b){if(!a)return migrateSave(b||{});if(!b)return migrateSave
  const uni=(x,y)=>[...new Set([...(x||[]),...(y||[])])];
  const out=Object.assign({},A,B);
  out.owned=uni(A.owned,B.owned);out.abilities=uni(A.abilities,B.abilities);
- out.quests=uni(A.quests,B.quests);out.ach=uni(A.ach,B.ach);out.bp=uni(A.bp,B.bp);
+ /* Stage56: quest cycle merges by LATEST cycle — its claimed set +
+    baseline win; same cycle unions claimed. questTotal keeps max. */
+ if((A.questCycle||0)===(B.questCycle||0)){out.quests=uni(A.quests,B.quests);
+  out.questCycle=A.questCycle||0;out.questBase=A.questBase||B.questBase}
+ else{const W=(A.questCycle||0)>(B.questCycle||0)?A:B;
+  out.quests=[...(W.quests||[])];out.questCycle=W.questCycle||0;out.questBase=W.questBase||null}
+ out.questTotal=Math.max(A.questTotal||0,B.questTotal||0,out.quests.length);
+ out.ach=uni(A.ach,B.ach);out.bp=uni(A.bp,B.bp);
  out.redeemed=uni(A.redeemed,B.redeemed);out.secretFound=uni(A.secretFound,B.secretFound);
  out.cash=Math.max(A.cash||0,B.cash||0);
  out.bestScore=Math.max(A.bestScore||A.score||0,B.bestScore||B.score||0);out.score=out.bestScore; // Stage51 best merges by max, never sums
@@ -6057,7 +6244,11 @@ $('adminBtn').addEventListener('click',()=>setTimeout(()=>{refresh();
 <script>
 /* STAGE41 update log + save export/import */
 (function(){const $=id=>document.getElementById(id);
-const ENTRIES=[[55,'Dec 18, 2026','Futuristic Owner Car v4 + Starter Fix',[
+const ENTRIES=[[56,'Dec 18, 2026','Owner Car v5 Even More Futuristic',[
+ '🎯 QUESTS REFRESH every 1h 30m: rotating quest set, countdown in Quests + Battle Pass, progress/claimed reset each cycle, still exactly $50 each.',
+ '🎲 RNG MACHINE FUTURISTIC: dark glass + neon cyan/purple energy core, holographic tier/cash windows, animated light bar, premium ROLL $500. Same true odds, same server roll, Admin Only still 0%.',
+ '👑 Owner car v5 EVEN MORE FUTURISTIC: floating aero blades hovering off the sides, glowing cyan/purple energy lines, hover-glow turbine wheels, bigger rear wing + fin, cockpit HUD glow and an underglow trail. Garage, gameplay and top view match. Still owner-only, 109 MPH base.']],
+[55,'Dec 18, 2026','Futuristic Owner Car v4 + Starter Fix',[
  '👑 Owner car v4 MORE FUTURISTIC: sharp angular silver/black body, full-width cyan LED blade, sculpted intakes, floating aero panels, rear wing + fin, glowing light lines and bright turbine rings. Garage, gameplay and top view match.',
  '🌐 Default is SOLO now: login/refresh starts singleplayer; multiplayer only when you host, join with a code, use an invite link, or join from Admin SERVERS.',
  '🛡️ /admin fixed: just enter your owner code — no server token needed.',
@@ -7203,6 +7394,7 @@ for(const[id,msg]of[['adminBan','Ban this player forever?'],
 setInterval(()=>{try{
  while(detailCache.size>26)detailCache.delete(detailCache.keys().next().value);
  while(thumbCache.size>60)thumbCache.delete(thumbCache.keys().next().value)}catch(e){}},5000);
+window.__stage56={quests:'refresh-90min/countdown/server-time/claim-once-50',rng:'futuristic-dark-glass/neon-energy-core/holo-windows/premium-roll/true-odds-admin0',ownerCar:'v5-even-more-futuristic/floating-aero-blades/energy-lines/hover-glow-turbines/bigger-wing-fin/hud-canopy/underglow-trail/109mph'};
 window.__stage55={ownerCar:'v4-futuristic/angular-silver-black/cyan-led-blade/turbine-rings/rear-wing-fin/light-lines/109mph',starter:'common-city-hatch-24/no-auto-godly'};
 window.__stage54={ownerCar:'v3/inset-turbines/teardrop-canopy/silver-doors/rear-deck-scales/109mph'};
 window.__stage53={ownerCar:'stage53-streamliner/longer-lower/9-blade-turbines/mirrors-door-seams',serversTab:'owner+devmod/live-rooms/join-announce-kick',hostCodeHide:'10s-mask/tap-reveal-5s'};
