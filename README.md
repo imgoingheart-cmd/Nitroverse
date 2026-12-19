@@ -1634,3 +1634,21 @@ error (exactly the video). Stage 59/62 used a `<div id="login">`
   car, or free roam. On-foot chase spawns land 500-760 away (deploy
   range). Weapon drop/pickup/shoot-back unchanged.
 - Naming Stage 77 everywhere; health stage 77.
+
+
+## Nitroverse Demo — Stage 78 (Dec 18) — Admin Amount Fix
+
+- Root cause "Add $0": parseBigClient/fmtBig regex escapes inside the
+  ADMIN_PAGE template literal were single-escaped, so the served page
+  got /^(-?d+(?:.d+)?).../ — digits never matched, every typed amount
+  parsed to 0, confirm showed Add $0 and nothing was added.
+- Fix: double-escaped regexes in served admin script; parseBigClient
+  now matches client/server parseBig (plain/commas/$/spaces/suffix
+  K-M-B-T-Qa-Qi-Sx-Sp-Oc-No-Dc, invalid suffix = 0). money() guards
+  amount <= 0 with a clear error instead of a $0 confirm, sends the
+  parsed exact number; server already rejected $0 add/remove.
+- In-game slash parseAmt now uses parseBig: /cash 1.5B, /gift NAME 100M.
+- Verified served-page parse: 1000000000 -> 1000000000 (+$1B,
+  $303B -> $304B), commas/$/suffix cases, admin money add/remove/set
+  by player ID end-to-end, health stage 78, admin scripts parse.
+- Naming Stage 78 everywhere.
