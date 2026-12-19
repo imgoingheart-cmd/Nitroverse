@@ -1,4 +1,21 @@
-# Nitroverse Demo — Stage 652
+# Nitroverse Demo — Stage 656
+
+## Nitroverse Demo — Stage 656
+- 🛣️ Highway finish: edge lines + lane dashes on ring highway, grass-blend shoulders, per-district park tint.
+- 🔍 Sharp MAX render kept. Cars untouched, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 655
+- 🔍 Sharpness fix: render scale is now relative to native device pixels — MAX never renders below native resolution (DPR-3 phones were upscaling from 2/3 native = blur). Lighter vignette.
+- 🏙️ Map upgrade continues. Cars untouched, MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 654
+- 🏙️ Map pass: taller downtown skyline core, rectangular towers, open-deck parking garages, darker glass, neutral asphalt/highways, bigger street trees, second traffic light per intersection.
+- 🎨 Cars untouched. MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 653
+- 🎨 Premium pass: stone/brick/slate city palette, taller irregular trees, car-scale gifts/props, longer-lower cars, darker glass.
+- 🧭 Calm chase HUD: one score readout, compact police line, larger readable minimap, wider wrap-safe menu, neutral garage studio.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
 
 ## Nitroverse Demo — Stage 652
 - 🛡️ Kick/ban IP locks now cover state-only multiplayer clients too (no instant rejoin under a new ID).
