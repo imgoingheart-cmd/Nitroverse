@@ -1,4 +1,60 @@
-# Nitroverse Demo — Stage 638
+# Nitroverse Demo — Stage 652
+
+## Nitroverse Demo — Stage 652
+- 🛡️ Kick/ban IP locks now cover state-only multiplayer clients too (no instant rejoin under a new ID).
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 651
+- 🛡️ Quest resets can't be farmed by clock rollback; future-dated cloud saves can't overwrite newer progress.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 650
+- 🧭 Menu buttons unified dark-glass (no candy rainbow), readable labels, toast clear of chase banners.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 649
+- 🌌 Premium dark loader + title screen; demo modes skip loader instantly.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 648
+- 🗺️ Minimap draws from frame 1 with dark glass backing (never a blank pale disc); compact score panel.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 647
+- 🧭 Demo drive starts with clean HUD (menu hidden); ?menu shows the organized menu.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 646
+- 🏎️ Closer/lower hero chase + close camera; premium dark-glass garage, cards and panels.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 645
+- 🏢 Building trim now sits on the actual facade: floor bands stop covering windows, fins/shelves stop floating on towers.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 644
+- 🎨 Cleaner car paint (no gradient bands across doors) and seamless building facades.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 643
+- 💡 Street lamps now really light your car, road and buildings at dusk/night (was glow stickers only).
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 642
+- 🛣️ Asphalt macro breakup (no tiling repeat), worn lane paint, emissive signs skip shadow cost, cheaper fog sun-glow.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 641
+- 🎨 Premium UI redesign: grouped dark-glass menu (Drive/Earn/Social/System), decluttered chase HUD, circular minimap + speedometer.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 640
+- ⚡ Tiny/far round parts (clouds, birds, ornaments, ped details) use leaner meshes — same look, fewer verts.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 639
+- 🌤️ Your car now casts a real sun shadow like traffic/police (was only a fake contact blob).
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
 
 ## Nitroverse Demo — Stage 638
 - 🛡️ DEV MOD duplicate gift cars count their cash prize against the daily mint cap.
