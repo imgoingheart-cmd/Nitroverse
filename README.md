@@ -1682,3 +1682,11 @@ error (exactly the video). Stage 59/62 used a `<div id="login">`
   (client migrate + server sanitize, once only); hearts persist in
   save + cloud, merge keeps higher fraction.
 - Naming Stage 80 everywhere; health stage 80.
+
+## Nitroverse Demo — Stage 81 (Dec 18) — Graphics Up + Weapon Box + Shoot Cars
+- Graphics: facade window texture + windows/trim/cornice/storefronts on all building sides (near LOD), darker asphalt, crisper markings/curbs/crosswalks, contact shadows, stronger sun/contrast/saturation in shader, Chromebook dynamic resolution starts sharper (.92, floor .65, cap 1.0) and still adapts down under load.
+- 🔫 WEAPON BOX in Characters: 7 guns (Pistol COMMON / SMG RARE / Shotgun EPIC / Rifle LEGENDARY / Sniper MYTHIC / Minigun SECRET / Owner Gun OWNER ONLY) with damage, fire rate, pellets, range, magazine/reserve. Police drops by unit; pickups save (local + cloud merge, ammo max-merge), equip in box, distinct FP SVG models + hands, recoil/muzzle flash, hold-to-fire autos, R reload. Owner owns all; owner gun stripped for non-owners client + server.
+- 🚗 Shooting cars: HP by kind/unit (traffic/parked 30, sedan 45, interceptor 50, SWAT 80, armored 110, military 100, tank 220), sparks/dents, smoke→fire→explosion, tire shots flatten (crawl+pull), engine shots disable. Officer fire damages the player car when driving (P.damage, explosion -2 hearts unchanged); player tire/engine disable caps speed until repair/heal/home.
+- 🚔 Exit wanted = nearby police/SWAT deploy immediately (full crew), chase + shoot. Exit spawn beside driver door in a verified-clear spot, FP pitch level — never on/under the car.
+- Naming Stage 81 everywhere; health stage 81.
+- 🔓 UNLOCK EVERYTHING = everything possible (cars/abilities/characters/weapons/titles/achievements/Battle Pass/quests/secrets/Christmas/profile/max nitro), owner-only only for owner, `unlockedAll` flag auto-upgrades from live rosters every future update; confirm dialogs list counts.
