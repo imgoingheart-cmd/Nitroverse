@@ -1,4 +1,108 @@
-# Nitroverse Demo — Stage 557
+# Nitroverse Demo — Stage 583
+
+## Nitroverse Demo — Stage 583
+- 🛡️ Revoking Owner/Unlock Everything now actually sticks on their devices (no merge resurrection) + admin told honestly if a save fails.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 582
+- 🛡️ Kicked/banned guests can't just reload and rejoin the same room anymore.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 581
+- 🎟️ Offline code reports no longer get lost when the server is busy — they retry safely.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 580
+- 🛡️ Leaderboard hides player IDs (masked) — nobody can copy your ID to steal your spot after a server reset.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 579
+- 🗺️ City map edge markers stay inside the map frame.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 578
+- 🗺️ Escape closes the city map fully (refresh timer stops too).
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 577
+- 🗺️ Map panel shows your waypoint distance + district live.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 576
+- 🗼 Landmarks now visible from farther away — navigate by skyline across districts.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 575
+- ⚡ Faster start kept: update-log head trimmed back to 40, older notes stay lazy.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 574
+- 🚨 Night chases: nearest police lightbar now washes the street red/blue for real.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 573
+- 🛡️ Imported/old saves: waypoint coordinates clamped to the city — no broken pins.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 572
+- 💡 Night balance: fake headlight glow toned down now the real beam does the lighting — less wash, more depth.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 571
+- ⚡ Smoother MAX: distant officers skip vest/helmet detail (rifle + silhouette stay).
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 570
+- 📍 Help + map panel now explain waypoints (tap map to pin, tap pin to clear).
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 569
+- 🗼 District landmarks: Summit peak + beacon, Neon sign tower, Harbor crane, giant palms, Void monolith, Aurora arch — spot districts from the skyline.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 568
+- 📸 Demo/screenshot modes skip the login wall too — straight into gameplay for shots.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 567
+- 📸 Demo/screenshot modes no longer hide gameplay behind the MAX warning.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 566
+- 💡 Real headlights: your beam now lights buildings, cars and people at night — not just a glow on the road.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 565
+- 🔥 Fire looks like fire: flames glow additively over sorted smoke — wrecks read way better at night.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 564
+- 📍 Waypoints! Tap the big map (N) to drop a pin — pink arrow + distance on the minimap guide you there. Landmarks marked too.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 563
+- ⚡ Faster start: 510 older update notes load only when you tap Show all — game boots lighter.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 562
+- ⚡ Smoother MAX: contact shadows only near/in-front, sun glints use cheaper math — same picture.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 561
+- ⚡ Smoother MAX: far/behind-camera officers + weapon drops skip drawing, distant limbs leaner — near detail identical.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 560
+- ⚡ Smoother MAX: far wheels skip invisible rim detail — near wheels identical, big chases lighter.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 559
+- ⚡ Smoother MAX: police lettering/badge/spotlight skip the side facing away from you — same picture, less work.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 558
+- 🗺️ Full city map! Tap the minimap or press N — every district labeled, police + friends live, secret spots stay secret.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
 
 ## Nitroverse Demo — Stage 557
 - 🎟️ Code redeem balance mirrors the server exactly — never double-counted.
