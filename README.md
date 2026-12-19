@@ -1029,3 +1029,37 @@ Root causes of "cloud doesn't save / can't login on phone":
 - Tier badges on garage/dealership/detail/RNG; 13-car model batch (one per tier, owner streamliner = ADMIN) awaiting approval before full collection.
 - Particle cap/pool/FPS auto-scale; owner car 109 MPH base; admin history + destructive confirmations.
 - Size: Stage51 offline 486,386 B -> Stage52 532,945 B (features added); gzip ~173 KB. Runtime: particle cap 150/120 Chromebook, cache caps, LOD lofts, lazy garage thumbs, static city cache.
+
+## Stage 53 (Dec 18) — Owner Car Redesign + Servers Tab + Host Code Hide
+- 👑 Owner-only EASON DEMON X redesigned again (Eason: "mine car it too
+  ugly"): longer/lower liquid-silver teardrop (162x66, lower deck +
+  canopy), huge enclosed turbine wheels tucked inside the bodywork with
+  9 glowing electric-blue swept blades + inner glow ring, bigger
+  panoramic canopy, mirrors with glowing glass, door seams + flush
+  glowing handles, front splitter + glow edge, side skirts, tapered
+  deck lip, 5 rows of red scale lights, pink rear strip. Same geometry
+  family in garage side/front/rear, gameplay 3D and 2D top view.
+  Owner-only rules unchanged, base top speed 109 MPH before nitro,
+  physics box unchanged, detail ~30k verts / LOD ~26k.
+- 🌐 Admin Panel SERVERS tab (owner + DEV MOD only, never normal/
+  ANNOUNCER): live list of every active own-server room — code, player
+  count, player names/roles, host, created/last-active — auto-refresh
+  5s, with JOIN, announce-to-that-room and per-player kick.
+  `POST /api/servers/list` re-checks owner token / DEV MOD cloud role
+  server-side (announcer/normal/forged = 403); no public server list.
+  Public MQTT relay rooms are not trackable and are labeled as such.
+- 🙈 Host room-code privacy: when you CREATE a room the code shows for
+  10 seconds, then auto-hides as •••• in the HUD + code box; tap 👁
+  SHOW to reveal for 5 seconds, then it re-hides. Invite copy still
+  copies the real link without displaying the code. Joining players
+  see the code normally, unchanged.
+
+## Stage 54 (Dec 18) — Owner Car v3
+- 👑 Owner car redesigned v3 after Stage53 preview rejection: sleek
+  liquid-silver streamliner, concept-hypercar proportions, inset/flush
+  turbine wheels with 7 slender electric-blue blades on near-black
+  discs (no pinwheel), bodywork arches over wheel tops, teardrop
+  canopy on top with silver doors/fenders visible, red scale lights
+  only on the rear deck in neat rows, thin pink rear strip, subtle
+  underglow. Same design in garage, gameplay 3D and 2D top view.
+  Owner-only, 109 MPH base, physics unchanged.

@@ -23,7 +23,8 @@ const ROOT = __dirname;
 const ADMIN_TOKEN = process.env.ADMIN_TOKEN || "";
 const SESSION_SECRET = process.env.SESSION_SECRET ||
   (ADMIN_TOKEN ? crypto.createHash("sha256").update("nv-session:" + ADMIN_TOKEN).digest("hex") : "");
-const rooms = new Map();       // room -> Map(id -> {state,res,seen})
+const rooms = new Map();       // room -> Map(id -> {state,res,seen,joinedAt})
+const roomMeta = new Map();    // Stage53 room -> {created,lastActive,hostId}
 const bans = new Set();        // banned player ids (server-authoritative)
 const kicks = new Map();       // id -> until timestamp
 const audit = [];              // last 100 admin actions
@@ -33,7 +34,13 @@ const cleanRoom = (r) => String(r || "").toUpperCase().replace(/[^A-Z0-9]/g, "")
 const cleanId = (i) => String(i || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 40);
 const sha = (s) => crypto.createHash("sha256").update(String(s)).digest();
 
-function roomMap(room) { if (!rooms.has(room)) rooms.set(room, new Map()); return rooms.get(room); }
+function roomMap(room) { if (!rooms.has(room)) rooms.set(room, new Map());
+  if (!roomMeta.has(room)) roomMeta.set(room,
+    { created: Date.now(), lastActive: Date.now(), hostId: null });
+  return rooms.get(room); }
+function touchRoom(room, id) { const meta = roomMeta.get(room); if (!meta) return;
+  meta.lastActive = Date.now();
+  if (!meta.hostId && id) meta.hostId = id; }
 function broadcast(room, exceptId, obj) {
   const m = rooms.get(room); if (!m) return 0;
   const line = "data: " + JSON.stringify(obj) + "\n\n";
@@ -51,7 +58,7 @@ function prune() {
   for (const [room, m] of rooms) {
     for (const [id, p] of m)
       if (!p.res && now - p.seen > 10000) { m.delete(id); broadcast(room, id, { id, gone: true }); }
-    if (!m.size) rooms.delete(room);
+    if (!m.size) { rooms.delete(room); roomMeta.delete(room); }
   }
 }
 setInterval(prune, 5000).unref();
@@ -687,7 +694,7 @@ function announceRateOk(who) { const now = Date.now(), r = announceRate.get(who)
   else r.n++;
   return true; }
 function handleRoles(req, res, u, ip) {
-  if (!(u.pathname.startsWith("/api/roles/") || u.pathname === "/api/nitro/rules") || req.method !== "POST") return false;
+  if (!(u.pathname.startsWith("/api/roles/") || u.pathname === "/api/servers/list" || u.pathname === "/api/nitro/rules") || req.method !== "POST") return false;
   readBody(req, 8192, (b, err) => {
     if (err) return json(res, err, { error: "bad request" });
     if (u.pathname === "/api/nitro/rules") {
@@ -698,6 +705,40 @@ function handleRoles(req, res, u, ip) {
         acctStore.nitroRules = { devmod: norm(b.rules.devmod), announcer: norm(b.rules.announcer) };
         persistAccounts(); }
       return json(res, 200, { ok: true, rules: acctStore.nitroRules }); }
+    if (u.pathname === "/api/servers/list") {
+      // Stage53 SERVERS tab: owner + DEV MOD only. Announcer/normal/forged
+      // requests are blocked; there is no public server list anywhere.
+      const isOwner = codeTokenOk(b.token);
+      const me = roleOfToken(b.cloudToken);
+      if (!isOwner && !(me && me.role === "devmod"))
+        return json(res, 403, { error: "Servers list is owner + DEV MOD only." });
+      prune();
+      const now = Date.now(), list = [];
+      let total = 0;
+      for (const [code, m] of rooms) {
+        const meta = roomMeta.get(code) || { created: now, lastActive: now, hostId: null };
+        const players = [];
+        for (const [pid, p] of m) {
+          if (!p.res && now - p.seen > 4000) continue; // left already
+          players.push({ id: pid,
+            name: (p.state && p.state.name) || "PLAYER",
+            role: (p.state && p.state.role) || null,
+            car: p.state ? p.state.car : null,
+            online: !!p.res, joinedAt: p.joinedAt || p.seen,
+            host: pid === meta.hostId });
+        }
+        if (!players.length) continue;
+        players.sort((a, b2) => a.joinedAt - b2.joinedAt);
+        if (!players.some((pl) => pl.host)) players[0].host = true;
+        total += players.length;
+        list.push({ code, count: players.length,
+          host: (players.find((pl) => pl.host) || players[0]).name,
+          created: meta.created, lastActive: meta.lastActive, players });
+      }
+      list.sort((a, b2) => b2.lastActive - a.lastActive);
+      return json(res, 200, { ok: true, stage: 54, rooms: list, players: total,
+        note: "Own-server rooms only; public relay rooms are not trackable." });
+    }
     if (u.pathname === "/api/roles/me") {
       const me = roleOfToken(b.cloudToken);
       return json(res, 200, { ok: true, user: me ? me.user : null,
@@ -741,11 +782,20 @@ function handleRoles(req, res, u, ip) {
         const message = String(b.message || "").replace(/[<>&"']/g, "").slice(0, 140);
         if (!message) return json(res, 400, { error: "empty announcement" });
         let delivered = 0;
-        for (const rm of rooms.keys())
-          delivered += broadcast(rm, null, { admin: "announce", message,
+        const targetRoom = cleanRoom(b.room);
+        if (targetRoom) { // Stage53 announce to ONE room (servers tab)
+          if (!rooms.has(targetRoom))
+            return json(res, 404, { error: "That room is not active anymore." });
+          delivered = broadcast(targetRoom, null, { admin: "announce", message,
             from: isOwner ? "OWNER" : me.user, role: role || "owner" });
-        auditLog("role-announce", { who, role, delivered });
-        return json(res, 200, { ok: true, delivered, rooms: rooms.size });
+        } else {
+          for (const rm of rooms.keys())
+            delivered += broadcast(rm, null, { admin: "announce", message,
+              from: isOwner ? "OWNER" : me.user, role: role || "owner" });
+        }
+        auditLog("role-announce", { who, role, delivered, room: targetRoom || "all" });
+        return json(res, 200, { ok: true, delivered, rooms: rooms.size,
+          room: targetRoom || null });
       }
       if (["wanted", "teleport", "settings", "spawn", "debug"].includes(type)) {
         auditLog("role-" + type, { who, role });
@@ -810,7 +860,7 @@ function handleAccount(req, res, u, ip) {
         acctStore.users[k] = fresh;
         const { token, sess, persisted } = newSession(fresh, deviceLabel(req, b.device));
         return json(res, 200, { ok: true, user, token, save: null, updatedAt: 0,
-          storage: STORAGE_MODE, persisted, stage: 52,
+          storage: STORAGE_MODE, persisted, stage: 54,
           devices: deviceList(fresh, sess.id) });
       }
       if (!acct) return json(res, 404, { error: "No cloud account named \"" + user + "\" on the server. If you made it on another device, open the game there and login once to restore it — do not sign up again or you will start fresh.", code: "no-account", storage: STORAGE_MODE });
@@ -820,7 +870,7 @@ function handleAccount(req, res, u, ip) {
         return json(res, 401, { error: "Wrong password for \"" + acct.user + "\". Check caps lock and try again.", code: "wrong-pass" });
       const { token, sess, persisted } = newSession(acct, deviceLabel(req, b.device));
       return json(res, 200, { ok: true, user: acct.user, token, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 52,
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 54,
         devices: deviceList(acct, sess.id) });
     }
     const auth = authToken(b.token);
@@ -828,7 +878,7 @@ function handleAccount(req, res, u, ip) {
     const { acct, sess } = auth;
     if (u.pathname === "/api/account/load")
       return json(res, 200, { ok: true, user: acct.user, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 52,
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 54,
         devices: deviceList(acct, sess.id) });
     if (u.pathname === "/api/account/save") {
       const clean = sanitizeSave(b.save);
@@ -874,7 +924,7 @@ const server = http.createServer((req, res) => {
   if (u.pathname === "/offline" || u.pathname === "/offline.html") return sendFile(res, "offline.html", "text/html; charset=utf-8");
   if (u.pathname === "/favicon.ico") { res.writeHead(204); return res.end(); }
   if (u.pathname === "/health")
-    return json(res, 200, { ok: true, game: "nitroverse", stage: 52, rooms: rooms.size,
+    return json(res, 200, { ok: true, game: "nitroverse", stage: 54, rooms: rooms.size,
       players: [...rooms.values()].reduce((n, m) => n + m.size, 0), admin: !!ADMIN_TOKEN,
       cloudAccounts: true, cloudStorage: STORAGE_MODE,
       cloudUsers: Object.keys(acctStore.users).length, roles: Object.keys(acctStore.roles).length });
@@ -1057,8 +1107,9 @@ const server = http.createServer((req, res) => {
     res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-store",
       Connection: "keep-alive", "X-Accel-Buffering": "no" });
     const m = roomMap(room);
-    const me = m.get(id) || { state: null, seen: Date.now() };
-    me.res = res; me.seen = Date.now(); m.set(id, me);
+    const me = m.get(id) || { state: null, seen: Date.now(), joinedAt: Date.now() };
+    if (!me.joinedAt) me.joinedAt = Date.now();
+    me.res = res; me.seen = Date.now(); m.set(id, me); touchRoom(room, id);
     res.write("data: " + JSON.stringify({ hello: true, room, players: m.size }) + "\n\n");
     for (const [pid, p] of m) if (pid !== id && p.state)
       res.write("data: " + JSON.stringify(p.state) + "\n\n");
@@ -1077,7 +1128,8 @@ const server = http.createServer((req, res) => {
       if (err) return json(res, err, { error: "bad state" });
       const num = (v, d) => (Number.isFinite(+v) ? +v : d);
       const m = roomMap(room);
-      const me = m.get(id) || { res: null, state: null };
+      const me = m.get(id) || { res: null, state: null, joinedAt: Date.now() };
+      if (!me.joinedAt) me.joinedAt = Date.now();
       let x = Math.max(-20000, Math.min(20000, num(s.x, 0)));
       let y = Math.max(-20000, Math.min(20000, num(s.y, 0)));
       // anti-teleport: server clamps movement to a physically possible step
@@ -1125,7 +1177,7 @@ const server = http.createServer((req, res) => {
         giftCar: Math.max(0, Math.min(130, Math.round(num(s.giftCar, 0)))),
         evT: num(s.evT, 0), t: Date.now(),
       };
-      me.state = state; me.seen = Date.now(); m.set(id, me);
+      me.state = state; me.seen = Date.now(); m.set(id, me); touchRoom(room, id);
       broadcast(room, id, state);
       return json(res, 200, { ok: true, players: m.size });
     });
