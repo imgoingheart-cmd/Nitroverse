@@ -1,4 +1,44 @@
-# Nitroverse Demo — Stage 192
+# Nitroverse Demo — Stage 200
+
+## Nitroverse Demo — Stage 200
+- 🎄 Christmas menu label fits; help button clears the wider menu dock.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 199
+- 🧭 Short screens hide the leaderboard instead of clipping it; ability button and speedometer stay clear.
+- 🏷️ Menu labels fit at 800px-wide windows too.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 198
+- 🚶 Pedestrian LOD: distant walkers skip face/lace/zip micro-detail you can't see; near pedestrians keep full finish.
+- 🧭 Effect chips clear the ammo counter on foot.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 197
+- 🧭 Center HUD stack spaced out: police banner, Christmas, toast, announcements and multiplayer no longer overlap.
+- 🔫 On-foot ammo/effect chips sit above the ability button; enter-car hint clears the weapon hotbar; score panel clears the menu dock.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 196
+- 🌤️ Smoke, snow and glow effects no longer cast solid blocky shadows.
+- 🌳 Tree shadows are round pools instead of dark squares; blossom is round, not cubes.
+- ⚡ Shadow sampling skipped on sun-facing-away surfaces — same look, less GPU cost at MAX.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 195
+- 🛡️ Sync fixes: re-entering your car, camera settings, profile/title and Admin speed now stamp their change, so cloud sync can't revert them.
+- 📷 Cloud camera settings now apply in the same session after login/merge.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 194
+- 🏠 Rooftops finished for the chase camera: roof seams, skylights, HVAC units with round fans and a parapet lip on near buildings.
+- ⚡ Near-LOD static geometry only — no per-frame cost, MAX look unchanged elsewhere.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 193
+- 🧭 HUD overlap fixed: leaderboard caps its height on short screens and never covers the ability button or speedometer.
+- 🏷️ Side menu widened so labels like POLICE CHASE and CHRISTMAS EVENT fit without truncation.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
 
 ## Nitroverse Demo — Stage 192
 - 🚶 Pedestrian finish: rounded scarf/zip/laces and tapered owner crown — no box people.
