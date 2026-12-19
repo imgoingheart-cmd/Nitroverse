@@ -1494,3 +1494,29 @@ error (exactly the video). Stage 59/62 used a `<div id="login">`
   loop survives frame errors and always re-queues rAF, garage/detail/
   dealer/quest null guards, cloud sync/init overlap guards, hidden-tab
   timer skips.
+
+## Nitroverse Demo — Stage 71 (Dec 18) — Upgrade All Vehicles
+
+- Admin Panel (in-game 🎮 MY GAME + /admin MY GAME): 🔥 UPGRADE ALL
+  VEHICLES upgrades nitro cooldown to rarity max for every OWNED
+  vehicle at once. Shows owned count, vehicles not maxed, levels
+  gained and total Custom Cash cost; confirm dialog shows cash
+  before → after; deducted once; insufficient cash = clear message,
+  nothing charged, no partial upgrade. Unowned vehicles excluded.
+- /admin version targets a cloud account by username (lookup shows
+  the plan first), writes the cloud save, and sends a live
+  `nitroupgradeall` event if the player is online in a room.
+  Server recomputes the plan with the same caps/cost curve as the
+  client (LIMITED max 20, the client default).
+- Owner/DEV MOD rules preserved in game; /admin stays owner-session
+  only. Persistence: save.nitroUp + cash persist/cloud-merge as
+  before (merge keeps max level per car).
+- Naming: "Nitroverse Demo — Stage 71" everywhere; health 71.
+- EASON DEMON X badge reads OWNER ONLY everywhere (garage/detail/
+  RNG/dealer via tierBadge, /admin car list #130; internal tier stays
+  ADMIN ONLY so locks/RNG 0%/gift-code exclusions are unchanged).
+  Stats best in game: default 130 MPH, ACC 120, GRP 110 (EXE is
+  125/112/100). Owner custom Admin speed setting still controls top
+  speed, new default 130; pre-Stage71 saves with the old 109 default
+  migrate to 130 once. Displayed speed = tierMph() actual base top
+  speed; changing the setting updates displayed stats live.

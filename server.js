@@ -151,7 +151,7 @@ function sendFile(res, file, type) {
 
 const ADMIN_PAGE = `<!DOCTYPE html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nitroverse Demo — Stage 70 · Admin</title><style>
+<title>Nitroverse Demo — Stage 71 · Admin</title><style>
 body{font-family:system-ui,Arial;background:#0b1026;color:#e2e8f0;margin:0;padding:18px}
 .card{max-width:1180px;margin:auto;background:#111827;border:1px solid #334155;border-radius:18px;padding:20px}
 h1{margin:0 0 6px}h3{margin:18px 0 8px}input,button,select{padding:10px 13px;border-radius:11px;border:1px solid #475569;background:#020617;color:#fff;font-weight:700;margin:4px 4px 4px 0}
@@ -173,8 +173,8 @@ table{width:100%;border-collapse:collapse;margin:10px 0}td,th{padding:7px;border
 .box{background:#0f172a;border:1px solid #334155;border-radius:14px;padding:14px;margin:12px 0}
 label{font-size:13px;color:#cbd5e1;font-weight:800}
 </style></head><body><div class="card">
-<h1>🛡️ Nitroverse Demo — Stage 70 · Admin FULL PANEL</h1>
-<p class="small">Nitroverse Demo — Stage 70 · Enter owner code to log in. Everything from the in-game admin panel is here too.</p>
+<h1>🛡️ Nitroverse Demo — Stage 71 · Admin FULL PANEL</h1>
+<p class="small">Nitroverse Demo — Stage 71 · Enter owner code to log in. Everything from the in-game admin panel is here too.</p>
 <div id="nvLoginBox"><input id="tok" name="nv-owner-code" type="password" placeholder="Enter owner code" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true">
 <button id="loginBtn" type="button" onclick="nvLogin()">LOGIN</button> <span id="lmsg" role="alert" style="font-weight:900;font-size:16px;color:#facc15">Type owner code, press LOGIN.</span></div>
 <script>
@@ -338,6 +338,10 @@ document.getElementById('tok').addEventListener('keydown',function(e){
 <label><input type="checkbox" id="setShake" checked> 📳 Screen shake</label>
 <label>MODE <select id="setMode"><option value="chase">🚔 Police Chase</option><option value="free">🕊️ Free Roam</option></select></label>
 <button onclick="mySettings()">💾 SAVE SETTINGS</button></div>
+<div class="box"><h3>🔥 Upgrade ALL vehicles (nitro to max)</h3>
+<p class="small">Uses the USERNAME above. Upgrades nitro cooldown to MAX for every vehicle that account owns — total cost shown first, confirm, Custom Cash deducted once. Unowned vehicles are never touched; if they cannot afford the total, nothing is charged or half-upgraded. Applies to the cloud account (live too if online in a room).</p>
+<button class="good" onclick="upgradeAll()">🔥 UPGRADE ALL VEHICLES</button>
+<div id="upgradeAllInfo" class="small">Look up the username first to see vehicle count + total cost.</div></div>
 <div class="box"><h3>🔥 Nitro cooldown rules (roles)</h3>
 <p class="small">Normal players: 5.0s cooldown, upgradeable per car. Owner never has a cooldown unless set in game.</p>
 <label>DEV MOD <select id="nitroDev"><option value="0">no cooldown</option><option value="normal">normal 5s</option></select></label>
@@ -393,6 +397,7 @@ async function lookup(inputId,infoId){
  el.innerHTML='👤 <b>'+esc(a.user)+'</b> · 💵 $'+a.cash.toLocaleString()+' · 🏎️ '+a.cars+'/132 cars · 🎡 '+
   a.abilities+'/28 abilities · ⭐ best '+a.bestScore.toLocaleString()+
   (a.owner?' · 👑 OWNER':'')+(a.role?' · role: '+esc(a.role):'')+
+  (a.nitro?' · 🔥 nitro: '+a.nitro.need+'/'+a.nitro.owned+' owned not maxed, $'+a.nitro.cost.toLocaleString()+' to max all':'')+
   ' · settings: traffic '+(a.settings.traffic?'ON':'OFF')+', police '+(a.settings.police?'ON':'OFF')+
   ', shake '+(a.settings.shake?'ON':'OFF')+', mode '+esc(a.settings.mode);
  if(infoId==='gameInfo'){
@@ -447,6 +452,23 @@ function mySettings(){const user=document.getElementById('gameUser').value.trim(
   police:document.getElementById('setPolice').checked,
   shake:document.getElementById('setShake').checked,
   mode:document.getElementById('setMode').value}})}
+async function upgradeAll(){
+ const user=document.getElementById('gameUser').value.trim();
+ if(!user)return show(false,'Type a username first.');
+ const r=await panel('account',{user:user});
+ if(!r.ok)return show(false,r.b.error||'not found');
+ const a=r.b.account,p=a.nitro||{owned:0,need:0,levels:0,cost:0};
+ const info=document.getElementById('upgradeAllInfo');
+ if(!p.need){info.textContent='⭐ All '+p.owned+' owned vehicles of '+a.user+' already max nitro.';
+  return show(true,info.textContent)}
+ if(a.cash<p.cost){info.textContent='❌ '+a.user+' needs $'+(p.cost-a.cash).toLocaleString()+
+  ' more Custom Cash to max '+p.need+' vehicles ($'+p.cost.toLocaleString()+' total, has $'+a.cash.toLocaleString()+'). Nothing charged.';
+  return show(false,info.textContent)}
+ if(!confirm('Upgrade ALL '+p.need+' owned vehicles of '+a.user+' to max nitro?\\n'+
+  p.levels+' levels total · cost $'+p.cost.toLocaleString()+' Custom Cash (deducted once)\\n'+
+  'Cash: $'+a.cash.toLocaleString()+' → $'+(a.cash-p.cost).toLocaleString()))return;
+ const out=await act('upgrade-all',{user:user});
+ if(out.ok){info.textContent=out.b.message||'Done.';lookup('gameUser','gameInfo')}}
 function nitroRules(){act('nitro-rules',{devmod:document.getElementById('nitroDev').value,
  announcer:document.getElementById('nitroAnn').value})}
 function playerAct(action,room,id,extra){
@@ -572,7 +594,7 @@ async function load(){
  if(DATA.nitroRules){
   document.getElementById('nitroDev').value=String(DATA.nitroRules.devmod);
   document.getElementById('nitroAnn').value=String(DATA.nitroRules.announcer)}
- const carOpts=(DATA.carTiers||[]).map((t,i)=>(t==='ADMIN ONLY'||t==='LIMITED')?'':
+ const carOpts=(DATA.carTiers||[]).map((t,i)=>(t==='ADMIN ONLY'||t==='OWNER ONLY'||t==='LIMITED')?'':
   '<option value="'+i+'">#'+i+' · '+t+'</option>').join('');
  if(!document.getElementById('giftCarSel').options.length){
   document.getElementById('giftCarSel').innerHTML=carOpts;
@@ -814,7 +836,8 @@ function sanitizeSave(s) {
   out.nitroUp = {}; for (const k of Object.keys(nu).slice(0, 132)) {
     const i = Number(k); if (Number.isInteger(i) && i >= 0 && i < 132 && out.owned.includes(i))
       out.nitroUp[i] = Math.max(0, Math.min(110, Math.round(+nu[k] || 0))); }
-  out.adminSpeed = Math.max(60, Math.min(200, Math.round(+out.adminSpeed || 109))); // Stage64 owner-set Admin Only MPH
+  if ((out.v || 0) < 71 && out.adminSpeed === 109) out.adminSpeed = 130; // Stage71 default 109->130
+  out.adminSpeed = Math.max(60, Math.min(200, Math.round(+out.adminSpeed || 130))); // owner-set Admin Only MPH, default 130
   out.nitroCdEnd = Number.isFinite(out.nitroCdEnd) ? Math.min(out.nitroCdEnd, Date.now() + 30000) : 0;
   // Stage56 quest refresh: persisted 90-min cycle (clamped to a real
   // cycle boundary, never in the future) + baseline + cumulative total
@@ -1202,7 +1225,7 @@ function handleRoles(req, res, u, ip) {
           created: meta.created, lastActive: meta.lastActive, players });
       }
       list.sort((a, b2) => b2.lastActive - a.lastActive);
-      return json(res, 200, { ok: true, stage: 70, rooms: list, players: total,
+      return json(res, 200, { ok: true, stage: 71, rooms: list, players: total,
         note: "Own-server rooms only; public relay rooms are not trackable." });
     }
     if (u.pathname === "/api/roles/me") {
@@ -1331,7 +1354,7 @@ function handleAccount(req, res, u, ip) {
         acctStore.users[k] = fresh;
         const { token, sess, persisted } = newSession(fresh, deviceLabel(req, b.device));
         return json(res, 200, { ok: true, user, token, save: fresh.save, updatedAt: fresh.updatedAt,
-          storage: STORAGE_MODE, persisted, stage: 70,
+          storage: STORAGE_MODE, persisted, stage: 71,
           devices: deviceList(fresh, sess.id) });
       }
       if (!acct) return json(res, 404, { error: "No cloud account named \"" + user + "\" on the server. If you made it on another device, open the game there and login once to restore it — do not sign up again or you will start fresh.", code: "no-account", storage: STORAGE_MODE });
@@ -1341,7 +1364,7 @@ function handleAccount(req, res, u, ip) {
         return json(res, 401, { error: "Wrong password for \"" + acct.user + "\". Check caps lock and try again.", code: "wrong-pass" });
       const { token, sess, persisted } = newSession(acct, deviceLabel(req, b.device));
       return json(res, 200, { ok: true, user: acct.user, token, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 70,
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 71,
         devices: deviceList(acct, sess.id) });
     }
     const auth = authToken(b.token);
@@ -1349,7 +1372,7 @@ function handleAccount(req, res, u, ip) {
     const { acct, sess } = auth;
     if (u.pathname === "/api/account/load")
       return json(res, 200, { ok: true, user: acct.user, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 70,
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 71,
         devices: deviceList(acct, sess.id) });
     if (u.pathname === "/api/account/save") {
       const clean = sanitizeSave(b.save);
@@ -1397,6 +1420,26 @@ function handleAccount(req, res, u, ip) {
 const ALL_ABILITY_NAMES = ABILITIES.map((a) => a[0]).concat(
   ["Owner Wrath", "God Mode", "Admin Black Hole", "Owner Everything"]);
 const ADMIN_ABILITY_NAMES = ["Owner Wrath", "God Mode", "Admin Black Hole", "Owner Everything"];
+/* Stage71 UPGRADE ALL VEHICLES: same rarity caps + cost curve as the
+   client garage (LIMITED uses the client default max 20). */
+const NITRO_MAX = { COMMON: 20, RARE: 35, EPIC: 50, LEGENDARY: 65, MYTHIC: 80,
+  GODLY: 90, CELESTIAL: 95, VOID: 100, OMEGA: 105, SECRET: 108, GLITCH: 110,
+  EXE: 110, "ADMIN ONLY": 110, LIMITED: 20 };
+const nitroCostFor = (lvl) => Math.round(250 * Math.pow(lvl + 1, 1.35) / 50) * 50;
+function nitroUpgradeAllPlan(s) {
+  const owned = [...new Set((Array.isArray(s.owned) ? s.owned : [])
+    .filter((i) => Number.isInteger(i) && i >= 0 && i < CAR_TIERS.length))];
+  const up = (s.nitroUp && typeof s.nitroUp === "object") ? s.nitroUp : {};
+  let need = 0, levels = 0, cost = 0; const rows = [];
+  for (const i of owned) {
+    const max = NITRO_MAX[CAR_TIERS[i]] || 20;
+    const lvl = Math.max(0, Math.min(max, Math.round(+up[i] || 0)));
+    if (lvl < max) { need++; levels += max - lvl; let c = 0;
+      for (let l = lvl; l < max; l++) c += nitroCostFor(l);
+      cost += c; rows.push({ i, lvl, max, cost: c }); } }
+  return { owned: owned.length, need, levels, cost, rows,
+    cash: Math.round(+s.cash || 0) };
+}
 function acctSummary(acct) {
   const s = acct.save || {};
   const st = (s.settings && typeof s.settings === "object") ? s.settings : {};
@@ -1405,6 +1448,8 @@ function acctSummary(acct) {
     abilities: Array.isArray(s.abilities) ? s.abilities.length : 0,
     bestScore: Math.round(+s.bestScore || +s.score || 0),
     owner: !!s.owner, role: roleOfUser(acct.user),
+    nitro: (() => { const p = nitroUpgradeAllPlan(s);
+      return { owned: p.owned, need: p.need, levels: p.levels, cost: p.cost }; })(),
     settings: { traffic: st.traffic !== false, police: st.police !== false,
       shake: st.shake !== false, mode: st.mode === "free" ? "free" : "chase" },
     updatedAt: acct.updatedAt || 0, devices: (acct.sessions || []).length };
@@ -1502,14 +1547,14 @@ function handleAdminPanel(req, res, ip) {
           created: meta.created || 0, lastActive: meta.lastActive || 0,
           playerList: [...m.entries()].filter(([, p]) => p.state)
             .map(([pid, p]) => ({ id: pid, name: p.state.name })) }; });
-      return json(res, 200, { ok: true, stage: 70,
+      return json(res, 200, { ok: true, stage: 71,
         stats: { rooms: rooms.size, players: players.length,
           cloudUsers: Object.keys(acctStore.users).length, bans: bans.size,
           codes: Object.keys(acctStore.codes).length +
             Object.keys(acctStore.globalCodes).length,
           roles: Object.keys(acctStore.roles).length, storage: STORAGE_MODE,
           uptime: process.uptime() },
-        players, servers, carTiers: CAR_TIERS,
+        players, servers, carTiers: CAR_TIERS.map((t, i) => i === 130 ? "OWNER ONLY" : t), // Stage71 EASON DEMON badge in admin
         accounts: Object.values(acctStore.users).map(acctSummary)
           .sort((x, y) => y.bestScore - x.bestScore),
         roles: Object.values(acctStore.roles).map((r) => ({ user: r.user, role: r.role })),
@@ -1629,6 +1674,32 @@ function handleAdminPanel(req, res, ip) {
       else acctStore.roles[userKey(user)] = { user, role, at: Date.now() };
       persistAccounts();
       return done(user + " role = " + role + ".");
+    }
+    if (action === "upgrade-all") {
+      const acct = needAcct(); if (!acct) return;
+      const s = ensureAcctSave(acct);
+      const p = nitroUpgradeAllPlan(s);
+      if (!p.need) return done("⭐ All " + p.owned + " owned vehicles of " +
+        acct.user + " already max nitro. Nothing charged.");
+      if (p.cash < p.cost) return fail("❌ " + acct.user + " needs $" +
+        (p.cost - p.cash).toLocaleString() + " more Custom Cash to max " +
+        p.need + " vehicles ($" + p.cost.toLocaleString() + " total, has $" +
+        p.cash.toLocaleString() + "). Nothing charged, nothing upgraded.");
+      const before = p.cash;
+      s.cash = before - p.cost; // deducted once
+      s.nitroUp = (s.nitroUp && typeof s.nitroUp === "object") ? s.nitroUp : {};
+      for (const r of p.rows) s.nitroUp[r.i] = r.max; // owned only
+      acct.updatedAt = Date.now(); persistAccounts();
+      const t = findOnlineByName(acct.user);
+      let live = false;
+      if (t) live = sendTo(t.room, t.id,
+        { admin: "nitroupgradeall", nitroUp: s.nitroUp, cash: s.cash });
+      return done("🔥 Upgraded " + p.need + " vehicles of " + acct.user +
+        " to max nitro (+" + p.levels + " levels) for $" +
+        p.cost.toLocaleString() + " — cash $" + before.toLocaleString() +
+        " → $" + s.cash.toLocaleString() + "." +
+        (live ? " Sent live too." : " Cloud — appears on next login/sync."),
+        { nitro: { owned: p.owned, need: 0, levels: p.levels, cost: p.cost } });
     }
     if (action === "nitro-rules") {
       const norm = (v) => v === "normal" ? "normal" : 0;
@@ -1781,7 +1852,7 @@ const server = http.createServer((req, res) => {
   if (u.pathname === "/offline" || u.pathname === "/offline.html") return sendFile(res, "offline.html", "text/html; charset=utf-8");
   if (u.pathname === "/favicon.ico") { res.writeHead(204); return res.end(); }
   if (u.pathname === "/health")
-    return json(res, 200, { ok: true, game: "nitroverse", stage: 70, rooms: rooms.size,
+    return json(res, 200, { ok: true, game: "nitroverse", stage: 71, rooms: rooms.size,
       players: [...rooms.values()].reduce((n, m) => n + m.size, 0), admin: true,
       cloudAccounts: true, cloudStorage: STORAGE_MODE,
       cloudUsers: Object.keys(acctStore.users).length, roles: Object.keys(acctStore.roles).length,
