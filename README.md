@@ -1,4 +1,29 @@
-# Nitroverse Demo — Stage 212
+# Nitroverse Demo — Stage 218
+
+## Nitroverse Demo — Stage 218
+- ⚡ Lower graphics presets run lighter (texture detail octave scales with preset); MAX looks exactly the same.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 217
+- 🏢 Building colours at full strength (no pale wash) and deeper, richer car glass on MAX.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 216
+- 🧭 On foot on shorter Chromebook screens, the leaderboard now hides so it never covers the shoot button, ammo or effect chips.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 215
+- 🌐 Multiplayer: legit teleports (Ember portal, respawn, admin) now snap instantly for other players instead of ghost-crawling across the map; speed-hack clamp still active.
+- 🛣️ Darker asphalt so lane paint, crosswalks and cars stand out with real contrast.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 214
+- 🛡️ Bug fixes: repaired ability selection can no longer outrank your real equip on another device; daily +$250 can no longer overwrite an admin-set balance; admin star/mode changes now save and sync.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 213
+- 🌆 Deeper city colour on MAX: less distance haze wash, darker natural shadows, richer saturation and contrast — buildings and roads keep their colour instead of fading pale.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
 
 ## Nitroverse Demo — Stage 212
 - 🛡️ Sign-up spam guard on the server; normal school sign-ups unaffected.
