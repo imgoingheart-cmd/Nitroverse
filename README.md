@@ -1,4 +1,40 @@
-# Nitroverse Demo — Stage 236
+# Nitroverse Demo — Stage 245
+
+## Nitroverse Demo — Stage 245
+- 🎨 Your MAX (or lowered) graphics choice can no longer be overridden by an unrelated settings toggle on another device.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 244
+- 🔫 Releasing the mouse no longer fires a bonus shot; redeemed gift codes survive cloud sync on every device.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 243
+- 🛡️ A duplicate username can no longer inherit owner/roles — only the real unique account counts.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 242
+- 🛡️ Dark asphalt base actually paints now, and multiplayer peers see your title/avatar again (comments were swallowing both).
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 241
+- 📷 Screenshot/demo drive staging actually sets car angle and speed again (a comment was swallowing it).
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 240
+- 🌆 Building shadows are deep blue-grey now, grounding the city instead of pale grey slabs.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 239
+- 🌳 Nearby trees get rounder, smoother canopies on MAX — less faceted, same colourful look.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 238
+- 🛣️ Roads are proper dark asphalt now with visible grain — markings and cars pop instead of washing into pale grey.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 237
+- 🌧️ Rain puddles are now small rounded reflections that only appear while rain is on — no more giant blue slabs on dry sunny streets.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
 
 ## Nitroverse Demo — Stage 236
 - 🏙️ City depth pass: deeper blue building glass with real contrast, richer varied rooftops and warmer cream trim — colourful stylized look kept, less washed-out grey.
