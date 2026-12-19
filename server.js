@@ -78,7 +78,7 @@ const kickedIds = new Map();   // Stage75 player ID -> until (unban by ID must c
 const audit = [];              // last 100 admin actions
 const loginFails = new Map();  // ip -> {n, until}
 function ownerLocked(ip){const f=loginFails.get(ip);return f&&f.until>Date.now()?Math.ceil((f.until-Date.now())/1000):0} // Stage304 one failure-only limiter for every owner-code check
-function ownerFail(ip){const cur=loginFails.get(ip)||{n:0,until:0};if(++cur.n>=5){cur.until=Date.now()+600000;cur.n=0}loginFails.set(ip,cur);return ownerLocked(ip)}
+function ownerFail(ip){const cur=loginFails.get(ip)||{n:0,until:0};cur.exp=Date.now()+600000; /* Stage387 partial counts survive the 60s sweep (4/min never locked) */ if(++cur.n>=5){cur.until=Date.now()+600000;cur.n=0}loginFails.set(ip,cur);return ownerLocked(ip)}
 /* Stage59 global announcements: stored server-side with id/timestamp so
    EVERY client sees them — solo, room, relay, homepage or driving —
    via polling. Only owner/role announce paths can create them. */
@@ -148,7 +148,8 @@ function prune() {
 }
 setInterval(prune, 5000).unref();
 setInterval(() => { const now = Date.now(); // Stage82 evict expired rate entries
-  for (const m of [loginFails, adminRate, acctRate, codeRate, rngRate, wheelRate]) for (const [k, v] of m)
+  for (const [k, v] of loginFails) if (!v || Math.max(v.until || 0, v.exp || 0) <= now) loginFails.delete(k); /* Stage387 */
+  for (const m of [adminRate, acctRate, codeRate, rngRate, wheelRate]) for (const [k, v] of m)
     if (!v || (v.until || 0) <= now) m.delete(k);
   for (const [k, v] of giftRate) if (!v || now - v > 600000) giftRate.delete(k);
   for (const [k, v] of sseByIp) if (!v) sseByIp.delete(k);
@@ -237,7 +238,7 @@ function sendFile(req, res, file, type) {
 
 const ADMIN_PAGE = `<!DOCTYPE html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nitroverse Demo — Stage 372 · Admin</title><style>
+<title>Nitroverse Demo — Stage 387 · Admin</title><style>
 body{font-family:system-ui,Arial;background:#0b1026;color:#e2e8f0;margin:0;padding:18px}
 .card{max-width:1180px;margin:auto;background:#111827;border:1px solid #334155;border-radius:18px;padding:20px}
 h1{margin:0 0 6px}h3{margin:18px 0 8px}input,button,select{padding:10px 13px;border-radius:11px;border:1px solid #475569;background:#020617;color:#fff;font-weight:700;margin:4px 4px 4px 0}
@@ -259,7 +260,7 @@ table{width:100%;border-collapse:collapse;margin:10px 0}td,th{padding:7px;border
 .box{background:#0f172a;border:1px solid #334155;border-radius:14px;padding:14px;margin:12px 0}
 label{font-size:13px;color:#cbd5e1;font-weight:800}
 </style></head><body><div class="card">
-<h1>🛡️ Nitroverse Demo — Stage 372 · Admin FULL PANEL</h1>
+<h1>🛡️ Nitroverse Demo — Stage 387 · Admin FULL PANEL</h1>
 <p class="small">Nitroverse Demo — Stage 372 · Enter owner code to log in. Everything from the in-game admin panel is here too.</p>
 <div id="nvLoginBox"><input id="tok" name="nv-owner-code" type="password" placeholder="Enter owner code" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true">
 <button id="loginBtn" type="button" onclick="nvLogin()">LOGIN</button> <span id="lmsg" role="alert" style="font-weight:900;font-size:16px;color:#facc15">Type owner code, press LOGIN.</span></div>
@@ -866,7 +867,14 @@ function persistAccounts(now) { // Stage148 coalesce: sync every 4s/player
     try { dfd = fs.openSync(path.dirname(DATA_FILE), "r"); fs.fsyncSync(dfd); }
     catch (e) {} finally { if (dfd !== null) try { fs.closeSync(dfd); } catch (e) {} }
     return true;
-  } catch (e) { console.log("[cloud] save failed:", e.message); return false; }
+  } catch (e) { console.log("[cloud] save failed:", e.message);
+    /* Stage375 failed write retries instead of silently dropping the
+       only copy of cloud progress: stay dirty, retry in 5s. */
+    _persistDirty = true;
+    if (!_persistT) { _persistT = setTimeout(() => { _persistT = null;
+      if (_persistDirty) { _persistDirty = false; persistAccounts(true); } }, 5000);
+      if (_persistT.unref) _persistT.unref(); }
+    return false; }
 }
 for (const _sig of ["SIGTERM", "SIGINT"]) process.on(_sig, () => { try { persistAccounts(true); } catch (e) {} process.exit(0); }); // Stage148 flush on shutdown
 const acctRate = new Map(); // ip -> {n, until}
@@ -1190,7 +1198,38 @@ function sanitizeSave(s, acct) {
     gfxChosen: !!setRaw.gfxChosen, gfxWarnSeen: !!setRaw.gfxWarnSeen,
     timeOfDay: ["auto","day","dusk","night"].includes(setRaw.timeOfDay) ? setRaw.timeOfDay : "auto",
     rain: !!setRaw.rain }; // Stage87 MAX default, manual lower remembered
-  return out;
+  /* Stage373 allowlist projection: unknown/junk fields (up to the 250KB
+     cap) were stored raw in every cloud account forever. Keep exactly the
+     fields the client uses, clamp the few not yet shaped above. */
+  { const cam = (out.camera && typeof out.camera === "object" && !Array.isArray(out.camera)) ? out.camera : {};
+    const cnum = (x, d, lo, hi) => Number.isFinite(+x) ? Math.max(lo, Math.min(hi, +x)) : d;
+    out.camera = { view: ["chase","top","high","close","hood"].includes(cam.view) ? cam.view : "chase",
+      zoom: cnum(cam.zoom, 1, .55, 1.8), height: cnum(cam.height, 1, .55, 1.8),
+      dist: cnum(cam.dist, 1, .55, 1.8), angle: cnum(cam.angle, 0, -75, 75) };
+    const np = (out.nitroPrefs && typeof out.nitroPrefs === "object" && !Array.isArray(out.nitroPrefs)) ? out.nitroPrefs : {};
+    out.nitroPrefs = { mine: np.mine === null || np.mine === undefined ? null
+      : cnum(np.mine, 0, 0, 60) };
+    out.nitroCdTotal = cnum(out.nitroCdTotal, 5, 0, 3600);
+    out.redeemed = [...new Set((Array.isArray(out.redeemed) ? out.redeemed : [])
+      .filter((c) => typeof c === "string" && c.length <= 40))].slice(0, 500);
+    out.titlesSeen = [...new Set((Array.isArray(out.titlesSeen) ? out.titlesSeen : [])
+      .filter((t) => typeof t === "string" && /^[a-z0-9-]{1,32}$/.test(t)))].slice(0, 100);
+    out.titleChosen = !!out.titleChosen;
+    out.v = Math.max(0, Math.min(100000, Math.floor(+out.v) || 0));
+    const KEEP = ["abilities","ability","abilityEquipAt","ach","adminScoreAt",
+      "adminSpeed","adminSpeedAt","bestScore","bp","camera","cameraAt","car",
+      "carAt","cash","cashAt","character","characterAt","characters","custom",
+      "customAt","customCarAt","daily","gfxAt","hearts","heartsAt","modeAt",
+      "name","nitroCdEnd","nitroCdTotal","nitroPrefs","nitroPrefsAt","nitroUp",
+      "owned","owner","ownerAbility","ownerAbilityAt","playerId","profile",
+      "profileAt","questBase","questCycle","questTotal","quests","redeemed",
+      "redeemedCodes","rngApplied","rngPendingId","score","scoreAt",
+      "secretFound","secretMap","settings","settingsAt","stats","titleChosen",
+      "titlesSeen","treasureDay","unlockedAll","v","weapon","weaponAmmo",
+      "weaponAmmoAt","weaponAt","weaponEquipAt","weapons","wheelApplied",
+      "wheelPendingId","xmas"];
+    const proj = {}; for (const k of KEEP) if (out[k] !== undefined) proj[k] = out[k];
+    return proj; }
 }
 
 /* ----- Stage51 redeemable codes (owner-generated) -----
@@ -1560,7 +1599,7 @@ function handleRoles(req, res, u, ip) {
           created: meta.created, lastActive: meta.lastActive, players });
       }
       list.sort((a, b2) => b2.lastActive - a.lastActive);
-      return json(res, 200, { ok: true, stage: 372, rooms: list, players: total,
+      return json(res, 200, { ok: true, stage: 387, rooms: list, players: total,
         note: "Own-server rooms only; public relay rooms are not trackable." });
     }
     if (u.pathname === "/api/roles/me") {
@@ -1747,7 +1786,7 @@ function handleAccount(req, res, u, ip) {
         acctStore.users[fresh.id] = fresh;
         const { token, sess, persisted } = newSession(fresh, deviceLabel(req, b.device));
         return json(res, 200, { ok: true, user, id: fresh.id, token, save: fresh.save, updatedAt: fresh.updatedAt,
-          storage: STORAGE_MODE, persisted, stage: 372, cloudUsers: Object.keys(acctStore.users).length,
+          storage: STORAGE_MODE, persisted, stage: 387, cloudUsers: Object.keys(acctStore.users).length,
           devices: deviceList(fresh, sess.id) });
       }
       if (!sameName.length) { authFail(ip, user); return json(res, 404, { error: "No cloud account named \"" + user + "\" on the server. If you made it on another device, open the game there and login once to restore it — do not sign up again or you will start fresh.", code: "no-account", storage: STORAGE_MODE }); }
@@ -1760,7 +1799,7 @@ function handleAccount(req, res, u, ip) {
       if (acct.save) acct.save.playerId = acct.id;
       const { token, sess, persisted } = newSession(acct, deviceLabel(req, b.device));
       return json(res, 200, { ok: true, user: acct.user, id: acct.id, token, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 372, cloudUsers: Object.keys(acctStore.users).length,
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 387, cloudUsers: Object.keys(acctStore.users).length,
         devices: deviceList(acct, sess.id) });
       } catch (e) { if (e && e.code === "busy") return json(res, 429, { error: "Server busy — try again in a few seconds." });
         console.log("[account] auth failed:", e && e.message); return json(res, 500, { error: "Login failed — try again." }); } })();
@@ -1781,11 +1820,11 @@ function handleAccount(req, res, u, ip) {
       const persisted = persistAccounts();
       auditLog("owner-verify", { id: acct.id, user: acct.user });
       return json(res, 200, { ok: true, owner: true, save: acct.save,
-        updatedAt: acct.updatedAt, persisted, stage: 372 });
+        updatedAt: acct.updatedAt, persisted, stage: 387 });
     }
     if (u.pathname === "/api/account/load")
       return json(res, 200, { ok: true, user: acct.user, id: acct.id, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 372,
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 387,
         devices: deviceList(acct, sess.id) });
     if (u.pathname === "/api/account/save") {
       const clean = sanitizeSave(b.save, acct);
@@ -1971,7 +2010,7 @@ function handleAdminPanel(req, res, ip) {
           created: meta.created || 0, lastActive: meta.lastActive || 0,
           playerList: [...m.entries()].filter(([, p]) => p.state)
             .map(([pid, p]) => ({ id: pid, playerId: p.state.playerId || null, name: p.state.name })) }; });
-      return json(res, 200, { ok: true, stage: 372,
+      return json(res, 200, { ok: true, stage: 387,
         stats: { rooms: rooms.size, players: players.length,
           cloudUsers: Object.keys(acctStore.users).length, bans: bans.size,
           codes: Object.keys(acctStore.codes).length +
@@ -2100,7 +2139,7 @@ function handleAdminPanel(req, res, ip) {
       const _patch = {}; // Stage321 partial admin settings never flip omitted mode/toggles
       for (const k of ["traffic","police","shake"]) if (k in given) _patch[k] = given[k] !== false;
       if (given.mode === "free" || given.mode === "chase") _patch.mode = given.mode;
-      if (["low","medium","high","ultra","max"].includes(given.gfx)) _patch.gfx = given.gfx;
+      if (["low","medium","high","ultra","max"].includes(given.gfx)) { _patch.gfx = given.gfx; _patch.gfxChosen = true; } /* Stage386 admin-set gfx sticks (sanitize reset it to MAX) */
       s.settings = Object.assign({ mode: "chase", gfx: "max" }, s.settings || {}, _patch);
       s.settingsAt = Date.now();
       if (s.settings.mode !== _oldMode) s.modeAt = s.settingsAt; // Stage253 stamp only real changes:
@@ -2336,7 +2375,7 @@ const server = http.createServer((req, res) => {
   if (u.pathname === "/offline" || u.pathname === "/offline.html") return sendFile(req, res, "offline.html", "text/html; charset=utf-8");
   if (u.pathname === "/favicon.ico") { res.writeHead(204); return res.end(); }
   if (u.pathname === "/health")
-    return json(res, 200, { ok: true, game: "nitroverse", stage: 372,
+    return json(res, 200, { ok: true, game: "nitroverse", stage: 387,
       cloudStorage: STORAGE_MODE, boot: BOOT_ID,
       now: Date.now(), questCycleMs: 90 * 60 * 1000 });
 
@@ -2453,11 +2492,8 @@ const server = http.createServer((req, res) => {
           crypto.timingSafeEqual(sha(given), sha(ADMIN_TOKEN));
         const ok = okOwner || okToken;
         if (!ok) {
-          const cur = loginFails.get(ip) || { n: 0, until: 0 };
-          cur.n++;
-          const locked = cur.n >= 5;
-          if (locked) { cur.until = Date.now() + 600000; cur.n = 0; }
-          loginFails.set(ip, cur);
+          const locked = ownerFail(ip) > 0; /* Stage387 one limiter everywhere */
+          const cur = loginFails.get(ip) || { n: 0 };
           auditLog("login-failed", { ip });
           if (locked) return json(res, 429, { error: "Too many wrong tries — locked.",
             retryAfter: 600 }, { "Retry-After": "600" });

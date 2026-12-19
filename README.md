@@ -1,4 +1,64 @@
-# Nitroverse Demo — Stage 372
+# Nitroverse Demo — Stage 387
+
+## Nitroverse Demo — Stage 387
+- 🔒 Owner lockout really locks: partial wrong-try counts no longer evaporate every minute (4 guesses a minute never locked before), and admin login uses the same failure limiter as every other owner-code check.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 386
+- 🛡️ Save honesty: admin-set graphics now stick instead of resetting to MAX on next sync, and closing the tab no longer moves the cash baseline before the save is accepted — a failed final push can't erase earnings.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 385
+- 🎟️ Code + roles fixes: already-redeemed global codes now say so instead of Wrong code, and the in-game role list sends its auth token so global roles actually show online.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 384
+- 🎲 Fair RNG/Wheel binding: car RNG and Ability Wheel now really send your cloud token (it was silently always empty), so rolls bind to your account's real owned set — no owned-set targeting, no school-NAT replay collisions.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 383
+- 🌧️ Rain timing fix: rain now falls at the same speed on 60Hz and 120Hz screens instead of twice as fast on high-refresh displays.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 382
+- 🖥️ Garage focus fix: the showroom turntable pauses while keyboard focus is inside the garage, so it can no longer drop focus to the page every 2.6 seconds.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 381
+- ⚡ Leaner shader on lower presets: micro-normal noise and texture octave now skip when their visual weight is near zero — MAX picture identical, LOW/MEDIUM get real relief.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 380
+- ⚡ Leaner police cars: POLICE lettering geometry and tier ranks are built once instead of rebuilt for every police car every frame — identical cars, less garbage collection at MAX.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 379
+- ⚡ Leaner frames: far road gifts and Christmas gifts are distance-culled like vehicles, and damage decals no longer allocate a merged vehicle array every frame.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 378
+- 🖥️ HUD/UI polish: wanted stars hide on homepage and in Free Roam, the MAX warning only shows when MAX is really on, car cards show a keyboard focus ring, and garage stat bars scale to 130 so fast cars actually differ.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 377
+- ⚡ LOW really fast: LOW graphics was secretly rendering the full MAX 2048 shadow pass — now its shadows-off setting actually turns the shadow pass off. MAX unchanged.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 376
+- 🌊 Living water: harbor water now reflects the sky and glitters in the sun instead of flat blue with only a specular lobe.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 375
+- 🛡️ Cloud write retry: if a cloud save write ever fails, the server now stays dirty and retries in 5 seconds instead of silently dropping that progress.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 374
+- ❄️ Soft snow: Christmas snowflakes are now round camera-facing soft discs instead of white boxes — no more square flakes or shadow speckles, fewer vertices at MAX.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 373
+- 🛡️ Cloud save allowlist: cloud saves now keep exactly the fields the game uses — junk or crafted extra fields are dropped instead of stored forever, and camera/nitro/title settings are clamped to real values.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
 
 ## Nitroverse Demo — Stage 372
 - 🔒 Relock really locks: locking admin now clears the owner token and code-signing key from the tab, roles older than an account can no longer be inherited, and already-claimed codes never return a reward twice.
