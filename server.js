@@ -250,7 +250,7 @@ function sendFile(req, res, file, type) {
 
 const ADMIN_PAGE = `<!DOCTYPE html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nitroverse Demo — Stage 441 · Admin</title><style>
+<title>Nitroverse Demo — Stage 455 · Admin</title><style>
 body{font-family:system-ui,Arial;background:#0b1026;color:#e2e8f0;margin:0;padding:18px}
 .card{max-width:1180px;margin:auto;background:#111827;border:1px solid #334155;border-radius:18px;padding:20px}
 h1{margin:0 0 6px}h3{margin:18px 0 8px}input,button,select{padding:10px 13px;border-radius:11px;border:1px solid #475569;background:#020617;color:#fff;font-weight:700;margin:4px 4px 4px 0}
@@ -272,7 +272,7 @@ table{width:100%;border-collapse:collapse;margin:10px 0}td,th{padding:7px;border
 .box{background:#0f172a;border:1px solid #334155;border-radius:14px;padding:14px;margin:12px 0}
 label{font-size:13px;color:#cbd5e1;font-weight:800}
 </style></head><body><div class="card">
-<h1>🛡️ Nitroverse Demo — Stage 441 · Admin FULL PANEL</h1>
+<h1>🛡️ Nitroverse Demo — Stage 455 · Admin FULL PANEL</h1>
 <p class="small">Nitroverse Demo — Stage 372 · Enter owner code to log in. Everything from the in-game admin panel is here too.</p>
 <div id="nvLoginBox"><input id="tok" name="nv-owner-code" type="password" placeholder="Enter owner code" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true">
 <button id="loginBtn" type="button" onclick="nvLogin()">LOGIN</button> <span id="lmsg" role="alert" style="font-weight:900;font-size:16px;color:#facc15">Type owner code, press LOGIN.</span></div>
@@ -1486,7 +1486,9 @@ function handleGlobalCodes(req, res, u, ip) {
         return json(res, 200, { ok: true, already: true, used: rec.used, max: rec.max }); /* Stage372 no reward on already-claimed */
       if (rec.used >= rec.max)
         return json(res, 400, { error: "That code is maxed out." });
-      rec.used++; rec.claims.push(who); persistAccounts();
+      rec.used++; rec.claims.push(who);
+      if (!persistAccounts()) { rec.used--; rec.claims.pop();
+        return json(res, 503, { error: "Server save failed — try again in a moment." }); }
       return json(res, 200, { ok: true, used: rec.used, max: rec.max,
         revoked: false, reward: reportOnly ? undefined
           : { type: g.type, amount: g.amount, car: g.car } });
@@ -1616,7 +1618,7 @@ function handleRoles(req, res, u, ip) {
           created: meta.created, lastActive: meta.lastActive, players });
       }
       list.sort((a, b2) => b2.lastActive - a.lastActive);
-      return json(res, 200, { ok: true, stage: 441, rooms: list, players: total,
+      return json(res, 200, { ok: true, stage: 455, rooms: list, players: total,
         note: "Own-server rooms only; public relay rooms are not trackable." });
     }
     if (u.pathname === "/api/roles/me") {
@@ -1759,7 +1761,7 @@ function handleAccount(req, res, u, ip) {
   if (!u.pathname.startsWith("/api/account/") || req.method !== "POST") return false;
   const _syncPath = u.pathname === "/api/account/load" || u.pathname === "/api/account/save";
   // Stage321 flood ceiling restored (was comment-swallowed); real cap is failure-only per name
-  if (!acctRateOk(ip + (_syncPath ? ":sync" : ":auth"), _syncPath ? 900 : 300))
+  if (!acctRateOk(ip + (_syncPath ? ":sync" : ":auth"), _syncPath ? 6000 : 300))
     { json(res, 429, { error: "Too many tries. Wait a minute." }); return true; }
   if (u.pathname === "/api/account/register" && !acctRateOk(ip + ":reg", 20)) { json(res, 429, { error: "Too many sign-ups. Wait a minute." }); return true; } // Stage212 store-bloat guard, school-NAT friendly
   const limit = (u.pathname === "/api/account/save" || u.pathname === "/api/account/register") ? 300000 : 4096;
@@ -1803,7 +1805,7 @@ function handleAccount(req, res, u, ip) {
         acctStore.users[fresh.id] = fresh;
         const { token, sess, persisted } = newSession(fresh, deviceLabel(req, b.device));
         return json(res, 200, { ok: true, user, id: fresh.id, token, save: fresh.save, updatedAt: fresh.updatedAt,
-          storage: STORAGE_MODE, persisted, stage: 441, cloudUsers: Object.keys(acctStore.users).length,
+          storage: STORAGE_MODE, persisted, stage: 455, cloudUsers: Object.keys(acctStore.users).length,
           devices: deviceList(fresh, sess.id) });
       }
       if (!sameName.length) { authFail(ip, user); return json(res, 404, { error: "No cloud account named \"" + user + "\" on the server. If you made it on another device, open the game there and login once to restore it — do not sign up again or you will start fresh.", code: "no-account", storage: STORAGE_MODE }); }
@@ -1816,7 +1818,7 @@ function handleAccount(req, res, u, ip) {
       if (acct.save) acct.save.playerId = acct.id;
       const { token, sess, persisted } = newSession(acct, deviceLabel(req, b.device));
       return json(res, 200, { ok: true, user: acct.user, id: acct.id, token, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 441, cloudUsers: Object.keys(acctStore.users).length,
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 455, cloudUsers: Object.keys(acctStore.users).length,
         devices: deviceList(acct, sess.id) });
       } catch (e) { if (e && e.code === "busy") return json(res, 429, { error: "Server busy — try again in a few seconds." });
         console.log("[account] auth failed:", e && e.message); return json(res, 500, { error: "Login failed — try again." }); } })();
@@ -1837,11 +1839,11 @@ function handleAccount(req, res, u, ip) {
       const persisted = persistAccounts();
       auditLog("owner-verify", { id: acct.id, user: acct.user });
       return json(res, 200, { ok: true, owner: true, save: acct.save,
-        updatedAt: acct.updatedAt, persisted, stage: 441 });
+        updatedAt: acct.updatedAt, persisted, stage: 455 });
     }
     if (u.pathname === "/api/account/load")
       return json(res, 200, { ok: true, user: acct.user, id: acct.id, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 441,
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 455,
         devices: deviceList(acct, sess.id) });
     if (u.pathname === "/api/account/save") {
       const clean = sanitizeSave(b.save, acct);
@@ -2025,7 +2027,7 @@ function handleAdminPanel(req, res, ip) {
           created: meta.created || 0, lastActive: meta.lastActive || 0,
           playerList: [...m.entries()].filter(([, p]) => p.state)
             .map(([pid, p]) => ({ id: pid, playerId: p.state.playerId || null, name: p.state.name })) }; });
-      return json(res, 200, { ok: true, stage: 441,
+      return json(res, 200, { ok: true, stage: 455,
         stats: { rooms: rooms.size, players: players.length,
           cloudUsers: Object.keys(acctStore.users).length, bans: bans.size,
           codes: Object.keys(acctStore.codes).length +
@@ -2396,7 +2398,7 @@ const server = http.createServer((req, res) => {
   if (u.pathname === "/offline" || u.pathname === "/offline.html") return sendFile(req, res, "offline.html", "text/html; charset=utf-8");
   if (u.pathname === "/favicon.ico") { res.writeHead(204); return res.end(); }
   if (u.pathname === "/health")
-    return json(res, 200, { ok: true, game: "nitroverse", stage: 441,
+    return json(res, 200, { ok: true, game: "nitroverse", stage: 455,
       cloudStorage: STORAGE_MODE, boot: BOOT_ID,
       now: Date.now(), questCycleMs: 90 * 60 * 1000 });
 
@@ -2826,7 +2828,7 @@ const server = http.createServer((req, res) => {
     const existingRoom = rooms.get(room);
     if (existingRoom && !existingRoom.has(id) && existingRoom.size >= 32)
       return json(res, 429, { error: "room full" });
-    if ((sseByIp.get(ip) || 0) >= 16) return json(res, 429, { error: "too many connections" }); // Stage186 school NAT friendly cap
+    if ((sseByIp.get(ip) || 0) >= 48) return json(res, 429, { error: "too many connections" }); // Stage186 school NAT friendly cap
     const m = roomMap(room);
     const me = m.get(id) || { state: null, seen: Date.now(), joinedAt: Date.now() };
     if (!bindOk(me, u.searchParams.get("bind"))) // Stage291 check BEFORE SSE headers
@@ -2910,6 +2912,12 @@ const server = http.createServer((req, res) => {
       let ev = ["shock","announce","gift","giftcar","kick","ban","prop","shoot"].includes(s.ev) ? s.ev : undefined;
       if (ev && evPerm[ev] && !evPerm[ev].includes(senderRole)) ev = undefined;
       if (ev === "announce" && !announceRateOk("state:" + id)) ev = undefined;
+      if (ev === "shock" || ev === "prop" || ev === "shoot") {
+        const _cd = ev === "shock" ? 300 : ev === "prop" ? 120 : 90;
+        me._evCd = me._evCd || {};
+        if (Date.now() - (me._evCd[ev] || 0) < _cd) ev = undefined;
+        else me._evCd[ev] = Date.now();
+      }
       if ((ev === "gift" || ev === "giftcar" || ev === "kick") && senderRole !== "owner") {
         const _tp3 = m.get(String(s.target || ""));
         const _ts3 = _tp3 && _tp3.state;

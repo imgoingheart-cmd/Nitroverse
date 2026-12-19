@@ -1,4 +1,60 @@
-# Nitroverse Demo — Stage 441
+# Nitroverse Demo — Stage 455
+
+## Nitroverse Demo — Stage 455
+- 🌐 Room spam guard: Shock, prop and shoot room events are rate-limited per sender on the server — legit ability and minigun cadence is untouched, 40-per-second broadcast spam is dropped.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 454
+- 🏫 School-NAT friendly: Cloud sync and multiplayer connection caps per network are raised so a whole class on one school network no longer locks each other out — per-account and slow-consumer guards still apply.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 453
+- 🎟️ Honest global codes: If the server cannot save a global-code claim to disk, redeeming rolls back with a retry message instead of granting a reward a restart would let you claim twice.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 452
+- ☁️ Honest cloud sync: A save the server has only queued (not yet on disk) no longer moves your cash sync baseline — the next sync re-pushes it, so a server restart in that window cannot roll your cash back.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 451
+- ⚡ Leaner substeps: Oil-slick and on-foot car checks iterate the vehicle lists directly instead of copying them into a new array every physics substep.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 450
+- ⚡ Leaner frames: Gift colors and contact-shadow trig tables are built once instead of recreated every frame — identical picture, less garbage.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 449
+- 🌧️ Leaner rain: The rain overlay redraws at 30fps instead of every frame and reuses its canvas node — same wet look, half the overlay work.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 448
+- 🗺️ Leaner minimap: District gate and marker coordinates are shared constants instead of rebuilt arrays on every minimap redraw — same map, less garbage.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 447
+- ⚡ Leaner physics: The vehicle collision solver reuses its bodies list instead of allocating a new one every physics substep — same pileups, less garbage.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 446
+- ⚡ Leaner panel check: The pause-when-panel-open check reuses cached panel nodes instead of scanning the page every time — same pause behavior, less work.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 445
+- ⚡ Far-detail diet: Small round props, pedestrians and birds far from the camera use fewer segments — up close MAX is identical, far away they were subpixel detail anyway.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 444
+- 🖥️ Calmer HUD: The police/home/enter-car HUD reuses cached nodes and only writes to the page when something actually changes — same look, less layout work while driving.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 443
+- ⚡ Leaner collisions: Building collision reuses one scratch wall instead of allocating a fresh object for every building, every pass, every car — same crashes, less garbage for the Chromebook to collect.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 442
+- 💾 Smoother saving: Rapid cash pickups no longer rewrite your whole save file every single time — saves batch within a blink, and closing or hiding the tab still saves instantly.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
 
 ## Nitroverse Demo — Stage 441
 - 🛢️ Ability honesty: Oil Slick only spins chasers actually behind you and its card says the slick stays 8s; Reality Break cannot land in the ocean and lands under control instead of at full speed.
