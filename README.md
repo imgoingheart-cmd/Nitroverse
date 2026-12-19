@@ -1603,3 +1603,17 @@ error (exactly the video). Stage 59/62 used a `<div id="login">`
   devices survives; existing /admin sessions must re-login with
   the new code (session secret derives from the hash).
 - Naming: "Nitroverse Demo — Stage 75" everywhere; update log entry.
+
+
+## Nitroverse Demo — Stage 76 (Dec 18) — /admin Login Fix
+
+- Root cause: Stage 75 confirm-dialog strings in the ADMIN_PAGE template
+  literal used single-escaped `\n`, which served a literal newline inside a
+  JS string in the panel script — the whole panel script died with a
+  SyntaxError. Login itself succeeded (cookie set, /api/admin/me OK, message
+  said correct) but `load()` did not exist, so the panel never opened and
+  refresh showed the login box again.
+- Fix: double-escaped `\\n` in both confirm strings (money + unlock);
+  nvLogin wraps load() in try/catch with reload fallback (session cookie
+  persists, panel auto-loads on refresh via load() at script end).
+- Owner hash/pubkeys unchanged from Stage 75. Naming Stage 76 everywhere.
