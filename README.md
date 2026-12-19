@@ -1,4 +1,32 @@
-# Nitroverse Demo — Stage 297
+# Nitroverse Demo — Stage 304
+
+## Nitroverse Demo — Stage 304
+- 🛡️ Security: code redemption identity is your logged-in player ID only (fake device IDs can't drain codes), and every owner-code check shares one 5-try lockout.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 303
+- 🛡️ Critical security: multiplayer player IDs are now only trusted from a logged-in cloud token — nobody can impersonate your ID to steal admin gifts/unlocks, and room streams require their bind secret.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 302
+- ⚡ Ability cooldown fill + speed gauge now write only when their value actually changes — same look, less DOM churn at MAX.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 301
+- 🖥️ Smoother HUD: cached nodes + write-on-change display, police helicopter moves on the compositor instead of layout — less DOM work while driving on Chromebook.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 300
+- 🛡️ Security: DEV MOD gift-car now shares the gift cooldown on every path — duplicate gifted cars can't be farmed into instant cash anymore. Owner gifting unchanged.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 299
+- 🏎️ Less blocky cars/props: large rotated parts (trim, spoilers, debris, gear) now get chamfered corners like the city buildings — same size/collision, small parts keep the fast path.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 298
+- ⚡ MAX perf: far-field micro-normal grain now skips its noise math, and invisible sky/sun/cloud tessellation trimmed — near MAX look unchanged, Chromebook frame budget freed.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
 
 ## Nitroverse Demo — Stage 297
 - 🛡️ Audit fixes: username alone never promotes to server owner, Free Roam rows off leaderboard (best kept), crafted garage URL validated, role list escaped, admin settings stamp only what changed.
