@@ -181,7 +181,7 @@ function sendFile(res, file, type) {
 
 const ADMIN_PAGE = `<!DOCTYPE html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nitroverse Demo — Stage 83 · Admin</title><style>
+<title>Nitroverse Demo — Stage 84 · Admin</title><style>
 body{font-family:system-ui,Arial;background:#0b1026;color:#e2e8f0;margin:0;padding:18px}
 .card{max-width:1180px;margin:auto;background:#111827;border:1px solid #334155;border-radius:18px;padding:20px}
 h1{margin:0 0 6px}h3{margin:18px 0 8px}input,button,select{padding:10px 13px;border-radius:11px;border:1px solid #475569;background:#020617;color:#fff;font-weight:700;margin:4px 4px 4px 0}
@@ -203,8 +203,8 @@ table{width:100%;border-collapse:collapse;margin:10px 0}td,th{padding:7px;border
 .box{background:#0f172a;border:1px solid #334155;border-radius:14px;padding:14px;margin:12px 0}
 label{font-size:13px;color:#cbd5e1;font-weight:800}
 </style></head><body><div class="card">
-<h1>🛡️ Nitroverse Demo — Stage 83 · Admin FULL PANEL</h1>
-<p class="small">Nitroverse Demo — Stage 83 · Enter owner code to log in. Everything from the in-game admin panel is here too.</p>
+<h1>🛡️ Nitroverse Demo — Stage 84 · Admin FULL PANEL</h1>
+<p class="small">Nitroverse Demo — Stage 84 · Enter owner code to log in. Everything from the in-game admin panel is here too.</p>
 <div id="nvLoginBox"><input id="tok" name="nv-owner-code" type="password" placeholder="Enter owner code" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true">
 <button id="loginBtn" type="button" onclick="nvLogin()">LOGIN</button> <span id="lmsg" role="alert" style="font-weight:900;font-size:16px;color:#facc15">Type owner code, press LOGIN.</span></div>
 <script>
@@ -875,6 +875,7 @@ function sanitizeSave(s, acct) {
   out.scoreAt = Number.isFinite(out.scoreAt) ? Math.max(0, Math.min(_tsCap, out.scoreAt)) : 0;
   out.heartsAt = Number.isFinite(out.heartsAt) ? Math.max(0, Math.min(_tsCap, out.heartsAt)) : 0;
   out.weaponAt = Number.isFinite(out.weaponAt) ? Math.max(0, Math.min(_tsCap, out.weaponAt)) : 0;
+  out.weaponEquipAt = Number.isFinite(out.weaponEquipAt) ? Math.max(0, Math.min(_tsCap, out.weaponEquipAt)) : 0; // Stage84 deliberate-equip stamp
   /* Stage82 SECURITY: owner + unlockedAll are SERVER-owned flags. A
      client save claiming owner:true / unlockedAll:true no longer grants
      anything; only acct.serverOwner (owner-code verified / admin grant)
@@ -911,11 +912,12 @@ function sanitizeSave(s, acct) {
     !["Owner Wrath", "God Mode", "Admin Black Hole", "Owner Everything"].includes(a));
   if (!out.abilities.length) out.abilities = ["Shockwave"];
   // Stage81 weapon box: saved guns + ammo, owner gun stripped non-owner
-  const WEAPON_MAG = [12,32,6,30,5,120,50];
+  const WEAPON_MAG = [12,32,6,30,5,120,200]; // Stage84 Owner Gun mag 200 (best gun)
   out.weapons = [...new Set((Array.isArray(out.weapons) ? out.weapons : [])
     .filter((i) => Number.isInteger(i) && i >= 0 && i < 7))];
   if (out.owner) out.weapons = [0,1,2,3,4,5,6];
   else out.weapons = out.weapons.filter((i) => i !== 6);
+  if (!out.weapons.includes(0)) out.weapons.unshift(0); // Stage84 starter Pistol everyone
   const wa = (out.weaponAmmo && typeof out.weaponAmmo === "object" && !Array.isArray(out.weaponAmmo)) ? out.weaponAmmo : {};
   out.weaponAmmo = {};
   for (const i of out.weapons) { const a = wa[i] || {};
@@ -925,8 +927,7 @@ function sanitizeSave(s, acct) {
         ? Math.max(0, Math.min(WEAPON_MAG[i], Math.round(+a.mag))) : WEAPON_MAG[i],
       reserve: i === 6 ? 9999 : resGiven
         ? Math.max(0, Math.min(9999, Math.round(+a.reserve))) : 60 }; }
-  out.weapon = out.weapons.includes(out.weapon) ? out.weapon
-    : (out.weapons.length ? out.weapons[out.weapons.length - 1] : -1);
+  out.weapon = out.weapons.includes(out.weapon) ? out.weapon : 0; // Stage84 fallback starter, never last gun (Minigun auto-equip)
   /* Stage83 car customization: per owned car, clamped option indices */
   { const cu = (out.custom && typeof out.custom === "object" && !Array.isArray(out.custom)) ? out.custom : {};
     out.custom = {};
@@ -946,6 +947,8 @@ function sanitizeSave(s, acct) {
     out.characters = [...new Set([...out.characters,
       ...Array.from({ length: out.owner ? 15 : 13 }, (_, i) => i)])];
     out.weapons = out.owner ? [0,1,2,3,4,5,6] : [0,1,2,3,4,5];
+    for (const i of out.weapons) if (!out.weaponAmmo[i]) // Stage84 ammo for unlock-granted guns, equipped untouched
+      out.weaponAmmo[i] = { mag: [12,32,6,30,5,120,200][i], reserve: i === 6 ? 9999 : 240 };
     out.ach = [...new Set([...(out.ach || []), ...['drive','pick25','shock10','cars10','score10k','dist10k','dist100k','speed90','speed107','nitro30','nitro180','smash50','smash250','prop25','prop100','wanted4','wanted7','escape5','gift50','gift250','cars25','cars75','carsAll','tierGodly','tierCelestial','tierExe','abil5','abil15','abilAll','secret3','secret6','boat60','questAll','bp10','bp25','bp50','rng10','rng50','wheel5','wheel25','mpJoin','mp5min','score25k','score100k','cashEarn10k','cashEarn100k','cash50k']])];
     out.bp = [...new Set([...(out.bp || []), ...Array.from({ length: 50 }, (_, i) => i + 1)])];
     out.secretFound = [0,1,2,3,4,5,6]; // Stage83 7th Carnival secret
@@ -1404,7 +1407,7 @@ function handleRoles(req, res, u, ip) {
           created: meta.created, lastActive: meta.lastActive, players });
       }
       list.sort((a, b2) => b2.lastActive - a.lastActive);
-      return json(res, 200, { ok: true, stage: 83, rooms: list, players: total,
+      return json(res, 200, { ok: true, stage: 84, rooms: list, players: total,
         note: "Own-server rooms only; public relay rooms are not trackable." });
     }
     if (u.pathname === "/api/roles/me") {
@@ -1561,7 +1564,7 @@ function handleAccount(req, res, u, ip) {
         acctStore.users[fresh.id] = fresh;
         const { token, sess, persisted } = newSession(fresh, deviceLabel(req, b.device));
         return json(res, 200, { ok: true, user, id: fresh.id, token, save: fresh.save, updatedAt: fresh.updatedAt,
-          storage: STORAGE_MODE, persisted, stage: 83, cloudUsers: Object.keys(acctStore.users).length,
+          storage: STORAGE_MODE, persisted, stage: 84, cloudUsers: Object.keys(acctStore.users).length,
           devices: deviceList(fresh, sess.id) });
       }
       if (!sameName.length) return json(res, 404, { error: "No cloud account named \"" + user + "\" on the server. If you made it on another device, open the game there and login once to restore it — do not sign up again or you will start fresh.", code: "no-account", storage: STORAGE_MODE });
@@ -1572,7 +1575,7 @@ function handleAccount(req, res, u, ip) {
       if (acct.save) acct.save.playerId = acct.id;
       const { token, sess, persisted } = newSession(acct, deviceLabel(req, b.device));
       return json(res, 200, { ok: true, user: acct.user, id: acct.id, token, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 83, cloudUsers: Object.keys(acctStore.users).length,
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 84, cloudUsers: Object.keys(acctStore.users).length,
         devices: deviceList(acct, sess.id) });
     }
     const auth = authToken(b.token);
@@ -1591,11 +1594,11 @@ function handleAccount(req, res, u, ip) {
       const persisted = persistAccounts();
       auditLog("owner-verify", { id: acct.id, user: acct.user });
       return json(res, 200, { ok: true, owner: true, save: acct.save,
-        updatedAt: acct.updatedAt, persisted, stage: 83 });
+        updatedAt: acct.updatedAt, persisted, stage: 84 });
     }
     if (u.pathname === "/api/account/load")
       return json(res, 200, { ok: true, user: acct.user, id: acct.id, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 83,
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 84,
         devices: deviceList(acct, sess.id) });
     if (u.pathname === "/api/account/save") {
       const clean = sanitizeSave(b.save, acct);
@@ -1780,7 +1783,7 @@ function handleAdminPanel(req, res, ip) {
           created: meta.created || 0, lastActive: meta.lastActive || 0,
           playerList: [...m.entries()].filter(([, p]) => p.state)
             .map(([pid, p]) => ({ id: pid, playerId: p.state.playerId || null, name: p.state.name })) }; });
-      return json(res, 200, { ok: true, stage: 83,
+      return json(res, 200, { ok: true, stage: 84,
         stats: { rooms: rooms.size, players: players.length,
           cloudUsers: Object.keys(acctStore.users).length, bans: bans.size,
           codes: Object.keys(acctStore.codes).length +
@@ -1848,8 +1851,8 @@ function handleAdminPanel(req, res, ip) {
         s.weapons = isOwnerAcct ? [0,1,2,3,4,5,6] : [0,1,2,3,4,5];
         s.weaponAmmo = s.weaponAmmo || {};
         for (const i of s.weapons) if (!s.weaponAmmo[i])
-          s.weaponAmmo[i] = { mag: [12,32,6,30,5,120,50][i], reserve: i === 6 ? 9999 : 240 };
-        if (!s.weapons.includes(s.weapon)) s.weapon = s.weapons[s.weapons.length - 1];
+          s.weaponAmmo[i] = { mag: [12,32,6,30,5,120,200][i], reserve: i === 6 ? 9999 : 240 };
+        if (!s.weapons.includes(s.weapon)) s.weapon = 0; // Stage84 unlock preserves equipped, fallback starter
         s.ach = [...new Set([...(s.ach || []), ...['drive','pick25','shock10','cars10','score10k','dist10k','dist100k','speed90','speed107','nitro30','nitro180','smash50','smash250','prop25','prop100','wanted4','wanted7','escape5','gift50','gift250','cars25','cars75','carsAll','tierGodly','tierCelestial','tierExe','abil5','abil15','abilAll','secret3','secret6','boat60','questAll','bp10','bp25','bp50','rng10','rng50','wheel5','wheel25','mpJoin','mp5min','score25k','score100k','cashEarn10k','cashEarn100k','cash50k']])];
         s.bp = [...new Set([...(s.bp || []), ...Array.from({ length: 50 }, (_, i) => i + 1)])];
         s.quests = [...new Set([...(s.quests || []), ...['gift5','gift10','gift20','shock2','shock3','shock6','smash5','smash12','smash25','mix1','mix2','mix3']])];
@@ -2137,7 +2140,7 @@ const server = http.createServer((req, res) => {
   if (u.pathname === "/offline" || u.pathname === "/offline.html") return sendFile(res, "offline.html", "text/html; charset=utf-8");
   if (u.pathname === "/favicon.ico") { res.writeHead(204); return res.end(); }
   if (u.pathname === "/health")
-    return json(res, 200, { ok: true, game: "nitroverse", stage: 83, rooms: rooms.size,
+    return json(res, 200, { ok: true, game: "nitroverse", stage: 84, rooms: rooms.size,
       players: [...rooms.values()].reduce((n, m) => n + m.size, 0), admin: true,
       cloudAccounts: true, cloudStorage: STORAGE_MODE,
       cloudUsers: Object.keys(acctStore.users).length, roles: Object.keys(acctStore.roles).length, boot: BOOT_ID,

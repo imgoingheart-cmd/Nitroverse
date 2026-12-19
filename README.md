@@ -1,4 +1,11 @@
-# Nitroverse Demo — Stage 83
+# Nitroverse Demo — Stage 84
+
+## Nitroverse Demo — Stage 84
+- 🔫 Weapon equip fix: equipped gun stays exactly as picked. Root causes: cloud merge always took the cloud copy's weapon (stale Minigun switched you back every sync), pickups auto-equipped new guns, and invalid-equipped fallback was the LAST gun (Minigun/Owner Gun). Now: deliberate-equip stamp (weaponEquipAt) newest wins merge, tie = this device; pickups never switch equipped; fallback = starter Pistol; Unlock Everything preserves equipped (client + server).
+- 🎒 Inventory from start: starter Pistol owned by everyone from day one (fresh/migrated/cloud saves). Owned/unlocked weapons equip anytime in Weapon Box or on-foot hotbar — no police pickup needed once owned.
+- 🎒 On-foot weapon hotbar UI: 7 slots bottom-center (key number, emoji, name, ammo; locked dimmed), tap or keys 1-7 to equip.
+- 👑 Owner Gun best in game: DMG 12 (Minigun 1), rate .03 = 2000 RPM (Minigun 1333), mag 200 (Minigun 120), range 1850, reload .8s, ∞ reserve.
+- 📖 Weapon Box how-to-obtain per gun: Pistol starter/sedan-interceptor drop, SMG+Shotgun SWAT, Rifle armored/military, Sniper military, Minigun SECRET Unlock Everything only (no police drop), Owner Gun owner-only.
 
 ## Nitroverse Demo — Stage 83
 - 📷 Camera glitch fix: player-delta feed-forward (no rubber-band lag), snap on teleport/enter/exit car, smooth building pull-in, gentler shake/head-bob, quantized dynamic-resolution resize (no flicker), pointer-lock spike clamp, tighter far plane (less z-fight).
