@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Nitroverse Demo — Stage 81</title>
+<title>Nitroverse Demo — Stage 82</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;height:100%;overflow:hidden;background:#070a18;color:#fff}
@@ -9,12 +9,12 @@ html,body{width:100%;height:100%;overflow:hidden;background:#070a18;color:#fff}
 #cash{top:14px;right:14px;background:linear-gradient(135deg,#052e16,#14532d);border:2px solid #22c55e;border-radius:14px;padding:8px 14px;box-shadow:0 0 22px #22c55e66;text-align:right}
 #cash small{display:block;color:#86efac;font-weight:800;letter-spacing:.14em;font-size:10px}
 #cash b{font-size:24px;color:#dcfce7}
-#hearts{top:118px;right:14px;font-size:19px;letter-spacing:2px;text-shadow:0 2px 8px #000}
+#hearts{top:150px;right:14px;background:rgba(2,6,23,.72);border-radius:999px;padding:3px 12px;font-size:19px;letter-spacing:2px;text-shadow:0 2px 8px #000}
 #crown{top:78px;right:14px;background:#1e1b4b;border:2px solid #facc15;border-radius:12px;padding:5px 12px;font-weight:900;color:#fde68a}
 #speed{right:16px;bottom:16px;text-align:right;text-shadow:0 2px 10px #000}
 #speed b{font-size:52px}#speed span{color:#a5f3fc;font-weight:800}
 #wanted{top:14px;left:50%;transform:translateX(-50%);font-size:26px;letter-spacing:4px;text-shadow:0 0 14px #facc15}
-#toast{top:64px;left:50%;transform:translateX(-50%);background:#0f172acc;border:1px solid #22d3ee;border-radius:999px;padding:8px 16px;font-weight:800;opacity:0;transition:.25s;white-space:nowrap}
+#toast{top:104px;max-width:94vw;overflow:hidden;text-overflow:ellipsis;left:50%;transform:translateX(-50%);background:#0f172acc;border:1px solid #22d3ee;border-radius:999px;padding:8px 16px;font-weight:800;opacity:0;transition:.25s;white-space:nowrap}
 #minimap{left:14px;bottom:14px;width:150px;height:150px;border:2px solid #334155;border-radius:16px;background:#0b1026cc}
 .btn{pointer-events:auto;cursor:pointer;border:0;border-radius:16px;padding:13px 18px;font-weight:950;color:#fff;background:linear-gradient(135deg,#7c3aed,#db2777);box-shadow:0 8px 24px #0008;font-size:16px}
 .btn:active{transform:scale(.96)}
@@ -31,7 +31,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#070a18;color:#fff}
 .car canvas{width:100%;height:104px;display:block;image-rendering:auto}
 .car h3{font-size:16px}.rarity{font-size:11px;font-weight:950;letter-spacing:.12em}
 .tierBadge{display:inline-block;background:#0f172a;border:2px solid;border-radius:999px;padding:2px 10px;font-size:11px;font-weight:950;letter-spacing:.12em;margin:2px 0 4px}
-#nitroCd{position:fixed;right:18px;bottom:118px;z-index:60;width:64px;height:64px;border-radius:50%;display:none;align-items:center;justify-content:center;font-weight:950;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none;border:3px solid #f97316}
+#nitroCd{position:fixed;right:96px;bottom:104px;z-index:60;width:64px;height:64px;border-radius:50%;display:none;align-items:center;justify-content:center;font-weight:950;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none;border:3px solid #f97316}
 .adminHist{max-height:150px;overflow:auto;font-size:12px;font-weight:750;text-align:left}
 #admin .card{max-height:94vh;overflow:auto}
 @media(max-width:640px){.adminDash{grid-template-columns:1fr}.adminSide{display:flex;flex-wrap:wrap}.adminSide button{flex:1}}
@@ -48,7 +48,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#070a18;color:#fff}
 #touchL{left:176px}#touchR{right:16px;bottom:190px;flex-direction:column}
 @media(pointer:coarse){.touch{display:flex}#minimap{width:104px;height:104px}}
 #help{left:50%;bottom:14px;transform:translateX(-50%);background:#02061799;padding:7px 14px;border-radius:999px;font-size:13px;font-weight:750;white-space:nowrap}
-#mpHud{top:96px;left:50%;transform:translateX(-50%);background:#020617cc;border:2px solid #22d3ee;border-radius:999px;padding:6px 16px;font-weight:900;display:none;white-space:nowrap}
+#mpHud{top:196px;left:50%;transform:translateX(-50%);background:#020617cc;border:2px solid #22d3ee;border-radius:999px;padding:6px 16px;font-weight:900;display:none;white-space:nowrap}
 #mpHud b{color:#67e8f9}
 .mpRow{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
 .mpRow input{flex:1;min-width:170px;padding:14px;border-radius:14px;border:2px solid #475569;background:#020617;color:#fff;font-size:18px;font-weight:850;text-transform:uppercase}
@@ -431,7 +431,7 @@ body{background:#2b3440}
 #passGate .lock{font-size:54px;line-height:1}
 #passMsg{font-weight:900;min-height:24px;color:#dc2626}
 #passInput{text-align:center;letter-spacing:.35em;font-size:24px}
-#announceBanner{position:fixed;z-index:90;top:86px;left:50%;transform:translateX(-50%);max-width:min(92vw,820px);display:none;background:linear-gradient(120deg,#7c2d12,#dc2626 55%,#7c3aed);color:#fff;border:3px solid #fde68a;border-radius:20px;padding:16px 26px;font-size:clamp(19px,3.4vw,30px);font-weight:1000;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.55);pointer-events:none;animation:annPop .35s ease}
+#announceBanner{position:fixed;z-index:90;top:150px;left:50%;transform:translateX(-50%);max-width:min(92vw,820px);display:none;background:linear-gradient(120deg,#7c2d12,#dc2626 55%,#7c3aed);color:#fff;border:3px solid #fde68a;border-radius:20px;padding:16px 26px;font-size:clamp(19px,3.4vw,30px);font-weight:1000;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.55);pointer-events:none;animation:annPop .35s ease}
 @keyframes annPop{from{transform:translateX(-50%) scale(.8);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
 #policeHud{top:52px;left:50%;transform:translateX(-50%);background:#0b1226d9;border:2px solid #3b82f6;border-radius:999px;padding:6px 16px;font-weight:950;display:none;white-space:nowrap;box-shadow:0 0 18px #2563eb88}
 #policeHud.chase{border-color:#ef4444;box-shadow:0 0 22px #ef4444aa;animation:polPulse .5s infinite alternate}
@@ -461,7 +461,7 @@ body{background:#2b3440}
 
 /* ===== STAGE46 titles + score + leaderboard + profile ===== */
 #scoreRate{top:112px;right:14px;background:rgba(255,255,255,.92);color:#7c2d12;border:2px solid #fbbf24;border-radius:999px;padding:3px 11px;font-weight:1000;font-size:12px;box-shadow:0 8px 22px rgba(180,120,0,.35)}
-#camBtn{top:142px!important}#ownerBadge{top:184px!important;max-width:230px;text-align:center}
+#camBtn{top:188px!important}#ownerBadge{top:232px!important;max-width:230px;text-align:center}
 #leaderboard{top:220px;right:14px;width:222px;background:rgba(255,255,255,.9);color:#123a5c;border:2px solid #fff;border-radius:18px;padding:10px 12px;box-shadow:0 16px 38px rgba(20,70,130,.38);pointer-events:none}
 #leaderboard h3{font-size:13px;letter-spacing:.1em;display:flex;justify-content:space-between;align-items:center}
 #leaderboard h3 span{font-size:9.5px;color:#0284c7;letter-spacing:.06em}
@@ -506,7 +506,7 @@ body{background:#2b3440}
 #title .btn{pointer-events:auto;position:relative;z-index:46}
 #menuBtns .btn,.panel button,.panel .btn,#camPanel button,.touch button,#ability,#camBtn,#menuToggle,#homeHudBtn{pointer-events:auto;touch-action:manipulation}
 .touch{z-index:44}.touch button{touch-action:none}
-#camPanel{z-index:65}
+#camPanel{z-index:45} /* Stage82 below panels: never intercepts garage/profile clicks */
 #loader.done{pointer-events:none!important}
 /* ===== STAGE51 Battle Pass: full-screen purple horizontal track ===== */
 #bp{background:radial-gradient(circle at 20% 0,#7c3aed66,transparent 45%),linear-gradient(160deg,#2e1065,#4c1d95 55%,#1e1b4b)}
@@ -568,7 +568,7 @@ body{background:#2b3440}
 <input id="passInput" type="password" inputmode="numeric" maxlength="24" placeholder="GAME PASS" autocomplete="off">
 <div id="passMsg"></div><button class="btn" id="passBtn">🔓 ENTER GAME</button>
 <button class="btn alt" id="passLogout">LOGOUT</button></div></div>
-<div id="loader"><div class="logo">NITROVERSE</div><div class="sub2">Nitroverse Demo — Stage 81</div>
+<div id="loader"><div class="logo">NITROVERSE</div><div class="sub2">Nitroverse Demo — Stage 82</div>
 <canvas id="loadCar" width="1120" height="380"></canvas>
 <div id="loadBarWrap"><div id="loadBar"></div></div>
 <div id="loadTip">Building the new city…</div><div class="spinRing"></div></div>
@@ -579,7 +579,7 @@ body{background:#2b3440}
 <div class="hud" id="scoreRate">+1/sec</div><div class="hud" id="hearts" title="Hearts — better character tier = more max hearts · car explosion costs 2">❤️ x2/2</div>
 <div class="hud" id="ownerBadge">🏁 ROOKIE DRIVER</div>
 <div class="hud" id="leaderboard"><h3>🏆 LEADERBOARD <span id="lbSrc">YOU</span></h3><div id="lbRows"></div><div id="lbFoot">🏆 BEST score ranks · run resets each DRIVE · +1/sec + ★ + smash</div></div>
-<div id="crosshair" style="display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:46;pointer-events:none;color:#fff;font:900 30px Arial;text-shadow:0 0 6px #000,0 0 3px #f00">＋</div><div id="hitmark" style="display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:47;pointer-events:none;color:#f87171;font:900 38px Arial;text-shadow:0 0 8px #000">✕</div><div id="ammoHud" class="hud" style="display:none;right:18px;bottom:150px;font-size:20px"></div><div id="fpGun" style="display:none;position:fixed;right:6%;bottom:-8px;z-index:45;pointer-events:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6))"><svg width="300" height="190" viewBox="0 0 300 190"><g><rect x="150" y="58" width="140" height="26" rx="8" fill="#111827"/><rect x="272" y="64" width="26" height="13" rx="4" fill="#374151"/><rect x="196" y="40" width="52" height="20" rx="6" fill="#1f2937"/><circle cx="222" cy="50" r="7" fill="#38bdf8"/><rect x="176" y="84" width="30" height="66" rx="9" fill="#0f172a" transform="rotate(14 191 117)"/><rect x="128" y="76" width="44" height="30" rx="14" fill="#b45309"/><rect x="158" y="96" width="40" height="34" rx="15" fill="#d97706"/><rect x="96" y="120" width="70" height="52" rx="22" fill="#92400e" transform="rotate(-18 131 146)"/></g></svg></div><button id="shootBtn" style="display:none;position:fixed;right:18px;bottom:250px;z-index:48;width:76px;height:76px;border-radius:50%;border:3px solid #fff8;background:#dc2626cc;color:#fff;font-size:30px;font-weight:900">🎯</button><div id="xmasHud" class="hud" style="display:none;left:50%;transform:translateX(-50%);top:64px;font-size:17px"></div><div class="panel" id="xmasPanel"><div class="card" style="width:min(680px,96vw)"><button class="btn close" id="closeXmas">✕</button><h1>🎄 CHRISTMAS EVENT</h1><p class="sub" id="xmasSub"></p><div id="xmasTrack" style="display:grid;gap:10px;margin:12px 0"></div><p class="sub">Collect 🎁 Christmas gifts on the roads (driving or walking — they respawn). LIMITED Santa Claus + Santa's Sleigh are event-only and kept forever after you claim them. Unclaimed LIMITED rewards are gone after Dec 31.</p></div></div><div id="announceBanner"></div><div class="hud" id="wanted"></div><div class="hud" id="policeHud"></div><div class="hud" id="enterHint"></div><button id="footBtn" title="Get out / in car">🚶</button><div class="hud" id="mpHud"></div><div class="hud" id="toast"></div>
+<div id="crosshair" style="display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:46;pointer-events:none;color:#fff;font:900 30px Arial;text-shadow:0 0 6px #000,0 0 3px #f00">＋</div><div id="hitmark" style="display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:47;pointer-events:none;color:#f87171;font:900 38px Arial;text-shadow:0 0 8px #000">✕</div><div id="ammoHud" class="hud" style="display:none;right:18px;bottom:158px;font-size:20px;background:rgba(2,6,23,.72);border-radius:999px;padding:4px 14px"></div><div id="fpGun" style="display:none;position:fixed;right:6%;bottom:-8px;z-index:45;pointer-events:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6))"><svg width="300" height="190" viewBox="0 0 300 190"><g><rect x="150" y="58" width="140" height="26" rx="8" fill="#111827"/><rect x="272" y="64" width="26" height="13" rx="4" fill="#374151"/><rect x="196" y="40" width="52" height="20" rx="6" fill="#1f2937"/><circle cx="222" cy="50" r="7" fill="#38bdf8"/><rect x="176" y="84" width="30" height="66" rx="9" fill="#0f172a" transform="rotate(14 191 117)"/><rect x="128" y="76" width="44" height="30" rx="14" fill="#b45309"/><rect x="158" y="96" width="40" height="34" rx="15" fill="#d97706"/><rect x="96" y="120" width="70" height="52" rx="22" fill="#92400e" transform="rotate(-18 131 146)"/></g></svg></div><button id="shootBtn" style="display:none;position:fixed;right:18px;bottom:250px;z-index:48;width:76px;height:76px;border-radius:50%;border:3px solid #fff8;background:#dc2626cc;color:#fff;font-size:30px;font-weight:900">🎯</button><div id="xmasHud" class="hud" style="display:none;left:50%;transform:translateX(-50%);top:64px;background:rgba(2,6,23,.72);border-radius:999px;padding:4px 14px;font-size:17px"></div><div class="panel" id="xmasPanel"><div class="card" style="width:min(680px,96vw)"><button class="btn close" id="closeXmas">✕</button><h1>🎄 CHRISTMAS EVENT</h1><p class="sub" id="xmasSub"></p><div id="xmasTrack" style="display:grid;gap:10px;margin:12px 0"></div><p class="sub">Collect 🎁 Christmas gifts on the roads (driving or walking — they respawn). LIMITED Santa Claus + Santa's Sleigh are event-only and kept forever after you claim them. Unclaimed LIMITED rewards are gone after Dec 31.</p></div></div><div id="announceBanner"></div><div class="hud" id="wanted"></div><div class="hud" id="policeHud"></div><div class="hud" id="enterHint"></div><button id="footBtn" title="Get out / in car">🚶</button><div class="hud" id="mpHud"></div><div class="hud" id="toast"></div>
 <canvas class="hud" id="minimap" width="300" height="300"></canvas>
 <div class="hud" id="speed"><b id="speedVal">0</b> <span>MPH</span></div>
 <button class="hud btn" id="ability">⚡ ABILITY [E]</button>
@@ -597,7 +597,7 @@ body{background:#2b3440}
 <div id="camHint">C switch view · scroll / pinch zoom · drag screen to orbit · R/F height · , . angle · − / = zoom · 0 reset. Saved automatically.</div>
 </div>
 <div class="hud" id="help">WASD drive/walk · SPACE tap = get out/in car · on foot = FIRST PERSON (mouse look, V = third person) · click/X shoot gun · R reload · SHIFT nitro/run · E ability · M menu · H home · C camera</div>
-<div id="title"><h1>Nitroverse Demo — Stage 81</h1><p>Nitroverse Demo — Stage 81 · 🎨 GRAPHICS UP · 🔫 WEAPON BOX · 🚗 SHOOT CARS · 🚔 OFFICERS DEPLOY ON EXIT · 💵 ADMIN AMOUNT FIX · 🚔 OFFICERS GET OUT + SHOOT · 💵 ADMIN MONEY SYNC · 🆔 PLAYER IDs · 🎄 LIMITED NEVER SOLD · 🆔 PLAYER IDs · 🎄 CHRISTMAS EVENT</p><div id="cloudPill" style="margin:10px auto;max-width:min(680px,94vw);padding:10px 16px;border-radius:999px;background:#0b1226cc;border:2px solid #38bdf8;color:#e0f2fe;font-weight:900;cursor:pointer">☁️ Checking cloud account…</div><button class="btn" id="playBtn">▶ DRIVE</button></div>
+<div id="title"><h1>Nitroverse Demo — Stage 82</h1><p>Nitroverse Demo — Stage 82 · 🐛 FULL BUG AUDIT FIX · 🎨 GRAPHICS UP · 🔫 WEAPON BOX · 🚗 SHOOT CARS · 🚔 OFFICERS DEPLOY ON EXIT · 💵 ADMIN AMOUNT FIX · 🚔 OFFICERS GET OUT + SHOOT · 💵 ADMIN MONEY SYNC · 🆔 PLAYER IDs · 🎄 LIMITED NEVER SOLD · 🆔 PLAYER IDs · 🎄 CHRISTMAS EVENT</p><div id="cloudPill" style="pointer-events:auto;margin:10px auto;max-width:min(680px,94vw);padding:10px 16px;border-radius:999px;background:#0b1226cc;border:2px solid #38bdf8;color:#e0f2fe;font-weight:900;cursor:pointer">☁️ Checking cloud account…</div><button class="btn" id="playBtn">▶ DRIVE</button></div>
 <div class="touch" id="touchL"><button data-k="left">◀</button><button data-k="right">▶</button></div>
 <div id="nitroCd">🔥</div><div class="touch" id="touchR"><button data-k="shift" title="Nitro">🔥</button><button data-k="up">▲</button><button data-k="down">▼</button></div>
 <div class="panel" id="profilePanel"><div class="card" style="width:min(860px,96vw)">
@@ -657,7 +657,7 @@ body{background:#2b3440}
 </div></div>
 <div class="panel" id="garage"><div class="card">
 <button class="btn close" id="closeGarage">✕</button>
-<h1>GARAGE — ALL CARS DETAILED</h1><p class="sub">Stage 81: graphics quality up (facade windows all sides, darker roads, contact shadows, detailed FP guns) + 🔫 WEAPON BOX in Characters (pistol/SMG/shotgun/rifle/sniper/minigun/owner gun — damage/fire-rate/ammo, police drop by unit, saved + equip) + shooting cars damages/breaks them (smoke/fire/explosion, tires/engine disable) + officers deploy the moment you exit wanted. Stage 80: hearts rebalance — max hearts Common ❤️ x2 · Rare ❤️ x2.5 · Epic ❤️ x3 · Legendary ❤️ x3.5 · Mythic ❤️ x4 · LIMITED Santa ❤️ x4.5 · Admin Only ❤️ x5 · Owner character ❤️ x7, shown as ❤️ x current/max in HUD + ❤️ xN in character grid, equip rescales your hearts. Stage 78: admin money amount fix — typing 1000000000 now really adds $1B (confirm shows the exact amount, game syncs instantly); slash /cash and /gift accept 1.5B too. Stage 77: police officers GET OUT of their cars — stop, deploy, chase + shoot you on foot; hard-ram a police car and the officer gets out too; SWAT/armored/military send 2 officers; ram/shoot them, grab the dropped weapon, shoot back — correct owner code opens the panel immediately and refresh stays logged in · admin money syncs into the game within seconds (solo too, no refresh needed) · LIMITED cars are NEVER sold in the dealership — event reward only, garage equip when owned · every player gets a permanent ID (NV-XXXXXX) — admin uses ID · 🧑 CHARACTERS button in main menu + profile tab · owner recognized everywhere — all 132 cars + 28 abilities · every car detailed in garage + gameplay + 2D · 🎄 LIMITED Santa's Sleigh is a golden open sleigh (curled runners, red seat, no wheels) · equip instantly, no reload · Custom Cash only</p>
+<h1>GARAGE — ALL CARS DETAILED</h1><p class="sub">Stage 82: full visual + gameplay bug audit fix (ocean freeze, SPACE enter/exit, officers redeploy, cloud merge, HUD overlap, camera in buildings, admin security). Stage 81: graphics quality up (facade windows all sides, darker roads, contact shadows, detailed FP guns) + 🔫 WEAPON BOX in Characters (pistol/SMG/shotgun/rifle/sniper/minigun/owner gun — damage/fire-rate/ammo, police drop by unit, saved + equip) + shooting cars damages/breaks them (smoke/fire/explosion, tires/engine disable) + officers deploy the moment you exit wanted. Stage 80: hearts rebalance — max hearts Common ❤️ x2 · Rare ❤️ x2.5 · Epic ❤️ x3 · Legendary ❤️ x3.5 · Mythic ❤️ x4 · LIMITED Santa ❤️ x4.5 · Admin Only ❤️ x5 · Owner character ❤️ x7, shown as ❤️ x current/max in HUD + ❤️ xN in character grid, equip rescales your hearts. Stage 78: admin money amount fix — typing 1000000000 now really adds $1B (confirm shows the exact amount, game syncs instantly); slash /cash and /gift accept 1.5B too. Stage 77: police officers GET OUT of their cars — stop, deploy, chase + shoot you on foot; hard-ram a police car and the officer gets out too; SWAT/armored/military send 2 officers; ram/shoot them, grab the dropped weapon, shoot back — correct owner code opens the panel immediately and refresh stays logged in · admin money syncs into the game within seconds (solo too, no refresh needed) · LIMITED cars are NEVER sold in the dealership — event reward only, garage equip when owned · every player gets a permanent ID (NV-XXXXXX) — admin uses ID · 🧑 CHARACTERS button in main menu + profile tab · owner recognized everywhere — all 132 cars + 28 abilities · every car detailed in garage + gameplay + 2D · 🎄 LIMITED Santa's Sleigh is a golden open sleigh (curled runners, red seat, no wheels) · equip instantly, no reload · Custom Cash only</p>
 <div id="detailBox"><div><canvas id="detailCanvas" width="720" height="456"></canvas>
 <div class="viewBtns"><button class="btn on" data-view="side">SIDE</button><button class="btn" data-view="front">FRONT</button><button class="btn" data-view="rear">REAR</button><button class="btn" data-view="top">TOP</button></div></div>
 <div id="detailInfo"></div></div>
@@ -889,7 +889,7 @@ let NV_USER='';try{NV_USER=sessionStorage.getItem('nitroverse_user')||''}catch(e
    migration only ADDS missing fields, never deletes or resets any. A raw
    backup snapshot is taken before the first save of each stage, every
    persist also writes a per-account backup, and progress autosaves. */
-const NV_STAGE=81;
+const NV_STAGE=82;
 /* Stage73 big numbers: >=100M shortened M/B/T/Qa/Qi/Sx/Sp/Oc/No/Dc,
    below full commas. Cash/score max raised 999,999,999 -> 1e18 (the old
    ~$1B cap made admin ADD do nothing once balance passed it). */
@@ -960,8 +960,11 @@ function sanitizeWeapons(s){
  else s.weapons=s.weapons.filter(i=>i!==OWNER_WEAPON);
  if(!s.weaponAmmo||typeof s.weaponAmmo!=='object'||Array.isArray(s.weaponAmmo))s.weaponAmmo={};
  for(const i of s.weapons){const w=WEAPONS[i],a=s.weaponAmmo[i]||{};
-  s.weaponAmmo[i]={mag:Math.max(0,Math.min(w.mag,Math.round(+a.mag??w.mag)||0)),
-   reserve:i===OWNER_WEAPON?9999:Math.max(0,Math.min(9999,Math.round(+a.reserve||0)))}}
+  /* Stage82: +undefined is NaN and NaN??w.mag stays NaN, so missing
+     ammo became mag 0 — owner/unlock guns couldn't fire. Missing
+     entry now = full mag + starter reserve; saved 0 stays 0. */
+  s.weaponAmmo[i]={mag:Number.isFinite(+a.mag)&&a.mag!==undefined?Math.max(0,Math.min(w.mag,Math.round(+a.mag))):w.mag,
+   reserve:i===OWNER_WEAPON?9999:(a.reserve===undefined?w.drop:Math.max(0,Math.min(9999,Math.round(+a.reserve||0))))}}
  if(!s.weapons.includes(s.weapon))s.weapon=s.weapons.length?s.weapons[s.weapons.length-1]:-1;
  return s.weapons}
 /* Stage81 UNLOCK EVERYTHING = everything possible, auto-upgrading:
@@ -990,7 +993,8 @@ function unlockAllSave(s){
  s.xmas=s.xmas&&typeof s.xmas==='object'?s.xmas:{gifts:0,claimed:[]};
  s.xmas.gifts=Math.max(s.xmas.gifts||0,100);
  s.xmas.claimed=[...new Set([...(s.xmas.claimed||[]),
-  'cash10','ability25','title40','sleigh60','cash80','santa100'])];
+  ...(s.owner?['cash10','ability25','title40','sleigh60','cash80','santa100']
+    :['cash10','ability25','title40','cash80'])])]; // Stage82 LIMITED rewards owner/event only
  if(s.owner&&!s.characters.includes(13))s.characters.push(13);
  sanitizeWeapons(s);return s}
 function applyUnlockAll(){ // runtime: derive from live rosters (future-proof)
@@ -1002,7 +1006,7 @@ function applyUnlockAll(){ // runtime: derive from live rosters (future-proof)
  try{if(window.__abilities)save.abilities=save.owner?window.__abilities()
   :window.__abilities().filter(a=>!ADMIN_ABILITY_NAMES.includes(a))}catch(e){}
  try{if(typeof CHARACTERS!=='undefined')
-  save.characters=CHARACTERS.map((c,i)=>i).filter(i=>save.owner||!CHARACTERS[i].ownerOnly)}catch(e){}
+  save.characters=CHARACTERS.map((c,i)=>i).filter(i=>save.owner||(!CHARACTERS[i].ownerOnly&&CHARACTERS[i].tier!=='LIMITED'))}catch(e){} // Stage82 LIMITED Santa event-only, unlock-all must not grant her to non-owners
  save.weapons=WEAPONS.map((w,i)=>i).filter(i=>save.owner||!WEAPONS[i].ownerOnly);
  try{if(window.__ach)save.ach=[...new Set([...save.ach,...window.__ach.list])]}catch(e){}
  try{if(window.__titles)save.titlesSeen=[...new Set([...(save.titlesSeen||[]),
@@ -1103,6 +1107,36 @@ function migrateSave(s){if(!s||typeof s!=='object'||Array.isArray(s))s={};
  if(!Number.isFinite(s.cashAt))s.cashAt=0;
  if(!Number.isFinite(s.scoreAt))s.scoreAt=0;
  s.bestScore=Math.max(0,Math.min(SCORE_MAX,Math.round(s.bestScore||0)));s.score=s.bestScore;
+ /* Stage82 one sanitize for migrate/merge/import: invalid indices,
+    admin content for non-owners, NaN stats, future timestamps. */
+ s.owned=[...new Set(s.owned.filter(i=>Number.isInteger(i)&&i>=0&&i<CARS.length))];
+ if(!s.owner)s.owned=s.owned.filter(i=>!CARS[i].ownerOnly);
+ if(!s.owned.length)s.owned=[STARTER_CAR];
+ if(!s.owned.includes(s.car))s.car=s.owned.includes(STARTER_CAR)?STARTER_CAR:(s.owned.find(i=>i!==0)??STARTER_CAR);
+ s.abilities=[...new Set(s.abilities.filter(a=>ALL_ABILITY_NAMES.includes(a)&&
+  (s.owner||!ADMIN_ABILITY_NAMES.includes(a))))];
+ if(!s.abilities.length)s.abilities=['Shockwave'];
+ if(!s.abilities.includes(s.ability))s.ability=s.abilities[0];
+ s.characters=[...new Set(s.characters.filter(i=>Number.isInteger(i)&&i>=0&&i<15&&
+  (s.owner||i!==14)))];
+ if(!s.characters.length)s.characters=[0];
+ if(!s.characters.includes(s.character))s.character=s.characters[0];
+ s.ach=[...new Set(s.ach.filter(a=>typeof a==='string'))].slice(0,200);
+ s.bp=[...new Set(s.bp.filter(v=>Number.isInteger(v)&&v>=1&&v<=50))];
+ s.quests=[...new Set(s.quests.filter(q=>typeof q==='string'))].slice(0,12);
+ s.secretFound=[...new Set(s.secretFound.filter(v=>Number.isInteger(v)&&v>=0&&v<6))];
+ s.xmas.gifts=Math.max(0,Math.min(100000,Math.floor(s.xmas.gifts)||0));
+ s.xmas.claimed=[...new Set(s.xmas.claimed.filter(c=>typeof c==='string'))].slice(0,12);
+ for(const k of Object.keys(s.stats))s.stats[k]=Number.isFinite(+s.stats[k])?
+  Math.max(0,Math.min(1e15,+s.stats[k])):0;
+ if(!s.nitroUp||typeof s.nitroUp!=='object'||Array.isArray(s.nitroUp))s.nitroUp={};
+ for(const k of Object.keys(s.nitroUp)){const v=Math.floor(+s.nitroUp[k]);
+  if(!s.owned.includes(+k)||!Number.isFinite(v)||v<=0)delete s.nitroUp[k];
+  else s.nitroUp[k]=Math.min(110,v)}
+ for(const k of['traffic','police','shake'])s.settings[k]=s.settings[k]!==false;
+ {const _now=Date.now()+300000;
+  for(const k of['cashAt','scoreAt','carAt','heartsAt','weaponAt'])
+   s[k]=Number.isFinite(s[k])?Math.max(0,Math.min(_now,s[k])):0}
  s.v=NV_STAGE;return s}
 try{const _rawA=localStorage.getItem('nitroverse_accounts_v1'),_rawL=localStorage.getItem('nitroverse1');
  const _prev=JSON.parse(localStorage.getItem('nitroverse_backup_v1')||'null');
@@ -1157,6 +1191,8 @@ const keys={},traffic=[],police=[],pickups=[],particles=[],skids=[];
 const IS_CROS=/CrOS/.test(navigator.userAgent);
 const PERF={cap:IS_CROS?70:150,scale:IS_CROS?.42:1,ema:16.7,frames:0,pool:[],ring:0,fps:60};
 function spawnParticle(o){if(!Number.isFinite(o.x)||!Number.isFinite(o.y))return null; // Stage74 no NaN blocks
+ for(const k of['vx','vy','vz','z','sz','grow','seed','swirl','life','alpha'])
+  if(o[k]!==undefined&&!Number.isFinite(o[k]))o[k]=k==='life'?1:0; // Stage82 NaN fields blank draws on some GPUs
  let p;
   if(particles.length>=PERF.cap){p=particles[PERF.ring%particles.length];PERF.ring++}
   else{p=PERF.pool.pop()||{};particles.push(p)}
@@ -1186,7 +1222,8 @@ function firePuff(x,y,z,scale,vx,vy){
 function stepParticles(dt){for(let i=particles.length-1;i>=0;i--){const q=particles[i];
   q.age=(q.age||0)+dt;
   if(!Number.isFinite(q.x)||!Number.isFinite(q.y)||!Number.isFinite(q.life)||q.age>4){
-   particles[i]=particles[particles.length-1];particles.pop();continue} // Stage74 stale/NaN cleanup
+   particles[i]=particles[particles.length-1];particles.pop();
+   if(PERF.pool.length<PERF.cap)PERF.pool.push(q);continue} // Stage82 return to pool
   if(q.kind==='smoke'||q.kind==='fire'){
    const turb=Math.sin(time*2.6+q.seed)*34,turb2=Math.cos(time*2.1+q.seed*1.7)*34;
    q.vx+=(turb*dt)+(14-q.vx)*dt*.55;      // turbulence + gentle wind drift
@@ -1274,13 +1311,21 @@ function pumpAnnounce(){if(announceBusy||!announceQueue.length)return;
  toast('📣 '+String(msg||'').slice(0,140));try{sirenChirp()}catch(e){}}
 /* Stage59 global announce poll: solo, relay, homepage and driving all
    receive owner announcements (sender included), queued + deduped. */
-let announceSince=0;
+let announceSince=0,announceBoot=null,announceInit=false;
 async function pollAnnounce(){if(!location.protocol.startsWith('http')||document.hidden)return; // Stage68 throttled
  try{const r=await fetch('/api/announce/latest?since='+announceSince);
   if(!r.ok)return;const j=await r.json();
+  /* Stage82: sequence resets on server restart/deploy — boot id change
+     resets our cursor (was missing every announce after a deploy);
+     first poll starts at latest (no 10-min stale replay queue). */
+  if(j.boot&&announceBoot&&j.boot!==announceBoot){announceBoot=j.boot;announceSince=0;
+   announceSeen.clear();return pollAnnounce()}
+  if(j.boot)announceBoot=j.boot;
+  if(!announceInit){announceInit=true;
+   if(Number.isFinite(j.latest))announceSince=j.latest;return}
   for(const a of (j.items||[]))showAnnounce(a.message,a.from,a.id);
   if(Number.isFinite(j.latest))announceSince=Math.max(announceSince,j.latest)}catch(e){}}
-setInterval(pollAnnounce,4000); // Stage75 near-instant admin announce solo toosetTimeout(pollAnnounce,1200);
+setInterval(pollAnnounce,4000);setTimeout(pollAnnounce,1200); // Stage82 timer was inside the comment
 window.__announcePoll={poll:pollAnnounce,seen:announceSeen,queue:announceQueue};
 function addCash(n,why){save.cash=clampCash(save.cash+(+n||0));stampCash();persist();updateHud();if(why)toast((n>=0?'+$':'-$')+fmtBig(Math.abs(n))+' '+why)}
 /* STAGE46 score: +1 every second while playing, +1/sec for every wanted
@@ -1298,7 +1343,7 @@ let hearts=Number.isFinite(save.hearts)?Math.max(0,Math.min(maxHearts(),save.hea
 if(hearts<=0)hearts=maxHearts();
 let heartRegenT=0,invulnT=0;
 function setHearts(v){hearts=Math.max(0,Math.min(maxHearts(),+v||0));
- save.hearts=hearts;persist();updateHud();return hearts}
+ save.hearts=hearts;save.heartsAt=Date.now();persist();updateHud();return hearts}
 function rescaleHearts(oldIdx,newIdx){const om=maxHeartsFor(oldIdx),nm=maxHeartsFor(newIdx);
  if(om===nm){save.hearts=hearts;return hearts}
  let v=Math.round((hearts/om)*nm*2)/2; // proportional, nearest half heart
@@ -1326,12 +1371,13 @@ function explodeCar(){
  for(let i=0;i<11;i++)smokePuff(P.x,P.y,34,3,1.9,(Math.random()-.5)*130,(Math.random()-.5)*130); // big fireball + black column
  setHearts(hearts-2); // exactly -2 hearts
  const dead=hearts<=0;
- if(dead){endRun();setHearts(maxHearts());wanted=wantedFloor();police.length=0;policeSpawnT=2.5;
+ if(dead){endRun();setHearts(maxHearts());wanted=wantedFloor();police.length=0;officers.length=0;policeSpawnT=2.5;
+  driveCar=null;driveStolen=false;drivePolice=false;driveSecret=null; // Stage82 no duplicate/stale drive state
   bust=0;escapeT=0;P.x=54;P.y=0;P.a=-Math.PI/2;
   toast('💥💔 Car exploded — 0 hearts! Run over, hearts restored '+heartsText())}
  else{const sp=safeRoadSpot();P.x=sp.x;P.y=sp.y;P.a=sp.a;
   toast('💥 Car exploded! -2 hearts · '+heartsText())}
- P.vx=P.vy=0;P.av=0;onFoot=false;driveBoat=false;
+ P.vx=P.vy=0;P.av=0;onFoot=false;driveBoat=false;driveCar=null;driveStolen=false;drivePolice=false;driveSecret=null;
  healCar(false);invulnT=3;P.shieldT=Math.max(P.shieldT||0,3);
  if(dead)startRun();
  updateHud();return true}
@@ -1382,12 +1428,13 @@ const cashVal=document.getElementById('cashVal'),scoreVal=document.getElementByI
    or police car adds a wanted star. Police now patrol the city even with
    no stars, with a HUD direction/distance pill, pulsing minimap markers
    and a flashing beacon so you can actually see them coming. */
-let onFoot=false,driveCar=null,driveStolen=false,drivePolice=false,driveBoat=false,driveSecret=null,footWalk=0,spaceDownAt=0,patrolT=0,hudT=0,trafficSpawnT=0,worldSpawnT=0;
+let onFoot=false,driveCar=null,driveStolen=false,drivePolice=false,driveBoat=false,driveSecret=null,footWalk=0,spaceDownAt=0,spaceEnteredAt=0,patrolT=0,hudT=0,trafficSpawnT=0,worldSpawnT=0;
 const isFreeRoam=()=>!!(save.settings&&save.settings.mode==='free'); // Stage44 mode toggle
 wanted=wantedFloor(); // Stage47 chase starts at ★1, never 0
 const parkedCars=[];
 function currentCar(){return driveCar||CARS[save.car]||CARS[STARTER_CAR]}
-function setOwnCar(i){if(CARS[i]&&CARS[i].ownerOnly&&!save.owner){toast('👑 OWNER ONLY car — owner unlock only');return}save.car=i;save.carAt=Date.now();driveCar=null;driveStolen=false;drivePolice=false;driveBoat=false;driveSecret=null;
+function setOwnCar(i){if(!CARS[i]||!(save.owned||[]).includes(i)){toast('🔒 Car not owned');return} // Stage82 equip validation
+ if(CARS[i].ownerOnly&&!save.owner){toast('👑 OWNER ONLY car — owner unlock only');return}save.car=i;save.carAt=Date.now();driveCar=null;driveStolen=false;drivePolice=false;driveBoat=false;driveSecret=null;
  if(onFoot){onFoot=false;P.hl=44;P.hw=18;P.vx=P.vy=0}persist()}
 function sirenChirp(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
  const ctx=sirenChirp._c||(sirenChirp._c=new AC());if(ctx.state==='suspended')ctx.resume();
@@ -1398,13 +1445,14 @@ function sirenChirp(){try{const AC=window.AudioContext||window.webkitAudioContex
  g.gain.exponentialRampToValueAtTime(.0001,t0+.36);
  o.connect(g).connect(ctx.destination);o.start(t0);o.stop(t0+.38)}catch(e){}}
 function nearestEnterCar(){let best=null;
- const scan=(arr,kind)=>{for(const o of arr){let d=Math.hypot(o.x-P.x,o.y-P.y);
+ const scan=(arr,kind)=>{for(const o of arr){if(o.wreck)continue; // Stage82 exploded cars are not enterable
+  let d=Math.hypot(o.x-P.x,o.y-P.y);
   if(d<175&&(!best||d<best.d))best={o,kind,d,arr}}};
  scan(parkedCars,'parked');scan(traffic,'traffic');scan(police,'police');return best}
 function exitCar(){if(onFoot||!playing||panelOpen())return false;
  parkedCars.push({x:P.x,y:P.y,a:P.a,vx:0,vy:0,av:0,wheel:P.wheel||0,car:currentCar(),
   carIdx:driveCar?null:save.car,stolen:driveStolen,police:drivePolice,kind:'parked',
-  boat:driveBoat,secret:driveSecret,cruise:0,
+  boat:driveBoat,boatSpot:driveBoat?(P.boatSpot??null):null,secret:driveSecret,cruise:0, // Stage82 keep boatSpot: no duplicate boat spawn
   damage:P.damage||0,squash:0,turnCd:0,hitCd:0,stuckT:0,recoverT:0});
  driveBoat=false;driveSecret=null;
  while(parkedCars.length>24){let i=parkedCars.findIndex(o=>!o.boat&&o.secret==null&&(o.carIdx===null||o.stolen));
@@ -1441,7 +1489,7 @@ function enterCar(){if(!onFoot||!playing||panelOpen())return false;
  const hit=nearestEnterCar();
  if(!hit){toast('🚗 No car close — walk up to a car, then tap SPACE');return false}
  const o=hit.o,spd=Math.hypot(o.vx||0,o.vy||0);
- if(hit.kind!=='parked'&&spd>230){toast('🚗 Too fast to get in — wait for it to slow down');return false}
+ if(spd>230){toast('🚗 Too fast to get in — wait for it to slow down');return false} // Stage82 parked cruising boats too
  const idx=hit.arr.indexOf(o);if(idx>=0)hit.arr.splice(idx,1);
  P.x=o.x;P.y=o.y;P.a=o.a;P.vx=o.vx||0;P.vy=o.vy||0;P.av=0;P.wheel=o.wheel||0;
  P.hl=44;P.hw=18;P.damage=o.damage||0;onFoot=false;
@@ -1451,7 +1499,7 @@ function enterCar(){if(!onFoot||!playing||panelOpen())return false;
   driveCar=null;driveStolen=false;drivePolice=false;driveBoat=false;driveSecret=null;save.car=o.carIdx;persist();
   toast('🏎️ Back in your '+(CARS[save.car]?CARS[save.car].name:'car'))}
  else{driveCar=o.car;drivePolice=hit.kind==='police'||!!o.police;
-  driveBoat=!!o.boat;driveSecret=(o.secret===undefined?null:o.secret);
+  driveBoat=!!o.boat;P.boatSpot=o.boatSpot??null;driveSecret=(o.secret===undefined?null:o.secret);
   driveStolen=hit.kind!=='parked'||!!o.stolen;
   if(driveBoat)toast('⛵ '+(o.car.name||'Boat')+' — drive east into the ocean! SPACE to get out at the shore');
   else if(driveSecret!==null){save.secretFound=save.secretFound||[];
@@ -1491,7 +1539,8 @@ function syncGunFromSave(){sanitizeWeapons(save);
  if(gun.has){const a=save.weaponAmmo[gun.id];gun.ammo=a.mag;gun.reserve=a.reserve}
  else{gun.ammo=0;gun.reserve=0}return gun.has}
 function saveGunAmmo(){if(gun.id<0)return;
- save.weaponAmmo[gun.id]={mag:gun.ammo,reserve:gun.id===OWNER_WEAPON?9999:gun.reserve};persist()}
+ save.weaponAmmo[gun.id]={mag:gun.ammo,reserve:gun.id===OWNER_WEAPON?9999:gun.reserve};
+ save.weaponAt=Date.now();persist()} // Stage82 ammo merge stamp
 function equipWeapon(i){sanitizeWeapons(save);
  if(!save.weapons.includes(i)){toast('🔒 '+WEAPONS[i].name+' locked — '+(i===OWNER_WEAPON?'owner only 👑':'take it from police 🚔'));return false}
  saveGunAmmo();save.weapon=i;syncGunFromSave();persist();
@@ -1521,7 +1570,9 @@ function damageVehicle(v,dmg,hx,hy,byPlayer){
  let zone='body';
  if(Math.abs(Math.abs(ls)-(v.hw||18))<16&&Math.abs(Math.abs(lf)-(v.hl||44)*.62)<24)zone='tire';
  else if(lf>(v.hl||44)*.45)zone='engine';
- v.hp-=dmg;v.dentT=1.2;v.squash=Math.min(1,(v.squash||0)+.25);
+ v.hp-=dmg;v.dentT=1.2;
+ if(byPlayer&&!isFreeRoam()&&(v.kind==='police'||v.kind==='traffic')&&!v._shotWanted){
+  v._shotWanted=true;addWanted(1);sirenChirp()} // Stage82 shooting cars raises wanted on hit, not only explosionv.squash=Math.min(1,(v.squash||0)+.25);
  v.damage=Math.max(v.damage||0,Math.round((1-Math.max(0,v.hp)/vehMaxHp(v))*100));
  burst(hx,hy,'#fde047',7);burst(hx,hy,'#f97316',4); // sparks
  if(zone==='tire'){v.tireHp-=dmg;
@@ -1541,12 +1592,14 @@ function explodeVehicle(v,byPlayer){
  score+=v.kind==='police'?300:150;syncBest();
  if(byPlayer&&!isFreeRoam()){addWanted(v.kind==='police'?2:1);sirenChirp()}
  toast('💥 '+(v.kind==='police'?'Police car':'Car')+' EXPLODED! Wanted ★'+wanted);
- if(v.kind==='police'){const i=police.indexOf(v);if(i>=0)police.splice(i,1);
-  for(const o of officers)if(o.car===v)o.car=null}
- else if(v.kind==='traffic'){const i=traffic.indexOf(v);if(i>=0)traffic.splice(i,1)}
+ /* Stage82: wreck stays burning in place (was spliced instantly —
+    shot-up police/traffic popped out of existence). Despawn timer
+    in stepCombat; AI desiredSpeed=0 for wrecks, enter scan skips. */
+ v.wreckT=26;v.vx*=.15;v.vy*=.15;v.deployStop=false;
+ if(v.kind==='police')for(const o of officers)if(o.car===v)o.car=null
  updateHud()}
 function damagePlayerCar(dmg,hx,hy){ // officer fire into your car while driving
- if(P.godT>0||P.shieldT>0)return;
+ if(P.godT>0||P.shieldT>0||P.shadowT>0||P.phaseT>0||invulnT>0)return; // Stage82 same guard set as hurtPlayer
  P.damage=Math.min(100,(P.damage||0)+dmg*2.4);P.dentT=1.2;
  burst(hx,hy,'#fde047',7);
  const ca=Math.cos(P.a),sa=Math.sin(P.a),dx=hx-P.x,dy=hy-P.y;
@@ -1582,21 +1635,21 @@ function officerCrew(c){return (c.unit==='swat'||c.unit==='armored'||c.unit==='m
 function deployOfficer(c){
  if(officers.length>=9||c.unit==='tank')return false;
  c.officerSpawned=c.officerSpawned||0;c.officerActive=c.officerActive||0;
- if(c.officerSpawned>=officerCrew(c))return false;
- const side=c.officerSpawned?-1:1;
+ if(c.officerActive>=officerCrew(c))return false; // Stage82 gate on ACTIVE: spawned-total gate meant a unit could never deploy twice
+ const side=c.officerActive?-1:1;
  c.officerSpawned++;c.officerActive++;c.officerOut=true;c.deployStop=true;
  c.vx*=0.25;c.vy*=0.25; // car stops as the officer gets out
  const rx=-Math.sin(c.a),ry=Math.cos(c.a),fx=Math.cos(c.a),fy=Math.sin(c.a);
  officers.push({x:c.x+rx*side*56+fx*(side>0?14:-14),y:c.y+ry*side*56+fy*(side>0?14:-14),
   a:Math.atan2(P.y-c.y,P.x-c.x),vx:0,vy:0,unit:c.unit||'sedan',
   hp:officerHp(c.unit),car:c,weapon:officerWeapon(c.unit),shootCd:.8+Math.random()*.7,strafe:Math.random()<.5?-1:1,
-  walk:Math.random()*6,returning:false,dead:false});
+  walk:Math.random()*6,returning:false,dead:false,hl:13,hw:13,mass:.2}); // Stage82 person-sized box, not car-sized invisible wall
  burst(c.x+rx*side*56,c.y+ry*side*56,'#93c5fd',6); // door-open puff, visible exit
  if(combatToastT<=0){combatToastT=6;toast('🚔 Officer OUT of the car — they chase + shoot on foot! Run, take cover, ram them, or grab a dropped weapon')}
  return true}
 function officerBack(o){const c=o.car;if(!c)return;
  c.officerActive=Math.max(0,(c.officerActive||1)-1);
- if(!c.officerActive){c.officerOut=false;c.deployStop=false}}
+ if(!c.officerActive){c.officerOut=false;c.deployStop=false;c.officerSpawned=0}} // Stage82 crew can redeploy next stop
 function killOfficer(o,why){
  if(o.dead)return;o.dead=true;
  burst(o.x,o.y,'#dc2626',18);burst(o.x,o.y,'#f8fafc',8);
@@ -1626,15 +1679,15 @@ function officerShoot(o){
  o.a=Math.atan2(P.y-o.y,P.x-o.x);
  const acc=Math.min(.85,.30+wanted*.055+(mil?.16:0)-(Math.hypot(P.vx,P.vy)>170?.12:0));
  const mx=o.x+Math.cos(o.a)*26,my=o.y+Math.sin(o.a)*26;
- let anyHit=false;
+ let anyHit=0;
  for(let p=0;p<w.pellets;p++){
   const hit=Math.random()<acc;let tx=P.x,ty=P.y;
   if(!hit){const off=(Math.random()<.5?-1:1)*(46+Math.random()*90);
    tx+=-Math.sin(o.a)*off;ty+=Math.cos(o.a)*off}
   addTracer(mx,my,tx,ty,mil?'#fb923c':'#fde047');
-  if(hit)anyHit=true}
+  if(hit)anyHit++}
  burst(mx,my,'#fde047',4);shotSound(mil||w.pellets>1);
- if(anyHit){if(onFoot)hurtPlayer(w.dmg>=5?1:.5,mil);
+ if(anyHit){if(onFoot)hurtPlayer(Math.min(1.5,(w.dmg>=5?1:.5)*(w.pellets>1?Math.min(3,anyHit):1)),mil); // Stage82 pellets count on foot too
   else damagePlayerCar(w.dmg*w.pellets,P.x+(Math.random()-.5)*50,P.y+(Math.random()-.5)*30)}}
 function shootGun(){
  if(!onFoot||!playing||panelOpen()||!gun.has||gun.cd>0||gun.reloadT>0)return false;
@@ -1655,10 +1708,20 @@ function shootGun(){
    if(da<cone&&d<bd&&!segBlocked(P.x,P.y,o.x,o.y)){best=o;bd=d}}
   for(const v of[...traffic,...police,...parkedCars]){
    if(v.boat||v.wreck)continue;
-   const dx=v.x-P.x,dy=v.y-P.y,fwd=dx*Math.cos(a)+dy*Math.sin(a);
-   if(fwd<20||fwd>w.range)continue;
-   const side=Math.abs(-dx*Math.sin(a)+dy*Math.cos(a));
-   if(side<(v.hw||18)+14&&fwd<bcd&&!segBlocked(P.x,P.y,v.x,v.y)){bestCar=v;bcd=fwd}}
+   /* Stage82 ray-OBB: transform ray into car frame, slab intersect.
+      Old centre-forward test made broadside cars unhittable and put
+      the hit point at the centre, so tire/engine zones never fired. */
+   const ca=Math.cos(v.a),sa=Math.sin(v.a),hl=(v.hl||44)+6,hw=(v.hw||18)+6;
+   const ox=P.x-v.x,oy=P.y-v.y;
+   const lox=ox*ca+oy*sa,loy=-ox*sa+oy*ca; // ray origin in car frame
+   const ldx=Math.cos(a)*ca+Math.sin(a)*sa,ldy=-Math.cos(a)*sa+Math.sin(a)*ca;
+   let t0=0,t1=w.range,ok=true;
+   for(const[oo,dd,hh]of[[lox,ldx,hl],[loy,ldy,hw]]){
+    if(Math.abs(dd)<1e-6){if(Math.abs(oo)>hh)ok=false}
+    else{let ta=(-hh-oo)/dd,tb=(hh-oo)/dd;if(ta>tb)[ta,tb]=[tb,ta];
+     t0=Math.max(t0,ta);t1=Math.min(t1,tb);if(t0>t1)ok=false}}
+   if(ok&&t0>=8&&t0<bcd&&!segBlocked(P.x,P.y,P.x+Math.cos(a)*t0,P.y+Math.sin(a)*t0)){
+    bestCar=v;bcd=t0}}
   let tx,ty;
   if(best&&bd<=bcd){tx=best.x;ty=best.y;best.hp-=w.dmg;hitAny=true;hitmarkT=.22;
    burst(best.x,best.y,'#dc2626',10);
@@ -1692,14 +1755,17 @@ function fpGunSvg(w,sleeve){
   [58,72,86].map(y=>'<rect x="214" y="'+y+'" width="78" height="11" rx="5" fill="#374151"/>').join('')+
   '<circle cx="222" cy="76" r="27" fill="none" stroke="'+acc+'" stroke-width="7"/><rect x="128" y="100" width="58" height="42" rx="10" fill="#14532d"/><rect x="96" y="34" width="70" height="18" rx="8" fill="'+mid+'"/>';
  else body='<rect x="104" y="52" width="172" height="30" rx="10" fill="#0f172a" stroke="'+acc+'" stroke-width="3"/><rect x="266" y="58" width="30" height="17" rx="6" fill="'+acc+'"/><path d="M128 52 l28 -24 22 24 24 -30 24 30 22 -24 28 24z" fill="'+acc+'"/><rect x="190" y="82" width="26" height="60" rx="8" fill="#111827" transform="rotate(10 203 112)"/><circle cx="196" cy="67" r="11" fill="#22d3ee"/><rect x="120" y="82" width="104" height="8" fill="#e879f9"/>';
- return '<svg width="330" height="205" viewBox="0 0 330 205"><g>'+body+hands+flash+'</g></svg>'}
+ return '<svg width="330" height="205" viewBox="0 0 330 205" style="width:min(330px,44vw);height:auto"><g>'+body+hands+flash+'</g></svg>'} // Stage82 scales on small screens
+let _chud=null;
 function updateCombatHud(){
- const ah=document.getElementById('ammoHud'),ch=document.getElementById('crosshair'),
-  fg=document.getElementById('fpGun'),sb=document.getElementById('shootBtn'),
-  hm=document.getElementById('hitmark');
+ if(!_chud)_chud={ah:document.getElementById('ammoHud'),ch:document.getElementById('crosshair'),
+  fg:document.getElementById('fpGun'),sb:document.getElementById('shootBtn'),
+  hm:document.getElementById('hitmark')};
+ const ah=_chud.ah,ch=_chud.ch,fg=_chud.fg,sb=_chud.sb,hm=_chud.hm;
  const show=playing&&onFoot&&gun.has,w=curWeapon();
  if(ah){ah.style.display=show?'block':'none';
-  ah.textContent=gun.reloadT>0?'🔄 RELOADING…':w.emoji+' '+w.name+' '+gun.ammo+' / '+(gun.id===OWNER_WEAPON?'∞':gun.reserve)+'  [R]'}
+  const _at=gun.reloadT>0?'🔄 RELOADING…':w.emoji+' '+w.name+' '+gun.ammo+' / '+(gun.id===OWNER_WEAPON?'∞':gun.reserve)+'  [R]';
+  if(ah._nv!==_at){ah._nv=_at;ah.textContent=_at}}
  if(ch){ch.style.display=(show&&fp.on)?'block':'none';
   ch.textContent=w.name==='Sniper'?'⊕':'＋';ch.style.fontSize=w.name==='Sniper'?'54px':'30px'}
  if(fg){fg.style.display=(playing&&onFoot&&fp.on&&gun.has)?'block':'none';
@@ -1713,6 +1779,9 @@ function stepCombat(dt){
  hitmarkT=Math.max(0,hitmarkT-dt);
  gun.cd=Math.max(0,gun.cd-dt);gun.recoil=Math.max(0,gun.recoil-dt*7);gun.flashT=Math.max(0,gun.flashT-dt);
  if(onFoot&&gun.has&&curWeapon().auto&&(keys.x||keys.j||gun.hold))shootGun(); // hold to fire autos
+ for(const arr of[traffic,police,parkedCars])for(let i=arr.length-1;i>=0;i--){
+  const v=arr[i];if(v.wreck&&v.wreckT!==undefined){v.wreckT-=dt;
+   if(v.wreckT<=0&&Math.hypot(v.x-P.x,v.y-P.y)>420)arr.splice(i,1)}} // Stage82 wreck despawn
  for(const v of[...traffic,...police,...parkedCars]){ // Stage81 smoke/fire from shot-up cars
   if(v.hp===undefined||v.boat)continue;
   const frac=v.hp/vehMaxHp(v);if(frac>.55&&!v.wreck)continue;
@@ -1757,13 +1826,13 @@ function stepCombat(dt){
   else if(d<want-70){mx=-Math.cos(o.a)*.7;my=-Math.sin(o.a)*.7}
   if(Math.random()<dt*.25)o.strafe*=-1;
   mx+=-Math.sin(o.a)*o.strafe*.55;my+=Math.cos(o.a)*o.strafe*.55;
-  const ml=Math.hypot(mx,my)||1,spd=mil?205:178;
+  const ml=Math.hypot(mx,my)||1,spd=(mil?205:178)*(P.freezeT>0?.15:1); // Stage82 freeze slows officers too
   o.x+=mx/ml*spd*dt;o.y+=my/ml*spd*dt;o.walk+=dt*10;
   collideBuildings(o,13);
   o.shootCd-=dt;
   if(o.shootCd<=0&&d<(mil?780:640)){
    officerShoot(o);
-   o.shootCd=Math.max(WEAPONS[o.weapon??0].rate*3.2,(1.65-wanted*.11)*(mil?.62:1))*(0.8+Math.random()*.5)}}
+   o.shootCd=Math.max(WEAPONS[o.weapon??0].rate*3.2,(1.65-wanted*.11)*(mil?.62:1))*(0.8+Math.random()*.5)*(P.freezeT>0?4:1)}}
  // ram kills: driving into an officer, or hard into his stopped car
  if(playing&&!onFoot&&pSpd>135)for(const o of officers){
   if(o.dead)continue;
@@ -1791,7 +1860,7 @@ function drawCombat3D(){
   box(dr.x+12+bl/2,dr.y,bl,6,bob+3,6,[.3,.32,.38],null);
   if((dr.weapon??0)===5)for(const sd of[-1,0,1])box(dr.x+34,dr.y+sd*7,30,5,bob+3,5,[.22,.24,.3],null); // minigun barrels
   if((dr.weapon??0)===4)box(dr.x+4,dr.y,16,7,bob+13,7,[.1,.12,.18],null); // sniper scope
-  box(dr.x-6,dr.y,9,8,bob-9,11,[.12,.13,.17],null);
+  box(dr.x-6,dr.y,9,8,Math.max(6,bob-9),11,[.12,.13,.17],null); // Stage82 grip never sinks below ground
   const bc=rgb(w.col);setMat(15);box(dr.x,dr.y,6,6,26,64,bc,null);setMat(0)} // tier beacon
  for(const o of officers){if(o.dead)continue;
   const fx=[o.x,Math.cos(o.a),Math.sin(o.a),o.y];
@@ -1807,16 +1876,19 @@ function drawCombat3D(){
   lbox(1,60,0,16,6,16,fx,0,mil?[.3,.36,.2]:[.08,.12,.34],1.1); // cap/helmet
   lbox(9,57,0,9,3,13,fx,0,[.08,.1,.2],1.1)}
  for(const t of tracers){const col=rgb(t.col);setMat(15);
-  const steps=9;for(let i=0;i<steps;i++){const f0=i/steps;
-   box(t.x1+(t.x2-t.x1)*f0,t.y1+(t.y2-t.y1)*f0,7,7,38,4,col,null)}
-  setMat(0)}}
+  const dx=t.x2-t.x1,dy=t.y2-t.y1,len=Math.hypot(dx,dy)||1;
+  const fx=[(t.x1+t.x2)/2,dx/len,dy/len,(t.y1+t.y2)/2];
+  lbox(0,38,0,len,3.2,3.2,fx,0,col,1.7);setMat(0)}}
 window.__combat={officers,tracers,drops,gun,fp,shootGun,reloadGun,WEAPONS,equipWeapon,grantWeapon,syncGunFromSave,damageVehicle,explodeVehicle,vehHp,vehMaxHp,officerWeapon,
  deployOfficer,killOfficer,hurtPlayer,stepCombat,
  get hearts(){return hearts},set hearts(v){setHearts(v)}};
+let _shootTouchAt=0;
 document.getElementById('shootBtn').addEventListener('touchstart',e=>{
- e.preventDefault();gun.hold=true;shootGun()},{passive:false});
+ e.preventDefault();_shootTouchAt=Date.now();gun.hold=true;shootGun()},{passive:false});
 document.getElementById('shootBtn').addEventListener('touchend',()=>gun.hold=false);
-document.getElementById('shootBtn').addEventListener('click',()=>shootGun());
+document.getElementById('shootBtn').addEventListener('touchcancel',()=>gun.hold=false);
+document.getElementById('shootBtn').addEventListener('click',()=>{
+ if(Date.now()-_shootTouchAt<700)return;shootGun()}); // Stage82 no double shot from touch+click
 document.getElementById('profileBtn').addEventListener('click',()=>setTimeout(()=>{renderCharacters();renderWeapons()},30));
 syncGunFromSave(); // Stage81 restore saved equipped weapon
 try{if(save.unlockedAll){applyUnlockAll();persist()}}catch(e){} // auto-upgrade unlock-all each update
@@ -1928,16 +2000,19 @@ const XMAS_TRACK=[
  {at:80,id:'cash80',label:'💵 $10,000 Custom Cash'},
  {at:100,id:'santa100',label:'🎅 LIMITED character: Santa Claus'}];
 const xmasGifts=[];
-function xmasActive(now){
- try{const la=new Date((now||Date.now())).toLocaleString('en-US',{timeZone:'America/Los_Angeles'});
-  const d=new Date(la);return d.getMonth()===11&&d.getDate()>=18&&d.getDate()<=31}
- catch(e){const d=new Date(now||Date.now());return d.getMonth()===11&&d.getDate()>=18}}
+let _xmasCache={at:0,val:false};
+function xmasActive(now){const t=now||Date.now();
+ if(!now&&t-_xmasCache.at<60000)return _xmasCache.val; // Stage82 cache: was a timezone conversion every physics substep
+ let v;try{const la=new Date(t).toLocaleString('en-US',{timeZone:'America/Los_Angeles'});
+  const d=new Date(la);v=d.getMonth()===11&&d.getDate()>=18&&d.getDate()<=31}
+ catch(e){const d=new Date(t);v=d.getMonth()===11&&d.getDate()>=18&&d.getDate()<=31}
+ if(!now)_xmasCache={at:t,val:v};return v}
 function xmasState(){save.xmas=save.xmas||{gifts:0,claimed:[]};
  if(!Number.isFinite(save.xmas.gifts))save.xmas.gifts=0;
  if(!Array.isArray(save.xmas.claimed))save.xmas.claimed=[];return save.xmas}
 function spawnXmasGifts(){
  if(!xmasActive()){xmasGifts.length=0;return}
- while(xmasGifts.length<14){
+ let _xt=0;while(xmasGifts.length<14&&_xt++<60){ // Stage82 bounded: ocean freeze fix
   const gx=Math.round((P.x+(Math.random()-.5)*2600)/ROAD)*ROAD+(Math.random()<.5?-54:54);
   const gy=P.y+(Math.random()-.5)*2600;
   if(gx>COAST_X||!isRoad(gx,gy))continue;
@@ -2035,7 +2110,8 @@ document.getElementById('footBtn').onclick=toggleFoot;
 const menuBtnsEl=document.getElementById('menuBtns'),menuToggleEl=document.getElementById('menuToggle');
 let menuTimer=0;
 function hideMenu(){if(!playing)return; /* Stage51: dock never auto-hides on homepage */menuBtnsEl.classList.add('menuHidden')}
-function openPanelEl(el){if(!el)return;el.style.display='';el.classList.add('open')} /* Stage51: clear inline display:none left by Escape/HOME so class-opened panels always reopen */
+function openPanelEl(el){if(!el)return;el.style.display='';el.classList.add('open');
+ const cp=document.getElementById('camPanel');if(cp)cp.classList.remove('open')} /* Stage51: clear inline display:none left by Escape/HOME so class-opened panels always reopen */
 function closePanelEl(el){if(!el)return;el.classList.remove('open');el.style.display=''}
 function showMenu(auto){menuBtnsEl.classList.remove('menuHidden');clearTimeout(menuTimer);
  if(auto&&playing)menuTimer=setTimeout(()=>{if(playing&&!panelOpen())hideMenu()},4500)}
@@ -2072,7 +2148,10 @@ function homepageSafeZone(){/* Stage48: homepage = safe. Cars were still
 function goHome(){/* Stage47: HOME = homepage (title screen), not spawn.
    Stage48: homepage is safe — no car can hit you there.
    Stage51: HOME ends the run (best kept, next DRIVE starts at 0). */
- endRun();setHearts(maxHearts());healCar(true);playing=false;homepageSafeZone();
+ endRun();setHearts(maxHearts());healCar(true);playing=false;
+ onFoot=false;driveCar=null;driveStolen=false;drivePolice=false;driveBoat=false;driveSecret=null;
+ officers.length=0;for(const c of police){c.officerOut=false;c.deployStop=false;c.officerActive=0;c.officerSpawned=0}
+ homepageSafeZone(); // Stage82 no stale drive/officer state on homepage
  for(const k in keys)keys[k]=false;
  closePanelEl(settingsPanelEl);
  document.querySelectorAll('.panel').forEach(el=>{el.classList.remove('open');el.style.display='none'});
@@ -2094,8 +2173,9 @@ for(const[id,key,label]of[['setTrafficBtn','traffic','🚗 Traffic'],
 document.getElementById('settingsCamBtn').onclick=()=>{try{camCycle(1)}catch(e){}};
 document.getElementById('modeBtn').onclick=()=>{save.settings=save.settings||{traffic:true,police:true,shake:true};
  save.settings.mode=isFreeRoam()?'chase':'free';
- if(isFreeRoam()){wanted=0;bust=0;escapeT=0;for(const c of police)c.patrol=true;
-  while(police.length>2)police.pop();toast('🕊️ FREE ROAM — police patrol, no chase, no busts')}
+ if(isFreeRoam()){wanted=0;bust=0;escapeT=0;for(const c of police){c.patrol=true;if(!c.officerOut)c.deployStop=false}
+  while(police.length>2){let i=police.findIndex(c=>!c.officerOut&&!c.wreck);if(i<0)break;police.splice(i,1)}
+  toast('🕊️ FREE ROAM — police patrol, no chase, no busts')}
  else{wanted=Math.max(1,wanted);policeSpawnT=0;patrolT=0;toast('🚔 POLICE CHASE — wanted ★'+wanted+' (never below ★1, max ★7)')}
  persist();settingsLabels();updateHud()};
 /* ---------- car renderer (original procedural model, top 3/4) ---------- */
@@ -3182,8 +3262,8 @@ function ensureBoats(){BOAT_SPOTS.forEach((sp,i)=>{
   boat:true,boatSpot:i,secret:null,cruise:sp.cruise,phase:Math.random()*7,
   damage:0,squash:0,turnCd:0,hitCd:0,stuckT:0,recoverT:0,hl:58,hw:24,mass:1.4})})}
 ensureSecretSpots();ensureBoats();
-function spawnPickups(){while(pickups.length<26){let x=P.x+(Math.random()-.5)*2400,y=P.y+(Math.random()-.5)*2400;
- if(isRoad(x,y)&&Math.hypot(x-P.x,y-P.y)>260)pickups.push({x,y,v:50,gift:true,heart:Math.random()<.12,c:Math.floor(Math.random()*4),bob:Math.random()*7}) /* Stage39: road gifts, exactly $50 */}}
+function spawnPickups(){let tries=0;while(pickups.length<26&&tries++<60){let x=P.x+(Math.random()-.5)*2400,y=P.y+(Math.random()-.5)*2400;
+ if(isRoad(x,y)&&Math.hypot(x-P.x,y-P.y)>260)pickups.push({x,y,v:50,gift:true,heart:Math.random()<.12,c:Math.floor(Math.random()*4),bob:Math.random()*7}) /* Stage39: road gifts, exactly $50; Stage82 bounded tries — east of coast no road candidate can pass, unbounded while froze the game in the ocean */}}
 spawnTraffic(14);spawnPickups();
 function isHighwayBlock(cx,cy){ // Stage30 cleared corridor: ring + diagonals
  const r=Math.hypot(cx,cy);
@@ -3381,7 +3461,7 @@ function collideBuildings(o,r){
   let cx=b.x+b.w/2,cy=b.y+b.h/2;
   // renderer draws buildings on every block, so every house collides
   if(Math.abs(o.x-cx)>b.w/2+150||Math.abs(o.y-cy)>b.h/2+150)continue;
-  let wall={x:cx,y:cy,a:0,hl:b.w/2,hw:b.h/2,vx:0,vy:0,av:0,mass:1,static:true,kind:'house'};
+  let wall={x:cx,y:cy,a:0,hl:b.w*.47,hw:b.h*.47,vx:0,vy:0,av:0,mass:1,static:true,kind:'house'};
   collidePair(o,wall,0,pass===0)}}
 /* ===== Stage51 destructible environment =====
    Small roadside props are REAL physics objects: light touch = solid
@@ -3401,7 +3481,7 @@ const PROP_DEF={
  trash:{hl:13,hw:13,break:70,respawn:45,h:34,col:'#64748b'},
  bench:{hl:28,hw:11,break:95,respawn:75,h:30,col:'#a16207'},
  hydrant:{hl:11,hw:11,break:120,respawn:75,h:31,col:'#dc2626'},
- hedge:{hl:60,hw:15,break:130,respawn:75,h:34,col:'#22c55e'},
+ hedge:{hl:95,hw:15,break:130,respawn:75,h:34,col:'#22c55e'},
  sign:{hl:8,hw:8,bend:90,break:170,respawn:90,h:69,col:'#38bdf8'},
  traffic:{hl:10,hw:10,bend:100,break:180,respawn:90,h:120,col:'#facc15'},
  lamp:{hl:8,hw:8,bend:110,break:190,respawn:90,h:78,col:'#fde68a'},
@@ -3680,7 +3760,7 @@ function stepGame(dt){
  P.x+=P.vx*dt;P.y+=P.vy*dt;P.wheel=(P.wheel||0)+fSpeed*dt/16;
  if(Math.abs(rSpeed)>95&&Math.abs(fSpeed)>160){if(skids.length<120)skids.push({x:P.x,y:P.y,a:P.a,life:1.4});
   if(keys[' ']){driftCharge=Math.min(1,driftCharge+dt*.55);
-   if(Math.random()<.4)spawnParticle({x:P.x-fx*34,y:P.y-fy*34,vx:-P.vx*.12+(Math.random()-.5)*60,vy:-P.vy*.12+(Math.random()-.5)*60,life:.4,col:'rgba(226,232,240,.8)'})}}
+   if(Math.random()<.4)spawnParticle({x:P.x-fx*34,y:P.y-fy*34,vx:-P.vx*.12+(Math.random()-.5)*60,vy:-P.vy*.12+(Math.random()-.5)*60,life:.4,col:'#e2e8f0'})}}
  else if(!keys[' '])driftCharge=Math.max(0,driftCharge-dt*1.4);
  if(currentCar()&&currentCar().tier==='LIMITED'&&Math.abs(fSpeed)>60&&Math.random()<.5)
   spawnParticle({x:P.x-fx*54+(Math.random()-.5)*36,y:P.y-fy*54+(Math.random()-.5)*36,
@@ -3768,7 +3848,7 @@ function stepGame(dt){
    const laneSign=vert?(Math.sin(card)>0?54:-54):(Math.cos(card)>0?54:-54);
    const err=vert?(Math.round(t.x/ROAD)*ROAD+laneSign)-t.x
                   :(Math.round(t.y/ROAD)*ROAD+laneSign)-t.y;
-   const want=card+clamp(err*.004,-.42,.42)*(vert?(Math.sin(card)>0?1:-1):(Math.cos(card)>0?1:-1))*(vert?1:-1);
+   const want=card-clamp(err*.004,-.42,.42)*(vert?(Math.sin(card)>0?1:-1):(Math.cos(card)>0?1:-1))*(vert?1:-1); // Stage82 sign: was steering away from lane centre
    let diff=((want-t.a+Math.PI*3)%(Math.PI*2))-Math.PI;
    t.a+=clamp(diff,-1.15*dt,1.15*dt)}
   // obstacle ahead in my corridor -> brake (player, traffic, police)
@@ -3852,8 +3932,9 @@ function stepGame(dt){
   if(wanted>0&&!isFreeRoam()){for(const c of police)c.patrol=false;
    if(police.length<policeMix().length&&policeSpawnT<=0){
     policeSpawnT=wanted>=6?.7:wanted>=4?1.0:1.5;spawnPolice(false)}}
-  else{for(const c of police)c.patrol=true;
-   while(police.length>2)police.pop();
+  else{for(const c of police){c.patrol=true;if(!c.officerOut)c.deployStop=false} // Stage82 no stuck stopped units
+   while(police.length>2){let i=police.findIndex(c=>!c.officerOut&&!c.wreck);
+    if(i<0)break;police.splice(i,1)} // Stage82 never pop a car whose officer is out
    if(police.length<2&&patrolT<=0){patrolT=1.2;spawnPolice(true)}}}
  for(const c of police){ensurePhys(c,'police');c.turnCd-=dt;
   if(c.bhT>0||c.launchT>0||c.stunT>0){ // Stage50 pulled/launched/stunned police/military
@@ -3867,6 +3948,7 @@ function stepGame(dt){
    continue}
   let distP=Math.hypot(P.x-c.x,P.y-c.y),desired;
   const footHostile=onFoot&&wanted>0&&!isFreeRoam();
+  if(!footHostile&&!c.officerOut&&!(c.ramDeployT>0))c.deployStop=false; // Stage82 re-enter/drive off: unit resumes chase
   if(c.officerOut||(c.deployStop&&footHostile)||c.ramDeployT>0){
    // Stage77: pull up ~300 units away, STOP, officer gets out. No anti-pin
    // reverse here — that was why officers never deployed on foot.
@@ -3885,7 +3967,7 @@ function stepGame(dt){
     const vert=Math.abs(Math.sin(card))>.5;
     const laneSign=vert?(Math.sin(card)>0?54:-54):(Math.cos(card)>0?54:-54);
     const err=vert?(Math.round(c.x/ROAD)*ROAD+laneSign)-c.x:(Math.round(c.y/ROAD)*ROAD+laneSign)-c.y;
-    const want=card+clamp(err*.004,-.42,.42)*(vert?(Math.sin(card)>0?1:-1):(Math.cos(card)>0?1:-1))*(vert?1:-1);
+    const want=card-clamp(err*.004,-.42,.42)*(vert?(Math.sin(card)>0?1:-1):(Math.cos(card)>0?1:-1))*(vert?1:-1); // Stage82 sign: was steering away from lane centre
     let diff=((want-c.a+Math.PI*3)%(Math.PI*2))-Math.PI;c.a+=clamp(diff,-1.15*dt,1.15*dt)}
    let fx=Math.cos(c.a),fy=Math.sin(c.a);desired=155*(P.freezeT>0?.15:1);
    for(const o of[P,...traffic,...parkedCars]){let dx=o.x-c.x,dy=o.y-c.y,
@@ -3925,12 +4007,13 @@ function stepGame(dt){
  stepCombat(dt);stepXmas(dt); // Stage63 officers + Christmas gifts
  // all vehicle-vs-vehicle collisions (player/traffic/police, incl. pileups)
  solveVehicleCollisions(dt);
- if(wanted>0&&!onFoot&&!(P.shieldT>0)&&!(P.shadowT>0)&&police.some(c=>Math.hypot(c.x-P.x,c.y-P.y)<(c.unit==='tank'?205:160))&&Math.hypot(P.vx,P.vy)<55){bust+=dt;if(bust>3){toast('🚔 Busted! -$250 · wanted resets to ★1');addCash(-250,'bust fine');wanted=wantedFloor();police.length=0;policeSpawnT=2.5;bust=0;escapeT=0;P.x=0;P.y=0;P.vx=P.vy=0;onFoot=false;driveCar=null;driveStolen=false;drivePolice=false;driveBoat=false;driveSecret=null;P.hl=44;P.hw=18;endRun();startRun();updateHud()}} // Stage51 bust ends the run
+ if(wanted>0&&!onFoot&&!(P.shieldT>0)&&!(P.shadowT>0)&&police.some(c=>Math.hypot(c.x-P.x,c.y-P.y)<(c.unit==='tank'?205:160))&&Math.hypot(P.vx,P.vy)<55){bust+=dt;if(bust>3){toast('🚔 Busted! -$250 · wanted resets to ★1');addCash(-250,'bust fine');wanted=wantedFloor();police.length=0;officers.length=0;policeSpawnT=2.5;bust=0;escapeT=0;P.x=0;P.y=0;P.vx=P.vy=0;onFoot=false;healCar(false);driveCar=null;driveStolen=false;drivePolice=false;driveBoat=false;driveSecret=null;P.hl=44;P.hw=18;endRun();startRun();updateHud()}} // Stage51 bust ends the run
  else bust=Math.max(0,bust-dt);
  // Stage47: break away and stars drop one by one, but NEVER below ★1.
  // Only an ability resets wanted to ★1 instantly; it cannot clear to 0.
- if(wanted>0){let nearest=P.shadowT>0?9999:Math.min(police.length?Math.min(...police.map(c=>Math.hypot(c.x-P.x,c.y-P.y))):9999,officers.length?Math.min(...officers.map(o=>Math.hypot(o.x-P.x,o.y-P.y))):9999); // Shadow Mode escape
-  for(let i=police.length-1;i>=0;i--)if(Math.hypot(police[i].x-P.x,police[i].y-P.y)>1500)police.splice(i,1);
+ if(wanted>0){if(!onFoot)for(let i=police.length-1;i>=0;i--) // Stage82 cull first, driving only (on foot units must arrive/deploy)
+   if(Math.hypot(police[i].x-P.x,police[i].y-P.y)>1500&&!police[i].officerOut)police.splice(i,1);
+  let nearest=P.shadowT>0?9999:Math.min(police.length?Math.min(...police.map(c=>Math.hypot(c.x-P.x,c.y-P.y))):9999,officers.length?Math.min(...officers.map(o=>Math.hypot(o.x-P.x,o.y-P.y))):9999); // Shadow Mode escape
   if(nearest>620){if(escapeT===0)toast('🏃 Escaping… keep your distance!');
    escapeT+=dt*(nearest>900?1.5:1);
    if(escapeT>3){escapeT=0;
@@ -3972,6 +4055,8 @@ function useAbility(){if(P.abilityCd>0||!playing||panelOpen())return false;
  if(!save.abilities.includes('Shockwave'))save.abilities.unshift('Shockwave');
  let ab=save.ability;
  if(!KNOWN.includes(ab)||!save.abilities.includes(ab)){ab='Shockwave';save.ability=ab;persist()}
+ if((onFoot||driveBoat)&&['Turbo Boost','Drift Master','Nitro Sip','Rocket Ram','Omega Overdrive','Quick Repair'].includes(ab)){
+  toast('🚗 '+ab+' needs your car — get in first');return false} // Stage82 vehicle abilities don't fire on foot/in boat
  const fx=Math.cos(P.a),fy=Math.sin(P.a);
  const blast=(radius,power,cx,cy,launch)=>{let hits=0;cx=cx===undefined?P.x:cx;cy=cy===undefined?P.y:cy;
   for(const t of[...traffic,...police,...(launch?parkedCars.filter(q=>!q.boat):[])]){ensurePhys(t,t.kind||'traffic');
@@ -3986,25 +4071,26 @@ function useAbility(){if(P.abilityCd>0||!playing||panelOpen())return false;
  if(ab==='Turbo Boost'){let fwd=P.vx*fx+P.vy*fy,add=clamp(470-fwd,0,240);
   if(add<25&&P.nitro>=99){toast('🚀 Already at full boost');return false}
   P.abilityCd=8;P.boostT=2.2;P.vx+=fx*add;P.vy+=fy*add;P.nitro=100;shake=2;toast('🚀 Turbo Boost!')}
- else if(ab==='Quick Repair'){if(P.damage<=0&&P.squash<=0){toast('🔧 Car already perfect');return false}
-  P.abilityCd=14;P.damage=0;P.squash=0;P.dentT=0;P.flickerT=0;toast('🔧 Quick Repair!')}
+ else if(ab==='Quick Repair'){if(P.damage<=0&&P.squash<=0&&!P.tireFlat&&!P.engineOff){toast('🔧 Car already perfect');return false}
+  P.abilityCd=14;healCar(false);toast('🔧 Quick Repair!')} // Stage82 fixes tire/engine too (was permanent)
  else if(ab==='Bubble Shield'){P.abilityCd=18;P.shieldT=8;bust=0;
   toast('🛡️ Bubble Shield 8s — no wanted/bust')}
  else if(ab==='Cash Magnet'){let near=pickups.filter(q=>Math.hypot(q.x-P.x,q.y-P.y)<460);
   if(!near.length){toast('🧲 No cash in range');return false}
   P.abilityCd=16;let got=0;
-  for(const q of near){got+=q.v;save.stats.pickups++;pickups.splice(pickups.indexOf(q),1)}
+  for(const q of near){save.stats.pickups++;pickups.splice(pickups.indexOf(q),1);
+   if(q.heart)setHearts(hearts+1);else got+=q.v} // Stage82 hearts heal, not $50
   addCash(got,'Cash Magnet');spawnPickups();toast('🧲 Cash Magnet +$'+got)}
  else if(ab==='Time Freeze'){P.abilityCd=20;P.freezeT=4;toast('⏳ Time Freeze 4s!')}
  else if(ab==='Ground Pound'){P.abilityCd=14;shake=7;blastFx=true;
-  let hits=blast(460,780);addCash(50,'Ground Pound');
-  toast('💥 Ground Pound +$50'+(hits?' · hit '+hits:''))}
+  let hits=blast(460,780);if(hits)addCash(50,'Ground Pound'); // Stage82 no zero-target cash farm
+  toast('💥 Ground Pound'+(hits?' +$50 · hit '+hits:' — no cars hit'))}
  else if(ab==='Void Explosion'){P.abilityCd=22;shake=8;blastFx=true;
   let hits=blast(580,1020);toast('🕳️ Void Explosion!'+(hits?' Hit '+hits:''))}
  else if(ab==='Reality Break'){let dest=null;
   for(let d=300;d>=120&&!dest;d-=45)for(const off of[0,95,-95,190,-190]){
    let nx=P.x+fx*d-fy*off,ny=P.y+fy*d+fx*off; // forward or side-step clear spot
-   let clear=[...traffic,...police].every(t=>Math.hypot(t.x-nx,t.y-ny)>120);
+   let clear=[...traffic,...police,...parkedCars,...officers].every(t=>Math.hypot(t.x-nx,t.y-ny)>120); // Stage82 no teleport onto parked car/officer
    let bx=Math.floor(nx/ROAD),by=Math.floor(ny/ROAD),wall=false;
    for(let i=bx-1;i<=bx+1&&!wall;i++)for(let j=by-1;j<=by+1;j++){
     let b=buildingAt(i,j);if(b&&nx>b.x-55&&nx<b.x+b.w+55&&ny>b.y-55&&ny<b.y+b.h+55)wall=true}
@@ -4032,15 +4118,16 @@ function useAbility(){if(P.abilityCd>0||!playing||panelOpen())return false;
   for(const t of cars){ensurePhys(t,t.kind||'traffic');
    let dx=P.x-t.x,dy=P.y-t.y,d=Math.hypot(dx,dy)||1,f=260+640*(1-d/680);
    t.vx=dx/d*f;t.vy=dy/d*f;t.bhT=.85;t.squash=.6}
-  let got=0;for(const q of near){got+=q.v;save.stats.pickups++;pickups.splice(pickups.indexOf(q),1)}
+  let got=0;for(const q of near){save.stats.pickups++;pickups.splice(pickups.indexOf(q),1);
+   if(q.heart)setHearts(hearts+1);else got+=q.v}
   if(got){addCash(got,'Gravity Pull');spawnPickups()}
   toast('🌌 Gravity Pull!'+(cars.length?' Pulled '+cars.length:'')+(got?' +$'+got:''))}
  else if(ab==='Meteor Strike'){P.abilityCd=18;shake=8;blastFx=true;
   let mx=P.x+fx*430,my=P.y+fy*430,hits=blast(400,920,mx,my);
-  burst(mx,my,'#f97316',60);addCash(50,'Meteor Strike');
-  toast('☄️ Meteor Strike +$50'+(hits?' · hit '+hits:''))}
+  burst(mx,my,'#f97316',60);if(hits)addCash(50,'Meteor Strike');
+  toast('☄️ Meteor Strike'+(hits?' +$50 · hit '+hits:' — no cars hit'))}
  else if(ab==='Divine Judgement'){P.abilityCd=26;resetWantedByAbility();police.length=0;policeSpawnT=3;
-  P.shieldT=Math.max(P.shieldT||0,5);P.damage=0;P.squash=0;P.dentT=0;P.flickerT=0;addCash(50,'Divine Judgement');
+  P.shieldT=Math.max(P.shieldT||0,5);healCar(false);addCash(50,'Divine Judgement');
   toast('☀️ Divine Judgement — wanted reset to ★'+wanted+', shield+repair +$50')}
  else if(ab==='Shadow Mode'){if(P.shadowT>0){toast('🌑 Already in shadow');return false}
   P.abilityCd=20;P.shadowT=6;bust=0;toast('🌑 Shadow Mode 6s — police lost you')}
@@ -4074,29 +4161,29 @@ function useAbility(){if(P.abilityCd>0||!playing||panelOpen())return false;
   for(let i=0;i<7;i++){let ang=(i-1)/6*Math.PI*2,rr=i?430:0;
    let mx=P.x+Math.cos(ang)*rr,my=P.y+Math.sin(ang)*rr;
    hits+=blast(330,760,mx,my);burst(mx,my,'#a5f3fc',34)}
-  addCash(100,'Starfall Barrage');
-  toast('🌠 Starfall Barrage +$100'+(hits?' · hit '+hits:''))}
+  if(hits)addCash(100,'Starfall Barrage');
+  toast('🌠 Starfall Barrage'+(hits?' +$100 · hit '+hits:' — no cars hit'))}
  else if(ab==='Cursed.exe Rampage'){P.abilityCd=20;shake=9;blastFx=true;
   P.phaseT=Math.max(P.phaseT||0,3);P.shieldT=Math.max(P.shieldT||0,5);
   P.overdriveT=Math.max(P.overdriveT||0,4);P.nitro=100;bust=0;
   let fwd=P.vx*fx+P.vy*fy,add=clamp(600-fwd,0,340);P.vx+=fx*add;P.vy+=fy*add;
-  let hits=blast(720,1050);addCash(150,'Cursed.exe Rampage');
-  toast('😈 CURSED.EXE RAMPAGE +$150'+(hits?' · hit '+hits:''))}
+  let hits=blast(720,1050);if(hits)addCash(150,'Cursed.exe Rampage');
+  toast('😈 CURSED.EXE RAMPAGE'+(hits?' +$150 · hit '+hits:' — no cars hit'))}
  else if(ab==='Haunted.exe Scream'){P.abilityCd=22;shake=8;blastFx=true;
   P.freezeT=Math.max(P.freezeT||0,6);P.shadowT=Math.max(P.shadowT||0,6);bust=0;
   let targets=[...traffic,...police].filter(t=>Math.hypot(t.x-P.x,t.y-P.y)<900);
   targets.forEach((t,i)=>{ensurePhys(t,t.kind||'traffic');t.vx*=.08;t.vy*=.08;
    t.stunT=2.2;t.av+=(i%2?3.4:-3.4);t.squash=.9;burst(t.x,t.y,'#f87171',18)});
-  addCash(150,'Haunted.exe Scream');
-  toast('👻 HAUNTED.EXE SCREAM +$150 · froze '+targets.length+'!')}
+  if(targets.length)addCash(150,'Haunted.exe Scream');
+  toast('👻 HAUNTED.EXE SCREAM'+(targets.length?' +$150':'')+' · froze '+targets.length+'!')}
  else if(ab==='Owner Wrath'){if(!save.owner){toast('👑 Admin only');return false}
   P.abilityCd=12;shake=12;blastFx=true;resetWantedByAbility();policeSpawnT=6;
-  P.shieldT=Math.max(P.shieldT||0,10);P.damage=0;P.squash=0;P.dentT=0;P.flickerT=0;P.nitro=100;
+  P.shieldT=Math.max(P.shieldT||0,10);healCar(false);P.nitro=100;
   let hits=blast(1500,2300,undefined,undefined,true);addCash(500,'Owner Wrath');updateHud();
   toast('👑 OWNER WRATH +$500 · wanted reset to ★'+wanted+(hits?' · launched '+hits:''))}
  else if(ab==='God Mode'){if(!save.owner){toast('👑 Admin only');return false}
   P.abilityCd=20;P.godT=15;P.shieldT=15;P.phaseT=15;P.shadowT=15;P.overdriveT=15;
-  P.freezeT=15;P.driftT=0;P.nitro=100;P.damage=0;P.squash=0;P.dentT=0;P.flickerT=0;bust=0;
+  P.freezeT=15;P.driftT=0;P.nitro=100;healCar(false);bust=0;
   resetWantedByAbility();
   toast('👑 GOD MODE 15s — untouchable, ghost, invisible, max speed, ram aura!')}
  else if(ab==='Admin Black Hole'){if(!save.owner){toast('👑 Admin only');return false}
@@ -4115,7 +4202,7 @@ function useAbility(){if(P.abilityCd>0||!playing||panelOpen())return false;
      Rocket boost, repair, cash magnet + reward. Particles capped. */
   P.abilityCd=10;shake=12;blastFx=true; /* Stage63: 10s cooldown (was 30) */
   P.godT=12;P.shieldT=12;P.phaseT=12;P.shadowT=12;P.overdriveT=12;
-  P.freezeT=6;P.driftT=5;P.boostT=3;P.nitro=100;P.damage=0;P.squash=0;P.dentT=0;P.flickerT=0;bust=0;
+  P.freezeT=6;P.driftT=5;P.boostT=3;P.nitro=100;healCar(false);bust=0;
   resetWantedByAbility();policeSpawnT=Math.max(policeSpawnT||0,6);
   let hits=blast(1500,2100,undefined,undefined,true);       // Owner Wrath launch
   for(let i=0;i<7;i++){let ang=(i-1)/6*Math.PI*2,rr=i?430:0; // Starfall ring
@@ -4130,7 +4217,8 @@ function useAbility(){if(P.abilityCd>0||!playing||panelOpen())return false;
   let fwd=P.vx*fx+P.vy*fy,add=clamp(640-fwd,0,560);           // Omega/Turbo/Rocket/Cursed boost
   P.vx+=fx*add;P.vy+=fy*add;
   let got=0;for(let i=pickups.length-1;i>=0;i--){let q=pickups[i]; // Cash Magnet
-   if(Math.hypot(q.x-P.x,q.y-P.y)<900){got+=q.v;save.stats.pickups++;pickups.splice(i,1)}}
+   if(Math.hypot(q.x-P.x,q.y-P.y)<900){save.stats.pickups++;pickups.splice(i,1);
+    if(q.heart)setHearts(hearts+1);else got+=q.v}}
   if(got)spawnPickups();
   addCash(1500+got,'Owner Everything');updateHud();
   burst(P.x,P.y,'#facc15',36);burst(P.x,P.y,'#a855f7',24);
@@ -4583,7 +4671,7 @@ async function rngFetchResult(){if(!rngOnline())return rngLocalRoll(save.owned,s
   'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,10));
  let ctl=new AbortController();let to=setTimeout(()=>ctl.abort(),7000);
  try{let r=await fetch('/api/rng/roll',{method:'POST',headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({rollId:rngPendingId,owned:save.owned,ownedChars:save.characters||[0]}),signal:ctl.signal});
+   body:JSON.stringify({rollId:rngPendingId,owned:save.owned,ownedChars:save.characters||[0],token:(()=>{try{const c=cloudGet();return c&&c.token||''}catch(e){return ''}})()}),signal:ctl.signal}); // Stage82 bind roll to account
   clearTimeout(to);let b=await r.json().catch(()=>({}));
   if(!r.ok||!b.ok)throw new Error(b.error||'server error');return b}
  catch(e){clearTimeout(to);throw e}}
@@ -4602,8 +4690,9 @@ rngRollBtn.onclick=async()=>{if(rngBusy)return;
     can neither dodge the $500 nor lose/duplicate the reward. */
  save.rngApplied=Array.isArray(save.rngApplied)?save.rngApplied:[];
  let already=result.rollId&&save.rngApplied.includes(result.rollId);
- if(!already){save.cash-=500;stampCash();
-  if(result.outcome==='car'&&CARS[result.car]&&!save.owned.includes(result.car)){
+ if(!already){save.cash=clampCash(save.cash-500);stampCash(); // Stage82 recheck/clamp at grant (balance can move during fetch)
+  if(result.outcome==='car'&&CARS[result.car]&&CARS[result.car].tier!=='LIMITED'&&
+    CARS[result.car].tier!=='ADMIN ONLY'&&!CARS[result.car].ownerOnly&&!save.owned.includes(result.car)){
    save.owned.push(result.car);setOwnCar(result.car)}
   else if(result.outcome==='character'&&CHARACTERS[result.character]&&
     CHARACTERS[result.character].tier!=='LIMITED'&&CHARACTERS[result.character].tier!=='ADMIN ONLY'&&
@@ -4611,7 +4700,9 @@ rngRollBtn.onclick=async()=>{if(rngBusy)return;
    save.characters=save.characters||[0];save.characters.push(result.character);
    rescaleHearts(save.character,result.character);save.character=result.character;updateHud()}
   else{result={outcome:'cash',tier:result.tier,cash:result.cash||rngPrize(),
-    converted:result.outcome==='car'||result.outcome==='character'};save.cash+=result.cash;stampCash()}
+    converted:result.outcome==='car'||result.outcome==='character'};
+   result.cash=Math.max(0,Math.min(2500,Math.round(+result.cash)||rngPrize()));
+   save.cash=clampCash(save.cash+result.cash);stampCash()}
   if(result.rollId)save.rngApplied=[...save.rngApplied.slice(-49),result.rollId];
   persist();updateHud()}
  rngPendingId=null;
@@ -4662,7 +4753,7 @@ playBtn.onclick=()=>{homepageSafeZone();playing=true;wanted=Math.max(wanted,want
 /* input */
 addEventListener('keydown',e=>{let k=e.key.toLowerCase();let tg=e.target;if(tg&&(tg.tagName==='INPUT'||tg.tagName==='TEXTAREA'||tg.tagName==='SELECT'||tg.isContentEditable))return;keys[k]=true;keys[e.key.replace('Arrow','').toLowerCase()]=true;
  if([' ','arrowup','arrowdown'].includes(k))e.preventDefault();
- if(k===' '&&!e.repeat){spaceDownAt=performance.now();if(onFoot&&playing)enterCar()}
+ if(k===' '&&!e.repeat){spaceDownAt=performance.now();if(onFoot&&playing&&enterCar())spaceEnteredAt=performance.now()} // Stage82 mark enter so keyup doesn't instantly exit
  if(k==='f'&&!e.repeat&&playing)toggleFoot();
  if(k==='m'&&!e.repeat&&playing)menuToggleEl.onclick();
  if(k==='h'&&!e.repeat&&playing)goHome(); // Stage47 H = homepage
@@ -4677,13 +4768,16 @@ addEventListener('keydown',e=>{let k=e.key.toLowerCase();let tg=e.target;if(tg&&
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;keys[e.key.replace('Arrow','').toLowerCase()]=false;
  if(e.key===' '&&playing&&!panelOpen()){
   let held=performance.now()-spaceDownAt;
-  if(!onFoot&&held<350&&Math.hypot(P.vx,P.vy)<85){exitCar();driftCharge=0}
+  if(!onFoot&&held<350&&performance.now()-spaceEnteredAt<600){driftCharge=0} // Stage82 this tap ENTERED the car; don't exit on release
+  else if(!onFoot&&held<350&&Math.hypot(P.vx,P.vy)<85){exitCar();driftCharge=0}
   else if(!onFoot&&held<350&&Math.hypot(P.vx,P.vy)>=85)toast('🛑 Slow down first, then tap SPACE to get out');
   else if(driftCharge>.35){driftBoost=.55+driftCharge*.7;toast('🔥 Drift boost!')}
   driftCharge=0}});
 document.querySelectorAll('.touch button').forEach(b=>{let k=b.dataset.k;
  b.ontouchstart=e=>{e.preventDefault();keys[k]=true;if(!playing)playBtn.onclick()};
- b.ontouchend=()=>keys[k]=false});
+ b.ontouchend=()=>keys[k]=false;b.ontouchcancel=()=>keys[k]=false}); // Stage82 cancel resets
+addEventListener('blur',()=>{for(const k in keys)keys[k]=false;try{gun.hold=false}catch(e){}}); // Stage82 no stuck keys/hold on focus loss
+document.addEventListener('visibilitychange',()=>{if(document.hidden){for(const k in keys)keys[k]=false;try{gun.hold=false}catch(e){}}});
 
 
 /* ---------- Stage 3: dealership / quests / daily ---------- */
@@ -4745,7 +4839,8 @@ function ensureQuestCycle(){const cs=questCycleStart();
   save.questCycle=cs;save.questBase=questSnap();save.quests=[];persist();
   if(had)setTimeout(()=>toast('🎯 New quests! Fresh set — refreshes every 1h 30m'),400)}
  QUESTS=questSetFor(save.questCycle);
- if(save.unlockedAll)for(const q of QUESTS)if(!save.quests.includes(q[0]))save.quests.push(q[0]); // auto-claim new cycles
+ if(save.unlockedAll)for(const q of QUESTS)if(!save.quests.includes(q[0])){
+  save.quests.push(q[0]);save.questTotal=(save.questTotal||0)+1} // Stage82 auto-claim counts toward totals
  return save.questCycle}
 function questCountdownText(){const left=save.questCycle+QUEST_CYCLE_MS-questNow();
  const t=Math.max(0,Math.floor(left/1000));
@@ -4766,6 +4861,7 @@ if(location.protocol.startsWith('http'))
 window.__quests={cycleMs:QUEST_CYCLE_MS,ensure:ensureQuestCycle,
  countdown:questCountdownText,setFor:questSetFor,now:questNow};
 function claimQuest(id,done){ensureQuestCycle();
+ if(!QUESTS.some(q=>q[0]===id)){toast('Quest not in this cycle');return false} // Stage82 validate id
  if(save.quests.includes(id)){toast('Already claimed this cycle');return false}
  if(done&&!done()){toast('Not done yet');return false}
  save.quests.push(id);save.questTotal=(save.questTotal||0)+1;
@@ -4779,7 +4875,7 @@ function buildQuests(){ensureQuestCycle();questTick();const box=document.getElem
 questBtn.onclick=()=>{buildQuests();openPanelEl(questsEl)};
 closeQuests.onclick=()=>closePanelEl(questsEl);questsEl.onclick=e=>{if(e.target===questsEl)closePanelEl(questsEl)};
 /* Stage75 daily: no cashAt stamp — must never outrank admin balance in merge */
-(function daily(){let today=new Date().toDateString();if(save.daily!==today){save.daily=today;save.cash+=250;persist();setTimeout(()=>toast('🎁 Daily login +$250 Custom Cash'),600)}})();
+(function daily(){let today=new Date().toDateString();if(save.daily!==today){save.daily=today;save.cash=clampCash(save.cash+250);stampCash();persist();setTimeout(()=>toast('🎁 Daily login +$250 Custom Cash'),600)}})();
 /* ---------- MULTIPLAYER (Stage 2) ----------
    Transports: 1) same-origin Nitroverse server (server.js, SSE+POST)
                2) public MQTT-over-WSS relay fallback (static/file hosting)
@@ -4827,6 +4923,11 @@ function mpState(ev,msg){const pf=save.profile||{};const st={id:MP.id,playerId:s
   try{const t=sessionStorage.getItem('nv_code_token');if(t)st.ownerToken=t}catch(e){}}
  return st}
 function mpOnState(s){if(!s||s.id===MP.id)return;
+ if(!Number.isFinite(s.x)||!Number.isFinite(s.y)||!Number.isFinite(s.a))return; // Stage82 relay NaN peers poisoned geometry
+ s.x=clamp(s.x,-30000,30000);s.y=clamp(s.y,-30000,30000);
+ s.name=String(s.name||'Player').slice(0,24);
+ if(!Number.isInteger(s.car)||s.car<0||s.car>=CARS.length)s.car=24;
+ if(!Number.isInteger(s.char)||s.char<0||s.char>14)s.char=0;
  if(s.gone){if(MP.peers.delete(s.id)){toast('👋 A player left');mpSetStatus(mpStatus.innerHTML)}return}
  let rp=MP.peers.get(s.id);
  if(!rp){rp={rx:s.x,ry:s.y,ra:s.a,lastEv:0};MP.peers.set(s.id,rp);
@@ -4839,11 +4940,11 @@ function mpOnState(s){if(!s||s.id===MP.id)return;
  if(s.ev==='prop'&&s.evT&&s.evT!==rp.lastProp){rp.lastProp=s.evT;
   applyRemoteProp(s.prop,s.mode,s.dx,s.dy)} // Stage51 lightweight destruction sync
  if(s.ev==='announce'&&s.evT&&s.evT!==rp.lastAnn){rp.lastAnn=s.evT;
-  showAnnounce(s.msg,s.name)} // Stage47 relay announce banner
+  if(MP.mode==='server')showAnnounce(s.msg,s.name)} // Stage82 relay role claims unverifiable: no privileged peer commands
  /* Stage48 owner commands delivered through the room (server + relay),
     so /gift /giftcar /kick /ban work without a separate server login. */
  if(s.target===MP.id&&s.evT&&s.evT!==rp.lastCmd){rp.lastCmd=s.evT;
-  const senderOk=s.role==='owner'||s.role==='devmod'||(s.ev==='announce'&&s.role==='announcer');
+  const senderOk=MP.mode==='server'&&(s.role==='owner'||s.role==='devmod'||(s.ev==='announce'&&s.role==='announcer')); // Stage82 server stamps role; relay claims ignored
   if(!senderOk&&(s.ev==='gift'||s.ev==='giftcar'||s.ev==='kick'||s.ev==='ban'))return;
   if(s.ev==='gift'){const amt=clamp(Math.round(+s.amt||0),1,10000000);
    addCash(amt,'gift from '+(s.name||'owner'));syncCashNow();toast('🎁 '+(s.name||'Owner')+' gifted you $'+fmtBig(amt))}
@@ -4852,7 +4953,7 @@ function mpOnState(s){if(!s||s.id===MP.id)return;
    toast(m);mpLeave(true);mpSetStatus(m)}}
  mpSetStatus(mpStatus.innerHTML)}
 function applyGiftCar(gi,from){gi=Math.trunc(+gi);
- if(!CARS[gi]||CARS[gi].ownerOnly)return false;
+ if(!CARS[gi]||CARS[gi].ownerOnly||CARS[gi].tier==='LIMITED'||CARS[gi].tier==='ADMIN ONLY')return false;
  if(!save.owned.includes(gi)){save.owned.push(gi);persist();
   toast('🎁🏎️ '+(from?from+' gifted you ':'You were gifted ')+CARS[gi].name+' ('+CARS[gi].tier+') — in your garage forever!');
   try{buildGarage()}catch(e){}}
@@ -5169,6 +5270,11 @@ function redeemCode(raw){
   for(const a of['Owner Wrath','God Mode','Admin Black Hole','Owner Everything'])
    if(!save.abilities.includes(a))save.abilities.push(a);
   persist();ownerUI();updateHud();
+  try{const cl=JSON.parse(localStorage.getItem('nitroverse_cloud_v1')||'null');
+   if(cl&&cl.token&&location.protocol.startsWith('http'))
+    fetch('/api/account/owner-verify',{method:'POST',
+     headers:{'Content-Type':'application/json'},
+     body:JSON.stringify({token:cl.token,ownerCode:code})}).catch(()=>{})}catch(e){}
   redeemOut.textContent='👑 OWNER unlocked! Admin panel + all '+CARS.length+' cars + 4 ADMIN ONLY OP abilities on this device.';
   toast('👑 OWNER unlocked');return true}
  if(GIFT_CODES[code]!==undefined){
@@ -5273,8 +5379,9 @@ window.__ach={list:ACH.map(a=>a[0]),render:renderAch};
    claimed state as before; QUESTS tab claims the same $50 quests. */
 let bpTab='rewards';
 function bpXp(){return bestScore()+(save.stats.pickups||0)*50+Math.max(save.questTotal||0,(save.quests||[]).length)*200}
-function bpLevel(xp){return Math.max(1,Math.min(50,Math.floor(xp/300)+1))}
-function claimBp(lv){if(save.bp.includes(lv))return false;
+function bpLevel(xp){return Math.max(1,Math.min(50,Math.floor(xp/300)+1))} // lv50 at 14700, claim needs 15000 XP
+function claimBp(lv){if(!Number.isInteger(lv)||lv<1||lv>50)return false; // Stage82 validate level
+ if(save.bp.includes(lv))return false;
  if(bpXp()<lv*300)return false;
  save.bp.push(lv);addCash(100+lv*10,'Battle Pass');persist();return true}
 function renderBpQuests(){ensureQuestCycle();questTick();const grid=document.getElementById('bpQuestGrid');if(!grid)return;
@@ -5292,7 +5399,7 @@ function renderBp(){const xp=bpXp(),cur=bpLevel(xp);
  const inLv=xp>=15000?300:xp%300;
  document.getElementById('bpXpFill').style.width=(xp>=15000?100:Math.round(inLv/300*100))+'%';
  document.getElementById('bpXpText').textContent=xp.toLocaleString()+' XP · '+
-  (xp>=15000?'MAX LEVEL':(inLv+' / 300 to Level '+(cur+1)));
+  (xp>=15000?'MAX LEVEL':(inLv+' / 300 to Level '+Math.min(50,cur+1)));
  document.getElementById('bpLvBadge').textContent=cur;
  document.getElementById('bpSub').textContent='Level '+cur+' of 50 · '+save.bp.length+
   ' free rewards claimed · XP from best score, road gifts and quests';
@@ -5495,7 +5602,7 @@ async function wheelFetchResult(){if(!rngOnline())return wheelLocalSpin(save.abi
   'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,10));
  let ctl=new AbortController();let to=setTimeout(()=>ctl.abort(),7000);
  try{let r=await fetch('/api/wheel/spin',{method:'POST',headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({spinId:wheelPendingId,owned:save.abilities}),signal:ctl.signal});
+   body:JSON.stringify({spinId:wheelPendingId,owned:save.abilities,token:(()=>{try{const c=cloudGet();return c&&c.token||''}catch(e){return ''}})()}),signal:ctl.signal});
   clearTimeout(to);let b=await r.json().catch(()=>({}));
   if(!r.ok||!b.ok)throw new Error(b.error||'server error');return b}
  catch(e){clearTimeout(to);throw e}}
@@ -5515,11 +5622,14 @@ spinBtn.onclick=async()=>{if(wheelBusy)return;sanitizeAbilities();
     spinId (retry after a lost response) is never charged/granted twice. */
  save.wheelApplied=Array.isArray(save.wheelApplied)?save.wheelApplied:[];
  let already=result.spinId&&save.wheelApplied.includes(result.spinId);
- if(!already){save.cash-=1788;stampCash();
-  if(result.outcome==='ability'&&ABIL.some(a=>a[0]===result.ability)&&!save.abilities.includes(result.ability)){
+ if(!already){save.cash=clampCash(save.cash-1788);stampCash();
+  if(result.outcome==='ability'&&ABIL.some(a=>a[0]===result.ability&&a[1]!=='ADMIN ONLY'&&
+    (a[1]!=='EXE'||exeEventActive()))&&!save.abilities.includes(result.ability)){ // Stage82 whitelist
    save.abilities.push(result.ability);save.ability=result.ability;packPreview=result.ability}
   else{result={outcome:'cash',tier:result.tier,cash:result.cash||wheelPrize(),
-    converted:result.outcome==='ability'};save.cash+=result.cash;stampCash()}
+    converted:result.outcome==='ability'};
+   result.cash=Math.max(0,Math.min(5000,Math.round(+result.cash)||wheelPrize()));
+   save.cash=clampCash(save.cash+result.cash);stampCash()}
   if(result.spinId)save.wheelApplied=[...save.wheelApplied.slice(-49),result.spinId];
   persist();updateHud()}
  wheelPendingId=null;renderPack();
@@ -5984,10 +6094,10 @@ function tbox(cx,cy,cz,lx,ly,wF,wR,topShift,topInset,fx,col,shade){
           P(cx-lx/2+topInset*.4+topShift,cy+ly/2,cz-wR/2+topInset*.45),P(cx-lx/2+topInset*.4+topShift,cy+ly/2,cz+wR/2-topInset*.45)];
  quad(t[0],t[1],t[2],t[3],col,shade*1.12);
  for(let i=0;i<4;i++){let j=(i+1)%4;quad(b[i],b[j],t[j],t[i],col,shade*(i===0?.96:i===2?.74:i===3?.9:.82))}}
-function wheel(cx,cy,cz,r,wd,fx,trim,detail){const keepM=MAT;MAT=13;
+function wheel(cx,cy,cz,r,wd,fx,trim,detail,phase){const keepM=MAT;MAT=13;phase=phase||0; // Stage82 wheels rotate
  const SEG=detail?40:18; // Stage28 hyper-smooth tires
  let ring=[],inner=[];
- for(let i=0;i<SEG;i++){let a=i/SEG*Math.PI*2;
+ for(let i=0;i<SEG;i++){let a=i/SEG*Math.PI*2+phase;
   ring.push([cx+Math.cos(a)*r,cy+Math.sin(a)*r]);
   inner.push([cx+Math.cos(a)*r*.62,cy+Math.sin(a)*r*.62])}
  const P=(lx,ly,lz)=>[fx[0]+lx*fx[1]-lz*fx[2],ly,fx[3]+lx*fx[2]+lz*fx[1]];
@@ -6601,7 +6711,7 @@ function car3D(x,y,a,car,sc,pol,steer,detail,body){detail=detail===undefined?1:d
     let dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy)||1,nx=-dy/len*wd/2,ny=dx/len*wd/2;
     quad(P3(x1+nx,y1+ny,z),P3(x2+nx,y2+ny,z),P3(x2-nx,y2-ny,z),P3(x1-nx,y1-ny,z),col,sh)}
    for(const [cx,cy] of pts){ // round joint discs (12-gon)
-    for(let i=0;i<24;i++){let a1=i/24*6.283,a2=(i+1)/24*6.283;
+    for(let i=0;i<8;i++){let a1=i/8*6.283,a2=(i+1)/8*6.283;
      tri(P3(cx,cy,z),P3(cx+Math.cos(a1)*wd/2,cy+Math.sin(a1)*wd/2,z),
          P3(cx+Math.cos(a2)*wd/2,cy+Math.sin(a2)*wd/2,z),col,sh)}}};
   const arc=(cx,cy,r,a0,a1,n)=>{let pts=[];
@@ -6719,8 +6829,9 @@ function car3D(x,y,a,car,sc,pol,steer,detail,body){detail=detail===undefined?1:d
    lbox(-L*.12,cabY-cabH*.3+i*cabH*.22,sd*W*.18,L*.14,1.8*sc,W*.16,fx,0,trim,1.25)}
  const wr=(car.body==='suv'?16:14.5)*sc,wx=L*.34,wz=W*.52;
  const wtrim=pol?[.78,.82,.88]:trim; // Stage28 police silver hubs
- wheel(wx,wr,wz,wr,12*sc,fx,wtrim,wheelDetail);wheel(wx,wr,-wz,wr,12*sc,fx,wtrim,wheelDetail);
- wheel(-wx,wr,wz,wr,12*sc,fx,wtrim,wheelDetail);wheel(-wx,wr,-wz,wr,12*sc,fx,wtrim,wheelDetail)}
+ const _wp=body&&Number.isFinite(body.wheel)?body.wheel:0;
+ wheel(wx,wr,wz,wr,12*sc,fx,wtrim,wheelDetail,_wp);wheel(wx,wr,-wz,wr,12*sc,fx,wtrim,wheelDetail,_wp);
+ wheel(-wx,wr,wz,wr,12*sc,fx,wtrim,wheelDetail,_wp);wheel(-wx,wr,-wz,wr,12*sc,fx,wtrim,wheelDetail,_wp)}
 const PAL=[[.98,.55,.35],[1,.78,.42],[.3,.82,.74],[.32,.6,1],[.97,.42,.58],[.55,.48,1],[1,.7,.22],[.4,.88,.52],[.97,.92,.8],[.85,.42,.34],[.2,.74,.95],[.94,.58,.8],[.25,.85,.6],[.98,.62,.85]];
 function tower(bx,by,b){setMat(5);const farB=Math.hypot(b.x+b.w/2-P.x,b.y+b.h/2-P.y)>1500;
  const cx=b.x+b.w/2,cz=b.y+b.h/2,h=b.ht,kind=hash(bx*13,by*7);
@@ -6961,7 +7072,7 @@ window.__camera={views:CAMORDER,settings:()=>({...camSet}),setView:camSetView,
  cycle:camCycle,adjust:camAdjust,reset:camReset,target:camTarget,
  state:()=>window.__cameraState||null};
 function mat4(eye,look,aspect,fovIn){
- const fov=fovIn||.88,f=1/Math.tan(fov/2),near=8,far=9000;
+ const fov=fovIn||.88,f=1/Math.tan(fov/2),near=18,far=6800; // Stage82 depth precision for layered road markings
  let zx=eye[0]-look[0],zy=eye[1]-look[1],zz=eye[2]-look[2];
  let zl=Math.hypot(zx,zy,zz);zx/=zl;zy/=zl;zz/=zl;
  let xx=zz,xy=0,xz=-zx;let xl=Math.hypot(xx,xy,xz)||1;xx/=xl;xz/=xl; // up=(0,1,0) x z
@@ -6996,11 +7107,11 @@ render=function(){
      window.__aaAcc=0;window.__aaN=0}}}
   window.__aaLast=nowP}
  const dpr=Math.min(Math.max(devicePixelRatio||1,1)*window.__aaScale,IS_CROS?1.0:1.6);
- const tw=Math.max(1,Math.floor(innerWidth*dpr/8)*8),th=Math.max(1,Math.floor(innerHeight*dpr/8)*8);
- if(Math.abs(gc.width-tw)>=8||Math.abs(gc.height-th)>=8){gc.width=tw;gc.height=th; // quantized: no realloc glitch
+ const tw=Math.max(1,Math.round(innerWidth*dpr)),th=Math.max(1,Math.round(innerHeight*dpr));
+ if(gc.width!==tw||gc.height!==th){gc.width=tw;gc.height=th; // Stage82 exact aspect (quantized size stretched image)
   gc.style.width=innerWidth+'px';gc.style.height=innerHeight+'px'}
  gl.viewport(0,0,gc.width,gc.height);
- gl.clearColor(.36,.66,.94,1); // Stage81 richer skygl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT); /* Stage41: sky = clear color only */
+ gl.clearColor(.36,.66,.94,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT); /* Stage82 clear was swallowed by comment; Stage41 sky = clear color */
  const R=2100; // wider draw radius: ultrawide screens see buildings to the edges
  
 /* Stage32 perf: the city is deterministic/static, so build+upload it once
@@ -7162,7 +7273,7 @@ render=function(){
  // vehicles + Stage81 contact shadows
  const contactShadow=(x,y,a,s)=>{setMat(0);
   const fx=[x,Math.cos(a),Math.sin(a),y];
-  lbox(7,1.1,7,104*s,1.6,54*s,fx,0,[.24,.26,.3],1)};
+  lbox(0,4.9,0,104*s,1.4,54*s,fx,0,[.16,.17,.2],1)}; // Stage82 shadow ABOVE road surface (was under it, invisible)
  for(const t of traffic){if(Math.hypot(t.x-P.x,t.y-P.y)<2350)contactShadow(t.x,t.y,t.a,TRAFFIC_SCALE/.64)}
  for(const c of police){if(Math.hypot(c.x-P.x,c.y-P.y)<2350)contactShadow(c.x,c.y,c.a,c.scale||1)}
  if(!onFoot)contactShadow(P.x,P.y,P.a,1);
@@ -7171,7 +7282,8 @@ render=function(){
  for(const c of police){const pd=Math.hypot(c.x-P.x,c.y-P.y);if(pd>2350)continue;
   car3D(c.x,c.y,c.a,c.car||CARS[0],CAR_SCALE*(c.scale||1),true,0,pd<650?1:0,c)}
  for(const rp of MP.peers.values()){if(Math.hypot(rp.rx-P.x,rp.ry-P.y)>2350)continue;
-  if(rp.onFoot)person3DAt(rp.rx,rp.ry,rp.ra,rp.char||0,0);
+  if(rp.onFoot){rp.walk=(rp.walk||0)+Math.hypot(rp.x-rp.rx,rp.y-rp.ry)*.06;
+   person3DAt(rp.rx,rp.ry,rp.ra,rp.char||0,rp.walk)} // Stage82 peers leg-swing, not glide
   else car3D(rp.rx,rp.ry,rp.ra,CARS[rp.car]||CARS[0],CAR_SCALE,false,rp.steer||0,Math.hypot(rp.rx-P.x,rp.ry-P.y)<650?1:0)}
  for(const t of parkedCars){if(Math.hypot(t.x-P.x,t.y-P.y)>2350)continue;
   if(t.boat){boat3D(t.x,t.y,t.a,t.car,t.phase||0);continue}
@@ -7230,7 +7342,7 @@ render=function(){
     box(gx,gz,9,40,1,36,[.99,.85,.25],[1,.9,.35]);
     box(gx,gz,40,9,1,36,[.99,.85,.25],[1,.9,.35])}}
   for(let i=0;i<Math.max(18,Math.round(80*PERF.scale));i++){ // Stage74 snow cap
-   const sx=P.x+(((i*733)%1600)-800),sy=P.y+(((i*389)%1600)-800);
+   const sx=Math.floor(P.x/1600)*1600+((i*733)%1600),sy=Math.floor(P.y/1600)*1600+((i*389)%1600); // Stage82 world-anchored snow (was locked to player)
    const sz=190-((time*46+i*37)%190);
    box(sx+Math.sin(time+i)*14,sy,5,5,sz,5,[.97,.98,1],null)}}
  if(onFoot&&!fp.on)person3D(); // FP: no own body, hands+gun overlay instead
@@ -7305,6 +7417,15 @@ render=function(){
   for(let i=0;i<3;i++){camEye[i]=lerp(camEye[i],wantEye[i],ke);
    camLook[i]=lerp(camLook[i],wantLook[i],kl)}
   eye=camEye;look=camLook}
+ /* Stage82 camera collision: pull eye in if segment look->eye enters
+    a building (chase cam inside towers / hood inside cabin). */
+ if(!(onFoot&&fp.on)){let clearF=1;
+  for(let i=2;i<=10;i++){const f=i/10;
+   const ex=look[0]+(eye[0]-look[0])*f,ey=look[1]+(eye[1]-look[1])*f,ez=look[2]+(eye[2]-look[2])*f;
+   const b=buildingAt(Math.floor(ex/ROAD),Math.floor(ez/ROAD));
+   if(b&&ex>b.x-8&&ex<b.x+b.w+8&&ez>b.y-8&&ez<b.y+b.h+8&&ey<b.ht+26){clearF=Math.max(.16,(i-1)/10);break}}
+  if(clearF<1)eye=[look[0]+(eye[0]-look[0])*clearF,
+   Math.max(eye[1],look[1]+(eye[1]-look[1])*clearF),look[2]+(eye[2]-look[2])*clearF]}
  window.__cameraState={view:(onFoot&&fp.on)?'first-person':camSet.view,fp:!!(onFoot&&fp.on),eye:eye.slice(),look:look.slice(),
   fov:camFov,settings:{...camSet},current:{...camCur}};
  gl.bindBuffer(gl.ARRAY_BUFFER,buf);
@@ -7371,7 +7492,9 @@ render=function(){
    if(px[i+2]>px[i]+40&&px[i+2]>px[i+1]+25)blue++;
    if(px[i]<14&&px[i+1]<14&&px[i+2]<14)black++}
   blueFrac=tot?blue/tot:0;window.__blackFrac=tot?black/tot:0;
-  if(blueFrac>0.82||window.__blackFrac>0.82){const sp=makeProg(FS_SIMPLE);
+  const bad=(blueFrac>0.82||window.__blackFrac>0.82)&&look[1]<=eye[1]+40;
+  render._bad=(render._bad||0)+(bad?1:0);
+  if(render._bad>=2){const sp=makeProg(FS_SIMPLE);
    if(sp){bindProgram(sp);safeMode=true;window.__safeMode=true;
     try{toast('🛠️ Graphics safe mode on')}catch(e){}}}}catch(e){}}
  if((render._f=(render._f||0)+1)%3===0)drawMinimap(); // Stage68 ~20Hz minimap
@@ -7580,13 +7703,20 @@ function mergeSave(a,b,base){if(!a)return migrateSave(b||{});if(!b)return migrat
  const A=migrateSave(JSON.parse(JSON.stringify(a))),B=migrateSave(JSON.parse(JSON.stringify(b)));
  const uni=(x,y)=>[...new Set([...(x||[]),...(y||[])])];
  const out=Object.assign({},A,B);
+ out.rngApplied=uni(A.rngApplied||[],B.rngApplied||[]).slice(-60); // Stage82 union: replayed rollId can't re-grant
+ out.wheelApplied=uni(A.wheelApplied||[],B.wheelApplied||[]).slice(-60);
+ out.settings=A.settings||B.settings; // Stage82 local settings win (server copy reverted changes between syncs)
+ out.daily=(A.daily&&B.daily)?(A.daily>B.daily?A.daily:B.daily):(A.daily||B.daily);
  out.owned=uni(A.owned,B.owned);out.abilities=uni(A.abilities,B.abilities);
  out.characters=uni(A.characters||[0],B.characters||[0]);
  out.character=out.characters.includes(B.character)?B.character:(A.character||0);
- {const _mh=maxHeartsFor(out.character); // Stage80 hearts merge by fraction
-  const _fa=Number.isFinite(A.hearts)?A.hearts/maxHeartsFor(A.character||0):1;
-  const _fb=Number.isFinite(B.hearts)?B.hearts/maxHeartsFor(B.character||0):1;
-  out.hearts=Math.max(.5,Math.min(_mh,Math.round(Math.max(_fa,_fb)*_mh*2)/2))}
+ {const _mh=maxHeartsFor(out.character);
+  /* Stage82 hearts from the side that last changed them (heartsAt);
+     max-fraction refunded damage taken between 4s syncs. */
+  const _src=(B.heartsAt||0)>(A.heartsAt||0)?B:A;
+  const _f=Number.isFinite(_src.hearts)?_src.hearts/maxHeartsFor(_src.character||0):1;
+  out.hearts=Math.max(.5,Math.min(_mh,Math.round(_f*_mh*2)/2));
+  out.heartsAt=Math.max(A.heartsAt||0,B.heartsAt||0)}
  out.xmas={gifts:Math.max((A.xmas||{}).gifts||0,(B.xmas||{}).gifts||0),
   claimed:uni((A.xmas||{}).claimed||[],(B.xmas||{}).claimed||[])};
  /* Stage56: quest cycle merges by LATEST cycle — its claimed set +
@@ -7638,8 +7768,11 @@ function mergeSave(a,b,base){if(!a)return migrateSave(b||{});if(!b)return migrat
  out.nitroPrefs=B.nitroPrefs||A.nitroPrefs;
  out.unlockedAll=!!(A.unlockedAll||B.unlockedAll); // Stage81 unlock-all flag merges
  out.weapons=uni(A.weapons||[],B.weapons||[]); // Stage81 weapon box union
- out.weaponAmmo={};for(const i of out.weapons){const a=(A.weaponAmmo||{})[i]||{},b=(B.weaponAmmo||{})[i]||{};
-  out.weaponAmmo[i]={mag:Math.max(+a.mag||0,+b.mag||0),reserve:Math.max(+a.reserve||0,+b.reserve||0)}}
+ out.weaponAmmo={};{const _wsrc=(B.weaponAt||0)>(A.weaponAt||0)?B:A; // Stage82 newest ammo wins; max refunded fired bullets
+  for(const i of out.weapons){const a=(A.weaponAmmo||{})[i],b=(B.weaponAmmo||{})[i];
+   const pick=(_wsrc===B?b:a)||a||b||{};
+   out.weaponAmmo[i]={mag:+pick.mag||0,reserve:+pick.reserve||0}}
+  out.weaponAt=Math.max(A.weaponAt||0,B.weaponAt||0)}
  out.weapon=out.weapons.includes(B.weapon)?B.weapon:(A.weapon??-1);
  out.name=B.name||A.name;return migrateSave(out)}
 /* STAGE69 stable entry flow: login -> game pass -> homepage, in ONE
@@ -7665,9 +7798,12 @@ function applySaveInPlace(sv){try{const m=migrateSave(JSON.parse(JSON.stringify(
   save.cash=Number.isFinite(save.cash)?save.cash:500;
   save.owned=[...new Set((save.owned||[STARTER_CAR]).filter(i=>Number.isInteger(i)&&i>=0&&i<1000))];
   if(!save.owned.length)save.owned=[STARTER_CAR];
-  if(!save.owned.includes(save.car))save.car=save.owned[0];
+  if(!save.owned.includes(save.car))save.car=save.owned.includes(STARTER_CAR)?STARTER_CAR:(save.owned.find(i=>i!==0)??STARTER_CAR); // Stage82 never reset to owned[0] GODLY
   hearts=Number.isFinite(save.hearts)?Math.max(0,Math.min(maxHearts(),save.hearts)):maxHearts();
   if(hearts<=0)hearts=maxHearts();save.hearts=hearts;
+  try{syncGunFromSave()}catch(e){} // Stage82 gun/ammo follow save swap
+  try{renderCharacters();renderWeapons()}catch(e){}
+  try{if(typeof renderPack==="function")renderPack()}catch(e){}
   persist();try{updateHud()}catch(e){}try{renderCloud()}catch(e){}}catch(e){}}
 function showPassGate(){passLocked=true;$('acct').classList.remove('open');
  $('passGate').classList.add('open');setTimeout(()=>$('passInput').focus(),80)}
@@ -7888,7 +8024,10 @@ async function cloudSyncInner(force,depth){const cloud=cloudGet();
    let accts=loadAccts();
    const rec=accts[save.playerId]||Object.values(accts).find(a=>a&&a.id===save.playerId);
    if(rec){rec.save=merged;storeAccts(accts)}
-   cloud.syncedAt=load.j.updatedAt||0;cloudSet(cloud);
+   cloud.syncedAt=load.j.updatedAt||0;
+   if(load.j.save&&Number.isFinite(load.j.save.cash)){cloud.syncedCash=load.j.save.cash;
+    cloud.syncedCashAt=load.j.save.cashAt||0} // Stage82 baseline=server cash: failed push retry can't re-add admin delta
+   cloudSet(cloud);
    applySaveInPlace(merged); // persists by ID + updateHud
    try{if(save.cash!==beforeCash)toast('💵 Admin money synced: $'+fmtBig(save.cash));
     else if((save.owned||[]).length!==beforeCars||(save.abilities||[]).length!==beforeAb)
@@ -7902,6 +8041,7 @@ async function cloudSyncInner(force,depth){const cloud=cloudGet();
   if(!force&&body===lastSyncedJson){markCashSynced(cloud);renderCloud();return true}
   const res=await cloudFetch('/api/account/save',
    {token:cloud.token,save,baseUpdatedAt:cloud.syncedAt||0},30000);
+  if(res.ok&&res.j.persisted===false){renderCloud('☁️ Server could not save to disk — will retry sync.');return false}
   if(res.ok){lastSyncedJson=body;cloud.syncedAt=res.j.updatedAt||Date.now();
    if(res.j.storage)cloud.storage=res.j.storage;
    cloudDevices=res.j.devices||cloudDevices;markCashSynced(cloud);
@@ -7911,7 +8051,10 @@ async function cloudSyncInner(force,depth){const cloud=cloudGet();
    let accts=loadAccts();
    const rec=accts[save.playerId]||Object.values(accts).find(a=>a&&a.id===save.playerId);
    if(rec){rec.save=merged2;storeAccts(accts)}
-   cloud.syncedAt=res.j.updatedAt||0;cloudSet(cloud);
+   cloud.syncedAt=res.j.updatedAt||0;
+   if(res.j.save&&Number.isFinite(res.j.save.cash)){cloud.syncedCash=res.j.save.cash;
+    cloud.syncedCashAt=res.j.save.cashAt||0}
+   cloudSet(cloud);
    applySaveInPlace(merged2);
    return cloudSyncInner(true,(depth||0)+1)}
   if(res.j.code==='bad-token'){cloudSet({user:cloud.user,dead:true});
@@ -7966,7 +8109,10 @@ async function cloudInitInner(){const cloud=cloudGet();
    let accts=loadAccts();
    const rec=accts[save.playerId]||Object.values(accts).find(a=>a&&a.id===save.playerId);
    if(rec){rec.save=merged;storeAccts(accts)}
-   cloud.syncedAt=res.j.updatedAt||0;cloudSet(cloud);
+   cloud.syncedAt=res.j.updatedAt||0;
+   if(res.j.save&&Number.isFinite(res.j.save.cash)){cloud.syncedCash=res.j.save.cash;
+    cloud.syncedCashAt=res.j.save.cashAt||0}
+   cloudSet(cloud);
    applySaveInPlace(merged);
    try{toast('☁️ Progress synced from cloud')}catch(e){}
    if(JSON.stringify(merged)!==JSON.stringify(res.j.save))cloudSyncNow(true);
@@ -8261,7 +8407,7 @@ $('adminBtn').addEventListener('click',()=>setTimeout(()=>{refresh();
 <script>
 /* STAGE41 update log + save export/import */
 (function(){const $=id=>document.getElementById(id);
-const ENTRIES=[[81,'Dec 18, 2026','Nitroverse Demo — Stage 81',['🎨 Graphics quality up: buildings get windows/trim on ALL sides + richer facade texture, darker asphalt with crisper markings/curbs/crosswalks, contact shadows under cars/buildings, stronger sun/contrast, sharper dynamic resolution on Chromebook, and detailed distinct first-person gun models + hands per weapon.','🔫 WEAPON BOX in 🧑 CHARACTERS: Pistol / SMG / Shotgun / Rifle / Sniper / Minigun / Owner Gun — each with tier, damage, fire rate, magazine + reserve ammo. Police drop weapons by unit (sedan/interceptor=pistol, SWAT=SMG/shotgun, armored=rifle, military=rifle/sniper). Pickups save to your account, equip in the box, auto weapons hold to fire. Owner gets every gun incl. the Owner Gun.','🚗 Shooting cars now damages them: sparks + dents, smoke then fire, explosion at 0 HP. Shoot tires to flatten them (car crawls + pulls) or the engine to disable it. Traffic/police/player cars all have HP scaled by unit.','🚔 Exit your car while wanted and nearby police + SWAT officers get out IMMEDIATELY and chase/shoot — no waiting for them to stop first.','🚶 Exit fix: you now spawn beside the driver door in a clear spot (never on/under the car), FP pitch resets level.','🔓 UNLOCK EVERYTHING now unlocks EVERYTHING possible: cars, abilities, characters, weapons, titles, achievements, Battle Pass 50/50, quests, secret spots, Christmas rewards, all profile avatars/frames/banners/colors + max nitro — owner-only items only for the owner. It auto-upgrades every future update (new content unlocks itself).']],[80,'Dec 18, 2026','Nitroverse Demo — Stage 80',['❤️ Hearts rebalance — Stage 79 had too many hearts. Max hearts now: Common ❤️ x2 · Rare ❤️ x2.5 · Epic ❤️ x3 · Legendary ❤️ x3.5 · Mythic ❤️ x4 · LIMITED Santa ❤️ x4.5 · Admin Only ❤️ x5 · Owner character ❤️ x7.','❤️ Hearts display as ❤️ x current/max (like ❤️ x5/5 or ❤️ x7/7) in the HUD, and ❤️ xN on every character in the grid. Equipping rescales your current hearts, and damage, regen, heart pickups, respawn, home and admin heal all respect your tier max. Your saved hearts rescale to the new max automatically — same fraction, nothing lost.','Everything else from Stage 79 unchanged: admin money amount fix, officers get out + shoot, player IDs, LIMITED never sold, Christmas event.']],[79,'Dec 18, 2026','Nitroverse Demo — Stage 79',['❤️ Character tier hearts: the better your avatar tier, the more max hearts you have — Common 5 · Rare 6 · Epic 7 · Legendary 8 · Mythic 9 · LIMITED Santa 10 · Owner 12.','🧑 Character grid shows ❤️ max hearts on every character; HUD shows your full heart row. Equipping rescales your current hearts proportionally (half hearts kept), and damage, regen, heart pickups, respawn, home and admin heal all respect your tier max. Hearts save + cloud sync.','Everything else from Stage 78 unchanged: admin money amount fix, officers get out + shoot, player IDs, LIMITED never sold, Christmas event.']],[78,'Dec 18, 2026','Nitroverse Demo — Stage 78',['💵 Admin money amount fix: typing 1000000000 in /admin MY MONEY said “Add $0” and added nothing — a broken amount reader on the admin page turned every typed amount into 0. Fixed: plain numbers, commas, $ and suffixes (100M, 1.5B, 2Qa) all parse exact, the confirm shows the real amount and new balance, and the game HUD/save sync instantly.','⌨️ Slash /cash and /gift amounts accept suffixes too (/cash 1.5B).','Everything else from Stage 77 unchanged: officers get out + shoot, admin login, player IDs, LIMITED never sold, Christmas event.']],[77,'Dec 18, 2026','Nitroverse Demo — Stage 77',['🚔 Police officers now GET OUT of their cars: when you are on foot and wanted, police pull up, stop, and officers deploy — they chase you on foot and shoot (tracers, hearts damage, cover/range scale with stars). SWAT, armored and military send 2 officers.','💥 Hard-ram a police car and it stops and the officer gets out too. Ram or shoot officers down, walk over the dropped weapon to pick it up, then shoot back (click/X, R reload). Free roam: officers never deploy or shoot.','🔧 Why it never happened before: the anti-pin police AI reversed away from a stopped player, so police cars never slowed down enough for the deploy trigger. On-foot units now pull up ~300 away and stop, and spawn closer when you are on foot.','Everything else from Stage 76 unchanged: /admin login, admin money sync, player IDs, LIMITED never sold, Christmas event.']],[76,'Dec 18, 2026','Nitroverse Demo — Stage 76',['🛡️ /admin login fix: the correct owner code said correct but the panel never opened — a script error in the Stage 75 confirm dialogs killed the whole admin page script. Fixed, and login now reloads safely if the panel ever fails to load. Correct code → panel immediately, refresh stays logged in, wrong code shows a clear error.','Everything else from Stage 75 unchanged: admin money sync, player IDs, LIMITED never sold, Christmas event.']],[75,'Dec 18, 2026','Nitroverse Demo — Stage 75',['💵 Admin money sync fix: money added in the admin panel / /admin now reaches your game within seconds — solo too, no room and no refresh needed. The game pulls cloud changes every few seconds and on focus, HUD + save update instantly.','🔧 Root causes: sync only pushed (never pulled), refreshing pushed the stale local save over the admin change, and local earnings could outrank the admin balance in merge. All three fixed — admin money + your earnings both kept.','🛡️ Full admin panel audit: every tab/button/command by player ID tested end-to-end (money/unlock/gift/score/role/kick/ban/announce/servers/codes/settings/upgrade-all/teleport/heal/wanted) with clear errors.','🎄 LIMITED cars are NEVER sold in the Dealership at any time — Christmas event reward only. Owned sleigh equips from Garage.','🔐 Owner code changed — the old code no longer works anywhere. Gift codes made before still redeem.']],[74,'Dec 18, 2026','Nitroverse Demo — Stage 74',['🆔 Every player now has a permanent PLAYER ID (NV-XXXXXX) shown in Profile, leaderboard and admin. Admin panel + /admin use the ID for money/unlock/gift/score/role/kick/ban — usernames can repeat, IDs cannot, so duplicate usernames are separate people with separate saves. Your ID survives updates/cloud restore on this device.','💵 Money save fix: admin ADD / TAKE AWAY / EXACTLY now save immediately and the newest balance always wins — cloud sync can no longer overwrite it back.','🧑 CHARACTERS is easy to find: main-menu 🧑 CHARACTERS button + Profile tab, grouped Common → Limited → Admin Only, equip/owned/locked, Santa + owner character included.','🎄 LIMITED Santa sleigh showcase in the Dealership only during the Christmas event (Dec 18-31); owned sleigh stays in your garage forever.','👁️ First-person blue-screen fix (lbox scope) — exit car FP city/hands/crosshair work, V third person, car restores driving camera. Random falling blocks cleaned up, Christmas gifts sit on the road.','⚡ Chromebook performance: lower dynamic-resolution floor/start, lighter particles/snow, fewer physics substeps at normal speed.']],[73,'Dec 18, 2026','Nitroverse Demo — Stage 73',['💵 Admin money ADD fixed: the cash max was $999,999,999, so once your balance passed ~$1B pressing ADD added nothing (and /admin could clamp you back down). Max is now $1Qi (1,000,000,000,000,000,000) — ADD / TAKE AWAY / EXACTLY work exact in-game and on /admin, HUD updates instantly and persists.','🔢 Big numbers shorten at 100M everywhere (HUD, leaderboard, garage, admin): 100M · 103B · 1.23T · Qa · Qi · Sx · Sp · Oc · No · Dc. Below 100M still full commas. You can also type amounts like 100M or 1.5B in the admin amount box (new $100M/$1B/$1T/$1Qa chips too).','Everything else from Stage 72 unchanged: nitro ~80% cheaper, Upgrade All Vehicles, OWNER ONLY best stats, Christmas event.']],[72,'Dec 18, 2026','Nitroverse Demo — Stage 72',['🔥 Nitro upgrades are now ~80% cheaper at every level and rarity — garage per-car upgrades and Admin Panel UPGRADE ALL VEHICLES both use the new prices, and the cost shown is exactly what you pay.','⭐ Levels you already bought stay exactly as they are — nothing resets.','Everything else from Stage 71 unchanged: Upgrade All Vehicles, OWNER ONLY EASON DEMON X best stats, owner recognition, Christmas event.']],[71,'Dec 18, 2026','Nitroverse Demo — Stage 71',['🔥 New Admin Panel button: 🎮 MY GAME → UPGRADE ALL VEHICLES upgrades the nitro cooldown of ALL your owned vehicles to max at once. It shows how many vehicles, how many levels and the total Custom Cash cost first, asks you to confirm, then deducts once. Cars you do not own are never touched, and if you cannot afford the total nothing is charged or half-upgraded.','🖥️ Same button on the /admin page → MY GAME: look up a username, see the vehicle count + total cost, confirm, and their cloud account is upgraded (live too if they are in a room).','👑 EASON DEMON X now shows OWNER ONLY badge (garage/detail/RNG/admin) with best stats in the game: 130 MPH · ACC 120 · GRP 110 — above EXE 125/112/100. Owner custom speed setting still controls it (new default 130).','Everything else from Stage 70 unchanged: owner recognition, stable login + pass, performance fixes, Christmas event.']],[70,'Dec 18, 2026','Nitroverse Demo — Stage 70',['👑 Owner recognition fix: the owner is now recognized everywhere — owner badge, admin panel, ALL 132 cars (incl. Admin + LIMITED sleigh) and all 28 abilities in the garage, no more RNG ONLY / OWNER ONLY locks for the owner.','🔐 Root cause: logging in replaced your save with the account copy and wiped the owner-device unlock. Device owner proof now re-applies on every login/cloud sync. Normal players stay locked — username alone never grants owner.','🛡️ Stability pass: error boundary toast instead of freeze, main loop survives frame errors, garage/panel null guards, cloud sync timers cannot overlap.','Everything else from Stage 69 unchanged: stable login + pass, performance fixes, Christmas event.']],[69,'Dec 18, 2026','Nitroverse Demo — Stage 69',['🔐 Login + game pass refresh/glitch fix: one stable flow — login once, enter the pass, homepage. No more page refreshing or screens swapping while you type.','☁️ Cloud sync now starts after the pass is accepted, merged progress applies instantly without reloading, and the cloud-restore login only asks once. Remembered session goes straight to the pass.','Everything else from Stage 68 unchanged: performance fixes, owner unlock 132/132, sleigh, Christmas event.']],[68,'Dec 18, 2026','Nitroverse Demo — Stage 68',['⚡ Performance/glitch fix for Chromebook: smoother frame rate, fewer lag spikes and glitches while driving.','⚡ Dynamic resolution tuned for Chromebook, HUD/leaderboard/minimap updates throttled, snow/particles scale with frame rate, far cars use lighter detail. No features removed, saves unchanged.','👑 Owner unlock-all now includes the LIMITED Santa sleigh + owner car: owner account 132/132.']],[67,'Dec 18, 2026','Nitroverse Demo — Stage 67',['☁️ Cloud restore fix: after a game update resets server storage, opening the game now asks for your username + password again (once) and automatically recreates your cloud account with all your progress — no more “No cloud account” in the admin panel.','☁️ Homepage shows your cloud status (signed in as … / not connected — tap to fix). Settings RESTORE retries automatically. Logout always needs your password again; the game pass is still asked every fresh entry.','🛡️ Admin panel: HOME lists every cloud account (tap one to fill the boxes), lookup works with partial names and any capital letters, and errors now list the accounts that exist.']],[66,'Dec 18, 2026','Nitroverse Demo — Stage 66',['🛡️ EMERGENCY /admin login fix: a script error on the admin page killed the whole page script, so LOGIN did nothing with no error. Login now runs in its own small script — plain button + Enter, always shows checking / wrong-code / lockout / HTTP errors, success loads the full panel.','Everything else from Stage 65 unchanged: golden Santa sleigh, quality pass, rarity speeds, Christmas event, police combat + first person.']],[65,'Dec 18, 2026','Nitroverse Demo — Stage 65',['🎅 LIMITED Santa\'s Sleigh redesigned: golden/red illuminated open sleigh with curled runners, high red seat, gold scroll side panels, lights and gift sack — no wheels, spoiler or car roof in garage, gameplay or 2D. Still LIMITED 118 MPH, Christmas-event only.','🧹 Quality + performance pass: dead code removed, garage image caches bounded so memory stays flat, faster garage first paint, less per-frame allocation in rendering. Every feature from Stage 64 preserved.']],[64,'Dec 18, 2026','Nitroverse Demo — Stage 64',['🛡️ /admin LOGIN really fixed: clicking LOGIN no longer reloads the page and clears your code. Wrong code shows a clear error and keeps the code in the box, lockout shows a countdown timer, and browser autofill no longer pops up over the code box.','🏎️ Speed by rarity: Common 85 · Rare 87 · Epic 90 · Legendary 93 · Mythic 96 · Godly 100 · Celestial 104 · Void 108 · Omega 112 · Secret 116 · Glitch 120 · EXE 125 · LIMITED sleigh 118 MPH. Admin Only speed is owner-controlled in Admin → MY GAME (default 109 then, 130 from Stage 71). Nitro adds on top, garage shows real MPH.','🔥 Garage nitro upgrades locked for cars you do not own — Own this car first.','🎄 Proper decorated Christmas tree (tapered layers, ornaments, lights, star, gifts) sized right and moved off spawn so it no longer blocks the homepage. Game name centered and responsive on Chromebook.','Everything else from Stage 63 unchanged: all cars detailed, police combat + first person, RNG characters, Christmas event, Owner Everything 10s.']],[63,'Dec 18, 2026','Nitroverse Demo — Stage 63',['👑 Owner Everything cooldown 30s → 10s, and owner grant fixed: owner always 28/28 abilities.','🏎️ ALL cars detailed bodies + unique silhouettes/colors, garage opens on ALL cars + 🎄 LIMITED filter.','🚔 On-foot police combat: officers get out, chase and shoot; ram them, grab their weapon, shoot back (ammo/reload).','👁️ First person on foot: mouse/drag look, crosshair + hands/weapon with gun, V = third person, car restores your driving camera.','🎲 RNG now CAR / CASH / CHARACTER (40/15/45 true odds). Character tiers COMMON→MYTHIC in RNG; LIMITED Santa event-only, ADMIN ONLY owner character never drops.','🎄 Christmas event Dec 18–31: collect 100 Christmas gifts for cash, ability, title, LIMITED Santa\'s Sleigh car and LIMITED Santa Claus. Snow, plaza tree and lights in the city.','🛡️ /admin LOGIN fixed with loading + clear errors. Bug audit fixes across menus/garage/commands/camera keys.']],[62,'Dec 18, 2026','Full Admin Panel on /admin',[
+const ENTRIES=[[82,'Dec 18, 2026','Nitroverse Demo — Stage 82',['🐛 FULL BUG AUDIT: visual + gameplay + server sweep with root-cause fixes. No features removed, saves/accounts/Cash preserved.','🌊 Ocean freeze fixed: gift/pickup spawning far out at sea could loop forever and freeze the game. SPACE enter/exit fixed: tapping SPACE to get in a car no longer kicks you straight back out. Officers redeploy: police crews get out again after returning to their car.','☁️ Cloud merge fixed: firing/damage no longer refund on sync, admin money cannot double-count, settings/daily/redeemed codes merge correctly. Unlock Everything for normal players no longer grants LIMITED Santa; owner keeps everything and it still auto-upgrades every update.','🎨 Visual fixes: HUD pills no longer overlap, contact shadows sit on the road, wheels rotate, tracers are solid lines, camera pulls in instead of clipping inside buildings, snow is world-anchored, FP gun sized right, blue/black safe-mode needs two bad samples.','🚔 Gameplay fixes: shooting hits tires/engine properly and raises wanted, repair fixes tires/engine, shield/phase/shadow block car fire, abilities pay only on hits, traffic/police lane steering + escape/free-roam fixes, wrecked cars stay as wrecks and cannot be entered, quest/Battle Pass claim validation.','🛡️ Admin/server security: admin session cookie can no longer be forged, owner/unlock flags are server-verified (redeem owner code once online or admin-unlock your ID once so cloud keeps owner), LIMITED cars blocked from every code/gift path, role list owner-only, RNG/wheel bound to your cloud account, multiplayer player ID derived from login, rate limits cannot be spoofed.']],[81,'Dec 18, 2026','Nitroverse Demo — Stage 81',['🎨 Graphics quality up: buildings get windows/trim on ALL sides + richer facade texture, darker asphalt with crisper markings/curbs/crosswalks, contact shadows under cars/buildings, stronger sun/contrast, sharper dynamic resolution on Chromebook, and detailed distinct first-person gun models + hands per weapon.','🔫 WEAPON BOX in 🧑 CHARACTERS: Pistol / SMG / Shotgun / Rifle / Sniper / Minigun / Owner Gun — each with tier, damage, fire rate, magazine + reserve ammo. Police drop weapons by unit (sedan/interceptor=pistol, SWAT=SMG/shotgun, armored=rifle, military=rifle/sniper). Pickups save to your account, equip in the box, auto weapons hold to fire. Owner gets every gun incl. the Owner Gun.','🚗 Shooting cars now damages them: sparks + dents, smoke then fire, explosion at 0 HP. Shoot tires to flatten them (car crawls + pulls) or the engine to disable it. Traffic/police/player cars all have HP scaled by unit.','🚔 Exit your car while wanted and nearby police + SWAT officers get out IMMEDIATELY and chase/shoot — no waiting for them to stop first.','🚶 Exit fix: you now spawn beside the driver door in a clear spot (never on/under the car), FP pitch resets level.','🔓 UNLOCK EVERYTHING now unlocks EVERYTHING possible: cars, abilities, characters, weapons, titles, achievements, Battle Pass 50/50, quests, secret spots, Christmas rewards, all profile avatars/frames/banners/colors + max nitro — owner-only items only for the owner. It auto-upgrades every future update (new content unlocks itself).']],[80,'Dec 18, 2026','Nitroverse Demo — Stage 80',['❤️ Hearts rebalance — Stage 79 had too many hearts. Max hearts now: Common ❤️ x2 · Rare ❤️ x2.5 · Epic ❤️ x3 · Legendary ❤️ x3.5 · Mythic ❤️ x4 · LIMITED Santa ❤️ x4.5 · Admin Only ❤️ x5 · Owner character ❤️ x7.','❤️ Hearts display as ❤️ x current/max (like ❤️ x5/5 or ❤️ x7/7) in the HUD, and ❤️ xN on every character in the grid. Equipping rescales your current hearts, and damage, regen, heart pickups, respawn, home and admin heal all respect your tier max. Your saved hearts rescale to the new max automatically — same fraction, nothing lost.','Everything else from Stage 79 unchanged: admin money amount fix, officers get out + shoot, player IDs, LIMITED never sold, Christmas event.']],[79,'Dec 18, 2026','Nitroverse Demo — Stage 79',['❤️ Character tier hearts: the better your avatar tier, the more max hearts you have — Common 5 · Rare 6 · Epic 7 · Legendary 8 · Mythic 9 · LIMITED Santa 10 · Owner 12.','🧑 Character grid shows ❤️ max hearts on every character; HUD shows your full heart row. Equipping rescales your current hearts proportionally (half hearts kept), and damage, regen, heart pickups, respawn, home and admin heal all respect your tier max. Hearts save + cloud sync.','Everything else from Stage 78 unchanged: admin money amount fix, officers get out + shoot, player IDs, LIMITED never sold, Christmas event.']],[78,'Dec 18, 2026','Nitroverse Demo — Stage 78',['💵 Admin money amount fix: typing 1000000000 in /admin MY MONEY said “Add $0” and added nothing — a broken amount reader on the admin page turned every typed amount into 0. Fixed: plain numbers, commas, $ and suffixes (100M, 1.5B, 2Qa) all parse exact, the confirm shows the real amount and new balance, and the game HUD/save sync instantly.','⌨️ Slash /cash and /gift amounts accept suffixes too (/cash 1.5B).','Everything else from Stage 77 unchanged: officers get out + shoot, admin login, player IDs, LIMITED never sold, Christmas event.']],[77,'Dec 18, 2026','Nitroverse Demo — Stage 77',['🚔 Police officers now GET OUT of their cars: when you are on foot and wanted, police pull up, stop, and officers deploy — they chase you on foot and shoot (tracers, hearts damage, cover/range scale with stars). SWAT, armored and military send 2 officers.','💥 Hard-ram a police car and it stops and the officer gets out too. Ram or shoot officers down, walk over the dropped weapon to pick it up, then shoot back (click/X, R reload). Free roam: officers never deploy or shoot.','🔧 Why it never happened before: the anti-pin police AI reversed away from a stopped player, so police cars never slowed down enough for the deploy trigger. On-foot units now pull up ~300 away and stop, and spawn closer when you are on foot.','Everything else from Stage 76 unchanged: /admin login, admin money sync, player IDs, LIMITED never sold, Christmas event.']],[76,'Dec 18, 2026','Nitroverse Demo — Stage 76',['🛡️ /admin login fix: the correct owner code said correct but the panel never opened — a script error in the Stage 75 confirm dialogs killed the whole admin page script. Fixed, and login now reloads safely if the panel ever fails to load. Correct code → panel immediately, refresh stays logged in, wrong code shows a clear error.','Everything else from Stage 75 unchanged: admin money sync, player IDs, LIMITED never sold, Christmas event.']],[75,'Dec 18, 2026','Nitroverse Demo — Stage 75',['💵 Admin money sync fix: money added in the admin panel / /admin now reaches your game within seconds — solo too, no room and no refresh needed. The game pulls cloud changes every few seconds and on focus, HUD + save update instantly.','🔧 Root causes: sync only pushed (never pulled), refreshing pushed the stale local save over the admin change, and local earnings could outrank the admin balance in merge. All three fixed — admin money + your earnings both kept.','🛡️ Full admin panel audit: every tab/button/command by player ID tested end-to-end (money/unlock/gift/score/role/kick/ban/announce/servers/codes/settings/upgrade-all/teleport/heal/wanted) with clear errors.','🎄 LIMITED cars are NEVER sold in the Dealership at any time — Christmas event reward only. Owned sleigh equips from Garage.','🔐 Owner code changed — the old code no longer works anywhere. Gift codes made before still redeem.']],[74,'Dec 18, 2026','Nitroverse Demo — Stage 74',['🆔 Every player now has a permanent PLAYER ID (NV-XXXXXX) shown in Profile, leaderboard and admin. Admin panel + /admin use the ID for money/unlock/gift/score/role/kick/ban — usernames can repeat, IDs cannot, so duplicate usernames are separate people with separate saves. Your ID survives updates/cloud restore on this device.','💵 Money save fix: admin ADD / TAKE AWAY / EXACTLY now save immediately and the newest balance always wins — cloud sync can no longer overwrite it back.','🧑 CHARACTERS is easy to find: main-menu 🧑 CHARACTERS button + Profile tab, grouped Common → Limited → Admin Only, equip/owned/locked, Santa + owner character included.','🎄 LIMITED Santa sleigh showcase in the Dealership only during the Christmas event (Dec 18-31); owned sleigh stays in your garage forever.','👁️ First-person blue-screen fix (lbox scope) — exit car FP city/hands/crosshair work, V third person, car restores driving camera. Random falling blocks cleaned up, Christmas gifts sit on the road.','⚡ Chromebook performance: lower dynamic-resolution floor/start, lighter particles/snow, fewer physics substeps at normal speed.']],[73,'Dec 18, 2026','Nitroverse Demo — Stage 73',['💵 Admin money ADD fixed: the cash max was $999,999,999, so once your balance passed ~$1B pressing ADD added nothing (and /admin could clamp you back down). Max is now $1Qi (1,000,000,000,000,000,000) — ADD / TAKE AWAY / EXACTLY work exact in-game and on /admin, HUD updates instantly and persists.','🔢 Big numbers shorten at 100M everywhere (HUD, leaderboard, garage, admin): 100M · 103B · 1.23T · Qa · Qi · Sx · Sp · Oc · No · Dc. Below 100M still full commas. You can also type amounts like 100M or 1.5B in the admin amount box (new $100M/$1B/$1T/$1Qa chips too).','Everything else from Stage 72 unchanged: nitro ~80% cheaper, Upgrade All Vehicles, OWNER ONLY best stats, Christmas event.']],[72,'Dec 18, 2026','Nitroverse Demo — Stage 72',['🔥 Nitro upgrades are now ~80% cheaper at every level and rarity — garage per-car upgrades and Admin Panel UPGRADE ALL VEHICLES both use the new prices, and the cost shown is exactly what you pay.','⭐ Levels you already bought stay exactly as they are — nothing resets.','Everything else from Stage 71 unchanged: Upgrade All Vehicles, OWNER ONLY EASON DEMON X best stats, owner recognition, Christmas event.']],[71,'Dec 18, 2026','Nitroverse Demo — Stage 71',['🔥 New Admin Panel button: 🎮 MY GAME → UPGRADE ALL VEHICLES upgrades the nitro cooldown of ALL your owned vehicles to max at once. It shows how many vehicles, how many levels and the total Custom Cash cost first, asks you to confirm, then deducts once. Cars you do not own are never touched, and if you cannot afford the total nothing is charged or half-upgraded.','🖥️ Same button on the /admin page → MY GAME: look up a username, see the vehicle count + total cost, confirm, and their cloud account is upgraded (live too if they are in a room).','👑 EASON DEMON X now shows OWNER ONLY badge (garage/detail/RNG/admin) with best stats in the game: 130 MPH · ACC 120 · GRP 110 — above EXE 125/112/100. Owner custom speed setting still controls it (new default 130).','Everything else from Stage 70 unchanged: owner recognition, stable login + pass, performance fixes, Christmas event.']],[70,'Dec 18, 2026','Nitroverse Demo — Stage 70',['👑 Owner recognition fix: the owner is now recognized everywhere — owner badge, admin panel, ALL 132 cars (incl. Admin + LIMITED sleigh) and all 28 abilities in the garage, no more RNG ONLY / OWNER ONLY locks for the owner.','🔐 Root cause: logging in replaced your save with the account copy and wiped the owner-device unlock. Device owner proof now re-applies on every login/cloud sync. Normal players stay locked — username alone never grants owner.','🛡️ Stability pass: error boundary toast instead of freeze, main loop survives frame errors, garage/panel null guards, cloud sync timers cannot overlap.','Everything else from Stage 69 unchanged: stable login + pass, performance fixes, Christmas event.']],[69,'Dec 18, 2026','Nitroverse Demo — Stage 69',['🔐 Login + game pass refresh/glitch fix: one stable flow — login once, enter the pass, homepage. No more page refreshing or screens swapping while you type.','☁️ Cloud sync now starts after the pass is accepted, merged progress applies instantly without reloading, and the cloud-restore login only asks once. Remembered session goes straight to the pass.','Everything else from Stage 68 unchanged: performance fixes, owner unlock 132/132, sleigh, Christmas event.']],[68,'Dec 18, 2026','Nitroverse Demo — Stage 68',['⚡ Performance/glitch fix for Chromebook: smoother frame rate, fewer lag spikes and glitches while driving.','⚡ Dynamic resolution tuned for Chromebook, HUD/leaderboard/minimap updates throttled, snow/particles scale with frame rate, far cars use lighter detail. No features removed, saves unchanged.','👑 Owner unlock-all now includes the LIMITED Santa sleigh + owner car: owner account 132/132.']],[67,'Dec 18, 2026','Nitroverse Demo — Stage 67',['☁️ Cloud restore fix: after a game update resets server storage, opening the game now asks for your username + password again (once) and automatically recreates your cloud account with all your progress — no more “No cloud account” in the admin panel.','☁️ Homepage shows your cloud status (signed in as … / not connected — tap to fix). Settings RESTORE retries automatically. Logout always needs your password again; the game pass is still asked every fresh entry.','🛡️ Admin panel: HOME lists every cloud account (tap one to fill the boxes), lookup works with partial names and any capital letters, and errors now list the accounts that exist.']],[66,'Dec 18, 2026','Nitroverse Demo — Stage 66',['🛡️ EMERGENCY /admin login fix: a script error on the admin page killed the whole page script, so LOGIN did nothing with no error. Login now runs in its own small script — plain button + Enter, always shows checking / wrong-code / lockout / HTTP errors, success loads the full panel.','Everything else from Stage 65 unchanged: golden Santa sleigh, quality pass, rarity speeds, Christmas event, police combat + first person.']],[65,'Dec 18, 2026','Nitroverse Demo — Stage 65',['🎅 LIMITED Santa\'s Sleigh redesigned: golden/red illuminated open sleigh with curled runners, high red seat, gold scroll side panels, lights and gift sack — no wheels, spoiler or car roof in garage, gameplay or 2D. Still LIMITED 118 MPH, Christmas-event only.','🧹 Quality + performance pass: dead code removed, garage image caches bounded so memory stays flat, faster garage first paint, less per-frame allocation in rendering. Every feature from Stage 64 preserved.']],[64,'Dec 18, 2026','Nitroverse Demo — Stage 64',['🛡️ /admin LOGIN really fixed: clicking LOGIN no longer reloads the page and clears your code. Wrong code shows a clear error and keeps the code in the box, lockout shows a countdown timer, and browser autofill no longer pops up over the code box.','🏎️ Speed by rarity: Common 85 · Rare 87 · Epic 90 · Legendary 93 · Mythic 96 · Godly 100 · Celestial 104 · Void 108 · Omega 112 · Secret 116 · Glitch 120 · EXE 125 · LIMITED sleigh 118 MPH. Admin Only speed is owner-controlled in Admin → MY GAME (default 109 then, 130 from Stage 71). Nitro adds on top, garage shows real MPH.','🔥 Garage nitro upgrades locked for cars you do not own — Own this car first.','🎄 Proper decorated Christmas tree (tapered layers, ornaments, lights, star, gifts) sized right and moved off spawn so it no longer blocks the homepage. Game name centered and responsive on Chromebook.','Everything else from Stage 63 unchanged: all cars detailed, police combat + first person, RNG characters, Christmas event, Owner Everything 10s.']],[63,'Dec 18, 2026','Nitroverse Demo — Stage 63',['👑 Owner Everything cooldown 30s → 10s, and owner grant fixed: owner always 28/28 abilities.','🏎️ ALL cars detailed bodies + unique silhouettes/colors, garage opens on ALL cars + 🎄 LIMITED filter.','🚔 On-foot police combat: officers get out, chase and shoot; ram them, grab their weapon, shoot back (ammo/reload).','👁️ First person on foot: mouse/drag look, crosshair + hands/weapon with gun, V = third person, car restores your driving camera.','🎲 RNG now CAR / CASH / CHARACTER (40/15/45 true odds). Character tiers COMMON→MYTHIC in RNG; LIMITED Santa event-only, ADMIN ONLY owner character never drops.','🎄 Christmas event Dec 18–31: collect 100 Christmas gifts for cash, ability, title, LIMITED Santa\'s Sleigh car and LIMITED Santa Claus. Snow, plaza tree and lights in the city.','🛡️ /admin LOGIN fixed with loading + clear errors. Bug audit fixes across menus/garage/commands/camera keys.']],[62,'Dec 18, 2026','Full Admin Panel on /admin',[
  '🛡️ The /admin web page is now the FULL admin panel: HOME, MY MONEY, UNLOCK, PLAYERS, SERVERS, CODES, MY GAME, COMMANDS and AUDIT tabs — everything from the in-game panel, on the page.',
  '💵 Money / unlock / score / settings by username apply to the cloud account and appear in game on next login/sync (online room players get them live too).',
  '🎟️ Full code generator on the page: GLOBAL signed codes (type owner code once to sign, never stored) + server codes, custom/random names, limits, expiry, edit/disable/delete/copy.']],[61,'Dec 18, 2026','Owner Car Side Cleanup',[
@@ -8940,8 +9086,8 @@ function redeemLocal(code){const local=loadLocal(),c=local[code];
  const who=cloudToken()?'cloud':'dev:'+deviceId();
  if(c.claims.includes(who))return{error:'You already redeemed that code.'};
  if(c.used>=c.max)return{error:'That code is maxed out.'};
- if(c.type==='car'&&(!CARS[c.car]||CARS[c.car].tier==='ADMIN ONLY'))
-  return{error:'Admin Only cars can never come from a code.'};
+ if(c.type==='car'&&(!CARS[c.car]||CARS[c.car].tier==='ADMIN ONLY'||CARS[c.car].tier==='LIMITED'||CARS[c.car].ownerOnly))
+  return{error:'Admin Only / LIMITED cars can never come from a code.'};
  c.used++;c.claims.push(who);saveLocal(local);
  return{reward:c,local:true}}
 async function flushQueue(){if(!online())return;let q=loadQueue();if(!q.length)return;
@@ -8956,8 +9102,8 @@ async function redeemGlobal(g){
  if(save.redeemedCodes.includes(key)){
   redeemOut.textContent='🎟️ You already redeemed that code.';return false}
  if(!verifyGlobal(g)){redeemOut.textContent='❌ Wrong code (signature check failed).';return false}
- if(g.type==='car'&&(!CARS[g.car]||CARS[g.car].tier==='ADMIN ONLY'||CARS[g.car].ownerOnly)){
-  redeemOut.textContent='🔒 Admin Only cars can never come from a code.';return false}
+ if(g.type==='car'&&(!CARS[g.car]||CARS[g.car].tier==='ADMIN ONLY'||CARS[g.car].tier==='LIMITED'||CARS[g.car].ownerOnly)){
+  redeemOut.textContent='🔒 Admin Only / LIMITED cars can never come from a code.';return false}
  if(g.expiresAt&&g.expiresAt<Date.now()){
   redeemOut.textContent='⌛ That code expired.';return false}
  if(online()){try{const r=await api('/api/codes/global-redeem',
@@ -9003,19 +9149,22 @@ flushQueue();setInterval(flushQueue,60000);
 
 /* --- achievement stat tracking (additive, merge = max per stat) --- */
 save.stats=save.stats||{};
-const S=save.stats;
+/* Stage82: proxy to LIVE save.stats — captured object was orphaned by
+   login/cloud save-swap, so stats incremented a dead copy and vanished. */
+const S=new Proxy({},{get:(_,k)=>(save.stats||(save.stats={}))[k],
+ set:(_,k,v)=>{(save.stats||(save.stats={}))[k]=v;return true}});
 for(const k of['distance','topMph','nitroSec','wantedMax','escapes','props',
  'boatSec','rngRolls','wheelSpins','mpJoins','mpSec','cashEarned'])
  if(!Number.isFinite(S[k]))S[k]=0;
 const _addCash=addCash;
 addCash=function(n,why){if(n>0)S.cashEarned+=n;return _addCash(n,why)};
-if($('rngRoll'))$('rngRoll').addEventListener('click',()=>{if(!$('rngRoll').disabled){S.rngRolls++;persist()}});
-if($('spinBtn'))$('spinBtn').addEventListener('click',()=>{if(!$('spinBtn').disabled){S.wheelSpins++;persist()}});
+if($('rngRoll'))$('rngRoll').addEventListener('click',()=>{if(!$('rngRoll').disabled&&save.cash>=500){S.rngRolls++;persist()}}); // Stage82 only real rolls count
+if($('spinBtn'))$('spinBtn').addEventListener('click',()=>{if(!$('spinBtn').disabled&&save.cash>=1788){S.wheelSpins++;persist()}});
 let prevWanted=0,prevRoom=null,seenProps=new Set(),lastTick=Date.now(),saveTick=0;
 setInterval(()=>{const now=Date.now(),dt=Math.min(2,(now-lastTick)/1000);lastTick=now;
  try{const playingNow=window.__nitro&&window.__nitro.playing;
   const mph=Math.hypot(P.vx||0,P.vy||0)*.22;
-  if(playingNow){S.distance+=Math.hypot(P.vx||0,P.vy||0)*dt;
+  if(playingNow&&!(typeof panelOpen==='function'&&panelOpen())){S.distance+=Math.hypot(P.vx||0,P.vy||0)*dt; // Stage82 no stat farming while panels pause the game
    if(mph>S.topMph)S.topMph=Math.round(mph);
    if(P.nitroOn)S.nitroSec+=dt;
    if(window.__nitro.driveBoat)S.boatSec+=dt;

@@ -60,8 +60,12 @@ function parseBig(v) { if (typeof v === "number") return Number.isFinite(v) ? v 
   if (m[2] && !mult) return 0; return parseFloat(m[1]) * (mult || 1); }
 const clampCash = (n) => Math.max(0, Math.min(CASH_MAX, Math.round(+n || 0)));
 const normCode = (c) => String(c || "").replace(/[^A-Za-z0-9]/g, "").toUpperCase();
-const SESSION_SECRET = process.env.SESSION_SECRET ||
-  crypto.createHash("sha256").update("nv-session:" + (ADMIN_TOKEN || ("owner:" + OWNER_HASH))).digest("hex");
+/* Stage82: session secret must NOT be derivable from the shipped owner
+   hash (anyone could forge an admin cookie). Env secret if set, else a
+   fresh random secret per boot (restart/deploy logs admins out). */
+const SESSION_SECRET=(process.env.SESSION_SECRET && process.env.SESSION_SECRET.length >= 32)
+  ? process.env.SESSION_SECRET : crypto.randomBytes(32).toString("hex");
+const BOOT_ID = crypto.randomBytes(6).toString("hex"); // Stage82 announce cursor reset detection
 const rooms = new Map();       // room -> Map(id -> {state,res,seen,joinedAt})
 const roomMeta = new Map();    // Stage53 room -> {created,lastActive,hostId}
 const bans = new Set();        // banned player ids (server-authoritative)
@@ -118,6 +122,10 @@ function prune() {
   }
 }
 setInterval(prune, 5000).unref();
+setInterval(() => { const now = Date.now(); // Stage82 evict expired rate entries
+  for (const m of [loginFails, adminRate]) for (const [k, v] of m)
+    if (!v || (v.until || 0) <= now) m.delete(k);
+}, 60000).unref();
 
 /* ---------- admin auth ---------- */
 function signSession(exp) {
@@ -148,12 +156,19 @@ function json(res, code, obj, headers) {
   res.end(JSON.stringify(obj));
 }
 function readBody(req, limit, cb) {
-  let body = "", big = false;
-  req.on("data", (c) => { body += c; if (body.length > limit) big = true; });
+  let body = "", done = false;
+  const finish = (v, err) => { if (done) return; done = true;
+    clearTimeout(timer); cb(v, err); };
+  const timer = setTimeout(() => { try { req.destroy(); } catch (e) {}
+    finish(null, 408); }, 30000);
+  if (timer.unref) timer.unref();
+  req.on("data", (c) => { body += c;
+    if (body.length > limit) { try { req.destroy(); } catch (e) {}
+      finish(null, 413); } }); // Stage82 stop buffering oversize bodies
   req.on("end", () => {
-    if (big) return cb(null, 413);
-    try { cb(JSON.parse(body || "{}")); } catch (e) { cb(null, 400); }
+    try { finish(JSON.parse(body || "{}")); } catch (e) { finish(null, 400); }
   });
+  req.on("error", () => finish(null, 400));
 }
 function sendFile(res, file, type) {
   fs.readFile(path.join(ROOT, file), (err, buf) => {
@@ -166,7 +181,7 @@ function sendFile(res, file, type) {
 
 const ADMIN_PAGE = `<!DOCTYPE html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nitroverse Demo — Stage 81 · Admin</title><style>
+<title>Nitroverse Demo — Stage 82 · Admin</title><style>
 body{font-family:system-ui,Arial;background:#0b1026;color:#e2e8f0;margin:0;padding:18px}
 .card{max-width:1180px;margin:auto;background:#111827;border:1px solid #334155;border-radius:18px;padding:20px}
 h1{margin:0 0 6px}h3{margin:18px 0 8px}input,button,select{padding:10px 13px;border-radius:11px;border:1px solid #475569;background:#020617;color:#fff;font-weight:700;margin:4px 4px 4px 0}
@@ -188,8 +203,8 @@ table{width:100%;border-collapse:collapse;margin:10px 0}td,th{padding:7px;border
 .box{background:#0f172a;border:1px solid #334155;border-radius:14px;padding:14px;margin:12px 0}
 label{font-size:13px;color:#cbd5e1;font-weight:800}
 </style></head><body><div class="card">
-<h1>🛡️ Nitroverse Demo — Stage 81 · Admin FULL PANEL</h1>
-<p class="small">Nitroverse Demo — Stage 81 · Enter owner code to log in. Everything from the in-game admin panel is here too.</p>
+<h1>🛡️ Nitroverse Demo — Stage 82 · Admin FULL PANEL</h1>
+<p class="small">Nitroverse Demo — Stage 82 · Enter owner code to log in. Everything from the in-game admin panel is here too.</p>
 <div id="nvLoginBox"><input id="tok" name="nv-owner-code" type="password" placeholder="Enter owner code" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true">
 <button id="loginBtn" type="button" onclick="nvLogin()">LOGIN</button> <span id="lmsg" role="alert" style="font-weight:900;font-size:16px;color:#facc15">Type owner code, press LOGIN.</span></div>
 <script>
@@ -454,19 +469,22 @@ async function announceAll(){
  document.getElementById('ann').value=''}
 function giftCash(){const user=document.getElementById('giftUser').value.trim();
  if(!user)return show(false,'Type a player ID (NV-XXXXXX) first.');
- act('money',{user:user,mode:'add',amount:document.getElementById('giftAmt').value})}
+ const amt=parseBigClient(document.getElementById('giftAmt').value);
+ if(!(amt>0))return show(false,'Type an amount above $0 (like 5000, 100M or 1.5B).');
+ if(!confirm('Gift $'+amt.toLocaleString('en-US')+' to '+user+'?'))return;
+ act('money',{user:user,mode:'add',amount:amt})}
 function giftCar(){const user=document.getElementById('giftUser').value.trim();
  if(!user)return show(false,'Type a player ID (NV-XXXXXX) first.');
  act('giftcar-user',{user:user,car:+document.getElementById('giftCarSel').value})}
 function setScoreUser(mode){const user=document.getElementById('giftUser').value.trim();
  if(!user)return show(false,'Type a player ID (NV-XXXXXX) first.');
- act('score-user',{user:user,mode:mode,amount:+document.getElementById('giftScore').value||0})}
+ act('score-user',{user:user,mode:mode,amount:parseBigClient(document.getElementById('giftScore').value)})}
 function setRoleUser(){const user=document.getElementById('giftUser').value.trim();
  if(!user)return show(false,'Type a player ID (NV-XXXXXX) first.');
  act('role',{user:user,role:document.getElementById('roleSel').value})}
 function myScore(mode){const user=document.getElementById('gameUser').value.trim();
  if(!user)return show(false,'Type a player ID (NV-XXXXXX) first.');
- act('score-user',{user:user,mode:mode,amount:+document.getElementById('gameScore').value||0})}
+ act('score-user',{user:user,mode:mode,amount:parseBigClient(document.getElementById('gameScore').value)})}
 function myHeal(){const user=document.getElementById('gameUser').value.trim();
  if(!user)return show(false,'Type a player ID (NV-XXXXXX) first.');
  act('heal-user',{user:user})}
@@ -540,7 +558,7 @@ async function codeCreate(){
  const r=await panel('code-create',{kind:kind,
   name:document.getElementById('codeName').value.trim(),
   type:document.getElementById('codeType').value,
-  amount:+document.getElementById('codeAmt').value||0,
+  amount:parseBigClient(document.getElementById('codeAmt').value),
   car:+document.getElementById('codeCarSel').value,
   max:+document.getElementById('codeMax').value||1,
   days:+document.getElementById('codeDays').value||0,
@@ -845,15 +863,26 @@ function deviceList(acct, currentId) {
     id: x.id, label: x.label, created: x.created, lastSeen: x.lastSeen,
     current: x.id === currentId }));
 }
-function sanitizeSave(s) {
+function sanitizeSave(s, acct) {
   if (!s || typeof s !== "object" || Array.isArray(s)) return null;
   let out;
   try { out = JSON.parse(JSON.stringify(s)); } catch (e) { return null; }
   if (JSON.stringify(out).length > 250000) return null;
   out.cash = Number.isFinite(out.cash) ? clampCash(out.cash) : 500;
   out.playerId = normPid(out.playerId) || undefined; // Stage74
-  out.cashAt = Number.isFinite(out.cashAt) ? Math.max(0, out.cashAt) : 0; // Stage74 newest cash wins merge
-  out.scoreAt = Number.isFinite(out.scoreAt) ? Math.max(0, out.scoreAt) : 0;
+  const _tsCap = Date.now() + 5 * 60 * 1000; // Stage82 future stamps cannot win merges forever
+  out.cashAt = Number.isFinite(out.cashAt) ? Math.max(0, Math.min(_tsCap, out.cashAt)) : 0;
+  out.scoreAt = Number.isFinite(out.scoreAt) ? Math.max(0, Math.min(_tsCap, out.scoreAt)) : 0;
+  out.heartsAt = Number.isFinite(out.heartsAt) ? Math.max(0, Math.min(_tsCap, out.heartsAt)) : 0;
+  out.weaponAt = Number.isFinite(out.weaponAt) ? Math.max(0, Math.min(_tsCap, out.weaponAt)) : 0;
+  /* Stage82 SECURITY: owner + unlockedAll are SERVER-owned flags. A
+     client save claiming owner:true / unlockedAll:true no longer grants
+     anything; only acct.serverOwner (owner-code verified / admin grant)
+     and acct.serverUnlockAll (admin unlock) count. */
+  const serverOwner = !!(acct && acct.serverOwner);
+  const serverUnlockAll = !!(acct && acct.serverUnlockAll);
+  out.owner = serverOwner;
+  out.unlockedAll = serverUnlockAll || (serverOwner && !!out.unlockedAll);
   out.score = Number.isFinite(out.score) ? Math.max(0, Math.min(SCORE_MAX, Math.round(out.score))) : 0;
   // Stage51 personal best: score field IS the best (leaderboard), never summed
   out.bestScore = Math.max(out.score,
@@ -865,12 +894,21 @@ function sanitizeSave(s) {
   // starter. New/empty saves start with City Hatch (24, COMMON).
   out.owned = [...new Set((Array.isArray(out.owned) ? out.owned : [24])
     .filter((i) => Number.isInteger(i) && i >= 0 && i < 132))];
+  if (!serverOwner) { // Stage82 owner car + unproven LIMITED stripped
+    const xmRaw = (out.xmas && typeof out.xmas === "object") ? out.xmas : {};
+    const xmClaimed = Array.isArray(xmRaw.claimed) ? xmRaw.claimed : [];
+    const sleighProof = xmClaimed.includes("sleigh60") && (+xmRaw.gifts || 0) >= 60;
+    out.owned = out.owned.filter((i) => i !== 130 && (i !== 131 || sleighProof)); }
   if (!out.owned.length) out.owned = [24];
   out.car = Number.isInteger(out.car) && out.car >= 0 && out.car < 132 && out.owned.includes(out.car)
     ? out.car : (out.owned.includes(24) ? 24 : (out.owned.find(i => i !== 0) ?? 24)); // Stage58 never default to Godly index0
   out.carAt = Number.isFinite(out.carAt) ? out.carAt : 0;
+  const ABILITY_WHITELIST = new Set(ABILITIES.map((a) => a[0]).concat(
+    ["Owner Wrath", "God Mode", "Admin Black Hole", "Owner Everything"]));
   out.abilities = [...new Set((Array.isArray(out.abilities) ? out.abilities : ["Shockwave"])
-    .filter((a) => typeof a === "string" && a.length <= 32))].slice(0, 28); // Stage52: 28 abilities
+    .filter((a) => ABILITY_WHITELIST.has(a)))].slice(0, 28); // Stage82 whitelist
+  if (!serverOwner) out.abilities = out.abilities.filter((a) =>
+    !["Owner Wrath", "God Mode", "Admin Black Hole", "Owner Everything"].includes(a));
   if (!out.abilities.length) out.abilities = ["Shockwave"];
   // Stage81 weapon box: saved guns + ammo, owner gun stripped non-owner
   const WEAPON_MAG = [12,32,6,30,5,120,50];
@@ -881,11 +919,16 @@ function sanitizeSave(s) {
   const wa = (out.weaponAmmo && typeof out.weaponAmmo === "object" && !Array.isArray(out.weaponAmmo)) ? out.weaponAmmo : {};
   out.weaponAmmo = {};
   for (const i of out.weapons) { const a = wa[i] || {};
-    out.weaponAmmo[i] = { mag: Math.max(0, Math.min(WEAPON_MAG[i], Math.round(+a.mag ?? WEAPON_MAG[i]) || 0)),
-      reserve: i === 6 ? 9999 : Math.max(0, Math.min(9999, Math.round(+a.reserve || 0))) }; }
+    const magGiven = a.mag !== undefined && a.mag !== null && Number.isFinite(+a.mag);
+    const resGiven = a.reserve !== undefined && a.reserve !== null && Number.isFinite(+a.reserve);
+    out.weaponAmmo[i] = { mag: magGiven
+        ? Math.max(0, Math.min(WEAPON_MAG[i], Math.round(+a.mag))) : WEAPON_MAG[i],
+      reserve: i === 6 ? 9999 : resGiven
+        ? Math.max(0, Math.min(9999, Math.round(+a.reserve))) : 60 }; }
   out.weapon = out.weapons.includes(out.weapon) ? out.weapon
     : (out.weapons.length ? out.weapons[out.weapons.length - 1] : -1);
-  if (out.unlockedAll) { // Stage81 unlock-everything survives sync, auto-upgrades
+  if (out.unlockedAll) { // unlock-everything survives sync, auto-upgrades
+    out.characters = Array.isArray(out.characters) ? out.characters : [0];
     out.owned = [...new Set([...out.owned,
       ...Array.from({ length: out.owner ? 132 : 130 }, (_, i) => i)])];
     out.abilities = [...new Set([...out.abilities,
@@ -906,7 +949,10 @@ function sanitizeSave(s) {
   out.characters = [...new Set((Array.isArray(out.characters) ? out.characters : [0])
     .filter((i) => Number.isInteger(i) && i >= 0 && i < 15))];
   if (!out.characters.includes(0)) out.characters.unshift(0);
-  if (!out.owner) out.characters = out.characters.filter((i) => i !== 14); // ADMIN ONLY owner character stripped
+  if (!out.owner) { const xmRaw2 = (out.xmas && typeof out.xmas === "object") ? out.xmas : {};
+    const santaProof = Array.isArray(xmRaw2.claimed) &&
+      xmRaw2.claimed.includes("santa100") && (+xmRaw2.gifts || 0) >= 100;
+    out.characters = out.characters.filter((i) => i !== 14 && (i !== 13 || santaProof)); }
   else if (!out.characters.includes(14)) out.characters.push(14);
   out.character = Number.isInteger(out.character) && out.characters.includes(out.character)
     ? out.character : 0;
@@ -956,9 +1002,26 @@ function sanitizeSave(s) {
   out.profile = { title: pid(pf.title, "rookie"), avatar: pid(pf.avatar, "racer"),
     frame: pid(pf.frame, "classic"), banner: pid(pf.banner, "midnight"),
     color: pid(pf.color, "white") };
-  if (out.stats && typeof out.stats === "object")
-    out.stats.smashes = Number.isFinite(out.stats.smashes)
-      ? Math.max(0, Math.min(1e9, Math.round(out.stats.smashes))) : 0;
+  const stRaw = (out.stats && typeof out.stats === "object" && !Array.isArray(out.stats))
+    ? out.stats : {};
+  out.stats = {};
+  for (const k of ["pickups","shocks","smashes","crashes","distance","topMph","nitroTime","escapes","wantedMax","mpJoins","mpTime","cashEarned","props","quests"])
+    out.stats[k] = Number.isFinite(+stRaw[k])
+      ? Math.max(0, Math.min(1e12, +stRaw[k])) : 0;
+  out.ach = [...new Set((Array.isArray(out.ach) ? out.ach : [])
+    .filter((a) => typeof a === "string" && /^[a-zA-Z0-9]{1,24}$/.test(a)))].slice(0, 80);
+  out.bp = [...new Set((Array.isArray(out.bp) ? out.bp : [])
+    .filter((i) => Number.isInteger(i) && i >= 1 && i <= 50))];
+  out.secretFound = [...new Set((Array.isArray(out.secretFound) ? out.secretFound : [])
+    .filter((i) => Number.isInteger(i) && i >= 0 && i < 6))];
+  for (const k of ["rngApplied", "wheelApplied"])
+    out[k] = [...new Set((Array.isArray(out[k]) ? out[k] : [])
+      .filter((x) => typeof x === "string" && x.length <= 64))].slice(-200);
+  out.daily = typeof out.daily === "string" && /^\d{4}-\d{2}-\d{2}$/.test(out.daily)
+    ? out.daily : "";
+  const setRaw = (out.settings && typeof out.settings === "object") ? out.settings : {};
+  out.settings = { traffic: setRaw.traffic !== false, police: setRaw.police !== false,
+    shake: setRaw.shake !== false, mode: setRaw.mode === "free" ? "free" : "chase" };
   return out;
 }
 
@@ -1013,11 +1076,11 @@ function handleCodes(req, res, u, ip) {
       if (c.expiresAt && c.expiresAt < Date.now())
         return json(res, 400, { error: "That code expired." });
       if (c.type === "car" && (!Number.isInteger(c.car) || c.car < 0 ||
-          c.car >= CAR_TIERS.length || CAR_TIERS[c.car] === "ADMIN ONLY"))
+          c.car >= CAR_TIERS.length || (CAR_TIERS[c.car] === "ADMIN ONLY" || CAR_TIERS[c.car] === "LIMITED")))
         return json(res, 400, { error: "Admin Only cars can never come from a code." });
       let who = null;
       const auth = b.cloudToken ? authToken(b.cloudToken) : null;
-      if (auth) who = "user:" + userKey(auth.acct.user);
+      if (auth) who = "pid:" + ensurePid(auth.acct); // Stage82 ID identity, duplicates separate
       else if (b.deviceId && typeof b.deviceId === "string" && b.deviceId.length <= 64)
         who = "dev:" + crypto.createHash("sha256").update(b.deviceId).digest("hex").slice(0, 24);
       if (!who) return json(res, 400, { error: "Missing player identity." });
@@ -1052,7 +1115,7 @@ function handleCodes(req, res, u, ip) {
       if (type === "car") {
         if (!Number.isInteger(car) || car < 0 || car >= CAR_TIERS.length)
           return json(res, 400, { error: "Pick a valid car." });
-        if (CAR_TIERS[car] === "ADMIN ONLY")
+        if ((CAR_TIERS[car] === "ADMIN ONLY" || CAR_TIERS[car] === "LIMITED"))
           return json(res, 400, { error: "Admin Only / owner cars can never be put in a code." });
       }
       const id = codeId(code);
@@ -1169,7 +1232,7 @@ function globalPublic(id, c) { return { id, global: true, label: c.label || "",
   disabled: !!c.disabled, created: c.created || 0 }; }
 function whoOf(b) {
   const auth = b.cloudToken ? authToken(b.cloudToken) : null;
-  if (auth) return "user:" + userKey(auth.acct.user);
+  if (auth) return "pid:" + ensurePid(auth.acct); // Stage82 ID identity
   if (b.deviceId && typeof b.deviceId === "string" && b.deviceId.length <= 64)
     return "dev:" + crypto.createHash("sha256").update(b.deviceId).digest("hex").slice(0, 24);
   return null;
@@ -1184,7 +1247,7 @@ function handleGlobalCodes(req, res, u, ip) {
       if (!codeRateOk(ip, 30)) return json(res, 429, { error: "Too many tries. Wait a minute." });
       if (!g || !verifyGlobalCode(g))
         return json(res, 400, { error: "Wrong code (signature check failed)." });
-      if (g.type === "car" && CAR_TIERS[g.car] === "ADMIN ONLY")
+      if (g.type === "car" && (CAR_TIERS[g.car] === "ADMIN ONLY" || CAR_TIERS[g.car] === "LIMITED"))
         return json(res, 400, { error: "Admin Only cars can never come from a code." });
       const who = whoOf(b);
       if (!who) return json(res, 400, { error: "Missing player identity." });
@@ -1195,19 +1258,20 @@ function handleGlobalCodes(req, res, u, ip) {
         acctStore.globalCodes[g.id] = rec; }
       const revoked = !!acctStore.revokedCodes[g.id] || rec.disabled;
       const reportOnly = u.pathname.endsWith("global-report");
-      if (revoked && !reportOnly)
+      if (revoked)
         return json(res, 400, { error: "That code is disabled." });
-      if (g.expiresAt && g.expiresAt < Date.now() && !reportOnly)
+      if (g.expiresAt && g.expiresAt < Date.now())
         return json(res, 400, { error: "That code expired." });
       rec.claims = Array.isArray(rec.claims) ? rec.claims : [];
       if (rec.claims.includes(who))
         return json(res, 200, { ok: true, already: true, used: rec.used, max: rec.max,
-          reward: { type: g.type, amount: g.amount, car: g.car } });
-      if (rec.used >= rec.max && !reportOnly)
+          reward: reportOnly ? undefined : { type: g.type, amount: g.amount, car: g.car } });
+      if (rec.used >= rec.max)
         return json(res, 400, { error: "That code is maxed out." });
       rec.used++; rec.claims.push(who); persistAccounts();
       return json(res, 200, { ok: true, used: rec.used, max: rec.max,
-        revoked, reward: { type: g.type, amount: g.amount, car: g.car } });
+        revoked: false, reward: reportOnly ? undefined
+          : { type: g.type, amount: g.amount, car: g.car } });
     }
     // owner-only management below
     if (!codeTokenOk(b.token))
@@ -1215,7 +1279,7 @@ function handleGlobalCodes(req, res, u, ip) {
     if (u.pathname === "/api/codes/global-register") {
       if (!g || !verifyGlobalCode(g))
         return json(res, 400, { error: "Bad signed code." });
-      if (g.type === "car" && CAR_TIERS[g.car] === "ADMIN ONLY")
+      if (g.type === "car" && (CAR_TIERS[g.car] === "ADMIN ONLY" || CAR_TIERS[g.car] === "LIMITED"))
         return json(res, 400, { error: "Admin Only / owner cars can never be put in a code." });
       let rec = acctStore.globalCodes[g.id];
       if (!rec) { rec = { label: g.label, type: g.type, amount: g.amount, car: g.car,
@@ -1331,7 +1395,7 @@ function handleRoles(req, res, u, ip) {
           created: meta.created, lastActive: meta.lastActive, players });
       }
       list.sort((a, b2) => b2.lastActive - a.lastActive);
-      return json(res, 200, { ok: true, stage: 81, rooms: list, players: total,
+      return json(res, 200, { ok: true, stage: 82, rooms: list, players: total,
         note: "Own-server rooms only; public relay rooms are not trackable." });
     }
     if (u.pathname === "/api/roles/me") {
@@ -1340,9 +1404,14 @@ function handleRoles(req, res, u, ip) {
         role: me ? me.role : null, storage: STORAGE_MODE });
     }
     if (u.pathname === "/api/roles/list") {
+      // Stage82: full role list is owner-only; others see only their own.
+      if (codeTokenOk(b.token))
+        return json(res, 200, { ok: true, storage: STORAGE_MODE,
+          roles: Object.values(acctStore.roles)
+            .map((r) => ({ id: r.id || null, user: r.user, role: r.role, at: r.at || 0 })) });
+      const me = roleOfToken(b.cloudToken);
       return json(res, 200, { ok: true, storage: STORAGE_MODE,
-        roles: Object.values(acctStore.roles)
-          .map((r) => ({ id: r.id || null, user: r.user, role: r.role, at: r.at || 0 })) });
+        roles: me && me.role ? [{ id: me.id, user: me.user, role: me.role, at: 0 }] : [] });
     }
     if (u.pathname === "/api/roles/assign") {
       if (!codeTokenOk(b.token))
@@ -1373,7 +1442,10 @@ function handleRoles(req, res, u, ip) {
       if (!isOwner && !perms.includes(type))
         return json(res, 403, { error: "Your role (" + (role || "none") +
           ") cannot do that." });
-      const who = isOwner ? "owner" : "user:" + userKey(me.user);
+      const who = isOwner ? "owner" : "pid:" + me.id;
+      if (!isOwner && ["kick", "gift", "giftcar"].includes(type) &&
+          !announceRateOk("roleact:" + who))
+        return json(res, 429, { error: "Too many role actions. Wait a minute." });
       const room = cleanRoom(b.room), pid = cleanId(b.id);
       if (type === "announce") {
         if (!announceRateOk(who))
@@ -1406,6 +1478,10 @@ function handleRoles(req, res, u, ip) {
       }
       if (!pid) return json(res, 400, { error: "missing player id" });
       if (type === "kick") {
+        const tp = rooms.get(room) && rooms.get(room).get(pid);
+        const tRole = tp && tp.state ? tp.state.role : null;
+        if (!isOwner && (tRole === "owner" || tRole === "devmod"))
+          return json(res, 403, { error: "DEV MOD cannot kick the owner or another DEV MOD." });
         kicks.set(pid, Date.now() + 60000);
         sendTo(room, pid, { admin: "kick", message: "You were kicked by " +
           (isOwner ? "the owner." : me.user + " (DEV MOD).") });
@@ -1421,15 +1497,17 @@ function handleRoles(req, res, u, ip) {
         if (!amount) return json(res, 400, { error: "bad amount" });
         const delivered = sendTo(room, pid, { admin: "grant", amount });
         auditLog("role-gift", { who, room, id: pid, amount, delivered });
+        if (!delivered) return json(res, 404, { error: "Player not connected — nothing sent.", delivered: false });
         return json(res, 200, { ok: true, amount, delivered });
       }
       if (type === "giftcar") {
         const car = Math.trunc(+b.car);
         if (!Number.isInteger(car) || car < 0 || car >= CAR_TIERS.length ||
-            CAR_TIERS[car] === "ADMIN ONLY")
+            (CAR_TIERS[car] === "ADMIN ONLY" || CAR_TIERS[car] === "LIMITED"))
           return json(res, 400, { error: "bad car (Admin Only cars can never be gifted)" });
         const delivered = sendTo(room, pid, { admin: "giftcar", car });
         auditLog("role-giftcar", { who, room, id: pid, car, delivered });
+        if (!delivered) return json(res, 404, { error: "Player not connected — nothing sent.", delivered: false });
         return json(res, 200, { ok: true, car, delivered });
       }
       return json(res, 400, { error: "unknown action" });
@@ -1459,6 +1537,7 @@ function handleAccount(req, res, u, ip) {
         /* Stage74: duplicate usernames are allowed — same name + same
            password is the same person (exists), same name + different
            password is a NEW account with its own player ID. */
+        if (sameName.length >= 5) return json(res, 409, { error: "Too many accounts with that username — login to one of them instead.", code: "too-many" });
         const dupe = sameName.find(passOk);
         if (dupe) return json(res, 409, { error: "That username + password already exists — login instead.", code: "exists", id: ensurePid(dupe) });
         const salt = crypto.randomBytes(16).toString("hex");
@@ -1473,7 +1552,7 @@ function handleAccount(req, res, u, ip) {
         acctStore.users[fresh.id] = fresh;
         const { token, sess, persisted } = newSession(fresh, deviceLabel(req, b.device));
         return json(res, 200, { ok: true, user, id: fresh.id, token, save: fresh.save, updatedAt: fresh.updatedAt,
-          storage: STORAGE_MODE, persisted, stage: 81,
+          storage: STORAGE_MODE, persisted, stage: 82,
           devices: deviceList(fresh, sess.id) });
       }
       if (!sameName.length) return json(res, 404, { error: "No cloud account named \"" + user + "\" on the server. If you made it on another device, open the game there and login once to restore it — do not sign up again or you will start fresh.", code: "no-account", storage: STORAGE_MODE });
@@ -1484,19 +1563,33 @@ function handleAccount(req, res, u, ip) {
       if (acct.save) acct.save.playerId = acct.id;
       const { token, sess, persisted } = newSession(acct, deviceLabel(req, b.device));
       return json(res, 200, { ok: true, user: acct.user, id: acct.id, token, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 81,
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 82,
         devices: deviceList(acct, sess.id) });
     }
     const auth = authToken(b.token);
     if (!auth) return json(res, 401, { error: "Session expired — login again.", code: "bad-token" });
     const { acct, sess } = auth;
     ensurePid(acct);
+    if (u.pathname === "/api/account/owner-verify") {
+      // Stage82: owner code verified server-side marks THIS account as
+      // the server owner (the only way cloud owner flags are granted).
+      if (!codeRateOk(ip, 10)) return json(res, 429, { error: "Too many tries. Wait a minute." });
+      if (ownerHash(normCode(b.ownerCode)) !== OWNER_HASH)
+        return json(res, 401, { error: "Wrong owner code." });
+      acct.serverOwner = true;
+      if (acct.save) acct.save = sanitizeSave(acct.save, acct);
+      acct.updatedAt = Date.now();
+      const persisted = persistAccounts();
+      auditLog("owner-verify", { id: acct.id, user: acct.user });
+      return json(res, 200, { ok: true, owner: true, save: acct.save,
+        updatedAt: acct.updatedAt, persisted, stage: 82 });
+    }
     if (u.pathname === "/api/account/load")
       return json(res, 200, { ok: true, user: acct.user, id: acct.id, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 81,
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 82,
         devices: deviceList(acct, sess.id) });
     if (u.pathname === "/api/account/save") {
-      const clean = sanitizeSave(b.save);
+      const clean = sanitizeSave(b.save, acct);
       if (!clean) return json(res, 400, { error: "bad save" });
       // Conflict guard: another device saved newer progress since this
       // device last synced — hand it back so the client merges instead
@@ -1569,7 +1662,7 @@ function acctSummary(acct) {
     cars: Array.isArray(s.owned) ? s.owned.length : 0,
     abilities: Array.isArray(s.abilities) ? s.abilities.length : 0,
     bestScore: Math.round(+s.bestScore || +s.score || 0),
-    owner: !!s.owner, role: roleOfAcct(acct),
+    owner: !!acct.serverOwner, role: roleOfAcct(acct),
     nitro: (() => { const p = nitroUpgradeAllPlan(s);
       return { owned: p.owned, need: p.need, levels: p.levels, cost: p.cost }; })(),
     settings: { traffic: st.traffic !== false, police: st.police !== false,
@@ -1591,7 +1684,7 @@ function findAcct(name) {
     matches: hits.map((a) => a.user + " (" + ensurePid(a) + ")") };
 }
 function ensureAcctSave(acct) {
-  if (!acct.save) acct.save = sanitizeSave({ name: acct.user });
+  if (!acct.save) acct.save = sanitizeSave({ name: acct.user }, acct);
   acct.save.playerId = ensurePid(acct);
   return acct.save;
 }
@@ -1676,7 +1769,7 @@ function handleAdminPanel(req, res, ip) {
           created: meta.created || 0, lastActive: meta.lastActive || 0,
           playerList: [...m.entries()].filter(([, p]) => p.state)
             .map(([pid, p]) => ({ id: pid, playerId: p.state.playerId || null, name: p.state.name })) }; });
-      return json(res, 200, { ok: true, stage: 81,
+      return json(res, 200, { ok: true, stage: 82,
         stats: { rooms: rooms.size, players: players.length,
           cloudUsers: Object.keys(acctStore.users).length, bans: bans.size,
           codes: Object.keys(acctStore.codes).length +
@@ -1719,8 +1812,12 @@ function handleAdminPanel(req, res, ip) {
       const acct = needAcct(); if (!acct) return;
       const what = ["cars", "abilities", "all"].includes(b.what) ? b.what : "all";
       const s = ensureAcctSave(acct);
-      const isOwnerAcct = !!s.owner || String(acct.user || "").toLowerCase() === "eason5643"; // Stage68
-      if (isOwnerAcct) s.owner = true;
+      /* Stage82: admin unlock of the eason5643 account marks it server
+         owner (owner-authenticated panel = admin grant); a save merely
+         claiming owner:true no longer counts. */
+      const isOwnerAcct = !!acct.serverOwner ||
+        String(acct.user || "").toLowerCase() === "eason5643";
+      if (isOwnerAcct) { acct.serverOwner = true; s.owner = true; }
       if (what !== "abilities") {
         const top = isOwnerAcct ? 132 : 130; // owner car + LIMITED sleigh only via owner/event
         s.owned = [...new Set([...(s.owned || []),
@@ -1734,7 +1831,8 @@ function handleAdminPanel(req, res, ip) {
           : ALL_ABILITY_NAMES.filter((a) => !ADMIN_ABILITY_NAMES.includes(a));
         s.abilities = [...new Set([...(s.abilities || []), ...names])];
       }
-      if (what === "all") { // Stage81 EVERYTHING possible + auto-upgrade flag
+      if (what === "all") { // EVERYTHING possible + auto-upgrade flag
+        acct.serverUnlockAll = true; // Stage82 server-owned flag
         s.unlockedAll = true;
         s.weapons = isOwnerAcct ? [0,1,2,3,4,5,6] : [0,1,2,3,4,5];
         s.weaponAmmo = s.weaponAmmo || {};
@@ -1944,7 +2042,7 @@ function handleAdminPanel(req, res, ip) {
     if (action === "code-create") {
       const kind = b.kind === "global" ? "global" : "server";
       const type = b.type === "car" ? "car" : "cash";
-      const amount = Math.round(+b.amount || 0), car = Math.round(+b.car);
+      const amount = Math.round(parseBig(b.amount)), car = Math.round(+b.car);
       const max = Math.max(1, Math.min(100000, Math.round(+b.max || 1)));
       const days = Math.max(0, Math.min(3650, Math.round(+b.days || 0)));
       const expiresAt = days ? Date.now() + days * 86400000 : null;
@@ -2019,16 +2117,19 @@ const server = http.createServer((req, res) => {
   const u = new URL(req.url, "http://x");
   const room = cleanRoom(u.searchParams.get("room"));
   const id = cleanId(u.searchParams.get("id"));
-  const ip = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "?").split(",")[0].trim();
+  const xff = String(req.headers["x-forwarded-for"] || "").split(",")
+    .map((x) => x.trim()).filter(Boolean);
+  const ip = xff.length ? xff[xff.length - 1]
+    : String(req.socket.remoteAddress || "?"); // Stage82 XFF spoof fix
 
   if (u.pathname === "/" || u.pathname === "/index.html") return sendFile(res, "index.html", "text/html; charset=utf-8");
   if (u.pathname === "/offline" || u.pathname === "/offline.html") return sendFile(res, "offline.html", "text/html; charset=utf-8");
   if (u.pathname === "/favicon.ico") { res.writeHead(204); return res.end(); }
   if (u.pathname === "/health")
-    return json(res, 200, { ok: true, game: "nitroverse", stage: 81, rooms: rooms.size,
+    return json(res, 200, { ok: true, game: "nitroverse", stage: 82, rooms: rooms.size,
       players: [...rooms.values()].reduce((n, m) => n + m.size, 0), admin: true,
       cloudAccounts: true, cloudStorage: STORAGE_MODE,
-      cloudUsers: Object.keys(acctStore.users).length, roles: Object.keys(acctStore.roles).length,
+      cloudUsers: Object.keys(acctStore.users).length, roles: Object.keys(acctStore.roles).length, boot: BOOT_ID,
       now: Date.now(), questCycleMs: 90 * 60 * 1000 });
 
 
@@ -2066,14 +2167,22 @@ const server = http.createServer((req, res) => {
       const rollId = String(b.rollId || "");
       if (!/^[A-Za-z0-9-]{8,64}$/.test(rollId))
         return json(res, 400, { error: "bad rollId" });
-      if (rngResults.has(rollId))
-        return json(res, 200, Object.assign({ ok: true, replay: true }, rngResults.get(rollId)));
-      const owned = new Set((Array.isArray(b.owned) ? b.owned : [])
+      /* Stage82: bind roll to cloud account when token present — owned
+         sets come from the STORED save (client cannot claim ownership
+         to force a target), idempotency scoped per account/IP. */
+      const rngAuth = b.cloudToken ? authToken(b.cloudToken) : null;
+      const rngKey = (rngAuth ? "pid:" + ensurePid(rngAuth.acct) : "ip:" + ip) + ":" + rollId;
+      if (rngResults.has(rngKey))
+        return json(res, 200, Object.assign({ ok: true, replay: true }, rngResults.get(rngKey)));
+      const storedSave = rngAuth && rngAuth.acct.save ? rngAuth.acct.save : null;
+      const ownedSrc = storedSave && Array.isArray(storedSave.owned) ? storedSave.owned : b.owned;
+      const charsSrc = storedSave && Array.isArray(storedSave.characters) ? storedSave.characters : b.ownedChars;
+      const owned = new Set((Array.isArray(ownedSrc) ? ownedSrc : [])
         .filter((i) => Number.isInteger(i) && i >= 0 && i < CAR_TIERS.length).slice(0, 132));
-      const ownedChars = new Set((Array.isArray(b.ownedChars) ? b.ownedChars : [])
+      const ownedChars = new Set((Array.isArray(charsSrc) ? charsSrc : [])
         .filter((i) => Number.isInteger(i) && i >= 0 && i < CHAR_TIERS.length).slice(0, 15));
       const result = Object.assign({ rollId, price: 500, server: true }, rngRoll(owned, ownedChars));
-      rngResults.set(rollId, result);
+      rngResults.set(rngKey, result);
       if (rngResults.size > 5000) rngResults.delete(rngResults.keys().next().value);
       return json(res, 200, Object.assign({ ok: true }, result));
     });
@@ -2095,13 +2204,17 @@ const server = http.createServer((req, res) => {
       const spinId = String(b.spinId || "");
       if (!/^[A-Za-z0-9-]{8,64}$/.test(spinId))
         return json(res, 400, { error: "bad spinId" });
-      if (wheelResults.has(spinId))
-        return json(res, 200, Object.assign({ ok: true, replay: true }, wheelResults.get(spinId)));
+      const wheelAuth = b.cloudToken ? authToken(b.cloudToken) : null;
+      const wheelKey = (wheelAuth ? "pid:" + ensurePid(wheelAuth.acct) : "ip:" + ip) + ":" + spinId;
+      if (wheelResults.has(wheelKey))
+        return json(res, 200, Object.assign({ ok: true, replay: true }, wheelResults.get(wheelKey)));
       const known = new Set(ABILITIES.map((a) => a[0]));
-      const owned = new Set((Array.isArray(b.owned) ? b.owned : [])
+      const abilSrc = wheelAuth && wheelAuth.acct.save && Array.isArray(wheelAuth.acct.save.abilities)
+        ? wheelAuth.acct.save.abilities : b.owned;
+      const owned = new Set((Array.isArray(abilSrc) ? abilSrc : [])
         .filter((a) => known.has(a)).slice(0, 24));
       const result = Object.assign({ spinId, price: 1788, server: true }, wheelSpin(owned));
-      wheelResults.set(spinId, result);
+      wheelResults.set(wheelKey, result);
       if (wheelResults.size > 5000) wheelResults.delete(wheelResults.keys().next().value);
       return json(res, 200, Object.assign({ ok: true }, result));
     });
@@ -2325,7 +2438,7 @@ const server = http.createServer((req, res) => {
         const name = parts[0], arg = parts[1];
         if (!name) return fail("Usage: /" + cmd + " NAME ... — /help lists everything.");
         const t = findPlayer(name), acct = cloudAcct(name);
-        if (acct && !acct.save) acct.save = sanitizeSave({ name: acct.user });
+        if (acct && !acct.save) acct.save = sanitizeSave({ name: acct.user }, acct);
         if (cmd === "gift" || cmd === "cash") {
           const amount = Math.max(1, Math.min(CASH_MAX, Math.trunc(parseBig(arg))));
           if (!amount) return fail("Usage: /gift NAME AMOUNT");
@@ -2351,9 +2464,9 @@ const server = http.createServer((req, res) => {
           // Stage70: owner account (owner flag, or Eason5643 via this
           // owner-authenticated command = admin grant) gets all 132;
           // everyone else 130. Username alone grants nothing anywhere.
-          const isOwn = !!((acct && acct.save && acct.save.owner) ||
+          const isOwn = !!((acct && acct.serverOwner) ||
             String((acct && acct.user) || name).toLowerCase() === "eason5643");
-          if (acct && acct.save) { if (isOwn) acct.save.owner = true;
+          if (acct && acct.save) { if (isOwn) { acct.serverOwner = true; acct.save.owner = true; }
             acct.save.owned = [...new Set([...(acct.save.owned || []),
               ...Array.from({ length: isOwn ? 132 : 130 }, (_, i) => i)])];
             acct.updatedAt = Date.now(); persistAccounts(); }
@@ -2428,7 +2541,7 @@ const server = http.createServer((req, res) => {
   if (u.pathname === "/api/announce/latest" && req.method === "GET") {
     const since = Math.max(0, Math.trunc(+u.searchParams.get("since") || 0));
     const now = Date.now();
-    return json(res, 200, { ok: true, latest: announceSeq,
+    return json(res, 200, { ok: true, latest: announceSeq, boot: BOOT_ID,
       items: announcements.filter((a) => a.id > since && a.exp > now) });
   }
 
@@ -2439,6 +2552,11 @@ const server = http.createServer((req, res) => {
     (qPid && acctStore.bannedIds && acctStore.bannedIds[qPid]);
   if (u.pathname === "/events" && room && id) {
     if (blocked) return json(res, 403, { error: "removed by admin" });
+    if (!rooms.has(room) && rooms.size >= 200)
+      return json(res, 429, { error: "too many rooms" });
+    const existingRoom = rooms.get(room);
+    if (existingRoom && !existingRoom.has(id) && existingRoom.size >= 32)
+      return json(res, 429, { error: "room full" });
     res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-store",
       Connection: "keep-alive", "X-Accel-Buffering": "no" });
     const m = roomMap(room);
@@ -2479,17 +2597,25 @@ const server = http.createServer((req, res) => {
          stripped before broadcast. Unauthorized ev commands are dropped,
          and the role badge is stamped by the server, never trusted
          from the client. */
+      const senderAuth = s.cloudToken ? authToken(s.cloudToken) : null;
       const senderRole = codeTokenOk(s.ownerToken) ? "owner"
-        : (roleOfToken(s.cloudToken) || {}).role || null;
+        : (senderAuth ? roleOfAcct(senderAuth.acct) : null);
+      /* Stage82: playerId derived from cloud token when present — a
+         client cannot impersonate another player ID for admin targeting.
+         Ban/kick by derived ID enforced here too. */
+      const derivedPid = senderAuth ? ensurePid(senderAuth.acct) : normPid(s.playerId);
+      if (derivedPid && ((acctStore.bannedIds && acctStore.bannedIds[derivedPid]) ||
+          (kickedIds.get(derivedPid) && kickedIds.get(derivedPid).until > Date.now())))
+        return json(res, 403, { error: "removed by admin" });
       const evPerm = { announce: ["owner", "devmod", "announcer"],
         gift: ["owner", "devmod"], giftcar: ["owner", "devmod"],
         kick: ["owner", "devmod"], ban: ["owner"] };
       let ev = ["shock","announce","gift","giftcar","kick","ban","prop","shoot"].includes(s.ev) ? s.ev : undefined;
       if (ev && evPerm[ev] && !evPerm[ev].includes(senderRole)) ev = undefined;
       if (ev === "announce" && !announceRateOk("state:" + id)) ev = undefined;
-      if (ev === "giftcar" && CAR_TIERS[Math.min(130, Math.round(num(s.giftCar, 0)))] === "ADMIN ONLY") ev = undefined;
+      if (ev === "giftcar" && Math.round(num(s.giftCar, 0)) > 129) ev = undefined; // owner/LIMITED never
       const state = {
-        id, playerId: normPid(s.playerId), role: senderRole, name: String(s.name || "PLAYER").replace(/[<>&"']/g, "").slice(0, 14) || "PLAYER",
+        id, playerId: derivedPid, role: senderRole, name: String(s.name || "PLAYER").replace(/[<>&"']/g, "").slice(0, 14) || "PLAYER",
         x, y, a: num(s.a, 0),
         car: Math.max(0, Math.min(131, num(s.car, 0) | 0)),
         onFoot: s.onFoot ? 1 : 0,
@@ -2511,7 +2637,7 @@ const server = http.createServer((req, res) => {
         msg: s.ev === "announce" ? String(s.msg || "").replace(/[<>&"']/g, "").slice(0, 140) : undefined,
         target: /^[A-Za-z0-9_-]{1,32}$/.test(String(s.target || "")) ? String(s.target) : undefined,
         amt: Math.max(0, Math.min(10000000, Math.round(num(s.amt, 0)))),
-        giftCar: Math.max(0, Math.min(130, Math.round(num(s.giftCar, 0)))),
+        giftCar: Math.max(0, Math.min(129, Math.round(num(s.giftCar, 0)))),
         evT: num(s.evT, 0), t: Date.now(),
       };
       me.state = state; me.seen = Date.now(); m.set(id, me); touchRoom(room, id);

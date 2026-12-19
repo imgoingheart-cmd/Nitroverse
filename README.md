@@ -1,3 +1,22 @@
+# Nitroverse Demo — Stage 82
+
+Full visual + gameplay + server bug audit/fix from Stage 81. Highlights:
+ocean gift/pickup spawn freeze fixed; SPACE enter no longer exits on keyup;
+officers redeploy from the same car; cloud merge no longer refunds ammo/
+hearts or double-counts cash; Unlock Everything (dynamic, auto-upgrades)
+no longer grants LIMITED Santa to non-owners; HUD overlap/contact shadows/
+wheel rotation/tracers/camera-in-building/snow anchoring fixed; shooting
+ray-OBB tire/engine hits + wanted; repair fixes tires/engine; quest/Battle
+Pass claim validation; admin session secret unforgeable (random per boot
+unless SESSION_SECRET env set); owner/unlockedAll are server-owned flags
+(redeem owner code once online via /api/account/owner-verify, or admin
+unlock the owner account once, so cloud keeps owner after deploy);
+LIMITED blocked from all code/gift paths; roles list owner-only; RNG/wheel
+bound to cloud account stored ownership; multiplayer playerId derived from
+cloud token; XFF rate-limit spoof fixed; announce boot id. Saves, accounts,
+Cash, 132 cars, 28 abilities, Christmas event preserved. Free Render cloud
+storage still ephemeral: login on Chromebook first after deploy, then phone.
+
 # Nitroverse — independent original game
 
 100% original code/assets, no Escape Road files. Two versions, both kept:
