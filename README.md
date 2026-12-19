@@ -1,4 +1,52 @@
-# Nitroverse Demo — Stage 245
+# Nitroverse Demo — Stage 257
+
+## Nitroverse Demo — Stage 257
+- 📱 Ability button lifted clear of the speedometer on small screens — both fully readable while driving.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 256
+- 🛡️ Multiplayer hardening: a spoofed huge event sequence can no longer lock a real player's gifts/kicks/announces out as replays.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 255
+- 🎨 Customization sync fix: customizing different cars on phone and Chromebook keeps both — each car's paint/wheels/spoiler/neon merges by its own newest change.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 254
+- ⚡ Smoother MAX on Chromebook: street props (trees, lamps, signs, benches) are cached per city block instead of rebuilt for every vehicle every physics step — same collisions, fewer hitches.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 253
+- 🛡️ Admin settings safety: saving a player's settings in /admin can no longer silently revert their Free Roam choice or MAX graphics — only fields actually changed count as newest.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 252
+- 🔫 Cross-device ammo fix: switching weapons no longer overwrites ammo you picked up on another device — only real ammo changes count as newest.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 251
+- 🛞 Car damage is honest now: a shot-out tire, dead engine and body damage stay with the car when you get out and back in — no free repair by exiting.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 250
+- 🛡️ Input safety: driving keys no longer work behind the multiplayer invite prompt or camera panel, and opening any panel stops input instantly instead of a few frames later.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 249
+- 🏆 Achievement progress fix: nitro/boat/RNG/wheel/multiplayer stat progress now survives cloud sync and new devices instead of resetting (earned achievements were already safe).
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 248
+- 📱 Small-screen HUD fix: wanted stars, police banner, Christmas gift banner, score, ability and speedometer stack cleanly on phone/Chromebook windows — no more overlapping or clipped banners while driving.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 247
+- 📷 Chase camera is closer and lower — your car reads big with real street depth and towering buildings instead of a far top-down view. CLOSE view is a true close-up. Zoom/height/angle sliders and saved camera choices still work.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 246
+- 🌆 Exposure/depth pass: filmic grade no longer washes dark asphalt and shadows to pale grey — roads are true dark, markings and cars pop, colourful stylized look kept.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
 
 ## Nitroverse Demo — Stage 245
 - 🎨 Your MAX (or lowered) graphics choice can no longer be overridden by an unrelated settings toggle on another device.
