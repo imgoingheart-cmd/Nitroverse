@@ -1,4 +1,88 @@
-# Nitroverse Demo — Stage 583
+# Nitroverse Demo — Stage 604
+
+## Nitroverse Demo — Stage 604
+- 🛡️ Relay-room teleport cheats clamped — peers move at real car speed.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 603
+- 🛡️ Admin panel now warns if a cloud save write failed instead of claiming success.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 602
+- ⚡ Admin panel refresh is cached — smoother server under load.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 601
+- 🏙️ Buildings sit into the ground with deeper base shading.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 600
+- 🔒 Password guessing locks out properly now — slow guessing doesn't dodge it.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 599
+- ⚡ First load after an update can't stall behind a dead connection anymore.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 598
+- 🛡️ Fake ADMIN ONLY cars blocked in rooms; relay-mode gifts/kicks report honestly.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 597
+- 🛡️ Other websites can't fire requests at your game account; one connection can't hog the server.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 596
+- 🛡️ Banned players can't secretly listen to rooms; gifts to offline players don't burn DEV MOD limits.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 595
+- 🛡️ Revoking Owner/Unlock can't be dodged with a crafted save anymore.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 594
+- 🗺️ City map opens instantly — static layer cached, only dots redraw.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 593
+- ⚡ Leaner MAX shadows: far city blocks outside the shadow camera skip the shadow pass.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 592
+- 🌳 Tree canopies blend their greens — softer, less checkerboard.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 591
+- 🏎️ Speedometer arc sweeps smoothly instead of stepping.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 590
+- 📍 Waypoint pin sits at its real minimap spot with a pulse ring when close.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 589
+- ⚡ Smoother MAX: full-detail cars + wheels only where you can actually see the detail.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 588
+- 🏙️ Buildings get wider chamfered corners + deeper roof bevels — less boxy skyline.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 587
+- 🌆 Horizon fog + sun glow hide the city edge — deeper sunsets, no pop-in.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 586
+- 🚔 Police direction arrow now points screen-relative — correct in every camera view.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 585
+- 🏙️ District name toast no longer spams when you drive along a border.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 584
+- 🗺️ City map district labels + friend names never clip off the edge anymore.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
 
 ## Nitroverse Demo — Stage 583
 - 🛡️ Revoking Owner/Unlock Everything now actually sticks on their devices (no merge resurrection) + admin told honestly if a save fails.

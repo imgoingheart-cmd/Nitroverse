@@ -225,16 +225,18 @@ function json(res, code, obj, headers) {
     "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" }, headers || {}));
   res.end(JSON.stringify(obj));
 }
-let _bodyInFlight = 0, _bodyBytesTotal = 0; // Stage486 global body budget
+let _bodyInFlight = 0, _bodyBytesTotal = 0; const _bodyByIp = new Map(); // Stage486/597 global + per-IP body budget
 function readBody(req, limit, cb) {
-  if (_bodyInFlight >= 200 || _bodyBytesTotal > 32 * 1024 * 1024) { // Stage486 slow-body flood gets 503, normal sync unaffected
+  const _bip = req._nvIp || String(req.socket.remoteAddress || "?"); /* Stage597 one IP can't hold every body slot */
+  if (_bodyInFlight >= 200 || _bodyBytesTotal > 32 * 1024 * 1024 || (_bodyByIp.get(_bip) || 0) >= 24) { // Stage486 slow-body flood gets 503, normal sync unaffected
     try { cb(null, 503); } catch (e) {}
     setTimeout(() => { try { req.destroy(); } catch (e) {} }, 25);
     return; }
-  _bodyInFlight++;
+  _bodyInFlight++; _bodyByIp.set(_bip, (_bodyByIp.get(_bip) || 0) + 1);
   const chunks = []; let bodyBytes = 0, done = false; // Stage139 buffered body (UTF-8 safe)
   const finish = (v, err) => { if (done) return; done = true;
     _bodyInFlight--; _bodyBytesTotal -= bodyBytes; // Stage486 release budget
+    const _bn = (_bodyByIp.get(_bip) || 1) - 1; if (_bn > 0) _bodyByIp.set(_bip, _bn); else _bodyByIp.delete(_bip); /* Stage597 */
     clearTimeout(timer); try { cb(v, err); } catch (e) { // Stage158 handler throw must not hang socket
       try { req.socket.destroy(); } catch (_) {} } };
   const timer = setTimeout(() => { try { req.destroy(); } catch (e) {}
@@ -263,7 +265,10 @@ function sendFile(req, res, file, type) {
       if (entry.pending) {
         const wantBr = /\bbr\b/.test(ae), wantGz = /\bgzip\b/.test(ae);
         const ready = wantBr ? !!entry.br : wantGz ? !!entry.gz : true;
-        if (!ready && !entry.compressDone) { entry.pending.push(send); return; }
+        if (!ready && !entry.compressDone) {
+          /* Stage599 waiter queue capped; excess gets identity now */
+          if (entry.pending.length < 64) { entry.pending.push(send); return; }
+        }
       }
       const br = /\bbr\b/.test(ae) && entry.br; // Stage414 brotli first
       const gz = !br && /\bgzip\b/.test(ae) && entry.gz;
@@ -288,7 +293,7 @@ function sendFile(req, res, file, type) {
       const entry = { buf, gz: null, br: null, mtimeMs: st.mtimeMs, size: st.size, pending: [send] };
       _fileCache.set(file, entry);
       let left = 2; const done = () => { if (--left === 0) entry.compressDone = true;
-        const q = entry.pending; entry.pending = []; for (const f of q) f(entry); // Stage488 wake waiters per encoding
+        const q = entry.pending; entry.pending = []; for (const f of q) { try { f(entry); } catch (e) {} } // Stage488/599 one dead waiter can't strand the rest
         if (entry.compressDone) entry.pending = null; };
       zlib.gzip(buf, { level: 9 }, (e, out) => { if (!e) entry.gz = out; done(); });
       zlib.brotliCompress(buf, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 9 } },
@@ -299,7 +304,7 @@ function sendFile(req, res, file, type) {
 
 const ADMIN_PAGE = `<!DOCTYPE html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nitroverse Demo — Stage 583 · Admin</title><style>
+<title>Nitroverse Demo — Stage 604 · Admin</title><style>
 body{font-family:system-ui,Arial;background:#0b1026;color:#e2e8f0;margin:0;padding:18px}
 .card{max-width:1180px;margin:auto;background:#111827;border:1px solid #334155;border-radius:18px;padding:20px}
 h1{margin:0 0 6px}h3{margin:18px 0 8px}input,button,select{padding:10px 13px;border-radius:11px;border:1px solid #475569;background:#020617;color:#fff;font-weight:700;margin:4px 4px 4px 0}
@@ -321,7 +326,7 @@ table{width:100%;border-collapse:collapse;margin:10px 0}td,th{padding:7px;border
 .box{background:#0f172a;border:1px solid #334155;border-radius:14px;padding:14px;margin:12px 0}
 label{font-size:13px;color:#cbd5e1;font-weight:800}
 </style></head><body><div class="card">
-<h1>🛡️ Nitroverse Demo — Stage 583 · Admin FULL PANEL</h1>
+<h1>🛡️ Nitroverse Demo — Stage 604 · Admin FULL PANEL</h1>
 <p class="small">Nitroverse Demo — Stage 372 · Enter owner code to log in. Everything from the in-game admin panel is here too.</p>
 <div id="nvLoginBox"><input id="tok" name="nv-owner-code" type="password" placeholder="Enter owner code" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true">
 <button id="loginBtn" type="button" onclick="nvLogin()">LOGIN</button> <span id="lmsg" role="alert" style="font-weight:900;font-size:16px;color:#facc15">Type owner code, press LOGIN.</span></div>
@@ -954,7 +959,7 @@ try { const parsed = JSON.parse(fs.readFileSync(DATA_FILE, "utf8"));
     for (const f of _qs.slice(0, Math.max(0, _qs.length - 3)))
       try { fs.unlinkSync(path.join(_dir, f)); } catch (_) {}
   } } catch (_) {} }
-let _persistT = null, _persistDirty = false;
+let _persistT = null, _persistDirty = false; let _persistOk = true;
 function persistAccounts(now) { // Stage148 coalesce: sync every 4s/player
   // must not fsync the whole store each time and stall multiplayer.
   if (now === "sync") { _persistDirty = true; // Stage150 only frequent sync coalesces; redeem/register/admin write now
@@ -972,8 +977,8 @@ function persistAccounts(now) { // Stage148 coalesce: sync every 4s/player
     let dfd = null;
     try { dfd = fs.openSync(path.dirname(DATA_FILE), "r"); fs.fsyncSync(dfd); }
     catch (e) {} finally { if (dfd !== null) try { fs.closeSync(dfd); } catch (e) {} }
-    return true;
-  } catch (e) { console.log("[cloud] save failed:", e.message);
+    _persistOk = true; return true; /* Stage603 */
+  } catch (e) { _persistOk = false; console.log("[cloud] save failed:", e.message);
     /* Stage375 failed write retries instead of silently dropping the
        only copy of cloud progress: stay dirty, retry in 5s. */
     _persistDirty = true;
@@ -1002,8 +1007,12 @@ function authFail(ip, user) { const k = authFailKey(ip, user), now = Date.now(),
   // nobody can lock the owner out of Chromebook restore): 20 wrong tries
   // locks that network+name for 10 minutes; a lock never extends itself.
   if (r && (r.lockUntil || 0) > now) return;
-  if (!r || r.until <= now) authFails.set(k, { n: 1, until: now + 60000 });
-  else if (++r.n >= 20) { r.lockUntil = now + 600000; r.until = r.lockUntil; r.n = 0; } }
+  /* Stage600 failures decay 1 per 30s instead of resetting every minute:
+     19 guesses/min sustained no longer dodges the lockout. */
+  if (!r) authFails.set(k, { n: 1, until: now + 600000, t: now });
+  else { r.n = Math.max(0, r.n - Math.floor((now - (r.t || now)) / 30000)) + 1;
+    r.t = now; r.until = now + 600000;
+    if (r.n >= 20) { r.lockUntil = now + 600000; r.until = r.lockUntil; r.n = 0; } } }
 const cleanUser = (u) => String(u || "").trim();
 const userKey = (u) => cleanUser(u).toLowerCase();
 /* Stage74 permanent player IDs: every account gets NV-XXXXXX, shown in
@@ -1362,7 +1371,7 @@ function sanitizeSave(s, acct) {
       .filter((t) => typeof t === "string" && /^[a-z0-9-]{1,32}$/.test(t)))].slice(0, 100);
     out.titleChosen = !!out.titleChosen;
     out.revokeEpoch = acct ? Math.max(0, Math.trunc(+acct.revokeEpoch) || 0)
-      : Math.max(0, Math.min(1000000, Math.trunc(+out.revokeEpoch) || 0)); /* Stage583 */
+      : 0; /* Stage595 claimed epoch never pre-seeds past a future admin revoke */
     out.waypoint = (out.waypoint && Number.isFinite(+out.waypoint.x) && Number.isFinite(+out.waypoint.y))
       ? { x: Math.max(-12400, Math.min(12400, Math.round(+out.waypoint.x))),
           y: Math.max(-12400, Math.min(12400, Math.round(+out.waypoint.y))) } : null; /* Stage564 */
@@ -1820,7 +1829,7 @@ function handleRoles(req, res, u, ip) {
           created: meta.created, lastActive: meta.lastActive, players });
       }
       list.sort((a, b2) => b2.lastActive - a.lastActive);
-      return json(res, 200, { ok: true, stage: 583, rooms: list, players: total,
+      return json(res, 200, { ok: true, stage: 604, rooms: list, players: total,
         note: "Own-server rooms only; public relay rooms are not trackable." });
     }
     if (u.pathname === "/api/roles/me") {
@@ -2024,7 +2033,7 @@ function handleAccount(req, res, u, ip) {
         acctStore.users[fresh.id] = fresh;
         const { token, sess, persisted } = newSession(fresh, deviceLabel(req, b.device));
         return json(res, 200, { ok: true, user, id: fresh.id, token, save: fresh.save, updatedAt: fresh.updatedAt,
-          storage: STORAGE_MODE, persisted, stage: 583, cloudUsers: Object.keys(acctStore.users).length,
+          storage: STORAGE_MODE, persisted, stage: 604, cloudUsers: Object.keys(acctStore.users).length,
           devices: deviceList(fresh, sess.id) });
       }
       if (!sameName.length) { authFail(ip, user); return json(res, 404, { error: "No cloud account named \"" + user + "\" on the server. If you made it on another device, open the game there and login once to restore it — do not sign up again or you will start fresh.", code: "no-account", storage: STORAGE_MODE }); }
@@ -2037,7 +2046,7 @@ function handleAccount(req, res, u, ip) {
       if (acct.save) acct.save.playerId = acct.id;
       const { token, sess, persisted } = newSession(acct, deviceLabel(req, b.device), true); // Stage488
       return json(res, 200, { ok: true, user: acct.user, id: acct.id, token, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 583, cloudUsers: Object.keys(acctStore.users).length,
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 604, cloudUsers: Object.keys(acctStore.users).length,
         devices: deviceList(acct, sess.id) });
       } catch (e) { if (e && e.code === "busy") return json(res, 429, { error: "Server busy — try again in a few seconds." });
         console.log("[account] auth failed:", e && e.message); return json(res, 500, { error: "Login failed — try again." }); } })();
@@ -2062,15 +2071,15 @@ function handleAccount(req, res, u, ip) {
       const persisted = persistAccounts();
       auditLog("owner-verify", { id: acct.id, user: acct.user });
       return json(res, 200, { ok: true, owner: true, save: acct.save,
-        updatedAt: acct.updatedAt, persisted, stage: 583 });
+        updatedAt: acct.updatedAt, persisted, stage: 604 });
     }
     if (u.pathname === "/api/account/load") {
       if (b.knownUpdatedAt && acct.updatedAt && +b.knownUpdatedAt === acct.updatedAt)
         return json(res, 200, { ok: true, unchanged: true, user: acct.user, id: acct.id,
-          updatedAt: acct.updatedAt, storage: STORAGE_MODE, stage: 583,
+          updatedAt: acct.updatedAt, storage: STORAGE_MODE, stage: 604,
           devices: deviceList(acct, sess.id) }); /* Stage515 no full save download when nothing changed */
       return json(res, 200, { ok: true, user: acct.user, id: acct.id, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 583,
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 604,
         devices: deviceList(acct, sess.id) }); }
     if (u.pathname === "/api/account/save") {
       const clean = sanitizeSave(b.save, acct);
@@ -2243,12 +2252,14 @@ function signGlobalCode(ownerCode, label, type, amount, car, max, expiresAt) {
       id: idB.toString("hex") };
   }
 }
+let _adminDataCache = null; /* Stage602 panel auto-refresh payload cache */
 function handleAdminPanel(req, res, ip) {
   if (!adminRateOk(ip)) return json(res, 429, { error: "Too many admin actions. Wait a minute." });
   return readBody(req, 8192, (b, err) => {
     if (err) return json(res, err, { error: "bad request" });
     const action = String(b.action || "");
-    const done = (message, extra) => { auditLog("panel-" + action,
+    const done = (message, extra) => { if (!_persistOk) message += " ⚠️ Cloud write failed — retrying in 5s, do not restart yet."; /* Stage603 honest admin */
+      auditLog("panel-" + action,
         { user: b.user || undefined, message: String(message).slice(0, 120) });
       return json(res, 200, Object.assign({ ok: true, message }, extra || {})); };
     const fail = (error, code) => { auditLog("panel-failed-" + action,
@@ -2270,6 +2281,8 @@ function handleAdminPanel(req, res, ip) {
       return acct; };
 
     if (action === "data") {
+      if (_adminDataCache && Date.now() - _adminDataCache.at < 2000)
+        return json(res, 200, _adminDataCache.payload); /* Stage602 */
       prune();
       const players = [];
       for (const [r, m] of rooms) for (const [pid, p] of m)
@@ -2283,7 +2296,7 @@ function handleAdminPanel(req, res, ip) {
           created: meta.created || 0, lastActive: meta.lastActive || 0,
           playerList: [...m.entries()].filter(([, p]) => p.state)
             .map(([pid, p]) => ({ id: pid, playerId: p.state.playerId || null, name: p.state.name })) }; });
-      return json(res, 200, { ok: true, stage: 583,
+      const _payload = { ok: true, stage: 604,
         stats: { rooms: rooms.size, players: players.length,
           cloudUsers: Object.keys(acctStore.users).length, bans: bans.size,
           codes: Object.keys(acctStore.codes).length +
@@ -2303,7 +2316,9 @@ function handleAdminPanel(req, res, ip) {
           global: Object.keys(acctStore.globalCodes).map((id) =>
             globalPublic(id, acctStore.globalCodes[id])),
           revoked: Object.keys(acctStore.revokedCodes).length },
-        audit: audit.slice(0, 80) });
+        audit: audit.slice(0, 80) };
+      _adminDataCache = { at: Date.now(), payload: _payload };
+      return json(res, 200, _payload);
     }
     if (action === "account") {
       const acct = needAcct(); if (!acct) return;
@@ -2678,12 +2693,20 @@ function handleRequest(req, res) { // Stage486 wrapped below: a throw returns 50
   const _rawIp = require("net").isIP(_xffIp) ? _xffIp
     : String(req.socket.remoteAddress || "?"); // Stage421 validated XFF (rate-limit key)
   const ip = rateIp(_rawIp); // Stage456 IPv6 /64 rate key
+  req._nvIp = ip; /* Stage597 per-IP body budget key (proxied IP, not socket) */
+  /* Stage597 cross-site POST/EventSource guard: Origin, when sent, must
+     match Host ('null' = offline file copy, kept working). */
+  const _origin = req.headers.origin;
+  if (_origin && _origin !== "null" && (req.method === "POST" || u.pathname === "/events")) {
+    let _oh = ""; try { _oh = new URL(_origin).host; } catch (e) {}
+    if (_oh !== String(req.headers.host || "")) return json(res, 403, { error: "bad origin" });
+  }
 
   if (u.pathname === "/" || u.pathname === "/index.html") return sendFile(req, res, "index.html", "text/html; charset=utf-8");
   if (u.pathname === "/offline" || u.pathname === "/offline.html") return sendFile(req, res, "offline.html", "text/html; charset=utf-8");
   if (u.pathname === "/favicon.ico") { res.writeHead(204); return res.end(); }
   if (u.pathname === "/health")
-    return json(res, 200, { ok: true, game: "nitroverse", stage: 583,
+    return json(res, 200, { ok: true, game: "nitroverse", stage: 604,
       cloudStorage: STORAGE_MODE, boot: BOOT_ID,
       now: Date.now(), questCycleMs: 90 * 60 * 1000 });
 
@@ -2712,7 +2735,7 @@ function handleRequest(req, res) { // Stage486 wrapped below: a throw returns 50
         result.cash = Math.max(0, Math.min(2500, Math.round(+result.cash) || 0));
         sv.cash = clampCash(sv.cash + result.cash);
       }
-      sv.rngApplied = [...(Array.isArray(sv.rngApplied) ? sv.rngApplied : []).slice(-49), id];
+      sv.rngApplied = [...(Array.isArray(sv.rngApplied) ? sv.rngApplied : []).slice(-199) /* Stage596 replay window matches sanitize */, id];
     } else {
       const ab = ABILITIES.find((a) => a[0] === result.ability);
       if (result.outcome === "ability" && ab && ab[1] !== "ADMIN ONLY") {
@@ -2721,7 +2744,7 @@ function handleRequest(req, res) { // Stage486 wrapped below: a throw returns 50
         result.cash = Math.max(0, Math.min(5000, Math.round(+result.cash) || 0));
         sv.cash = clampCash(sv.cash + result.cash);
       }
-      sv.wheelApplied = [...(Array.isArray(sv.wheelApplied) ? sv.wheelApplied : []).slice(-49), id];
+      sv.wheelApplied = [...(Array.isArray(sv.wheelApplied) ? sv.wheelApplied : []).slice(-199) /* Stage596 replay window matches sanitize */, id];
     }
     sv.cashAt = Date.now();
     acct.updatedAt = Date.now();
@@ -3255,8 +3278,11 @@ function handleRequest(req, res) { // Stage486 wrapped below: a throw returns 50
          Ban/kick by derived ID enforced here too. */
       const derivedPid = senderAuth ? ensurePid(senderAuth.acct) : null; // Stage303 claimed PID without token is never trusted
       if (derivedPid && ((acctStore.bannedIds && acctStore.bannedIds[derivedPid]) ||
-          (kickedIds.get(derivedPid) && kickedIds.get(derivedPid).until > Date.now())))
-        return json(res, 403, { error: "removed by admin" });
+          (kickedIds.get(derivedPid) && kickedIds.get(derivedPid).until > Date.now()))) {
+        /* Stage596 banned/kicked listener socket closed too, not just state rejected */
+        try { if (me.res) me.res.end(); } catch (e) {}
+        me.res = null; m.delete(id); broadcast(room, id, { id, gone: true });
+        return json(res, 403, { error: "removed by admin" }); }
       const evPerm = { announce: ["owner", "devmod", "announcer"],
         gift: ["owner", "devmod"], giftcar: ["owner", "devmod"],
         kick: ["owner", "devmod"], ban: ["owner"] };
@@ -3274,7 +3300,7 @@ function handleRequest(req, res) { // Stage486 wrapped below: a throw returns 50
         const _ts3 = _tp3 && _tp3.state;
         if (ev === "kick") {
           if (_ts3 && (_ts3.role === "owner" || _ts3.role === "devmod")) ev = undefined;
-        } else if (!_ts3 || !_ts3.authPid || (derivedPid && _ts3.playerId === derivedPid)) ev = undefined;
+        } else if (!_ts3 || !_tp3.res || !_ts3.authPid || (derivedPid && _ts3.playerId === derivedPid)) ev = undefined; /* Stage596 no mint burn on undelivered gift */
       }
       if (ev === "giftcar" && !giftableCar(Math.round(num(s.giftCar, 0)))) ev = undefined; /* Stage505 ADMIN ONLY cars never gifted on any path */
       if (ev === "prop") { const _pm = String(s.prop || "").match(/^[a-z]+:(-?\d+),(-?\d+)/); // Stage423 no remote prop griefing
@@ -3312,7 +3338,10 @@ function handleRequest(req, res) { // Stage486 wrapped below: a throw returns 50
       const state = {
         id, playerId: derivedPid, authPid: !!senderAuth, role: senderRole, name: String(s.name || "PLAYER").replace(/[<>&"']/g, "").slice(0, 14) || "PLAYER", // Stage305 name field was comment-swallowed in Stage303
         x, y, a: num(s.a, 0),
-        car: (() => { const _c = Math.max(0, Math.min(131, num(s.car, 0) | 0)); return (_c === 130 && !_ownCos) || (_c === 131 && !_limCos) ? 0 : _c; })(), /* Stage394 */
+        car: (() => { const _c = Math.max(0, Math.min(131, num(s.car, 0) | 0));
+          /* Stage598 ADMIN ONLY cosmetic needs owner/stored-owned proof too */
+          const _admCos = _ownCos || !!(_sv && ((Array.isArray(_sv.owned) && _sv.owned.includes(_c)) || _sv.unlockedAll));
+          return (_c === 130 && !_ownCos) || (_c === 131 && !_limCos) || (CAR_TIERS[_c] === "ADMIN ONLY" && !_admCos) ? 0 : _c; })(), /* Stage394 */
         onFoot: s.onFoot ? 1 : 0,
         char: (() => { const _c = Math.max(0, Math.min(14, num(s.char, 0) | 0)); return (_c === 14 && !_ownCos) || (_c === 13 && !_santaCos) ? 0 : _c; })(), /* Stage394 */
         wheel: num(s.wheel, 0), steer: Math.max(-1, Math.min(1, num(s.steer, 0))),
