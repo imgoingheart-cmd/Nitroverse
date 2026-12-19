@@ -1,4 +1,52 @@
-# Nitroverse Demo — Stage 429
+# Nitroverse Demo — Stage 441
+
+## Nitroverse Demo — Stage 441
+- 🛢️ Ability honesty: Oil Slick only spins chasers actually behind you and its card says the slick stays 8s; Reality Break cannot land in the ocean and lands under control instead of at full speed.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 440
+- 🏎️ True garage MPH: Garage cards and detail now show each car real tier top speed (Common 85 up to EXE 125, owner car custom) instead of a stale placeholder number.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 439
+- 🌋 No invisible Ember walls: Ember Vault park blocks no longer collide with hedges, trees and benches that are not drawn there — the secret map drives as it looks.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 438
+- 👢 Kicks really kick: Room kick/ban commands are now enforced by the server — a modified client can no longer ignore the kick and rejoin instantly.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 437
+- ⚡ Background tab diet: Role refresh pauses while the tab is hidden instead of polling the server — it resumes on the next tick when you come back.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 436
+- ⚡ Leaner frame loop: The open-panel check reuses cached page nodes instead of searching the page three times per check — same pause behavior, less work every frame.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 435
+- 🌐 Room spam guard: One connection can no longer create rooms fast enough to lock everyone else out of multiplayer — joining existing rooms is unchanged.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 434
+- 💾 Honest code redeem: If the server cannot save a code claim, redeeming now rolls back and asks you to retry instead of fake success that a restart would undo.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 433
+- 🎟️ Stronger new codes: Newly created server codes must be 8+ characters so they cannot be guessed — codes already made still redeem exactly as before.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 432
+- 🎯 Exact admin targeting: Admin money/unlock/role actions now need the exact username or player ID — a partial name can no longer land on a unique-but-wrong account.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 431
+- 🛡️ Role cache bound to account: A cached DEV MOD/ANNOUNCER role on a shared Chromebook no longer shows for the next account — it only loads for its own login and clears otherwise.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 430
+- 🔒 Owner lockout everywhere: Signing a GLOBAL code in /admin now shares the owner-code lockout, and LIMITED sleigh/Santa cosmetics in multiplayer need stored proof like the owner car.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
 
 ## Nitroverse Demo — Stage 429
 - 📣 Honest panel delivery: /admin heal/wanted report failure if the player's connection dropped instead of fake success.

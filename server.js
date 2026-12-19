@@ -112,6 +112,14 @@ function ownerCodeOk(code) { const a = Buffer.from(ownerHash(normCode(code))), b
   return a.length === b.length && crypto.timingSafeEqual(a, b); }
 const sha = (s) => crypto.createHash("sha256").update(String(s)).digest();
 
+const roomCreateByIp = new Map(); /* Stage435 one actor can't fill all 200 rooms */
+function roomCreateOk(ip, room) { if (rooms.has(room)) return true;
+  const now = Date.now(), r = roomCreateByIp.get(ip) || { n: 0, t: now };
+  if (now - r.t > 60000) { r.n = 0; r.t = now; }
+  if (++r.n > 30) return false;
+  roomCreateByIp.set(ip, r);
+  if (roomCreateByIp.size > 5000) roomCreateByIp.delete(roomCreateByIp.keys().next().value);
+  return true; }
 function roomMap(room) { if (!rooms.has(room)) rooms.set(room, new Map());
   if (!roomMeta.has(room)) roomMeta.set(room,
     { created: Date.now(), lastActive: Date.now(), hostId: null });
@@ -242,7 +250,7 @@ function sendFile(req, res, file, type) {
 
 const ADMIN_PAGE = `<!DOCTYPE html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nitroverse Demo — Stage 429 · Admin</title><style>
+<title>Nitroverse Demo — Stage 441 · Admin</title><style>
 body{font-family:system-ui,Arial;background:#0b1026;color:#e2e8f0;margin:0;padding:18px}
 .card{max-width:1180px;margin:auto;background:#111827;border:1px solid #334155;border-radius:18px;padding:20px}
 h1{margin:0 0 6px}h3{margin:18px 0 8px}input,button,select{padding:10px 13px;border-radius:11px;border:1px solid #475569;background:#020617;color:#fff;font-weight:700;margin:4px 4px 4px 0}
@@ -264,7 +272,7 @@ table{width:100%;border-collapse:collapse;margin:10px 0}td,th{padding:7px;border
 .box{background:#0f172a;border:1px solid #334155;border-radius:14px;padding:14px;margin:12px 0}
 label{font-size:13px;color:#cbd5e1;font-weight:800}
 </style></head><body><div class="card">
-<h1>🛡️ Nitroverse Demo — Stage 429 · Admin FULL PANEL</h1>
+<h1>🛡️ Nitroverse Demo — Stage 441 · Admin FULL PANEL</h1>
 <p class="small">Nitroverse Demo — Stage 372 · Enter owner code to log in. Everything from the in-game admin panel is here too.</p>
 <div id="nvLoginBox"><input id="tok" name="nv-owner-code" type="password" placeholder="Enter owner code" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true">
 <button id="loginBtn" type="button" onclick="nvLogin()">LOGIN</button> <span id="lmsg" role="alert" style="font-weight:900;font-size:16px;color:#facc15">Type owner code, press LOGIN.</span></div>
@@ -1300,7 +1308,8 @@ function handleCodes(req, res, u, ip) {
       if (c.used >= c.max)
         return json(res, 400, { error: "That code is maxed out." });
       c.used++; c.claims.push(who); // atomic: no await between check + claim
-      persistAccounts();
+      if (!persistAccounts()) { c.used--; c.claims.pop(); /* Stage434 no fake success: claim rolls back if the store write fails */
+        return json(res, 503, { error: "Server save failed — try redeeming again in a few seconds." }); }
       return json(res, 200, { ok: true, reward: { type: c.type,
         amount: c.amount || 0, car: Number.isInteger(c.car) ? c.car : -1 } });
     }
@@ -1312,8 +1321,8 @@ function handleCodes(req, res, u, ip) {
         codes: Object.keys(acctStore.codes).map((id) => codePublic(id, acctStore.codes[id])) });
     if (u.pathname === "/api/codes/create") {
       const code = normCode(b.code);
-      if (code.length < 4 || code.length > 24)
-        return json(res, 400, { error: "Code must be 4-24 letters/numbers." });
+      if (code.length < 8 || code.length > 24) /* Stage433 new codes 8+; legacy redeem unchanged */
+        return json(res, 400, { error: "Code must be 8-24 letters/numbers." });
       const type = b.type === "car" ? "car" : "cash";
       const amount = Math.round(+b.amount || 0);
       const car = Math.round(+b.car);
@@ -1607,7 +1616,7 @@ function handleRoles(req, res, u, ip) {
           created: meta.created, lastActive: meta.lastActive, players });
       }
       list.sort((a, b2) => b2.lastActive - a.lastActive);
-      return json(res, 200, { ok: true, stage: 429, rooms: list, players: total,
+      return json(res, 200, { ok: true, stage: 441, rooms: list, players: total,
         note: "Own-server rooms only; public relay rooms are not trackable." });
     }
     if (u.pathname === "/api/roles/me") {
@@ -1794,7 +1803,7 @@ function handleAccount(req, res, u, ip) {
         acctStore.users[fresh.id] = fresh;
         const { token, sess, persisted } = newSession(fresh, deviceLabel(req, b.device));
         return json(res, 200, { ok: true, user, id: fresh.id, token, save: fresh.save, updatedAt: fresh.updatedAt,
-          storage: STORAGE_MODE, persisted, stage: 429, cloudUsers: Object.keys(acctStore.users).length,
+          storage: STORAGE_MODE, persisted, stage: 441, cloudUsers: Object.keys(acctStore.users).length,
           devices: deviceList(fresh, sess.id) });
       }
       if (!sameName.length) { authFail(ip, user); return json(res, 404, { error: "No cloud account named \"" + user + "\" on the server. If you made it on another device, open the game there and login once to restore it — do not sign up again or you will start fresh.", code: "no-account", storage: STORAGE_MODE }); }
@@ -1807,7 +1816,7 @@ function handleAccount(req, res, u, ip) {
       if (acct.save) acct.save.playerId = acct.id;
       const { token, sess, persisted } = newSession(acct, deviceLabel(req, b.device));
       return json(res, 200, { ok: true, user: acct.user, id: acct.id, token, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 429, cloudUsers: Object.keys(acctStore.users).length,
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 441, cloudUsers: Object.keys(acctStore.users).length,
         devices: deviceList(acct, sess.id) });
       } catch (e) { if (e && e.code === "busy") return json(res, 429, { error: "Server busy — try again in a few seconds." });
         console.log("[account] auth failed:", e && e.message); return json(res, 500, { error: "Login failed — try again." }); } })();
@@ -1828,11 +1837,11 @@ function handleAccount(req, res, u, ip) {
       const persisted = persistAccounts();
       auditLog("owner-verify", { id: acct.id, user: acct.user });
       return json(res, 200, { ok: true, owner: true, save: acct.save,
-        updatedAt: acct.updatedAt, persisted, stage: 429 });
+        updatedAt: acct.updatedAt, persisted, stage: 441 });
     }
     if (u.pathname === "/api/account/load")
       return json(res, 200, { ok: true, user: acct.user, id: acct.id, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 429,
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 441,
         devices: deviceList(acct, sess.id) });
     if (u.pathname === "/api/account/save") {
       const clean = sanitizeSave(b.save, acct);
@@ -1926,9 +1935,7 @@ function findAcct(name) {
   if (byId) return { acct: byId, matches: [byId.user + " (" + byId.id + ")"] };
   const q = userKey(raw);
   if (!q) return { acct: null, matches: [] };
-  const exact = acctsByUser(raw);
-  const hits = exact.length ? exact : Object.values(acctStore.users)
-    .filter((a) => a.user.toLowerCase().includes(q));
+  const hits = acctsByUser(raw); /* Stage432 exact username or PID only — partial names can't hit the wrong account */
   return { acct: hits.length === 1 ? hits[0] : null,
     matches: hits.map((a) => a.user + " (" + ensurePid(a) + ")") };
 }
@@ -2018,7 +2025,7 @@ function handleAdminPanel(req, res, ip) {
           created: meta.created || 0, lastActive: meta.lastActive || 0,
           playerList: [...m.entries()].filter(([, p]) => p.state)
             .map(([pid, p]) => ({ id: pid, playerId: p.state.playerId || null, name: p.state.name })) }; });
-      return json(res, 200, { ok: true, stage: 429,
+      return json(res, 200, { ok: true, stage: 441,
         stats: { rooms: rooms.size, players: players.length,
           cloudUsers: Object.keys(acctStore.users).length, bans: bans.size,
           codes: Object.keys(acctStore.codes).length +
@@ -2310,9 +2317,10 @@ function handleAdminPanel(req, res, ip) {
       if (type === "car" && (!giftableCar(car)))
         return fail("Pick a car #0-129 (Admin Only / owner cars can never be in a code).");
       let name = normCode(b.name).slice(0, 24);
-      if (kind === "global") {
-        if (!ownerCodeOk(b.ownerCode))
-          return fail("GLOBAL codes need your owner code typed once to sign (never stored). Wrong or missing.", 401);
+      if (kind === "global") { /* Stage430 panel signing shares the owner lockout */
+        if (ownerLocked(ip)) return fail("Too many wrong tries — locked.", 429);
+        if (!ownerCodeOk(b.ownerCode)) { ownerFail(ip);
+          return fail("GLOBAL codes need your owner code typed once to sign (never stored). Wrong or missing.", 401); }
         if (!name) name = "GIFT" + crypto.randomBytes(3).toString("hex").toUpperCase();
         const made = signGlobalCode(b.ownerCode, name, type, amount, car, max, expiresAt);
         const g = parseGlobalCode(made.code);
@@ -2327,7 +2335,7 @@ function handleAdminPanel(req, res, ip) {
       }
       if (!name) { const A = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; name = "";
         for (let i = 0; i < 10; i++) name += A[crypto.randomInt(0, A.length)]; }
-      if (name.length < 4) return fail("Code must be 4-24 letters/numbers.");
+      if (name.length < 8) return fail("Code must be 8-24 letters/numbers."); /* Stage433 */
       const id = codeId(name);
       if (acctStore.codes[id]) return fail("That code already exists.", 409);
       acctStore.codes[id] = { type, amount: type === "cash" ? amount : 0,
@@ -2388,7 +2396,7 @@ const server = http.createServer((req, res) => {
   if (u.pathname === "/offline" || u.pathname === "/offline.html") return sendFile(req, res, "offline.html", "text/html; charset=utf-8");
   if (u.pathname === "/favicon.ico") { res.writeHead(204); return res.end(); }
   if (u.pathname === "/health")
-    return json(res, 200, { ok: true, game: "nitroverse", stage: 429,
+    return json(res, 200, { ok: true, game: "nitroverse", stage: 441,
       cloudStorage: STORAGE_MODE, boot: BOOT_ID,
       now: Date.now(), questCycleMs: 90 * 60 * 1000 });
 
@@ -2813,7 +2821,7 @@ const server = http.createServer((req, res) => {
     (qPid && acctStore.bannedIds && acctStore.bannedIds[qPid]);
   if (u.pathname === "/events" && room && id) {
     if (blocked) return json(res, 403, { error: "removed by admin" });
-    if (!rooms.has(room) && rooms.size >= 200)
+    if (!rooms.has(room) && (rooms.size >= 200 || !roomCreateOk(ip, room)))
       return json(res, 429, { error: "too many rooms" });
     const existingRoom = rooms.get(room);
     if (existingRoom && !existingRoom.has(id) && existingRoom.size >= 32)
@@ -2846,7 +2854,7 @@ const server = http.createServer((req, res) => {
     if (blocked) return json(res, 403, { error: "removed by admin" });
     /* Stage126: /state gets the same caps as /events + per-id rate limit
        (was: unbounded rooms/players, spam broadcasts, impersonation churn) */
-    if (!rooms.has(room) && rooms.size >= 200)
+    if (!rooms.has(room) && (rooms.size >= 200 || !roomCreateOk(ip, room)))
       return json(res, 429, { error: "too many rooms" });
     const _rm = rooms.get(room);
     if (_rm && !_rm.has(id) && _rm.size >= 32)
@@ -2934,13 +2942,16 @@ const server = http.createServer((req, res) => {
           else giftRate.set(_gk, Date.now());
         }
       }
-      const _ownCos = senderRole === "owner" || !!(senderAuth && senderAuth.acct && senderAuth.acct.save && (senderAuth.acct.save.serverOwner || (Array.isArray(senderAuth.acct.save.owned) && senderAuth.acct.save.owned.includes(130)))); /* Stage394 owner cosmetics need proof */
+      const _sv = senderAuth && senderAuth.acct ? senderAuth.acct.save : null;
+      const _ownCos = senderRole === "owner" || !!(senderAuth && senderAuth.acct && (senderAuth.acct.serverOwner || (_sv && Array.isArray(_sv.owned) && _sv.owned.includes(130)))); /* Stage430 serverOwner lives on acct, not save */
+      const _limCos = _ownCos || !!(_sv && Array.isArray(_sv.owned) && _sv.owned.includes(131)); /* Stage430 LIMITED sleigh needs stored proof */
+      const _santaCos = _ownCos || !!(_sv && Array.isArray(_sv.characters) && _sv.characters.includes(13));
       const state = {
         id, playerId: derivedPid, authPid: !!senderAuth, role: senderRole, name: String(s.name || "PLAYER").replace(/[<>&"']/g, "").slice(0, 14) || "PLAYER", // Stage305 name field was comment-swallowed in Stage303
         x, y, a: num(s.a, 0),
-        car: (() => { const _c = Math.max(0, Math.min(131, num(s.car, 0) | 0)); return _c === 130 && !_ownCos ? 0 : _c; })(), /* Stage394 */
+        car: (() => { const _c = Math.max(0, Math.min(131, num(s.car, 0) | 0)); return (_c === 130 && !_ownCos) || (_c === 131 && !_limCos) ? 0 : _c; })(), /* Stage394 */
         onFoot: s.onFoot ? 1 : 0,
-        char: (() => { const _c = Math.max(0, Math.min(14, num(s.char, 0) | 0)); return _c === 14 && !_ownCos ? 0 : _c; })(), /* Stage394 */
+        char: (() => { const _c = Math.max(0, Math.min(14, num(s.char, 0) | 0)); return (_c === 14 && !_ownCos) || (_c === 13 && !_santaCos) ? 0 : _c; })(), /* Stage394 */
         wheel: num(s.wheel, 0), steer: Math.max(-1, Math.min(1, num(s.steer, 0))),
         score: Math.max(0, Math.min(SCORE_MAX, Math.round(num(s.score, 0)))),
         runScore: Math.max(0, Math.min(SCORE_MAX, Math.round(num(s.runScore, 0)))), // Stage234 peers run score
@@ -2964,6 +2975,14 @@ const server = http.createServer((req, res) => {
         pol: s.pol ? 1 : 0, unit: ["sedan","interceptor","swat","armored","military","tank"].includes(s.unit) ? s.unit : undefined,
         t: Date.now(),
       };
+      if ((ev === "kick" || ev === "ban") && state.target && state.target !== id) { /* Stage438 room kick/ban enforced server-side, not just broadcast */
+        const _tp = m.get(state.target), _tpid = _tp && _tp.state && _tp.state.playerId;
+        if (ev === "ban") { bans.add(state.target);
+          if (_tpid) { acctStore.bannedIds[_tpid] = Date.now(); persistAccounts(); } }
+        else { kicks.set(state.target, Date.now() + 60000);
+          if (_tpid) kickedIds.set(_tpid, { until: Date.now() + 60000, roomId: state.target }); }
+        if (_tp && _tp.res) { try { _tp.res.end(); } catch (e) {} }
+        m.delete(state.target); broadcast(room, state.target, { id: state.target, gone: true }); }
       me.state = { ...state, ev: undefined, target: undefined, amt: 0, giftCar: 0, msg: undefined, prop: undefined, mode: undefined }; // Stage186 retained state never replays commands
       me.seen = Date.now(); m.set(id, me); touchRoom(room, id);
       broadcast(room, id, state);
