@@ -1,4 +1,54 @@
-# Nitroverse Demo — Stage 200
+# Nitroverse Demo — Stage 212
+
+## Nitroverse Demo — Stage 212
+- 🛡️ Sign-up spam guard on the server; normal school sign-ups unaffected.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 211
+- 🌳 Tree canopies deeper, more natural greens with extra variation — less neon, same stylized look.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 210
+- 🌙 Night and dusk now tint the 3D fog and sunlight too — distant city no longer glows daytime-blue at night.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 209
+- 🛡️ Server memory cleanup: stale gift/connection rate entries evicted.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 208
+- ⚡ Smoother MAX frame rate: wheel geometry leaner at chase distance, same look.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 207
+- ⚡ Equipped ability never auto-switches back to Shockwave, even if locked.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 206
+- 🛡️ Profile, camera, admin-speed and nitro-cooldown settings sync by newest change — no more silent reverts.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 205
+- 🌤️ Building ground shadows fall the same direction as the real sun shadows.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 204
+- 🏢 Tower windows sit on the facade instead of floating; storefront windows no longer buried in the wall.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 203
+- 🧭 Christmas counter no longer overlaps the police banner.
+- 🔫 Weapon hotbar fits phone screens; effect chips clear the shoot button.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 202
+- 🧭 Minimap and help button clear the menu dock on desktop screens.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 201
+- 🧹 Removed stray code text showing under the menu dock.
+- 📰 Update log entries show their own stage numbers again.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
 
 ## Nitroverse Demo — Stage 200
 - 🎄 Christmas menu label fits; help button clears the wider menu dock.
