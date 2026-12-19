@@ -1,4 +1,32 @@
-# Nitroverse Demo — Stage 148
+# Nitroverse Demo — Stage 153
+
+## Nitroverse Demo — Stage 153
+- 🏎️ Side markers slimmed, A-pillars slimmer — cleaner car sides.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 152
+- 🌇 Softer natural shadows (wider PCF, no black blobs) + richer paint/glass reflections.
+- 🌳 Tree canopies organic and varied — no perfect lollipop spheres.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 151
+- 🌈 District gateways: round pillars, lower slim beam — frames the road, blocks less view.
+- 🚶 Pedestrians rounded torso/cap/hair — no box people.
+- 💡 Fog lamps are small cool dots, not yellow blocks.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 150
+- 💥 Blast abilities fixed: Shockwave/Owner Wrath/etc. actually launch cars again.
+- 🔫 Weapon equip applies instantly (hotbar, keys 1–7, weapon box) and survives cloud merge.
+- 🏎️ Wheels flush with body, arch shadow tucked in, slim grille + flush plate.
+- 🖥️ School sync can no longer block logins; code redeem/admin writes save immediately. RNG/wheel bind to your account.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 149
+- 🏎️ Wheels/arches resized to real proportions — no more monster-truck look.
+- 🪞 Aero mirrors flattened; real dark centre grille, chrome slats and front plate.
+- 💡 Headlight lenses read clearly from the front.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
 
 ## Nitroverse Demo — Stage 148
 - 🖥️ Cloud sync no longer rate-limits a whole school network; login attempts stay strict.
