@@ -1,4 +1,28 @@
-# Nitroverse Demo — Stage 230
+# Nitroverse Demo — Stage 236
+
+## Nitroverse Demo — Stage 236
+- 🏙️ City depth pass: deeper blue building glass with real contrast, richer varied rooftops and warmer cream trim — colourful stylized look kept, less washed-out grey.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 235
+- ⚡ Smoother on Chromebook at the same MAX quality: panel checks are cached instead of scanning the page every combat step, and HUD labels only rewrite when they actually change.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 234
+- ⏸️ The MAX first-join warning now pauses the game, touch drive buttons can't fire behind panels, and multiplayer peers can't shove you in menus — peer run scores show correctly (Free Roam still sends none).
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 233
+- 🚀 Nitro, Overdrive and owner boost now reach full speed (collision cap was truncating you), and picking up a weapon can never auto-fire — fresh press always required.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 232
+- 🛡️ Admin mode/graphics changes now stick through cloud sync, and an admin flip to Free Roam clears the run score instantly (Chase flip starts a proper run).
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 231
+- 🛡️ Critical save fix: cloud/login merges actually apply again (a comment had swallowed the merge code) and future graphics/mode stamps are capped — MAX and Free Roam choices can't get locked by a skewed clock.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
 
 ## Nitroverse Demo — Stage 230
 - 🕊️ Free Roam / Police Chase choice syncs by its own stamp — a stale settings toggle on another device can no longer revert your mode, and a cloud flip to Chase starts a proper run.

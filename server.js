@@ -211,7 +211,7 @@ function sendFile(req, res, file, type) {
 
 const ADMIN_PAGE = `<!DOCTYPE html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nitroverse Demo — Stage 230 · Admin</title><style>
+<title>Nitroverse Demo — Stage 236 · Admin</title><style>
 body{font-family:system-ui,Arial;background:#0b1026;color:#e2e8f0;margin:0;padding:18px}
 .card{max-width:1180px;margin:auto;background:#111827;border:1px solid #334155;border-radius:18px;padding:20px}
 h1{margin:0 0 6px}h3{margin:18px 0 8px}input,button,select{padding:10px 13px;border-radius:11px;border:1px solid #475569;background:#020617;color:#fff;font-weight:700;margin:4px 4px 4px 0}
@@ -233,8 +233,8 @@ table{width:100%;border-collapse:collapse;margin:10px 0}td,th{padding:7px;border
 .box{background:#0f172a;border:1px solid #334155;border-radius:14px;padding:14px;margin:12px 0}
 label{font-size:13px;color:#cbd5e1;font-weight:800}
 </style></head><body><div class="card">
-<h1>🛡️ Nitroverse Demo — Stage 230 · Admin FULL PANEL</h1>
-<p class="small">Nitroverse Demo — Stage 230 · Enter owner code to log in. Everything from the in-game admin panel is here too.</p>
+<h1>🛡️ Nitroverse Demo — Stage 236 · Admin FULL PANEL</h1>
+<p class="small">Nitroverse Demo — Stage 236 · Enter owner code to log in. Everything from the in-game admin panel is here too.</p>
 <div id="nvLoginBox"><input id="tok" name="nv-owner-code" type="password" placeholder="Enter owner code" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true">
 <button id="loginBtn" type="button" onclick="nvLogin()">LOGIN</button> <span id="lmsg" role="alert" style="font-weight:900;font-size:16px;color:#facc15">Type owner code, press LOGIN.</span></div>
 <script>
@@ -1085,7 +1085,7 @@ function sanitizeSave(s, acct) {
   out.treasureDay = typeof out.treasureDay === "string" ? out.treasureDay.slice(0,10) : "";
   out.characterAt = Math.max(0, Math.min(Number(out.characterAt)||0, _tsCap));
   out.settingsAt = Number.isFinite(out.settingsAt) ? Math.max(0, Math.min(_tsCap, out.settingsAt)) : 0;
-  for (const k of ["profileAt","cameraAt","adminSpeedAt","nitroPrefsAt","gfxAt","modeAt"]) // Stage230 cap gfx/mode stamps out[k] = Number.isFinite(out[k]) ? Math.max(0, Math.min(_tsCap, out[k])) : 0;
+  for (const k of ["profileAt","cameraAt","adminSpeedAt","nitroPrefsAt","gfxAt","modeAt"]) out[k] = Number.isFinite(out[k]) ? Math.max(0, Math.min(_tsCap, out[k])) : 0; // Stage231 cap stamps (was comment-swallowed)
   out.adminScoreAt = Number.isFinite(out.adminScoreAt) ? Math.max(0, Math.min(_tsCap, out.adminScoreAt)) : 0;
   if (!out.weaponAmmoAt || typeof out.weaponAmmoAt !== "object" || Array.isArray(out.weaponAmmoAt)) out.weaponAmmoAt = {};
   for (const k of Object.keys(out.weaponAmmoAt)) out.weaponAmmoAt[k] = Math.max(0, Math.min(_tsCap, +out.weaponAmmoAt[k] || 0));
@@ -1479,7 +1479,7 @@ function handleRoles(req, res, u, ip) {
           created: meta.created, lastActive: meta.lastActive, players });
       }
       list.sort((a, b2) => b2.lastActive - a.lastActive);
-      return json(res, 200, { ok: true, stage: 230, rooms: list, players: total,
+      return json(res, 200, { ok: true, stage: 236, rooms: list, players: total,
         note: "Own-server rooms only; public relay rooms are not trackable." });
     }
     if (u.pathname === "/api/roles/me") {
@@ -1638,7 +1638,7 @@ function handleAccount(req, res, u, ip) {
         acctStore.users[fresh.id] = fresh;
         const { token, sess, persisted } = newSession(fresh, deviceLabel(req, b.device));
         return json(res, 200, { ok: true, user, id: fresh.id, token, save: fresh.save, updatedAt: fresh.updatedAt,
-          storage: STORAGE_MODE, persisted, stage: 230, cloudUsers: Object.keys(acctStore.users).length,
+          storage: STORAGE_MODE, persisted, stage: 236, cloudUsers: Object.keys(acctStore.users).length,
           devices: deviceList(fresh, sess.id) });
       }
       if (!sameName.length) return json(res, 404, { error: "No cloud account named \"" + user + "\" on the server. If you made it on another device, open the game there and login once to restore it — do not sign up again or you will start fresh.", code: "no-account", storage: STORAGE_MODE });
@@ -1649,7 +1649,7 @@ function handleAccount(req, res, u, ip) {
       if (acct.save) acct.save.playerId = acct.id;
       const { token, sess, persisted } = newSession(acct, deviceLabel(req, b.device));
       return json(res, 200, { ok: true, user: acct.user, id: acct.id, token, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 230, cloudUsers: Object.keys(acctStore.users).length,
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 236, cloudUsers: Object.keys(acctStore.users).length,
         devices: deviceList(acct, sess.id) });
     }
     const auth = authToken(b.token);
@@ -1668,11 +1668,11 @@ function handleAccount(req, res, u, ip) {
       const persisted = persistAccounts();
       auditLog("owner-verify", { id: acct.id, user: acct.user });
       return json(res, 200, { ok: true, owner: true, save: acct.save,
-        updatedAt: acct.updatedAt, persisted, stage: 230 });
+        updatedAt: acct.updatedAt, persisted, stage: 236 });
     }
     if (u.pathname === "/api/account/load")
       return json(res, 200, { ok: true, user: acct.user, id: acct.id, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 230,
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 236,
         devices: deviceList(acct, sess.id) });
     if (u.pathname === "/api/account/save") {
       const clean = sanitizeSave(b.save, acct);
@@ -1858,7 +1858,7 @@ function handleAdminPanel(req, res, ip) {
           created: meta.created || 0, lastActive: meta.lastActive || 0,
           playerList: [...m.entries()].filter(([, p]) => p.state)
             .map(([pid, p]) => ({ id: pid, playerId: p.state.playerId || null, name: p.state.name })) }; });
-      return json(res, 200, { ok: true, stage: 230,
+      return json(res, 200, { ok: true, stage: 236,
         stats: { rooms: rooms.size, players: players.length,
           cloudUsers: Object.keys(acctStore.users).length, bans: bans.size,
           codes: Object.keys(acctStore.codes).length +
@@ -1987,7 +1987,7 @@ function handleAdminPanel(req, res, ip) {
         shake: given.shake !== false, mode: given.mode === "free" ? "free" : "chase",
         gfx: ["low","medium","high","ultra","max"].includes(given.gfx) ? given.gfx
           : (["low","medium","high","ultra","max"].includes((s.settings||{}).gfx) ? s.settings.gfx : "max") }); // Stage158 preserve gfxChosen/timeOfDay/rain
-      s.settingsAt = Date.now(); // Stage158 admin settings stamp wins merge correctly
+      s.settingsAt = Date.now(); s.modeAt = s.settingsAt; s.gfxAt = s.settingsAt; // Stage232 admin mode/gfx stamps win merge
       acct.updatedAt = Date.now(); persistAccounts();
       const t = findOnlineByName(acct.id);
       if (t) sendTo(t.room, t.id, { admin: "settings", settings: s.settings });
@@ -2218,7 +2218,7 @@ const server = http.createServer((req, res) => {
   if (u.pathname === "/offline" || u.pathname === "/offline.html") return sendFile(req, res, "offline.html", "text/html; charset=utf-8");
   if (u.pathname === "/favicon.ico") { res.writeHead(204); return res.end(); }
   if (u.pathname === "/health")
-    return json(res, 200, { ok: true, game: "nitroverse", stage: 230, rooms: rooms.size,
+    return json(res, 200, { ok: true, game: "nitroverse", stage: 236, rooms: rooms.size,
       players: [...rooms.values()].reduce((n, m) => n + m.size, 0), admin: true,
       cloudAccounts: true, cloudStorage: STORAGE_MODE,
       cloudUsers: Object.keys(acctStore.users).length, roles: Object.keys(acctStore.roles).length, boot: BOOT_ID,
@@ -2749,6 +2749,7 @@ const server = http.createServer((req, res) => {
         char: Math.max(0, Math.min(14, num(s.char, 0) | 0)),
         wheel: num(s.wheel, 0), steer: Math.max(-1, Math.min(1, num(s.steer, 0))),
         score: Math.max(0, Math.min(SCORE_MAX, Math.round(num(s.score, 0)))),
+        runScore: Math.max(0, Math.min(SCORE_MAX, Math.round(num(s.runScore, 0)))), // Stage234 peers run score
         title: /^[a-z0-9-]{1,24}$/.test(String(s.title || "")) ? String(s.title) : "rookie",
         avatar: /^[a-z0-9-]{1,24}$/.test(String(s.avatar || "")) ? String(s.avatar) : "racer",
         frame: /^[a-z0-9-]{1,24}$/.test(String(s.frame || "")) ? String(s.frame) : "classic",
