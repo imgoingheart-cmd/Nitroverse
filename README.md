@@ -1,5 +1,26 @@
-# Nitroverse Demo — Stage 290
+# Nitroverse Demo — Stage 297
 
+## Nitroverse Demo — Stage 297
+- 🛡️ Audit fixes: username alone never promotes to server owner, Free Roam rows off leaderboard (best kept), crafted garage URL validated, role list escaped, admin settings stamp only what changed.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 296
+- ⚡ Perf + scale: heavy building trim/leaf cards nearer-only LOD (near MAX unchanged), Christmas gifts no longer block chase camera.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 295
+- 🌳 Foliage + framing: leaf breakup/denser cards, per-tree canopies, non-glowing blossom, closer hero chase camera, compact HUD on short screens.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 294
+- 🏙️ City depth: stepped building wings/rooftop cores/terraces inside same collision, dark asphalt + worn paint, bronze window frames, deeper facade texture.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 293
+- 🚶 True human scale: pedestrians/player/officers no longer giants; officers use the authored rounded body with vest, helmet and rifle instead of stacked boxes.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 292
+- 🏎️ Premium grade + real car faces: calmer color/filmic, full-width rear light bar/panel/plate/diffuser, front grille face, wheels flush, alpha contact shadows.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 291
+- 🛡️ Multiplayer identity binding + async password hashing: room peers can't hijack your player ID/stream, and login spam can't freeze the server.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
 ## Nitroverse Demo — Stage 290
 - ☁️ Living reflections: drifting cloud bands reflect in paint, glass, chrome and wet road.
 - 🎨 MAX default, Free Roam no score, no game pass, saves preserved.

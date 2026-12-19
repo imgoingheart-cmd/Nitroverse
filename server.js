@@ -96,6 +96,18 @@ function adminRateOk(ip) { const now = Date.now(), r = adminRate.get(ip);
 
 const cleanRoom = (r) => String(r || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12);
 const cleanId = (i) => String(i || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 40);
+const cleanBind = (v) => /^[A-Za-z0-9_-]{16,80}$/.test(String(v || "")) ? String(v) : "";
+const bindHash = (v) => crypto.createHash("sha256").update("nv-mp-bind:" + v).digest("hex");
+function bindOk(entry, given) { // Stage291 first claim wins; peers who learn an id cannot hijack its stream/state
+  const g = cleanBind(given);
+  if (!entry.bindHash) { if (g) { entry.bindHash = bindHash(g); entry.bindUntil = Date.now() + 3600000; } return true; }
+  if (!g) return false;
+  const a = Buffer.from(bindHash(g)), b = Buffer.from(entry.bindHash);
+  if (a.length === b.length && crypto.timingSafeEqual(a, b)) { entry.bindUntil = Date.now() + 3600000; return true; }
+  return false;
+}
+function ownerCodeOk(code) { const a = Buffer.from(ownerHash(normCode(code))), b = Buffer.from(OWNER_HASH);
+  return a.length === b.length && crypto.timingSafeEqual(a, b); }
 const sha = (s) => crypto.createHash("sha256").update(String(s)).digest();
 
 function roomMap(room) { if (!rooms.has(room)) rooms.set(room, new Map());
@@ -215,7 +227,7 @@ function sendFile(req, res, file, type) {
 
 const ADMIN_PAGE = `<!DOCTYPE html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nitroverse Demo — Stage 290 · Admin</title><style>
+<title>Nitroverse Demo — Stage 297 · Admin</title><style>
 body{font-family:system-ui,Arial;background:#0b1026;color:#e2e8f0;margin:0;padding:18px}
 .card{max-width:1180px;margin:auto;background:#111827;border:1px solid #334155;border-radius:18px;padding:20px}
 h1{margin:0 0 6px}h3{margin:18px 0 8px}input,button,select{padding:10px 13px;border-radius:11px;border:1px solid #475569;background:#020617;color:#fff;font-weight:700;margin:4px 4px 4px 0}
@@ -237,8 +249,8 @@ table{width:100%;border-collapse:collapse;margin:10px 0}td,th{padding:7px;border
 .box{background:#0f172a;border:1px solid #334155;border-radius:14px;padding:14px;margin:12px 0}
 label{font-size:13px;color:#cbd5e1;font-weight:800}
 </style></head><body><div class="card">
-<h1>🛡️ Nitroverse Demo — Stage 290 · Admin FULL PANEL</h1>
-<p class="small">Nitroverse Demo — Stage 290 · Enter owner code to log in. Everything from the in-game admin panel is here too.</p>
+<h1>🛡️ Nitroverse Demo — Stage 297 · Admin FULL PANEL</h1>
+<p class="small">Nitroverse Demo — Stage 297 · Enter owner code to log in. Everything from the in-game admin panel is here too.</p>
 <div id="nvLoginBox"><input id="tok" name="nv-owner-code" type="password" placeholder="Enter owner code" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true">
 <button id="loginBtn" type="button" onclick="nvLogin()">LOGIN</button> <span id="lmsg" role="alert" style="font-weight:900;font-size:16px;color:#facc15">Type owner code, press LOGIN.</span></div>
 <script>
@@ -868,6 +880,23 @@ function acctsByUser(user) { const q = userKey(user);
 function hashPass(pass, salt) {
   return crypto.scryptSync(String(pass), salt, 64).toString("hex");
 }
+let _scryptActive = 0; const _scryptQueue = [];
+function hashPassAsync(pass, salt) { // Stage291 bounded async scrypt: login spam cannot freeze the event loop
+  return new Promise((resolve, reject) => {
+    const run = () => { _scryptActive++;
+      crypto.scrypt(String(pass), salt, 64, (err, key) => { _scryptActive--;
+        const next = _scryptQueue.shift(); if (next) next();
+        if (err) reject(err); else resolve(key.toString("hex")); }); };
+    if (_scryptActive < 4) run();
+    else if (_scryptQueue.length < 64) _scryptQueue.push(run);
+    else reject(Object.assign(new Error("busy"), { code: "busy" }));
+  });
+}
+async function passMatches(pass, acct) {
+  const got = Buffer.from(await hashPassAsync(pass, acct.salt), "hex");
+  const want = Buffer.from(String(acct.hash || ""), "hex");
+  return got.length === want.length && crypto.timingSafeEqual(got, want);
+}
 function deviceLabel(req, given) {
   const g = String(given || "").replace(/[<>&"']/g, "").slice(0, 40).trim();
   if (g) return g;
@@ -1155,7 +1184,7 @@ function handleCodes(req, res, u, ip) {
     if (err) return json(res, err, { error: "bad request" });
     if (u.pathname === "/api/codes/auth") {
       if (!codeRateOk(ip, 10)) return json(res, 429, { error: "Too many tries. Wait a minute." });
-      if (ownerHash(normCode(b.ownerCode)) !== OWNER_HASH)
+      if (!ownerCodeOk(b.ownerCode))
         return json(res, 401, { error: "Wrong owner code." });
       return json(res, 200, { ok: true, token: codeToken(), storage: STORAGE_MODE });
     }
@@ -1490,7 +1519,7 @@ function handleRoles(req, res, u, ip) {
           created: meta.created, lastActive: meta.lastActive, players });
       }
       list.sort((a, b2) => b2.lastActive - a.lastActive);
-      return json(res, 200, { ok: true, stage: 290, rooms: list, players: total,
+      return json(res, 200, { ok: true, stage: 297, rooms: list, players: total,
         note: "Own-server rooms only; public relay rooms are not trackable." });
     }
     if (u.pathname === "/api/roles/me") {
@@ -1636,41 +1665,44 @@ function handleAccount(req, res, u, ip) {
       if (pass.length < 4 || pass.length > 128)
         return json(res, 400, { error: "Password needs at least 4 characters." });
       const sameName = acctsByUser(user);
-      const passOk = (a) => { const got = Buffer.from(hashPass(pass, a.salt), "hex");
-        const want = Buffer.from(a.hash, "hex");
-        return got.length === want.length && crypto.timingSafeEqual(got, want); };
+      return (async () => { try {
+      const passOk = async (a) => passMatches(pass, a);
       if (u.pathname.endsWith("register")) {
         /* Stage74: duplicate usernames are allowed — same name + same
            password is the same person (exists), same name + different
            password is a NEW account with its own player ID. */
         if (sameName.length >= 5) return json(res, 409, { error: "Too many accounts with that username — login to one of them instead.", code: "too-many" });
-        const dupe = sameName.find(passOk);
+        let dupe = null; for (const a of sameName) if (await passOk(a)) { dupe = a; break; }
         if (dupe) return json(res, 409, { error: "That username + password already exists — login instead.", code: "exists", id: ensurePid(dupe) });
         const salt = crypto.randomBytes(16).toString("hex");
         // Stage67: restore-register may carry the device save so the
         // account + progress land atomically (admin finds it at once).
         const carried = b.save ? sanitizeSave(b.save) : null;
         if (carried) carried.name = user;
-        const fresh = { user, salt, hash: hashPass(pass, salt), created: Date.now(),
+        const fresh = { user, salt, hash: "", created: Date.now(),
           save: carried, updatedAt: carried ? Date.now() : 0, sessions: [] };
+        fresh.hash = await hashPassAsync(pass, salt);
         ensurePid(fresh, b.playerId || (carried && carried.playerId));
         if (carried) carried.playerId = fresh.id;
         acctStore.users[fresh.id] = fresh;
         const { token, sess, persisted } = newSession(fresh, deviceLabel(req, b.device));
         return json(res, 200, { ok: true, user, id: fresh.id, token, save: fresh.save, updatedAt: fresh.updatedAt,
-          storage: STORAGE_MODE, persisted, stage: 290, cloudUsers: Object.keys(acctStore.users).length,
+          storage: STORAGE_MODE, persisted, stage: 297, cloudUsers: Object.keys(acctStore.users).length,
           devices: deviceList(fresh, sess.id) });
       }
       if (!sameName.length) return json(res, 404, { error: "No cloud account named \"" + user + "\" on the server. If you made it on another device, open the game there and login once to restore it — do not sign up again or you will start fresh.", code: "no-account", storage: STORAGE_MODE });
-      let acct = sameName.find((a) => normPid(b.playerId) && a.id === normPid(b.playerId) && passOk(a))
-        || sameName.find(passOk);
+      let acct = null;
+      for (const a of sameName) if (normPid(b.playerId) && a.id === normPid(b.playerId) && await passOk(a)) { acct = a; break; }
+      if (!acct) for (const a of sameName) if (await passOk(a)) { acct = a; break; }
       if (!acct) return json(res, 401, { error: "Wrong password for \"" + user + "\". Check caps lock and try again.", code: "wrong-pass" });
       ensurePid(acct, b.playerId);
       if (acct.save) acct.save.playerId = acct.id;
       const { token, sess, persisted } = newSession(acct, deviceLabel(req, b.device));
       return json(res, 200, { ok: true, user: acct.user, id: acct.id, token, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 290, cloudUsers: Object.keys(acctStore.users).length,
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 297, cloudUsers: Object.keys(acctStore.users).length,
         devices: deviceList(acct, sess.id) });
+      } catch (e) { if (e && e.code === "busy") return json(res, 429, { error: "Server busy — try again in a few seconds." });
+        console.log("[account] auth failed:", e && e.message); return json(res, 500, { error: "Login failed — try again." }); } })();
     }
     const auth = authToken(b.token);
     if (!auth) return json(res, 401, { error: "Session expired — login again.", code: "bad-token" });
@@ -1680,7 +1712,7 @@ function handleAccount(req, res, u, ip) {
       // Stage82: owner code verified server-side marks THIS account as
       // the server owner (the only way cloud owner flags are granted).
       if (!codeRateOk(ip, 10)) return json(res, 429, { error: "Too many tries. Wait a minute." });
-      if (ownerHash(normCode(b.ownerCode)) !== OWNER_HASH)
+      if (!ownerCodeOk(b.ownerCode))
         return json(res, 401, { error: "Wrong owner code." });
       acct.serverOwner = true;
       if (acct.save) acct.save = sanitizeSave(acct.save, acct);
@@ -1688,11 +1720,11 @@ function handleAccount(req, res, u, ip) {
       const persisted = persistAccounts();
       auditLog("owner-verify", { id: acct.id, user: acct.user });
       return json(res, 200, { ok: true, owner: true, save: acct.save,
-        updatedAt: acct.updatedAt, persisted, stage: 290 });
+        updatedAt: acct.updatedAt, persisted, stage: 297 });
     }
     if (u.pathname === "/api/account/load")
       return json(res, 200, { ok: true, user: acct.user, id: acct.id, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 290,
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 297,
         devices: deviceList(acct, sess.id) });
     if (u.pathname === "/api/account/save") {
       const clean = sanitizeSave(b.save, acct);
@@ -1878,7 +1910,7 @@ function handleAdminPanel(req, res, ip) {
           created: meta.created || 0, lastActive: meta.lastActive || 0,
           playerList: [...m.entries()].filter(([, p]) => p.state)
             .map(([pid, p]) => ({ id: pid, playerId: p.state.playerId || null, name: p.state.name })) }; });
-      return json(res, 200, { ok: true, stage: 290,
+      return json(res, 200, { ok: true, stage: 297,
         stats: { rooms: rooms.size, players: players.length,
           cloudUsers: Object.keys(acctStore.users).length, bans: bans.size,
           codes: Object.keys(acctStore.codes).length +
@@ -1924,8 +1956,7 @@ function handleAdminPanel(req, res, ip) {
       /* Stage82: admin unlock of the eason5643 account marks it server
          owner (owner-authenticated panel = admin grant); a save merely
          claiming owner:true no longer counts. */
-      const isOwnerAcct = !!acct.serverOwner ||
-        (String(acct.user || "").toLowerCase() === "eason5643" && acctsByUser(acct.user).length === 1); // Stage243 duplicate username grants nothing
+      const isOwnerAcct = !!acct.serverOwner; // Stage297 username alone never promotes to server owner
       if (isOwnerAcct) { acct.serverOwner = true; s.owner = true; }
       if (what !== "abilities") {
         const top = isOwnerAcct ? 132 : 130; // owner car + LIMITED sleigh only via owner/event
@@ -2167,7 +2198,7 @@ function handleAdminPanel(req, res, ip) {
         return fail("Pick a car #0-129 (Admin Only / owner cars can never be in a code).");
       let name = normCode(b.name).slice(0, 24);
       if (kind === "global") {
-        if (ownerHash(normCode(b.ownerCode)) !== OWNER_HASH)
+        if (!ownerCodeOk(b.ownerCode))
           return fail("GLOBAL codes need your owner code typed once to sign (never stored). Wrong or missing.", 401);
         if (!name) name = "GIFT" + crypto.randomBytes(3).toString("hex").toUpperCase();
         const made = signGlobalCode(b.ownerCode, name, type, amount, car, max, expiresAt);
@@ -2241,7 +2272,7 @@ const server = http.createServer((req, res) => {
   if (u.pathname === "/offline" || u.pathname === "/offline.html") return sendFile(req, res, "offline.html", "text/html; charset=utf-8");
   if (u.pathname === "/favicon.ico") { res.writeHead(204); return res.end(); }
   if (u.pathname === "/health")
-    return json(res, 200, { ok: true, game: "nitroverse", stage: 290, rooms: rooms.size,
+    return json(res, 200, { ok: true, game: "nitroverse", stage: 297, rooms: rooms.size,
       players: [...rooms.values()].reduce((n, m) => n + m.size, 0), admin: true,
       cloudAccounts: true, cloudStorage: STORAGE_MODE,
       cloudUsers: Object.keys(acctStore.users).length, roles: Object.keys(acctStore.roles).length, boot: BOOT_ID,
@@ -2257,7 +2288,7 @@ const server = http.createServer((req, res) => {
   if (u.pathname === "/api/leaderboard" && req.method === "GET") {
     if (Date.now() - lbCache.at < 5000) return json(res, 200, { ok: true, rows: lbCache.rows });
     const rows = Object.values(acctStore.users)
-      .filter((a) => a && a.save && Number.isFinite(a.save.score))
+      .filter((a) => a && a.save && Number.isFinite(a.save.score) && !(a.save.settings && a.save.settings.mode === "free")) // Stage297 Free Roam rows off leaderboard, best kept
       .map((a) => ({ id: ensurePid(a), name: String(a.save.name || a.user || "PLAYER")
           .replace(/[<>&"']/g, "").slice(0, 24),
         score: Math.max(0, Math.min(SCORE_MAX, Math.round(a.save.score))),
@@ -2355,7 +2386,7 @@ const server = http.createServer((req, res) => {
       return readBody(req, 1024, (b, err) => {
         if (err) return json(res, err, { error: "bad request" });
         const given = String(b.ownerCode || b.token || "");
-        const okOwner = ownerHash(normCode(given)) === OWNER_HASH;
+        const okOwner = ownerCodeOk(given);
         const okToken = !!ADMIN_TOKEN &&
           crypto.timingSafeEqual(sha(given), sha(ADMIN_TOKEN));
         const ok = okOwner || okToken;
@@ -2581,8 +2612,7 @@ const server = http.createServer((req, res) => {
           // Stage70: owner account (owner flag, or Eason5643 via this
           // owner-authenticated command = admin grant) gets all 132;
           // everyone else 130. Username alone grants nothing anywhere.
-          const isOwn = !!((acct && acct.serverOwner) ||
-            (String((acct && acct.user) || name).toLowerCase() === "eason5643" && acctsByUser((acct && acct.user) || name).length === 1)); // Stage243
+          const isOwn = !!(acct && acct.serverOwner); // Stage297 username alone never promotes
           if (acct && acct.save) { if (isOwn) { acct.serverOwner = true; acct.save.owner = true; }
             acct.save.owned = [...new Set([...(acct.save.owned || []),
               ...Array.from({ length: isOwn ? 132 : 130 }, (_, i) => i)])];
@@ -2675,11 +2705,13 @@ const server = http.createServer((req, res) => {
     if (existingRoom && !existingRoom.has(id) && existingRoom.size >= 32)
       return json(res, 429, { error: "room full" });
     if ((sseByIp.get(ip) || 0) >= 16) return json(res, 429, { error: "too many connections" }); // Stage186 school NAT friendly cap
+    const m = roomMap(room);
+    const me = m.get(id) || { state: null, seen: Date.now(), joinedAt: Date.now() };
+    if (!bindOk(me, u.searchParams.get("bind"))) // Stage291 check BEFORE SSE headers
+      return json(res, 403, { error: "player id already in use" });
     sseByIp.set(ip, (sseByIp.get(ip) || 0) + 1);
     res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-store",
       Connection: "keep-alive", "X-Accel-Buffering": "no" });
-    const m = roomMap(room);
-    const me = m.get(id) || { state: null, seen: Date.now(), joinedAt: Date.now() };
     if (!me.joinedAt) me.joinedAt = Date.now();
     me.res = res; me.seen = Date.now(); m.set(id, me); touchRoom(room, id);
     res.write("data: " + JSON.stringify({ hello: true, room, players: m.size }) + "\n\n");
@@ -2719,6 +2751,7 @@ const server = http.createServer((req, res) => {
       const num = (v, d) => (Number.isFinite(+v) ? +v : d);
       const m = roomMap(room);
       const me = m.get(id) || { res: null, state: null, joinedAt: Date.now() };
+      if (!bindOk(me, s.bind)) return json(res, 403, { error: "player id already in use" });
       if (!me.joinedAt) me.joinedAt = Date.now();
       let x = Math.max(-20000, Math.min(20000, num(s.x, 0)));
       let y = Math.max(-20000, Math.min(20000, num(s.y, 0)));
