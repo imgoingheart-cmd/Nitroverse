@@ -1,4 +1,60 @@
-# Nitroverse Demo — Stage 530
+# Nitroverse Demo — Stage 544
+
+## Nitroverse Demo — Stage 544
+- 🛡️ Admin panel can now revoke Owner / Unlock Everything — no grant is forever by accident.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 543
+- ⚡ Smoother frames: dynamic geometry double-buffered, no GPU sync stalls.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 542
+- ⚡ Leaner MAX shader: far detail gates + cheaper vignette/glint math, near look unchanged.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 541
+- ⚡ Leaner sky: sun/stars/clouds draw with far fewer triangles, same look.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 540
+- 🚔 Bust warning + drift charge bars now show in 3D, not just the fallback.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 539
+- 🏎️ Drift skidmarks now show in 3D and linger on the road.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 538
+- ⚡ Admin account list stays fast at any size — summaries built for the top 200 only.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 537
+- 🏫 Shared Chromebook safe: cloud token only works for the exact signed-in player ID.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 536
+- 🛡️ DEV MOD fairness: undelivered gifts refund the daily cap; announce limit follows the player.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 535
+- 🛡️ Daily + treasure rewards can't be farmed by rolling the device clock back.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 534
+- 🏆 RNG/Wheel achievements can actually be earned now — rolls count when granted.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 533
+- 🎲 Fair rolls survive restarts: a paid RNG/Wheel retry can never charge twice.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 532
+- 🖥️ Nitroverse tab icon added — no more blank favicon.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 531
+- ☀️ Sun disc now sits where the light and shadows actually come from.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
 
 ## Nitroverse Demo — Stage 530
 - 👑 Owner-ability ground rings now fade at both edges instead of hard-cutting.

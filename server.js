@@ -85,6 +85,11 @@ function devMintOk(id, cash, cars) {
   if (r.cash + cash > 5000000 || r.cars + cars > 20) return false;
   r.cash += cash; r.cars += cars; return true;
 }
+function devMintRefund(id, cash, cars) { /* Stage536 undelivered gift never burns daily cap */
+  const r = devMint.get(id);
+  if (r && r.day === new Date().toISOString().slice(0, 10)) {
+    r.cash = Math.max(0, r.cash - cash); r.cars = Math.max(0, r.cars - cars); }
+}
 const sseByIp = new Map(); // Stage186 SSE connections per IP
 let lbCache = { at: 0, rows: [] }; // Stage186 leaderboard cache
 const roomMeta = new Map();    // Stage53 room -> {created,lastActive,hostId}
@@ -293,7 +298,7 @@ function sendFile(req, res, file, type) {
 
 const ADMIN_PAGE = `<!DOCTYPE html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nitroverse Demo — Stage 530 · Admin</title><style>
+<title>Nitroverse Demo — Stage 544 · Admin</title><style>
 body{font-family:system-ui,Arial;background:#0b1026;color:#e2e8f0;margin:0;padding:18px}
 .card{max-width:1180px;margin:auto;background:#111827;border:1px solid #334155;border-radius:18px;padding:20px}
 h1{margin:0 0 6px}h3{margin:18px 0 8px}input,button,select{padding:10px 13px;border-radius:11px;border:1px solid #475569;background:#020617;color:#fff;font-weight:700;margin:4px 4px 4px 0}
@@ -315,7 +320,7 @@ table{width:100%;border-collapse:collapse;margin:10px 0}td,th{padding:7px;border
 .box{background:#0f172a;border:1px solid #334155;border-radius:14px;padding:14px;margin:12px 0}
 label{font-size:13px;color:#cbd5e1;font-weight:800}
 </style></head><body><div class="card">
-<h1>🛡️ Nitroverse Demo — Stage 530 · Admin FULL PANEL</h1>
+<h1>🛡️ Nitroverse Demo — Stage 544 · Admin FULL PANEL</h1>
 <p class="small">Nitroverse Demo — Stage 372 · Enter owner code to log in. Everything from the in-game admin panel is here too.</p>
 <div id="nvLoginBox"><input id="tok" name="nv-owner-code" type="password" placeholder="Enter owner code" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true">
 <button id="loginBtn" type="button" onclick="nvLogin()">LOGIN</button> <span id="lmsg" role="alert" style="font-weight:900;font-size:16px;color:#facc15">Type owner code, press LOGIN.</span></div>
@@ -414,6 +419,8 @@ document.getElementById('tok').addEventListener('keydown',function(e){
 <button onclick="unlockWhat('cars')">🏎️ UNLOCK ALL CARS</button>
 <button onclick="unlockWhat('abilities')">🎡 UNLOCK ALL ABILITIES</button>
 <button class="good" onclick="unlockWhat('all')">🔓 UNLOCK EVERYTHING</button>
+<button class="alt" onclick="revokeWhat('revoke-unlock')">🔒 REVOKE UNLOCK EVERYTHING</button>
+<button class="alt" onclick="revokeWhat('revoke-owner')">👑 REVOKE OWNER</button>
 </div>
 
 <div class="sec" id="sec-players">
@@ -583,6 +590,15 @@ async function unlockWhat(what){
  const label=what==='cars'?'ALL cars':what==='abilities'?'ALL abilities':'EVERYTHING possible (cars+abilities+characters+weapons+titles+achievements+Battle Pass+quests+secrets+Christmas+profile, owner-only only for owner, auto-upgrades future updates)';
  if(!confirm('Unlock '+label+' for '+a.user+' ('+(a.id||user)+')?\\nNow: '+a.cars+'/132 cars · '+a.abilities+'/28 abilities · '+(a.weapons||0)+'/7 weapons · '+(a.characters||0)+'/15 characters'))return;
  const r=await act('unlock',{user:a.id||user,what:what});
+ if(r.ok)lookup('unlockUser','unlockInfo')}
+async function revokeWhat(action){
+ const user=document.getElementById('unlockUser').value.trim();
+ if(!user)return show(false,'Type a player ID (NV-XXXXXX) first.');
+ const lk=await panel('account',{user:user});
+ if(!lk.ok)return show(false,lk.b.error||'not found');
+ const a=lk.b.account;
+ if(!confirm((action==='revoke-owner'?'Revoke OWNER':'Revoke Unlock Everything')+' for '+a.user+' ('+(a.id||user)+')?'))return;
+ const r=await act(action,{user:a.id||user});
  if(r.ok)lookup('unlockUser','unlockInfo')}
 async function announceAll(){
  const message=document.getElementById('ann').value.trim();
@@ -1761,7 +1777,7 @@ function handleRoles(req, res, u, ip) {
           created: meta.created, lastActive: meta.lastActive, players });
       }
       list.sort((a, b2) => b2.lastActive - a.lastActive);
-      return json(res, 200, { ok: true, stage: 530, rooms: list, players: total,
+      return json(res, 200, { ok: true, stage: 544, rooms: list, players: total,
         note: "Own-server rooms only; public relay rooms are not trackable." });
     }
     if (u.pathname === "/api/roles/me") {
@@ -1876,7 +1892,7 @@ function handleRoles(req, res, u, ip) {
         const delivered = sendTo(room, pid, { admin: "grant", amount });
         if (!isOwner && delivered) giftRate.set(me.id, Date.now()); /* Stage516 typo/offline target never burns cooldown */
         auditLog("role-gift", { who, room, id: pid, amount, delivered });
-        if (!delivered) return json(res, 404, { error: "Player not connected — nothing sent.", delivered: false });
+        if (!delivered) { if (!isOwner) devMintRefund(me.id, amount, 0); return json(res, 404, { error: "Player not connected — nothing sent.", delivered: false }); }
         return json(res, 200, { ok: true, amount, delivered });
       }
       if (type === "giftcar") { // Stage278 no self-giftcar
@@ -1896,7 +1912,7 @@ function handleRoles(req, res, u, ip) {
         const delivered = sendTo(room, pid, { admin: "giftcar", car });
         if (!isOwner && delivered) giftRate.set(me.id, Date.now()); /* Stage516 */
         auditLog("role-giftcar", { who, room, id: pid, car, delivered });
-        if (!delivered) return json(res, 404, { error: "Player not connected — nothing sent.", delivered: false });
+        if (!delivered) { if (!isOwner) devMintRefund(me.id, 0, 1); return json(res, 404, { error: "Player not connected — nothing sent.", delivered: false }); }
         return json(res, 200, { ok: true, car, delivered });
       }
       return json(res, 400, { error: "unknown action" });
@@ -1965,7 +1981,7 @@ function handleAccount(req, res, u, ip) {
         acctStore.users[fresh.id] = fresh;
         const { token, sess, persisted } = newSession(fresh, deviceLabel(req, b.device));
         return json(res, 200, { ok: true, user, id: fresh.id, token, save: fresh.save, updatedAt: fresh.updatedAt,
-          storage: STORAGE_MODE, persisted, stage: 530, cloudUsers: Object.keys(acctStore.users).length,
+          storage: STORAGE_MODE, persisted, stage: 544, cloudUsers: Object.keys(acctStore.users).length,
           devices: deviceList(fresh, sess.id) });
       }
       if (!sameName.length) { authFail(ip, user); return json(res, 404, { error: "No cloud account named \"" + user + "\" on the server. If you made it on another device, open the game there and login once to restore it — do not sign up again or you will start fresh.", code: "no-account", storage: STORAGE_MODE }); }
@@ -1978,7 +1994,7 @@ function handleAccount(req, res, u, ip) {
       if (acct.save) acct.save.playerId = acct.id;
       const { token, sess, persisted } = newSession(acct, deviceLabel(req, b.device), true); // Stage488
       return json(res, 200, { ok: true, user: acct.user, id: acct.id, token, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 530, cloudUsers: Object.keys(acctStore.users).length,
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 544, cloudUsers: Object.keys(acctStore.users).length,
         devices: deviceList(acct, sess.id) });
       } catch (e) { if (e && e.code === "busy") return json(res, 429, { error: "Server busy — try again in a few seconds." });
         console.log("[account] auth failed:", e && e.message); return json(res, 500, { error: "Login failed — try again." }); } })();
@@ -2003,15 +2019,15 @@ function handleAccount(req, res, u, ip) {
       const persisted = persistAccounts();
       auditLog("owner-verify", { id: acct.id, user: acct.user });
       return json(res, 200, { ok: true, owner: true, save: acct.save,
-        updatedAt: acct.updatedAt, persisted, stage: 530 });
+        updatedAt: acct.updatedAt, persisted, stage: 544 });
     }
     if (u.pathname === "/api/account/load") {
       if (b.knownUpdatedAt && acct.updatedAt && +b.knownUpdatedAt === acct.updatedAt)
         return json(res, 200, { ok: true, unchanged: true, user: acct.user, id: acct.id,
-          updatedAt: acct.updatedAt, storage: STORAGE_MODE, stage: 530,
+          updatedAt: acct.updatedAt, storage: STORAGE_MODE, stage: 544,
           devices: deviceList(acct, sess.id) }); /* Stage515 no full save download when nothing changed */
       return json(res, 200, { ok: true, user: acct.user, id: acct.id, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 530,
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 544,
         devices: deviceList(acct, sess.id) }); }
     if (u.pathname === "/api/account/save") {
       const clean = sanitizeSave(b.save, acct);
@@ -2224,7 +2240,7 @@ function handleAdminPanel(req, res, ip) {
           created: meta.created || 0, lastActive: meta.lastActive || 0,
           playerList: [...m.entries()].filter(([, p]) => p.state)
             .map(([pid, p]) => ({ id: pid, playerId: p.state.playerId || null, name: p.state.name })) }; });
-      return json(res, 200, { ok: true, stage: 530,
+      return json(res, 200, { ok: true, stage: 544,
         stats: { rooms: rooms.size, players: players.length,
           cloudUsers: Object.keys(acctStore.users).length, bans: bans.size,
           codes: Object.keys(acctStore.codes).length +
@@ -2232,8 +2248,10 @@ function handleAdminPanel(req, res, ip) {
           roles: Object.keys(acctStore.roles).length, storage: STORAGE_MODE,
           uptime: process.uptime() },
         players, servers, carTiers: CAR_TIERS.map((t, i) => i === 130 ? "OWNER ONLY" : t), // Stage71 EASON DEMON badge in admin
-        accounts: Object.values(acctStore.users).map(acctSummary)
-          .sort((x, y) => y.bestScore - x.bestScore).slice(0, 200), /* Stage515 top 200; lookup finds the rest */
+        accounts: Object.values(acctStore.users)
+          .sort((x, y) => (Math.round(+(y.save||{}).bestScore || +(y.save||{}).score || 0))
+            - (Math.round(+(x.save||{}).bestScore || +(x.save||{}).score || 0)))
+          .slice(0, 200).map(acctSummary), /* Stage538 sort+slice before summary; Stage515 top 200 */
         accountsTotal: Object.keys(acctStore.users).length,
         roles: Object.values(acctStore.roles).map((r) => ({ id: r.id || null, user: r.user, role: r.role })),
         nitroRules: acctStore.nitroRules || { devmod: 0, announcer: "normal" },
@@ -2319,6 +2337,16 @@ function handleAdminPanel(req, res, ip) {
         " weapons, " + (s.ach || []).length + " achievements, " + (s.bp || []).length +
         "/50 Battle Pass, quests/secrets/Christmas/profile all)" +
         (live ? " — sent live too." : " — cloud, appears on next login/sync."));
+    }
+    if (action === "revoke-owner" || action === "revoke-unlock") { /* Stage544 owner/unlock grants are revocable */
+      const acct = needAcct(); if (!acct) return;
+      if (action === "revoke-owner") acct.serverOwner = false;
+      else acct.serverUnlockAll = false;
+      acct.save = sanitizeSave(ensureAcctSave(acct), acct);
+      acct.updatedAt = Date.now();
+      auditLog(action, { user: acct.user, id: acct.id });
+      return done(acct.user + " " + action + " done — applies on next login/sync.",
+        { persisted: persistAccounts() });
     }
     if (action === "giftcar-user") {
       const acct = needAcct(); if (!acct) return;
@@ -2607,7 +2635,7 @@ function handleRequest(req, res) { // Stage486 wrapped below: a throw returns 50
   if (u.pathname === "/offline" || u.pathname === "/offline.html") return sendFile(req, res, "offline.html", "text/html; charset=utf-8");
   if (u.pathname === "/favicon.ico") { res.writeHead(204); return res.end(); }
   if (u.pathname === "/health")
-    return json(res, 200, { ok: true, game: "nitroverse", stage: 530,
+    return json(res, 200, { ok: true, game: "nitroverse", stage: 544,
       cloudStorage: STORAGE_MODE, boot: BOOT_ID,
       now: Date.now(), questCycleMs: 90 * 60 * 1000 });
 
@@ -2695,6 +2723,10 @@ function handleRequest(req, res) { // Stage486 wrapped below: a throw returns 50
       const rngKey = "pid:" + ensurePid(rngAuth.acct) + ":" + rollId;
       if (rngResults.has(rngKey))
         return json(res, 200, Object.assign({ ok: true, replay: true }, rngResults.get(rngKey)));
+      const _rsv = rngAuth.acct.save; /* Stage533 durable replay: restart/deploy can't double-charge */
+      if (_rsv && Array.isArray(_rsv.rngApplied) && _rsv.rngApplied.includes(rollId))
+        return json(res, 200, { ok: true, replay: true, alreadySettled: true, serverPaid: true,
+          rollId, cashBalance: _rsv.cash, cashAt: _rsv.cashAt });
       if (!rngAuth.acct.save || !(rngAuth.acct.save.cash >= 500))
         return json(res, 402, { error: "Need $500 in your cloud balance for RNG.", code: "insufficient" });
       const storedSave = rngAuth && rngAuth.acct.save ? rngAuth.acct.save : null;
@@ -2734,6 +2766,10 @@ function handleRequest(req, res) { // Stage486 wrapped below: a throw returns 50
       const wheelKey = "pid:" + ensurePid(wheelAuth.acct) + ":" + spinId;
       if (wheelResults.has(wheelKey))
         return json(res, 200, Object.assign({ ok: true, replay: true }, wheelResults.get(wheelKey)));
+      const _wsv = wheelAuth.acct.save; /* Stage533 durable replay */
+      if (_wsv && Array.isArray(_wsv.wheelApplied) && _wsv.wheelApplied.includes(spinId))
+        return json(res, 200, { ok: true, replay: true, alreadySettled: true, serverPaid: true,
+          spinId, cashBalance: _wsv.cash, cashAt: _wsv.cashAt });
       if (!wheelAuth.acct.save || !(wheelAuth.acct.save.cash >= 1788))
         return json(res, 402, { error: "Need $1,788 in your cloud balance for the Wheel.", code: "insufficient" });
       const known = new Set(ABILITIES.map((a) => a[0]));
@@ -3173,7 +3209,7 @@ function handleRequest(req, res) { // Stage486 wrapped below: a throw returns 50
         kick: ["owner", "devmod"], ban: ["owner"] };
       let ev = ["shock","announce","gift","giftcar","kick","ban","prop","shoot"].includes(s.ev) ? s.ev : undefined;
       if (ev && evPerm[ev] && !evPerm[ev].includes(senderRole)) ev = undefined;
-      if (ev === "announce" && !announceRateOk("state:" + id)) ev = undefined;
+      if (ev === "announce" && !announceRateOk("state:" + (derivedPid || id))) ev = undefined; /* Stage536 rotating room id cannot bypass announce cap */
       if (ev === "shock" || ev === "prop" || ev === "shoot") {
         const _cd = ev === "shock" ? 300 : ev === "prop" ? 120 : 90;
         me._evCd = me._evCd || {};
