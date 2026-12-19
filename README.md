@@ -1,5 +1,26 @@
-# Nitroverse Demo — Stage 265
+# Nitroverse Demo — Stage 272
 
+## Nitroverse Demo — Stage 272
+- 🎨 Calmer premium surfaces: asphalt/facade grain no longer sparkles like static — smoother roads and buildings, same detail up close.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 271
+- 🌳 Camera-clear trees: leaves between camera and car fade out of the sightline instead of swallowing the screen.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 270
+- 🛢️ Oil Slick is real now: glossy persistent slick stays 8s and spins later chasers too; pedestrian clothing uses fabric material.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 269
+- ⚡ Smoother + safer play: cached daily treasure, throttled combat HUD, Escape closes every overlay, RNG/wheel balance recheck, save-import size cap.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 268
+- 🛡️ Server smooth + safe: native signed-code verification, multiplayer slow-socket protection, corrupt-save quarantine, Quest Master achievement fixed.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 267
+- 🏎️ Premium finish: orange-peel clearcoat, clearer glass showing real interiors, three tree species and backlit leaves.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 266
+- 📷 Hero depth pass: lower telephoto chase camera, deeper natural shadows and macro facade/roof/ground material breakup — less toy-city, more finished street.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
 ## Nitroverse Demo — Stage 265
 - ⚡ Smoother MAX: building collision cache no longer churns the map on every hit — same collisions, fewer Chromebook hitches.
 - 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
