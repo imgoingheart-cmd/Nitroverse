@@ -1239,3 +1239,30 @@ Root causes of "cloud doesn't save / can't login on phone":
   lines, turbine wheels and underglow toned to steel/silver/cyan.
 - Complete silver/black body, owner-only rules, 109 MPH base,
   physics, Stage 60 smoke and all systems/saves preserved.
+
+## Stage 62 (Dec 18) — Full Admin Panel on /admin
+- 🛡️ /admin after owner-code login is the COMPLETE dashboard with tabs:
+  HOME (stats + cloud accounts + announce-all), MY MONEY (add/remove/set
+  cash by username), UNLOCK (cars/abilities/everything by username),
+  PLAYERS (search + gift/kick/ban/clear/heal/unlock/tp live, plus
+  gift/score/role by username offline), SERVERS (rooms, join code,
+  announce-to-room, kick), CODES (full generator), MY GAME (score,
+  heal, wanted, traffic/police/shake/mode settings, nitro role rules),
+  COMMANDS (slash box + history), AUDIT.
+- 💵 Money/unlock/score/settings write the cloud account save and appear
+  in game on next login/sync (UI says so); online room players also get
+  live admin events (new cashset/unlockall/settings client handlers).
+  Owner car + owner abilities only ever go to the owner account.
+- 🎟️ Codes on the page: GLOBAL signed codes signed server-side only when
+  the owner re-enters the owner code for that create (verified vs hash,
+  key derived in memory, never stored — same Stage52 payload/signature,
+  verified before reply, registered for counts/revocation) and SERVER
+  codes (hashed, text shown once). Custom/random names, cash/car,
+  max redemptions, expiry days/permanent, list with used/max/status,
+  edit max/expiry, disable/enable, delete (global = revoke), copy.
+  Admin Only / owner cars can never be coded.
+- 🔒 Owner session only (401 unauthenticated on every panel action),
+  rate-limited, every action audit-logged, confirmations on destructive
+  buttons (ban/kick, money set/remove, unlock, code disable/delete).
+- Stage 61 owner car + all systems/saves preserved. Cloud still wipes
+  on Render free redeploy (Chromebook login first after deploy).

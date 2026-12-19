@@ -3,7 +3,7 @@
    Multiplayer relay (SSE+POST) with server-authoritative validation, plus a
    secure admin dashboard at /admin.
 
-   ADMIN SECURITY MODEL (Stage55)
+   ADMIN SECURITY MODEL (Stage55, full panel Stage62)
    - /admin login accepts the OWNER CODE, verified server-side against the
      existing owner hash (the code itself is nowhere in any file). No
      ADMIN_TOKEN environment variable is required.
@@ -136,96 +136,392 @@ function sendFile(res, file, type) {
 
 const ADMIN_PAGE = `<!DOCTYPE html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nitroverse Admin</title><style>
-body{font-family:system-ui,Arial;background:#0b1026;color:#e2e8f0;margin:0;padding:24px}
-.card{max-width:980px;margin:auto;background:#111827;border:1px solid #334155;border-radius:18px;padding:22px}
-h1{margin:0 0 6px}h3{margin:22px 0 8px}input,button,select{padding:11px 14px;border-radius:11px;border:1px solid #475569;
-background:#020617;color:#fff;font-weight:700;margin:4px 4px 4px 0}
+<title>Nitroverse Admin — Full Panel</title><style>
+body{font-family:system-ui,Arial;background:#0b1026;color:#e2e8f0;margin:0;padding:18px}
+.card{max-width:1180px;margin:auto;background:#111827;border:1px solid #334155;border-radius:18px;padding:20px}
+h1{margin:0 0 6px}h3{margin:18px 0 8px}input,button,select{padding:10px 13px;border-radius:11px;border:1px solid #475569;background:#020617;color:#fff;font-weight:700;margin:4px 4px 4px 0}
 button{background:linear-gradient(120deg,#7c3aed,#db2777);border:0;cursor:pointer}
 button.alt{background:#1e293b;border:1px solid #475569}
-table{width:100%;border-collapse:collapse;margin:12px 0}td,th{padding:8px;border-bottom:1px solid #1e293b;text-align:left}
-.small{color:#94a3b8;font-size:13px}pre{background:#020617;padding:12px;border-radius:12px;overflow:auto;max-height:260px;white-space:pre-wrap}
-#cmd{width:min(640px,92%)}#result{padding:12px;border-radius:12px;background:#020617;min-height:22px;font-weight:700}
+button.danger{background:linear-gradient(120deg,#dc2626,#991b1b)}
+button.good{background:linear-gradient(120deg,#059669,#047857)}
+table{width:100%;border-collapse:collapse;margin:10px 0}td,th{padding:7px;border-bottom:1px solid #1e293b;text-align:left;font-size:14px}
+.small{color:#94a3b8;font-size:13px}pre{background:#020617;padding:12px;border-radius:12px;overflow:auto;max-height:320px;white-space:pre-wrap}
+#result{padding:12px;border-radius:12px;background:#020617;min-height:22px;font-weight:800;margin:10px 0;word-break:break-all}
 .ok{color:#4ade80}.err{color:#f87171}code{color:#67e8f9}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
+.tabs button{background:#1e293b;border:1px solid #475569}
+.tabs button.on{background:linear-gradient(120deg,#7c3aed,#db2777);border:0}
+.sec{display:none}.sec.on{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:12px 0}
+.stat{background:#0f172a;border:1px solid #334155;border-radius:14px;padding:14px}
+.stat small{color:#fbbf24;font-weight:900;letter-spacing:.1em}.stat b{display:block;font-size:23px;margin-top:4px}
+.box{background:#0f172a;border:1px solid #334155;border-radius:14px;padding:14px;margin:12px 0}
+label{font-size:13px;color:#cbd5e1;font-weight:800}
 </style></head><body><div class="card">
-<h1>🛡️ Nitroverse Admin</h1><p class="small">Enter owner code to log in. Stage 61 — full commands.</p>
+<h1>🛡️ Nitroverse Admin — FULL PANEL</h1>
+<p class="small">Stage 62 · Enter owner code to log in. Everything from the in-game admin panel is here too.</p>
 <div id="login"><input id="tok" type="password" placeholder="Enter owner code" autocomplete="current-password">
 <button onclick="login()">LOGIN</button> <span id="lmsg"></span></div>
 <div id="dash" style="display:none">
-<p id="stats"></p>
-<h3>⌨️ Commands</h3>
-<div><input id="cmd" placeholder="/help — try /announce hello, /gift NAME 5000, /kick NAME">
-<button onclick="runCmd()">▶ RUN</button><button class="alt" onclick="document.getElementById('cmd').value='/help';runCmd()">/help</button></div>
-<div id="result">Type <code>/help</code> for every command.</div>
-<p class="small">Quick: <button class="alt" onclick="quick('/servers')">🌐 Servers</button>
-<button class="alt" onclick="quick('/players')">👥 Players</button>
-<button class="alt" onclick="quick('/codes')">🎟️ Codes</button>
+<div id="result">✅ Logged in. Pick a tab below.</div>
+<div class="tabs" id="tabs">
+<button data-tab="home" class="on">🏠 HOME</button>
+<button data-tab="money">💵 MY MONEY</button>
+<button data-tab="unlock">🔓 UNLOCK</button>
+<button data-tab="players">👥 PLAYERS</button>
+<button data-tab="servers">🌐 SERVERS</button>
+<button data-tab="codes">🎟️ CODES</button>
+<button data-tab="mygame">🎮 MY GAME</button>
+<button data-tab="commands">⌨️ COMMANDS</button>
+<button data-tab="audit">🕘 AUDIT</button>
 <button class="alt" onclick="load()">↻ Refresh</button>
-<button class="alt" onclick="logout()">Logout</button></p>
-<div><input id="ann" placeholder="Announcement to ALL players (solo too)" size="38">
-<button onclick="act('announce')">📣 ANNOUNCE</button></div>
-<h3>👥 Players <span class="small">(search + actions)</span></h3>
+<button class="alt" onclick="logout()">Logout</button>
+</div>
+
+<div class="sec on" id="sec-home">
+<div class="grid" id="homeStats"></div>
+<div class="box"><h3>📣 Announce to EVERYONE (solo too)</h3>
+<input id="ann" placeholder="Announcement message" size="44" maxlength="140">
+<button onclick="announceAll()">📣 ANNOUNCE</button>
+<p class="small">Solo, room, homepage and driving players all see the big banner within seconds.</p></div>
+<div class="box"><h3>👤 Cloud accounts</h3><div id="accounts" class="small">—</div>
+<p class="small">Money / unlock / score / settings changes apply to the cloud account and appear in game on next login or sync. If that player is in game right now, tell them to go HOME or re-login to see it.</p></div>
+</div>
+
+<div class="sec" id="sec-money">
+<h3>💵 My Money (cloud account)</h3>
+<p class="small">Type the exact username (yours or any player), pick an amount, press ONE button. Applies to their cloud account — appears in game on next login/sync.</p>
+<label>USERNAME <input id="moneyUser" list="acctList" placeholder="e.g. eason5643"></label>
+<button class="alt" onclick="lookup('moneyUser','moneyInfo')">🔎 LOOK UP</button>
+<div id="moneyInfo" class="small"></div>
+<label>AMOUNT ($) <input id="moneyAmt" type="number" value="10000" min="0"></label>
+<button class="alt" onclick="setAmt(1000)">$1,000</button>
+<button class="alt" onclick="setAmt(10000)">$10,000</button>
+<button class="alt" onclick="setAmt(100000)">$100,000</button>
+<button class="alt" onclick="setAmt(1000000)">$1,000,000</button><br>
+<button class="good" onclick="money('add')">➕ ADD to their money</button>
+<button class="danger" onclick="money('remove')">➖ TAKE AWAY</button>
+<button onclick="money('set')">🎯 MAKE IT EXACTLY this</button>
+</div>
+
+<div class="sec" id="sec-unlock">
+<h3>🔓 Unlock (cloud account)</h3>
+<p class="small">Unlock for yourself or any player by username. Owner car + owner abilities only go to the owner account. Appears in game on next login/sync (online players in a room get it instantly too).</p>
+<label>USERNAME <input id="unlockUser" list="acctList" placeholder="e.g. eason5643"></label>
+<button class="alt" onclick="lookup('unlockUser','unlockInfo')">🔎 LOOK UP</button>
+<div id="unlockInfo" class="small"></div>
+<button onclick="unlockWhat('cars')">🏎️ UNLOCK ALL CARS</button>
+<button onclick="unlockWhat('abilities')">🎡 UNLOCK ALL ABILITIES</button>
+<button class="good" onclick="unlockWhat('all')">🔓 UNLOCK EVERYTHING</button>
+</div>
+
+<div class="sec" id="sec-players">
+<h3>👥 Players online (in rooms)</h3>
 <input id="search" placeholder="Search player name / room / id" oninput="renderPlayers()">
 <table><thead><tr><th>Room</th><th>Player</th><th>Car</th><th>Position</th><th>Actions</th></tr></thead>
 <tbody id="players"></tbody></table>
-<h3>🌐 Rooms / servers</h3><div id="servers" class="small">—</div>
-<h3>🎟️ Code generator</h3><div id="codes" class="small">—</div>
-<p class="small">Create codes in-game: Admin Panel → 🎟️ CODES (global signed codes). Summary above; <code>/codes</code> lists counts.</p>
+<div class="box"><h3>🎁 Gift / score / role by username (works offline too)</h3>
+<label>USERNAME <input id="giftUser" list="acctList" placeholder="username"></label>
+<label>$ <input id="giftAmt" type="number" value="5000" min="1" style="width:110px"></label>
+<button class="good" onclick="giftCash()">💵 GIFT CASH</button>
+<label>CAR <select id="giftCarSel"></select></label>
+<button class="good" onclick="giftCar()">🏎️ GIFT CAR</button><br>
+<label>SCORE <input id="giftScore" type="number" value="50000" style="width:130px"></label>
+<button onclick="setScoreUser('set')">🎯 SET SCORE</button>
+<button onclick="setScoreUser('add')">➕ ADD SCORE</button>
+<label>ROLE <select id="roleSel"><option value="devmod">🛡️ DEV MOD</option><option value="announcer">📣 ANNOUNCER</option><option value="none">✕ NONE</option></select></label>
+<button onclick="setRoleUser()">SET ROLE</button>
+<p class="small">🛡️ DEV MOD = announce, kick, gift cash/car, wanted, teleport self, settings, spawn, debug. 📣 ANNOUNCER = announcements only. Neither can ban, make codes, assign roles, or touch owner stuff.</p>
+<div id="rolesList" class="small"></div></div>
+</div>
+
+<div class="sec" id="sec-servers">
+<h3>🌐 Servers / rooms</h3>
+<div id="servers">—</div>
+<p class="small">Own-server rooms only; public relay rooms are not trackable. Join info = the room code (join in game with 🌐 MULTIPLAYER → JOIN).</p>
+</div>
+
+<div class="sec" id="sec-codes">
+<h3>🎟️ Code generator</h3>
+<div class="box">
+<label>KIND <select id="codeKind"><option value="global">🌍 GLOBAL signed (any device, offline, after updates)</option><option value="server">🖥️ SERVER code (online redeem only)</option></select></label><br>
+<label>CODE / LABEL <input id="codeName" placeholder="custom name or blank = random"></label>
+<button class="alt" onclick="randName()">🎲 RANDOM</button><br>
+<label>REWARD <select id="codeType" onchange="codeTypeUi()"><option value="cash">💵 Cash</option><option value="car">🏎️ Car</option></select></label>
+<span id="codeAmtWrap"><label>AMOUNT ($) <input id="codeAmt" type="number" value="5000" min="1" style="width:120px"></label></span>
+<span id="codeCarWrap" style="display:none"><label>CAR <select id="codeCarSel"></select></label></span><br>
+<label>MAX REDEMPTIONS <input id="codeMax" type="number" value="100" min="1" style="width:110px"></label>
+<label>EXPIRES IN DAYS (0 = permanent) <input id="codeDays" type="number" value="0" min="0" style="width:90px"></label><br>
+<label id="codeOwnerWrap">OWNER CODE (only to sign a GLOBAL code — never stored) <input id="codeOwner" type="password" placeholder="owner code"></label><br>
+<button class="good" onclick="codeCreate()">🎟️ CREATE CODE</button>
+<div id="newCode" style="margin-top:10px"></div>
+<p class="small">Admin Only / owner cars can never be put in a code. One redemption per player. Server codes are stored hashed (the text is shown once here — copy it now).</p>
+</div>
+<h3>🎟️ All codes</h3><div id="codesList">—</div>
+</div>
+
+<div class="sec" id="sec-mygame">
+<h3>🎮 My Game (cloud account settings)</h3>
+<label>USERNAME <input id="gameUser" list="acctList" placeholder="e.g. eason5643"></label>
+<button class="alt" onclick="lookup('gameUser','gameInfo')">🔎 LOOK UP</button>
+<div id="gameInfo" class="small"></div>
+<div class="box"><h3>⭐ Score + ❤️ heal + ⭐ wanted</h3>
+<label>SCORE <input id="gameScore" type="number" value="50000" style="width:130px"></label>
+<button onclick="myScore('set')">🎯 SET EXACTLY</button>
+<button onclick="myScore('add')">➕ ADD</button>
+<button class="good" onclick="myHeal()">❤️ HEAL (online player)</button>
+<label>STARS <select id="gameStars"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></label>
+<button onclick="myWanted()">⭐ SET STARS (online)</button>
+<p class="small">Score saves to the cloud account. Heal/wanted reach the player if they are online in a room right now.</p></div>
+<div class="box"><h3>⚙️ Settings (saved to cloud account)</h3>
+<label><input type="checkbox" id="setTraffic" checked> 🚗 Traffic</label>
+<label><input type="checkbox" id="setPolice" checked> 🚔 Police</label>
+<label><input type="checkbox" id="setShake" checked> 📳 Screen shake</label>
+<label>MODE <select id="setMode"><option value="chase">🚔 Police Chase</option><option value="free">🕊️ Free Roam</option></select></label>
+<button onclick="mySettings()">💾 SAVE SETTINGS</button></div>
+<div class="box"><h3>🔥 Nitro cooldown rules (roles)</h3>
+<p class="small">Normal players: 5.0s cooldown, upgradeable per car. Owner never has a cooldown unless set in game.</p>
+<label>DEV MOD <select id="nitroDev"><option value="0">no cooldown</option><option value="normal">normal 5s</option></select></label>
+<label>ANNOUNCER <select id="nitroAnn"><option value="normal">normal 5s</option><option value="0">no cooldown</option></select></label>
+<button onclick="nitroRules()">💾 SAVE ROLE RULES</button></div>
+</div>
+
+<div class="sec" id="sec-commands">
+<h3>⌨️ Commands</h3>
+<input id="cmd" placeholder="/help — try /announce hello, /gift NAME 5000, /kick NAME" style="width:min(640px,92%)">
+<button onclick="runCmd()">▶ RUN</button>
+<button class="alt" onclick="document.getElementById('cmd').value='/help';runCmd()">/help</button>
+<p class="small">Quick:
+<button class="alt" onclick="quick('/servers')">🌐 Servers</button>
+<button class="alt" onclick="quick('/players')">👥 Players</button>
+<button class="alt" onclick="quick('/codes')">🎟️ Codes</button></p>
 <h3>🕘 Command history</h3><pre id="history">No commands yet this session.</pre>
-<h3>Audit log</h3><pre id="audit"></pre></div></div>
+</div>
+
+<div class="sec" id="sec-audit">
+<h3>🕘 Audit log (every admin action)</h3><pre id="audit">—</pre>
+</div>
+
+<datalist id="acctList"></datalist>
+</div></div>
 <script>
-let PLAYERS=[],HISTORY=[];
+let DATA=null,HISTORY=[];
 async function j(u,o){const r=await fetch(u,o);return{ok:r.ok,s:r.status,b:await r.json().catch(()=>({}))}}
 function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function show(ok,text){const el=document.getElementById('result');el.className=ok?'ok':'err';el.textContent=(ok?'✅ ':'❌ ')+text}
+async function panel(action,body){
+ const r=await j('/api/admin/panel',{method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify(Object.assign({action:action},body||{}))});
+ return r}
+async function act(action,body,skipLoad){
+ const r=await panel(action,body);
+ show(r.ok,r.b.message||r.b.error||(r.ok?'Done':'failed'));
+ if(r.ok&&!skipLoad)load();
+ return r}
 async function login(){const r=await j('/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},
  body:JSON.stringify({ownerCode:document.getElementById('tok').value})});
  document.getElementById('lmsg').textContent=r.ok?'✅':(r.b.error||'failed');if(r.ok)load()}
 async function logout(){await j('/api/admin/logout',{method:'POST'});location.reload()}
-function showResult(ok,text){const el=document.getElementById('result');
- el.className=ok?'ok':'err';el.textContent=(ok?'✅ ':'❌ ')+text}
+document.getElementById('tok').addEventListener('keydown',e=>{if(e.key==='Enter')login()});
+document.getElementById('tabs').addEventListener('click',e=>{
+ const b=e.target.closest('button[data-tab]');if(!b)return;
+ document.querySelectorAll('#tabs button[data-tab]').forEach(x=>x.classList.toggle('on',x===b));
+ document.querySelectorAll('.sec').forEach(x=>x.classList.toggle('on',x.id==='sec-'+b.dataset.tab))});
+function setAmt(n){document.getElementById('moneyAmt').value=n}
+async function lookup(inputId,infoId){
+ const user=document.getElementById(inputId).value.trim();
+ if(!user){show(false,'Type a username first.');return}
+ const r=await panel('account',{user:user});
+ const el=document.getElementById(infoId);
+ if(!r.ok){el.textContent='';show(false,r.b.error||'not found');return}
+ const a=r.b.account;
+ el.innerHTML='👤 <b>'+esc(a.user)+'</b> · 💵 $'+a.cash.toLocaleString()+' · 🏎️ '+a.cars+'/131 cars · 🎡 '+
+  a.abilities+'/28 abilities · ⭐ best '+a.bestScore.toLocaleString()+
+  (a.owner?' · 👑 OWNER':'')+(a.role?' · role: '+esc(a.role):'')+
+  ' · settings: traffic '+(a.settings.traffic?'ON':'OFF')+', police '+(a.settings.police?'ON':'OFF')+
+  ', shake '+(a.settings.shake?'ON':'OFF')+', mode '+esc(a.settings.mode);
+ if(infoId==='gameInfo'){
+  document.getElementById('setTraffic').checked=a.settings.traffic;
+  document.getElementById('setPolice').checked=a.settings.police;
+  document.getElementById('setShake').checked=a.settings.shake;
+  document.getElementById('setMode').value=a.settings.mode}
+ show(true,'Found '+a.user)}
+async function money(mode){
+ const user=document.getElementById('moneyUser').value.trim();
+ const amount=+document.getElementById('moneyAmt').value||0;
+ if(!user)return show(false,'Type a username first.');
+ if(mode!=='add'&&!confirm((mode==='set'?'Set ':'Take away $'+amount.toLocaleString()+' from ')+user+'?'))return;
+ const r=await act('money',{user:user,mode:mode,amount:amount});
+ if(r.ok)lookup('moneyUser','moneyInfo')}
+async function unlockWhat(what){
+ const user=document.getElementById('unlockUser').value.trim();
+ if(!user)return show(false,'Type a username first.');
+ if(!confirm('Unlock '+what+' for '+user+'?'))return;
+ const r=await act('unlock',{user:user,what:what});
+ if(r.ok)lookup('unlockUser','unlockInfo')}
+async function announceAll(){
+ const message=document.getElementById('ann').value.trim();
+ if(!message)return show(false,'Type an announcement first.');
+ await act('announce',{message:message});
+ document.getElementById('ann').value=''}
+function giftCash(){const user=document.getElementById('giftUser').value.trim();
+ if(!user)return show(false,'Type a username first.');
+ act('money',{user:user,mode:'add',amount:+document.getElementById('giftAmt').value||0})}
+function giftCar(){const user=document.getElementById('giftUser').value.trim();
+ if(!user)return show(false,'Type a username first.');
+ act('giftcar-user',{user:user,car:+document.getElementById('giftCarSel').value})}
+function setScoreUser(mode){const user=document.getElementById('giftUser').value.trim();
+ if(!user)return show(false,'Type a username first.');
+ act('score-user',{user:user,mode:mode,amount:+document.getElementById('giftScore').value||0})}
+function setRoleUser(){const user=document.getElementById('giftUser').value.trim();
+ if(!user)return show(false,'Type a username first.');
+ act('role',{user:user,role:document.getElementById('roleSel').value})}
+function myScore(mode){const user=document.getElementById('gameUser').value.trim();
+ if(!user)return show(false,'Type a username first.');
+ act('score-user',{user:user,mode:mode,amount:+document.getElementById('gameScore').value||0})}
+function myHeal(){const user=document.getElementById('gameUser').value.trim();
+ if(!user)return show(false,'Type a username first.');
+ act('heal-user',{user:user})}
+function myWanted(){const user=document.getElementById('gameUser').value.trim();
+ if(!user)return show(false,'Type a username first.');
+ act('wanted-user',{user:user,stars:+document.getElementById('gameStars').value})}
+function mySettings(){const user=document.getElementById('gameUser').value.trim();
+ if(!user)return show(false,'Type a username first.');
+ act('settings-user',{user:user,settings:{
+  traffic:document.getElementById('setTraffic').checked,
+  police:document.getElementById('setPolice').checked,
+  shake:document.getElementById('setShake').checked,
+  mode:document.getElementById('setMode').value}})}
+function nitroRules(){act('nitro-rules',{devmod:document.getElementById('nitroDev').value,
+ announcer:document.getElementById('nitroAnn').value})}
+function playerAct(action,room,id,extra){
+ if((action==='ban'||action==='kick')&&!confirm(action.toUpperCase()+' this player?'))return;
+ act('player',Object.assign({do:action,room:room,id:id},extra||{}))}
+function renderPlayers(){
+ const q=document.getElementById('search').value.toLowerCase();
+ const rows=(DATA?DATA.players:[]).filter(p=>!q||(p.name+' '+p.room+' '+p.id).toLowerCase().includes(q));
+ document.getElementById('players').innerHTML=rows.map(p=>{
+  const b=(label,action,extra)=>'<button class="alt" onclick="playerAct(\''+action+'\',\''+p.room+'\',\''+p.id+'\','+
+   JSON.stringify(extra||{}).replace(/"/g,'&quot;')+')">'+label+'</button>';
+  return '<tr><td>'+esc(p.room)+'</td><td>'+esc(p.name)+' <span class="small">'+esc(p.id)+'</span></td><td>#'+p.car+'</td><td>'+
+   Math.round(p.x)+', '+Math.round(p.y)+'</td><td>'+
+   b('+$10k','grant',{amount:10000})+b('🏎️ Car','giftcar',{car:24})+b('⭐★1','clear')+
+   b('❤️ Heal','heal')+b('🔓 Unlock','unlock')+b('🌀 TP downtown','tp',{place:'downtown'})+
+   b('👢 Kick','kick')+'<button class="danger" onclick="playerAct(\'ban\',\''+p.room+'\',\''+p.id+'\')">🚫 Ban</button>'+
+   '</td></tr>'}).join('')||'<tr><td colspan="5">No players online in rooms. Solo players still get announcements; gift/score/role by username below works offline.</td></tr>'}
+function renderServers(){
+ document.getElementById('servers').innerHTML=(DATA.servers||[]).map(sv=>
+  '<div class="box">🌐 <b>'+esc(sv.room)+'</b> · '+sv.players+' player(s) · host '+esc(sv.host||'?')+
+  ' · created '+new Date(sv.created).toLocaleTimeString()+' · last active '+new Date(sv.lastActive).toLocaleTimeString()+
+  '<br><span class="small">Join info: in game 🌐 MULTIPLAYER → JOIN → code <b>'+esc(sv.room)+'</b></span><br>'+
+  '<input id="ann-'+esc(sv.room)+'" placeholder="Announce to this room only" size="34">'+
+  '<button onclick="serverAnnounce(\''+esc(sv.room)+'\')">📣 ANNOUNCE ROOM</button>'+
+  (sv.playerList||[]).map(p=>' <button class="alt" onclick="playerAct(\'kick\',\''+esc(sv.room)+'\',\''+esc(p.id)+'\')">👢 Kick '+esc(p.name)+'</button>').join('')+
+  '</div>').join('')||'<p class="small">No active rooms (solo players still get announcements).</p>'}
+function serverAnnounce(room){
+ const message=document.getElementById('ann-'+room).value.trim();
+ if(!message)return show(false,'Type a message first.');
+ act('announce',{message:message,room:room})}
+function codeTypeUi(){const car=document.getElementById('codeType').value==='car';
+ document.getElementById('codeAmtWrap').style.display=car?'none':'';
+ document.getElementById('codeCarWrap').style.display=car?'':'none'}
+function randName(){const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let c='';
+ for(let i=0;i<10;i++)c+=A[Math.floor(Math.random()*A.length)];
+ document.getElementById('codeName').value=c}
+async function codeCreate(){
+ const kind=document.getElementById('codeKind').value;
+ const r=await panel('code-create',{kind:kind,
+  name:document.getElementById('codeName').value.trim(),
+  type:document.getElementById('codeType').value,
+  amount:+document.getElementById('codeAmt').value||0,
+  car:+document.getElementById('codeCarSel').value,
+  max:+document.getElementById('codeMax').value||1,
+  days:+document.getElementById('codeDays').value||0,
+  ownerCode:document.getElementById('codeOwner').value});
+ document.getElementById('codeOwner').value='';
+ if(!r.ok)return show(false,r.b.error||'failed');
+ show(true,r.b.message);
+ document.getElementById('newCode').innerHTML='<div class="box">🎟️ Your code (copy it now):<br>'+
+  '<code style="font-size:17px;word-break:break-all" id="theCode">'+esc(r.b.code)+'</code><br>'+
+  '<button class="good" onclick="copyCode()">📋 COPY CODE</button></div>';
+ load()}
+function copyCode(){const t=document.getElementById('theCode').textContent;
+ if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>show(true,'Copied!'));
+ else show(true,'Select and copy: '+t)}
+function codeUpdate(kind,id){
+ const maxEl=document.getElementById('max-'+kind+'-'+id);
+ const daysEl=document.getElementById('days-'+kind+'-'+id);
+ act('code-update',{kind:kind,id:id,
+  max:maxEl?+maxEl.value:undefined,days:daysEl?+daysEl.value:undefined})}
+function codeToggle(kind,id,disabled){
+ if(disabled&&!confirm('Disable this code? Players will not be able to redeem it.'))return;
+ act('code-update',{kind:kind,id:id,disabled:disabled})}
+function codeDelete(kind,id){
+ if(!confirm('Delete/revoke this code forever?'))return;
+ act('code-delete',{kind:kind,id:id})}
+function renderCodes(){
+ const row=c=>{
+  const kind=c.global?'global':'server';
+  const reward=c.type==='car'?'🏎️ car #'+c.car:'💵 $'+(+c.amount||0).toLocaleString();
+  const status=c.disabled?'🚫 DISABLED':(c.expiresAt&&c.expiresAt<Date.now()?'⌛ EXPIRED':(c.used>=c.max?'✅ MAXED':'🟢 ACTIVE'));
+  return '<tr><td>'+(c.global?'🌍 ':'🖥️ ')+esc(c.label||'(server code — text shown once at create)')+
+   '<br><span class="small">'+esc(String(c.id).slice(0,12))+'…</span></td><td>'+reward+'</td><td>'+c.used+' / '+c.max+'</td><td>'+
+   (c.expiresAt?new Date(c.expiresAt).toLocaleDateString():'permanent')+'</td><td>'+status+'</td><td>'+
+   '<label>max <input id="max-'+kind+'-'+c.id+'" type="number" value="'+c.max+'" style="width:80px"></label>'+
+   '<label>days <input id="days-'+kind+'-'+c.id+'" type="number" value="0" style="width:70px"></label>'+
+   '<button class="alt" onclick="codeUpdate(\''+kind+'\',\''+c.id+'\')">💾 SAVE</button>'+
+   (c.disabled?'<button class="good" onclick="codeToggle(\''+kind+'\',\''+c.id+'\',false)">▶ ENABLE</button>'
+              :'<button class="alt" onclick="codeToggle(\''+kind+'\',\''+c.id+'\',true)">⏸ DISABLE</button>')+
+   '<button class="danger" onclick="codeDelete(\''+kind+'\',\''+c.id+'\')">🗑 DELETE</button>'+
+   '</td></tr>'};
+ const all=[...(DATA.codes.global||[]),...(DATA.codes.server||[])];
+ document.getElementById('codesList').innerHTML=all.length?
+  '<table><thead><tr><th>Code</th><th>Reward</th><th>Used</th><th>Expires</th><th>Status</th><th>Edit</th></tr></thead><tbody>'+
+  all.map(row).join('')+'</tbody></table><p class="small">Edit: change max and/or days (days = expires that many days from now, 0 = keep current expiry), then SAVE.</p>'
+  :'<p class="small">No codes yet — create one above.</p>'}
 async function runCmd(){const input=document.getElementById('cmd');const command=input.value.trim();
  if(!command)return;
  const r=await j('/api/admin/command',{method:'POST',headers:{'Content-Type':'application/json'},
-  body:JSON.stringify({command})});
+  body:JSON.stringify({command:command})});
  const text=r.b.message||r.b.error||'failed';
- showResult(r.ok,text);
+ show(r.ok,text);
  HISTORY.unshift(new Date().toLocaleTimeString()+'  '+command+'  →  '+(r.ok?'✅ ':'❌ ')+text);
- document.getElementById('history').textContent=HISTORY.slice(0,30).join('\\n');
+ document.getElementById('history').textContent=HISTORY.slice(0,30).join('\n');
  if(r.ok)input.value='';load()}
 function quick(c){document.getElementById('cmd').value=c;runCmd()}
 document.getElementById('cmd').addEventListener('keydown',e=>{if(e.key==='Enter')runCmd()});
-async function act(type,room,id,extra){const body=Object.assign({type,room,id,
- message:document.getElementById('ann').value,
- amount:type==='grant'?10000:undefined},extra||{});
- const r=await j('/api/admin/action',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
- showResult(r.ok,r.b.message||(r.ok?'Done: '+type:(r.b.error||'failed')));load()}
-function pbtn(label,type,p,extra){return '<button class="alt" onclick="act(\\''+type+'\\',\\''+p.room+'\\',\\''+p.id+'\\','+
- JSON.stringify(extra||{}).replace(/"/g,'&quot;')+')">'+label+'</button>'}
-function renderPlayers(){const q=document.getElementById('search').value.toLowerCase();
- const rows=PLAYERS.filter(p=>!q||(p.name+' '+p.room+' '+p.id).toLowerCase().includes(q));
- document.getElementById('players').innerHTML=rows.map(p=>
-  '<tr><td>'+esc(p.room)+'</td><td>'+esc(p.name)+' <span class="small">'+esc(p.id)+'</span></td><td>'+p.car+'</td><td>'+
-  Math.round(p.x)+', '+Math.round(p.y)+'</td><td>'+
-  pbtn('+$10k','grant',p)+pbtn('🏎️ Car','giftcar',p,{car:24})+pbtn('⭐★1','clear',p)+
-  pbtn('❤️ Heal','heal',p)+pbtn('👢 Kick','kick',p)+pbtn('🚫 Ban','ban',p)+
-  '</td></tr>').join('')||'<tr><td colspan="5">No players online</td></tr>'}
-async function load(){const r=await j('/api/admin/stats');if(!r.ok)return;
+async function load(){
+ const r=await panel('data',{});
+ if(!r.ok)return;
+ DATA=r.b;
  document.getElementById('login').style.display='none';
  document.getElementById('dash').style.display='block';
- document.getElementById('stats').textContent='Rooms: '+r.b.rooms+' · Players online: '+r.b.players.length+
-  ' · Bans: '+r.b.bans.length+' · Roles: '+(r.b.roles||[]).length+
-  ' · Codes: '+((r.b.codes||{}).server||0)+' server / '+((r.b.codes||{}).global||0)+' global'+
-  ' · Uptime: '+Math.round(r.b.uptime)+'s';
- PLAYERS=r.b.players;renderPlayers();
- document.getElementById('servers').innerHTML=(r.b.servers||[]).map(sv=>
-  '🌐 <b>'+esc(sv.room)+'</b> · '+sv.players+' player(s) · host '+esc(sv.host||'?')+
-  ' · last active '+new Date(sv.lastActive).toLocaleTimeString()).join('<br>')||'No active rooms (solo players still get announcements).';
- document.getElementById('codes').textContent='Server codes: '+((r.b.codes||{}).server||0)+
-  ' · Global codes tracked: '+((r.b.codes||{}).global||0)+' · Revoked: '+((r.b.codes||{}).revoked||0)+
-  ' · Roles: '+((r.b.roles||[]).map(x=>x.user+'='+x.role).join(', ')||'none');
- document.getElementById('audit').textContent=r.b.audit.map(a=>a.t+' '+a.action+' '+JSON.stringify(a.detail)).join('\\n')}
-load();setInterval(load,8000);
-</script></body></html>`;
+ const s=DATA.stats;
+ document.getElementById('homeStats').innerHTML=
+  [['🌐 ROOMS',s.rooms],['👥 PLAYERS ONLINE',s.players],['👤 CLOUD ACCOUNTS',s.cloudUsers],
+   ['🚫 BANS',s.bans],['🎟️ CODES',s.codes],['🛡️ ROLES',s.roles],
+   ['💾 STORAGE',s.storage],['⏱ UPTIME',Math.round(s.uptime/60)+' min']]
+  .map(x=>'<div class="stat"><small>'+x[0]+'</small><b>'+esc(x[1])+'</b></div>').join('');
+ document.getElementById('accounts').innerHTML=(DATA.accounts||[]).map(a=>
+  '👤 <b>'+esc(a.user)+'</b> · 💵 $'+a.cash.toLocaleString()+' · 🏎️ '+a.cars+'/131 · ⭐ '+a.bestScore.toLocaleString()+
+  (a.owner?' · 👑':'')+(a.role?' · '+esc(a.role):'')).join('<br>')||'No cloud accounts yet.';
+ document.getElementById('acctList').innerHTML=(DATA.accounts||[]).map(a=>'<option value="'+esc(a.user)+'">').join('');
+ document.getElementById('rolesList').textContent='Roles: '+
+  ((DATA.roles||[]).map(x=>x.user+' = '+x.role).join(', ')||'none');
+ if(DATA.nitroRules){
+  document.getElementById('nitroDev').value=String(DATA.nitroRules.devmod);
+  document.getElementById('nitroAnn').value=String(DATA.nitroRules.announcer)}
+ const carOpts=(DATA.carTiers||[]).map((t,i)=>t==='ADMIN ONLY'?'':
+  '<option value="'+i+'">#'+i+' · '+t+'</option>').join('');
+ if(!document.getElementById('giftCarSel').options.length){
+  document.getElementById('giftCarSel').innerHTML=carOpts;
+  document.getElementById('codeCarSel').innerHTML=carOpts}
+ renderPlayers();renderServers();renderCodes();
+ document.getElementById('audit').textContent=(DATA.audit||[]).map(a=>
+  a.t+' '+a.action+' '+JSON.stringify(a.detail)).join('\n')||'No actions yet.'}
+load();setInterval(()=>{if(DATA)load()},15000);
+</script></body></html>
+`;
 
 
 /* ---------- Stage38 RNG: server-controlled rolls ----------
@@ -814,7 +1110,7 @@ function handleRoles(req, res, u, ip) {
           created: meta.created, lastActive: meta.lastActive, players });
       }
       list.sort((a, b2) => b2.lastActive - a.lastActive);
-      return json(res, 200, { ok: true, stage: 61, rooms: list, players: total,
+      return json(res, 200, { ok: true, stage: 62, rooms: list, players: total,
         note: "Own-server rooms only; public relay rooms are not trackable." });
     }
     if (u.pathname === "/api/roles/me") {
@@ -939,7 +1235,7 @@ function handleAccount(req, res, u, ip) {
         acctStore.users[k] = fresh;
         const { token, sess, persisted } = newSession(fresh, deviceLabel(req, b.device));
         return json(res, 200, { ok: true, user, token, save: null, updatedAt: 0,
-          storage: STORAGE_MODE, persisted, stage: 61,
+          storage: STORAGE_MODE, persisted, stage: 62,
           devices: deviceList(fresh, sess.id) });
       }
       if (!acct) return json(res, 404, { error: "No cloud account named \"" + user + "\" on the server. If you made it on another device, open the game there and login once to restore it — do not sign up again or you will start fresh.", code: "no-account", storage: STORAGE_MODE });
@@ -949,7 +1245,7 @@ function handleAccount(req, res, u, ip) {
         return json(res, 401, { error: "Wrong password for \"" + acct.user + "\". Check caps lock and try again.", code: "wrong-pass" });
       const { token, sess, persisted } = newSession(acct, deviceLabel(req, b.device));
       return json(res, 200, { ok: true, user: acct.user, token, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 61,
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 62,
         devices: deviceList(acct, sess.id) });
     }
     const auth = authToken(b.token);
@@ -957,7 +1253,7 @@ function handleAccount(req, res, u, ip) {
     const { acct, sess } = auth;
     if (u.pathname === "/api/account/load")
       return json(res, 200, { ok: true, user: acct.user, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 61,
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 62,
         devices: deviceList(acct, sess.id) });
     if (u.pathname === "/api/account/save") {
       const clean = sanitizeSave(b.save);
@@ -993,6 +1289,368 @@ function handleAccount(req, res, u, ip) {
 }
 
 
+/* ----- Stage62 FULL admin panel on /admin -----
+   One owner-session-only endpoint behind every dashboard tab:
+   HOME stats/accounts, MY MONEY, UNLOCK, PLAYERS, SERVERS, CODES
+   (server + GLOBAL signed), MY GAME, COMMANDS (existing endpoint),
+   AUDIT. Money/unlock/score/settings write the CLOUD account save and
+   appear in game on next login/sync; online room players also get the
+   live admin event where one exists. Global signed codes are signed
+   here only when the owner re-enters the owner code for that create —
+   verified against the hash, key derived in memory, never stored. */
+const ALL_ABILITY_NAMES = ABILITIES.map((a) => a[0]).concat(
+  ["Owner Wrath", "God Mode", "Admin Black Hole", "Owner Everything"]);
+const ADMIN_ABILITY_NAMES = ["Owner Wrath", "God Mode", "Admin Black Hole", "Owner Everything"];
+function acctSummary(acct) {
+  const s = acct.save || {};
+  const st = (s.settings && typeof s.settings === "object") ? s.settings : {};
+  return { user: acct.user, cash: Math.round(+s.cash || 0),
+    cars: Array.isArray(s.owned) ? s.owned.length : 0,
+    abilities: Array.isArray(s.abilities) ? s.abilities.length : 0,
+    bestScore: Math.round(+s.bestScore || +s.score || 0),
+    owner: !!s.owner, role: roleOfUser(acct.user),
+    settings: { traffic: st.traffic !== false, police: st.police !== false,
+      shake: st.shake !== false, mode: st.mode === "free" ? "free" : "chase" },
+    updatedAt: acct.updatedAt || 0, devices: (acct.sessions || []).length };
+}
+function ensureAcctSave(acct) {
+  if (!acct.save) acct.save = sanitizeSave({ name: acct.user });
+  return acct.save;
+}
+function findOnlineByName(name) {
+  const q = String(name || "").toLowerCase();
+  for (const [room, m] of rooms) for (const [pid, p] of m)
+    if (p.state && p.state.name.toLowerCase() === q)
+      return { room, id: pid, name: p.state.name };
+  return null;
+}
+function b32encode(buf) { let bits = 0, val = 0, out = "";
+  for (const b of buf) { val = (val << 8) | b; bits += 8;
+    while (bits >= 5) { bits -= 5; out += B32[(val >> bits) & 31]; } }
+  if (bits > 0) out += B32[(val << (5 - bits)) & 31];
+  return out; }
+function signGlobalCode(ownerCode, label, type, amount, car, max, expiresAt) {
+  // Same derivation/payload as the client (Stage52): key from owner code,
+  // memory only. Payload: [2][type][amount 3B][car][max 3B][expDays 2B][id 6B]
+  const h = crypto.createHash("sha256")
+    .update("nitroverse-global-code-signing-v1:" + normCode(ownerCode)).digest("hex");
+  const d = (BigInt("0x" + h) % (EC_N - 1n)) + 1n;
+  const idB = crypto.randomBytes(6);
+  const expDays = expiresAt ? Math.ceil(expiresAt / 86400000) : 0;
+  const payload = Buffer.from([2, type === "car" ? 1 : 0,
+    (amount >> 16) & 255, (amount >> 8) & 255, amount & 255,
+    type === "car" ? car : 0,
+    (max >> 16) & 255, (max >> 8) & 255, max & 255,
+    (expDays >> 8) & 255, expDays & 255, ...idB]);
+  const z = BigInt("0x" + crypto.createHash("sha256")
+    .update("nitroverse-global-code-v2:").update(payload).digest("hex"));
+  for (;;) {
+    const k = (BigInt("0x" + crypto.randomBytes(32).toString("hex")) % (EC_N - 1n)) + 1n;
+    const R = ecMul(k), r = ecMod(R[0], EC_N); if (!r) continue;
+    const s = ecMod(ecInv(k, EC_N) * (z + r * d), EC_N); if (!s) continue;
+    const sig = Buffer.concat([
+      Buffer.from(r.toString(16).padStart(64, "0"), "hex"),
+      Buffer.from(s.toString(16).padStart(64, "0"), "hex")]);
+    return { code: "NV2-" + label + "-" + b32encode(payload) + "-" + b32encode(sig),
+      id: idB.toString("hex") };
+  }
+}
+function handleAdminPanel(req, res, ip) {
+  if (!adminRateOk(ip)) return json(res, 429, { error: "Too many admin actions. Wait a minute." });
+  return readBody(req, 8192, (b, err) => {
+    if (err) return json(res, err, { error: "bad request" });
+    const action = String(b.action || "");
+    const done = (message, extra) => { auditLog("panel-" + action,
+        { user: b.user || undefined, message: String(message).slice(0, 120) });
+      return json(res, 200, Object.assign({ ok: true, message }, extra || {})); };
+    const fail = (error, code) => { auditLog("panel-failed-" + action,
+        { user: b.user || undefined, error });
+      return json(res, code || 400, { error }); };
+    const needAcct = () => {
+      const acct = acctStore.users[userKey(b.user || "")];
+      if (!acct) { fail("No cloud account named \"" + cleanUser(b.user) +
+        "\". They must login in game once first (or check the spelling).", 404); return null; }
+      return acct; };
+
+    if (action === "data") {
+      prune();
+      const players = [];
+      for (const [r, m] of rooms) for (const [pid, p] of m)
+        if (p.state) players.push({ room: r, id: pid, name: p.state.name,
+          car: p.state.car, x: p.state.x, y: p.state.y, online: !!p.res });
+      const servers = [...rooms.entries()].map(([room, m]) => {
+        const meta = roomMeta.get(room) || {};
+        const hostP = meta.hostId && m.get(meta.hostId);
+        return { room, players: m.size,
+          host: hostP && hostP.state ? hostP.state.name : meta.hostId || null,
+          created: meta.created || 0, lastActive: meta.lastActive || 0,
+          playerList: [...m.entries()].filter(([, p]) => p.state)
+            .map(([pid, p]) => ({ id: pid, name: p.state.name })) }; });
+      return json(res, 200, { ok: true, stage: 62,
+        stats: { rooms: rooms.size, players: players.length,
+          cloudUsers: Object.keys(acctStore.users).length, bans: bans.size,
+          codes: Object.keys(acctStore.codes).length +
+            Object.keys(acctStore.globalCodes).length,
+          roles: Object.keys(acctStore.roles).length, storage: STORAGE_MODE,
+          uptime: process.uptime() },
+        players, servers, carTiers: CAR_TIERS,
+        accounts: Object.values(acctStore.users).map(acctSummary)
+          .sort((x, y) => y.bestScore - x.bestScore),
+        roles: Object.values(acctStore.roles).map((r) => ({ user: r.user, role: r.role })),
+        nitroRules: acctStore.nitroRules || { devmod: 0, announcer: "normal" },
+        codes: { server: Object.keys(acctStore.codes).map((id) =>
+            codePublic(id, acctStore.codes[id])),
+          global: Object.keys(acctStore.globalCodes).map((id) =>
+            globalPublic(id, acctStore.globalCodes[id])),
+          revoked: Object.keys(acctStore.revokedCodes).length },
+        audit: audit.slice(0, 80) });
+    }
+    if (action === "account") {
+      const acct = needAcct(); if (!acct) return;
+      return json(res, 200, { ok: true, account: acctSummary(acct) });
+    }
+    if (action === "money") {
+      const acct = needAcct(); if (!acct) return;
+      const amount = Math.max(0, Math.min(999999999, Math.trunc(+b.amount || 0)));
+      const mode = ["add", "remove", "set"].includes(b.mode) ? b.mode : "add";
+      if (mode !== "set" && !amount) return fail("Type an amount above $0.");
+      const s = ensureAcctSave(acct), before = Math.round(+s.cash || 0);
+      s.cash = mode === "add" ? Math.min(999999999, before + amount)
+        : mode === "remove" ? Math.max(0, before - amount) : amount;
+      acct.updatedAt = Date.now(); persistAccounts();
+      const t = findOnlineByName(acct.user);
+      let live = false;
+      if (t) live = sendTo(t.room, t.id, { admin: "cashset", cash: s.cash });
+      return done(acct.user + " money: $" + before.toLocaleString() + " → $" +
+        s.cash.toLocaleString() + (live ? " (sent live too)." :
+        " (cloud — appears on next login/sync)."));
+    }
+    if (action === "unlock") {
+      const acct = needAcct(); if (!acct) return;
+      const what = ["cars", "abilities", "all"].includes(b.what) ? b.what : "all";
+      const s = ensureAcctSave(acct);
+      const isOwnerAcct = !!s.owner;
+      if (what !== "abilities") {
+        const top = isOwnerAcct ? 131 : 130; // owner car only for owner account
+        s.owned = [...new Set([...(s.owned || []),
+          ...Array.from({ length: top }, (_, i) => i)])];
+      }
+      if (what !== "cars") {
+        const names = isOwnerAcct ? ALL_ABILITY_NAMES
+          : ALL_ABILITY_NAMES.filter((a) => !ADMIN_ABILITY_NAMES.includes(a));
+        s.abilities = [...new Set([...(s.abilities || []), ...names])];
+      }
+      acct.updatedAt = Date.now(); persistAccounts();
+      const t = findOnlineByName(acct.user);
+      let live = false;
+      if (t) live = sendTo(t.room, t.id, { admin: "unlockall", what });
+      return done("Unlocked " + what + " for " + acct.user + " (" +
+        s.owned.length + "/131 cars, " + s.abilities.length + "/28 abilities)" +
+        (live ? " — sent live too." : " — cloud, appears on next login/sync."));
+    }
+    if (action === "giftcar-user") {
+      const acct = needAcct(); if (!acct) return;
+      const car = Math.trunc(+b.car);
+      if (!Number.isInteger(car) || car < 0 || car > 129)
+        return fail("Pick a car #0-129 (owner car 130 can never be gifted).");
+      const s = ensureAcctSave(acct);
+      const had = (s.owned || []).includes(car);
+      s.owned = [...new Set([...(s.owned || []), car])];
+      acct.updatedAt = Date.now(); persistAccounts();
+      const t = findOnlineByName(acct.user);
+      if (t) sendTo(t.room, t.id, { admin: "giftcar", car });
+      return done((had ? acct.user + " already had car #" + car + "."
+        : "Gave car #" + car + " (" + CAR_TIERS[car] + ") to " + acct.user + ".") +
+        " Cloud saved.");
+    }
+    if (action === "score-user") {
+      const acct = needAcct(); if (!acct) return;
+      const amount = Math.trunc(+b.amount || 0);
+      const s = ensureAcctSave(acct);
+      const cur = Math.round(+s.bestScore || +s.score || 0);
+      const next = Math.max(0, Math.min(1e12,
+        b.mode === "add" ? cur + amount : amount));
+      s.bestScore = next; s.score = next;
+      acct.updatedAt = Date.now(); persistAccounts();
+      const t = findOnlineByName(acct.user);
+      if (t) sendTo(t.room, t.id, { admin: "score", amount: next, add: false });
+      return done(acct.user + " best score = " + next.toLocaleString() + " (cloud saved).");
+    }
+    if (action === "settings-user") {
+      const acct = needAcct(); if (!acct) return;
+      const s = ensureAcctSave(acct), given = b.settings || {};
+      s.settings = { traffic: given.traffic !== false, police: given.police !== false,
+        shake: given.shake !== false, mode: given.mode === "free" ? "free" : "chase" };
+      acct.updatedAt = Date.now(); persistAccounts();
+      const t = findOnlineByName(acct.user);
+      if (t) sendTo(t.room, t.id, { admin: "settings", settings: s.settings });
+      return done("Settings saved for " + acct.user + ": traffic " +
+        (s.settings.traffic ? "ON" : "OFF") + ", police " +
+        (s.settings.police ? "ON" : "OFF") + ", shake " +
+        (s.settings.shake ? "ON" : "OFF") + ", mode " + s.settings.mode + ".");
+    }
+    if (action === "heal-user" || action === "wanted-user") {
+      const t = findOnlineByName(b.user);
+      if (!t) return fail(cleanUser(b.user) +
+        " is not online in a room right now (heal/wanted need them online).");
+      if (action === "heal-user") { sendTo(t.room, t.id, { admin: "heal" });
+        return done("Healed " + t.name + " (hearts + repair)."); }
+      const stars = Math.max(0, Math.min(7, Math.round(+b.stars || 1)));
+      sendTo(t.room, t.id, { admin: "wanted", stars });
+      return done(t.name + " wanted = ★" + stars + ".");
+    }
+    if (action === "role") {
+      const user = cleanUser(b.user), role = String(b.role || "").toLowerCase();
+      if (!/^[A-Za-z0-9_]{3,24}$/.test(user))
+        return fail("Username: 3-24 letters, numbers or _");
+      if (!["devmod", "announcer", "none"].includes(role))
+        return fail("Role must be devmod, announcer or none.");
+      if (role === "none") delete acctStore.roles[userKey(user)];
+      else acctStore.roles[userKey(user)] = { user, role, at: Date.now() };
+      persistAccounts();
+      return done(user + " role = " + role + ".");
+    }
+    if (action === "nitro-rules") {
+      const norm = (v) => v === "normal" ? "normal" : 0;
+      acctStore.nitroRules = { devmod: norm(b.devmod), announcer: norm(b.announcer) };
+      persistAccounts();
+      return done("Nitro role rules saved: DEV MOD " +
+        (acctStore.nitroRules.devmod === "normal" ? "normal 5s" : "no cooldown") +
+        ", ANNOUNCER " +
+        (acctStore.nitroRules.announcer === "normal" ? "normal 5s" : "no cooldown") + ".");
+    }
+    if (action === "announce") {
+      const message = String(b.message || "").replace(/[<>&"']/g, "").slice(0, 140);
+      if (!message) return fail("Type an announcement first.");
+      const room = cleanRoom(b.room);
+      if (room) {
+        if (!rooms.has(room)) return fail("That room is not active anymore.", 404);
+        const delivered = broadcast(room, null,
+          { admin: "announce", message, from: "OWNER" });
+        return done("Announced to room " + room + " (" + delivered + " player(s)).");
+      }
+      let delivered = 0;
+      for (const rm of rooms.keys())
+        delivered += broadcast(rm, null, { admin: "announce", message, from: "OWNER" });
+      pushAnnounce(message, "OWNER");
+      return done("Announced to EVERYONE (solo players get it within seconds). Live rooms reached: " + delivered);
+    }
+    if (action === "player") {
+      const room = cleanRoom(b.room), pid = cleanId(b.id), what = String(b.do || "");
+      if (!pid) return fail("Missing player id.");
+      if (what === "kick" || what === "ban") {
+        if (what === "ban") bans.add(pid); else kicks.set(pid, Date.now() + 60000);
+        sendTo(room, pid, { admin: what, message: what === "ban"
+          ? "You were banned by admin." : "You were kicked by admin." });
+        const p = rooms.get(room) && rooms.get(room).get(pid);
+        if (p && p.res) { try { p.res.end(); } catch (e) {} }
+        if (rooms.get(room)) rooms.get(room).delete(pid);
+        broadcast(room, pid, { id: pid, gone: true });
+        return done((what === "ban" ? "Banned" : "Kicked") + " player from " + room + ".");
+      }
+      if (what === "grant") {
+        const amount = Math.max(1, Math.min(10000000, Math.trunc(+b.amount || 0)));
+        if (!amount) return fail("Bad amount.");
+        const delivered = sendTo(room, pid, { admin: "grant", amount });
+        return done("Gave $" + amount.toLocaleString() + (delivered ? " (live)." : " — player not connected."));
+      }
+      if (what === "giftcar") {
+        const car = Math.trunc(+b.car);
+        if (!Number.isInteger(car) || car < 0 || car > 129)
+          return fail("Bad car (owner car can never be gifted).");
+        const delivered = sendTo(room, pid, { admin: "giftcar", car });
+        return done("Gave car #" + car + (delivered ? " (live)." : " — player not connected."));
+      }
+      if (["clear", "heal", "unlock"].includes(what)) {
+        const delivered = sendTo(room, pid,
+          { admin: what === "unlock" ? "unlockall" : what, what: "all" });
+        return done(what + (delivered ? " sent to player." : " — player not connected."));
+      }
+      if (what === "tp") {
+        const spots = { downtown: [0, 0], void: [4320, 0], sunset: [-4320, 0],
+          summit: [0, 4320], neon: [0, -4320], harbor: [9920, 0], palm: [-9920, 0],
+          eclipse: [8680, -8680], marina: [-8680, -8680] };
+        const spot = spots[String(b.place || "downtown").toLowerCase()];
+        if (!spot) return fail("Unknown place.");
+        const delivered = sendTo(room, pid, { admin: "tp", x: spot[0], y: spot[1] });
+        return done("Teleported player to " + b.place + (delivered ? "." : " — not connected."));
+      }
+      return fail("Unknown player action.");
+    }
+    if (action === "code-create") {
+      const kind = b.kind === "global" ? "global" : "server";
+      const type = b.type === "car" ? "car" : "cash";
+      const amount = Math.round(+b.amount || 0), car = Math.round(+b.car);
+      const max = Math.max(1, Math.min(100000, Math.round(+b.max || 1)));
+      const days = Math.max(0, Math.min(3650, Math.round(+b.days || 0)));
+      const expiresAt = days ? Date.now() + days * 86400000 : null;
+      if (type === "cash" && (amount < 1 || amount > 10000000))
+        return fail("Cash amount must be $1-$10,000,000.");
+      if (type === "car" && (!Number.isInteger(car) || car < 0 || car > 129))
+        return fail("Pick a car #0-129 (Admin Only / owner cars can never be in a code).");
+      let name = normCode(b.name).slice(0, 24);
+      if (kind === "global") {
+        if (ownerHash(normCode(b.ownerCode)) !== OWNER_HASH)
+          return fail("GLOBAL codes need your owner code typed once to sign (never stored). Wrong or missing.", 401);
+        if (!name) name = "GIFT" + crypto.randomBytes(3).toString("hex").toUpperCase();
+        const made = signGlobalCode(b.ownerCode, name, type, amount, car, max, expiresAt);
+        const g = parseGlobalCode(made.code);
+        if (!g || !verifyGlobalCode(g)) return fail("Signing failed — try again.", 500);
+        acctStore.globalCodes[made.id] = { label: name, type,
+          amount: type === "cash" ? amount : 0, car: type === "car" ? car : -1,
+          max, used: 0, claims: [], expiresAt, disabled: false, created: Date.now() };
+        delete acctStore.revokedCodes[made.id];
+        persistAccounts();
+        return done("GLOBAL signed code created — works any device, offline, after updates. Copy it now.",
+          { code: made.code });
+      }
+      if (!name) { const A = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; name = "";
+        for (let i = 0; i < 10; i++) name += A[crypto.randomInt(0, A.length)]; }
+      if (name.length < 4) return fail("Code must be 4-24 letters/numbers.");
+      const id = codeId(name);
+      if (acctStore.codes[id]) return fail("That code already exists.", 409);
+      acctStore.codes[id] = { type, amount: type === "cash" ? amount : 0,
+        car: type === "car" ? car : -1, max, used: 0, claims: [],
+        expiresAt, disabled: false, created: Date.now() };
+      persistAccounts();
+      return done("SERVER code created — copy it now (stored hashed, shown once).",
+        { code: name });
+    }
+    if (action === "code-update") {
+      const kind = b.kind === "global" ? "global" : "server", id = String(b.id || "");
+      const rec = kind === "global" ? acctStore.globalCodes[id] : acctStore.codes[id];
+      if (!rec && kind === "server") return fail("Code not found.", 404);
+      if (rec && Number.isFinite(b.max))
+        rec.max = Math.max(rec.used || 0, Math.min(100000, Math.round(b.max)));
+      const days = Math.round(+b.days || 0);
+      if (rec && days > 0) rec.expiresAt = Date.now() + days * 86400000;
+      if ("disabled" in b) {
+        if (kind === "global") {
+          if (b.disabled) { acctStore.revokedCodes[id] = Date.now();
+            if (rec) rec.disabled = true; }
+          else { delete acctStore.revokedCodes[id]; if (rec) rec.disabled = false; }
+        } else if (rec) rec.disabled = !!b.disabled;
+      }
+      persistAccounts();
+      return done("Code updated" + ("disabled" in b
+        ? (b.disabled ? " (disabled)." : " (enabled).") : "."));
+    }
+    if (action === "code-delete") {
+      const kind = b.kind === "global" ? "global" : "server", id = String(b.id || "");
+      if (kind === "global") { // signed codes can't be un-issued: revoke online
+        acctStore.revokedCodes[id] = Date.now();
+        if (acctStore.globalCodes[id]) acctStore.globalCodes[id].disabled = true;
+        persistAccounts();
+        return done("Global code revoked (online redeem blocked; already-redeemed rewards stay).");
+      }
+      if (!acctStore.codes[id]) return fail("Code not found.", 404);
+      delete acctStore.codes[id]; persistAccounts();
+      return done("Server code deleted.");
+    }
+    return fail("Unknown panel action.");
+  });
+}
+
 const server = http.createServer((req, res) => {
   const u = new URL(req.url, "http://x");
   const room = cleanRoom(u.searchParams.get("room"));
@@ -1003,7 +1661,7 @@ const server = http.createServer((req, res) => {
   if (u.pathname === "/offline" || u.pathname === "/offline.html") return sendFile(res, "offline.html", "text/html; charset=utf-8");
   if (u.pathname === "/favicon.ico") { res.writeHead(204); return res.end(); }
   if (u.pathname === "/health")
-    return json(res, 200, { ok: true, game: "nitroverse", stage: 61, rooms: rooms.size,
+    return json(res, 200, { ok: true, game: "nitroverse", stage: 62, rooms: rooms.size,
       players: [...rooms.values()].reduce((n, m) => n + m.size, 0), admin: true,
       cloudAccounts: true, cloudStorage: STORAGE_MODE,
       cloudUsers: Object.keys(acctStore.users).length, roles: Object.keys(acctStore.roles).length,
@@ -1348,6 +2006,8 @@ const server = http.createServer((req, res) => {
         return fail("Unknown command /" + cmd + " — /help lists everything.");
       });
     }
+    if (u.pathname === "/api/admin/panel" && req.method === "POST")
+      return handleAdminPanel(req, res, ip);
     return json(res, 404, { error: "not found" });
   }
 
