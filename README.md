@@ -1,4 +1,15 @@
-# Nitroverse Demo — Stage 82
+# Nitroverse Demo — Stage 83
+
+## Nitroverse Demo — Stage 83
+- 📷 Camera glitch fix: player-delta feed-forward (no rubber-band lag), snap on teleport/enter/exit car, smooth building pull-in, gentler shake/head-bob, quantized dynamic-resolution resize (no flicker), pointer-lock spike clamp, tighter far plane (less z-fight).
+- ☁️ Cloud signup fix: online signup confirms cloud account + player ID + total cloud accounts; admin list auto-refreshes every 5s; offline-file accounts clearly LOCAL ONLY (never in admin cloud list).
+- 🎡 NEW Carnival District (SW, x/y -5200..-8800): connected grid roads, colorful buildings/parks, ferris-wheel landmark + stalls, 7th secret hyper spot, minimap dot, admin teleport + /tp carnival.
+- 🎨 Car customization in Garage detail: paint (12), decals/stripes (6), neon underglow (7), wheels (4), spoiler (4) — per owned car, save.custom local + cloud merge (customAt) + server sanitize, garage preview + gameplay.
+- 🕊️ FREE ROAM / 🚔 POLICE CHASE toggle on homepage + menu + Settings + HUD label.
+- ⭐ Wanted pacing: max +1 star per crime event, one gain per 4s (admin/ability bypass) — no instant ★7.
+- 🔫 WEAPONS menu button + 🔫 WEAPONS tab atop Characters + Weapon Box banner; Unlock Everything includes all weapons (owner 7/7, friend 6/6), admin confirm/list/result show weapons.
+
+
 
 Full visual + gameplay + server bug audit/fix from Stage 81. Highlights:
 ocean gift/pickup spawn freeze fixed; SPACE enter no longer exits on keyup;
