@@ -1,4 +1,34 @@
-# Nitroverse Demo — Stage 158
+# Nitroverse Demo — Stage 165
+
+## Nitroverse Demo — Stage 165
+- 🎨 MAX render scale now climbs with GPU headroom (never auto-lowers).
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 164
+- ❓ Help fixed: 8 secret hypers + MAX graphics note.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 163
+- ⚡ City cache is LRU now — no full-clear hitch when exploring.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 162
+- 🌇 Natural shadows, richer sky light, cinematic filmic grade + city depth haze.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 161
+- 🚶 Pedestrians smoother + natural hip-sway walk.
+- 🌳 Rounded trees/props smoother too.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 160
+- 🏢 Windows get cross-mullions + sill shadows — real depth, not flat glass.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 159
+- 🏎️ MAX car body mesh much denser — smoother curved panels, less faceting.
+- 🛞 MAX wheels rounder; glass canopy curves smoother.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
 
 ## Nitroverse Demo — Stage 158
 - 🛡️ Server: bad JSON body returns 400 instead of hanging; admin settings keep your graphics choice.
