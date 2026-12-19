@@ -1,4 +1,20 @@
-# Nitroverse Demo — Stage 188
+# Nitroverse Demo — Stage 192
+
+## Nitroverse Demo — Stage 192
+- 🚶 Pedestrian finish: rounded scarf/zip/laces and tapered owner crown — no box people.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 191
+- ⚡ Smart building LOD: windows/reflections stay far, heavy trim near only — same MAX look, far fewer wasted triangles.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 190
+- 🏎️ Curved GT wing blade + tapered pylons/horns/crown spikes; glitch shards and stripes are smooth, not cubes.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 189
+- 🛡️ P0 black-screen fix: shader string was truncated, MAX lighting/shadows/reflections render again.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
 
 ## Nitroverse Demo — Stage 188
 - 🏎️ Slim GT wing + flush stripes; orbiting gems instead of white cubes.
