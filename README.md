@@ -1550,3 +1550,25 @@ error (exactly the video). Stage 59/62 used a `<div id="login">`
   (100M, 103B, 1.23T). Admin amount boxes accept typed suffixes
   (100M, 1.5B) via parseBig client + server; new $100M/$1B/$1T/$1Qa chips.
 - Naming: "Nitroverse Demo — Stage 73" everywhere; update log entry.
+
+## Nitroverse Demo — Stage 74 (Dec 18) — Player IDs + Money Save Fix + Characters
+- Every account gets a permanent player ID `NV-XXXXXX`, shown in Profile,
+  leaderboard, cloud pill, in-game admin players list and /admin. Admin
+  panel + /admin + slash commands target by ID for money/unlock/gift/
+  score/role/kick/ban (username search secondary; ambiguous duplicate
+  username asks for the ID). Duplicate usernames are separate accounts:
+  same name + different password = new ID; login picks by password.
+  ID is stored in save + account record; a cloud-wipe restore re-adopts
+  the same ID from the device. Roles/bans keyed by ID.
+- Money save fix: root cause was merge taking max cash, silently
+  undoing admin TAKE AWAY/EXACTLY/set-lower on login/sync, plus local
+  persist keyed by username. Now cashAt/scoreAt stamps: newest balance
+  wins every merge; admin add/remove/set persist locally by ID and push
+  cloud immediately; live cashset carries cashAt.
+- 🧑 CHARACTERS main-menu button + Profile tab open the character grid
+  grouped Common→Rare→Epic→Legendary→Mythic→Limited→Admin Only with
+  equip/owned/locked (Santa LIMITED, owner character ADMIN ONLY).
+- LIMITED Santa's Sleigh dealership showcase only during Christmas
+  event Dec 18-31 America/Los_Angeles; hidden outside event, owned
+  sleigh still garage/equip anytime.
+- Naming: "Nitroverse Demo — Stage 74" everywhere; update log entry.

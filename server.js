@@ -165,7 +165,7 @@ function sendFile(res, file, type) {
 
 const ADMIN_PAGE = `<!DOCTYPE html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nitroverse Demo — Stage 73 · Admin</title><style>
+<title>Nitroverse Demo — Stage 74 · Admin</title><style>
 body{font-family:system-ui,Arial;background:#0b1026;color:#e2e8f0;margin:0;padding:18px}
 .card{max-width:1180px;margin:auto;background:#111827;border:1px solid #334155;border-radius:18px;padding:20px}
 h1{margin:0 0 6px}h3{margin:18px 0 8px}input,button,select{padding:10px 13px;border-radius:11px;border:1px solid #475569;background:#020617;color:#fff;font-weight:700;margin:4px 4px 4px 0}
@@ -187,8 +187,8 @@ table{width:100%;border-collapse:collapse;margin:10px 0}td,th{padding:7px;border
 .box{background:#0f172a;border:1px solid #334155;border-radius:14px;padding:14px;margin:12px 0}
 label{font-size:13px;color:#cbd5e1;font-weight:800}
 </style></head><body><div class="card">
-<h1>🛡️ Nitroverse Demo — Stage 73 · Admin FULL PANEL</h1>
-<p class="small">Nitroverse Demo — Stage 73 · Enter owner code to log in. Everything from the in-game admin panel is here too.</p>
+<h1>🛡️ Nitroverse Demo — Stage 74 · Admin FULL PANEL</h1>
+<p class="small">Nitroverse Demo — Stage 74 · Enter owner code to log in. Everything from the in-game admin panel is here too.</p>
 <div id="nvLoginBox"><input id="tok" name="nv-owner-code" type="password" placeholder="Enter owner code" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true">
 <button id="loginBtn" type="button" onclick="nvLogin()">LOGIN</button> <span id="lmsg" role="alert" style="font-weight:900;font-size:16px;color:#facc15">Type owner code, press LOGIN.</span></div>
 <script>
@@ -263,8 +263,8 @@ document.getElementById('tok').addEventListener('keydown',function(e){
 
 <div class="sec" id="sec-money">
 <h3>💵 My Money (cloud account)</h3>
-<p class="small">Type a username — partial names and any capital letters work, or tap an account on HOME, pick an amount, press ONE button. Applies to their cloud account — appears in game on next login/sync.</p>
-<label>USERNAME <input id="moneyUser" list="acctList" placeholder="e.g. eason5643"></label>
+<p class="small">Type their PLAYER ID (NV-XXXXXX) — usernames can repeat, IDs cannot. Tap an account on HOME to fill it. Applies to their cloud account and saves immediately.</p>
+<label>PLAYER ID / USERNAME <input id="moneyUser" list="acctList" placeholder="NV-XXXXXX or eason5643"></label>
 <button class="alt" onclick="lookup('moneyUser','moneyInfo')">🔎 LOOK UP</button>
 <div id="moneyInfo" class="small"></div>
 <label>AMOUNT ($) <input id="moneyAmt" type="text" inputmode="decimal" value="10000" placeholder="10000 or 100M or 1.5B"></label>
@@ -280,7 +280,7 @@ document.getElementById('tok').addEventListener('keydown',function(e){
 <div class="sec" id="sec-unlock">
 <h3>🔓 Unlock (cloud account)</h3>
 <p class="small">Unlock for yourself or any player by username. Owner car + owner abilities only go to the owner account. Appears in game on next login/sync (online players in a room get it instantly too).</p>
-<label>USERNAME <input id="unlockUser" list="acctList" placeholder="e.g. eason5643"></label>
+<label>PLAYER ID / USERNAME <input id="unlockUser" list="acctList" placeholder="NV-XXXXXX or eason5643"></label>
 <button class="alt" onclick="lookup('unlockUser','unlockInfo')">🔎 LOOK UP</button>
 <div id="unlockInfo" class="small"></div>
 <button onclick="unlockWhat('cars')">🏎️ UNLOCK ALL CARS</button>
@@ -293,8 +293,8 @@ document.getElementById('tok').addEventListener('keydown',function(e){
 <input id="search" placeholder="Search player name / room / id" oninput="renderPlayers()">
 <table><thead><tr><th>Room</th><th>Player</th><th>Car</th><th>Position</th><th>Actions</th></tr></thead>
 <tbody id="players"></tbody></table>
-<div class="box"><h3>🎁 Gift / score / role by username (works offline too)</h3>
-<label>USERNAME <input id="giftUser" list="acctList" placeholder="username"></label>
+<div class="box"><h3>🎁 Gift / score / role by PLAYER ID (works offline too)</h3>
+<label>PLAYER ID / USERNAME <input id="giftUser" list="acctList" placeholder="NV-XXXXXX"></label>
 <label>$ <input id="giftAmt" type="number" value="5000" min="1" style="width:110px"></label>
 <button class="good" onclick="giftCash()">💵 GIFT CASH</button>
 <label>CAR <select id="giftCarSel"></select></label>
@@ -335,7 +335,7 @@ document.getElementById('tok').addEventListener('keydown',function(e){
 
 <div class="sec" id="sec-mygame">
 <h3>🎮 My Game (cloud account settings)</h3>
-<label>USERNAME <input id="gameUser" list="acctList" placeholder="e.g. eason5643"></label>
+<label>PLAYER ID / USERNAME <input id="gameUser" list="acctList" placeholder="NV-XXXXXX or eason5643"></label>
 <button class="alt" onclick="lookup('gameUser','gameInfo')">🔎 LOOK UP</button>
 <div id="gameInfo" class="small"></div>
 <div class="box"><h3>⭐ Score + ❤️ heal + ⭐ wanted</h3>
@@ -353,9 +353,9 @@ document.getElementById('tok').addEventListener('keydown',function(e){
 <label>MODE <select id="setMode"><option value="chase">🚔 Police Chase</option><option value="free">🕊️ Free Roam</option></select></label>
 <button onclick="mySettings()">💾 SAVE SETTINGS</button></div>
 <div class="box"><h3>🔥 Upgrade ALL vehicles (nitro to max)</h3>
-<p class="small">Uses the USERNAME above. Upgrades nitro cooldown to MAX for every vehicle that account owns — total cost shown first, confirm, Custom Cash deducted once. Unowned vehicles are never touched; if they cannot afford the total, nothing is charged or half-upgraded. Applies to the cloud account (live too if online in a room).</p>
+<p class="small">Uses the PLAYER ID above. Upgrades nitro cooldown to MAX for every vehicle that account owns — total cost shown first, confirm, Custom Cash deducted once. Unowned vehicles are never touched; if they cannot afford the total, nothing is charged or half-upgraded. Applies to the cloud account (live too if online in a room).</p>
 <button class="good" onclick="upgradeAll()">🔥 UPGRADE ALL VEHICLES</button>
-<div id="upgradeAllInfo" class="small">Look up the username first to see vehicle count + total cost.</div></div>
+<div id="upgradeAllInfo" class="small">Look up the player ID first to see vehicle count + total cost.</div></div>
 <div class="box"><h3>🔥 Nitro cooldown rules (roles)</h3>
 <p class="small">Normal players: 5.0s cooldown, upgradeable per car. Owner never has a cooldown unless set in game.</p>
 <label>DEV MOD <select id="nitroDev"><option value="0">no cooldown</option><option value="normal">normal 5s</option></select></label>
@@ -404,12 +404,12 @@ document.getElementById('tabs').addEventListener('click',e=>{
 function setAmt(n){document.getElementById('moneyAmt').value=n}
 async function lookup(inputId,infoId){
  const user=document.getElementById(inputId).value.trim();
- if(!user){show(false,'Type a username first.');return}
+ if(!user){show(false,'Type a player ID (NV-XXXXXX) first.');return}
  const r=await panel('account',{user:user});
  const el=document.getElementById(infoId);
  if(!r.ok){el.textContent='';show(false,r.b.error||'not found');return}
  const a=r.b.account;
- el.innerHTML='👤 <b>'+esc(a.user)+'</b> · 💵 $'+fmtBig(a.cash)+' · 🏎️ '+a.cars+'/132 cars · 🎡 '+
+ el.innerHTML='👤 <b>'+esc(a.user)+'</b> <b>'+esc(a.id||'')+'</b> · 💵 $'+fmtBig(a.cash)+' · 🏎️ '+a.cars+'/132 cars · 🎡 '+
   a.abilities+'/28 abilities · ⭐ best '+fmtBig(a.bestScore)+
   (a.owner?' · 👑 OWNER':'')+(a.role?' · role: '+esc(a.role):'')+
   (a.nitro?' · 🔥 nitro: '+a.nitro.need+'/'+a.nitro.owned+' owned not maxed, $'+fmtBig(a.nitro.cost)+' to max all':'')+
@@ -420,17 +420,17 @@ async function lookup(inputId,infoId){
   document.getElementById('setPolice').checked=a.settings.police;
   document.getElementById('setShake').checked=a.settings.shake;
   document.getElementById('setMode').value=a.settings.mode}
- show(true,'Found '+a.user)}
+ show(true,'Found '+a.user+' ('+(a.id||'')+')')}
 async function money(mode){
  const user=document.getElementById('moneyUser').value.trim();
  const amount=document.getElementById('moneyAmt').value;
- if(!user)return show(false,'Type a username first.');
+ if(!user)return show(false,'Type a player ID (NV-XXXXXX) first.');
  if(mode!=='add'&&!confirm((mode==='set'?'Set ':'Take away $'+fmtBig(amount)+' from ')+user+'?'))return;
  const r=await act('money',{user:user,mode:mode,amount:amount});
  if(r.ok)lookup('moneyUser','moneyInfo')}
 async function unlockWhat(what){
  const user=document.getElementById('unlockUser').value.trim();
- if(!user)return show(false,'Type a username first.');
+ if(!user)return show(false,'Type a player ID (NV-XXXXXX) first.');
  if(!confirm('Unlock '+what+' for '+user+'?'))return;
  const r=await act('unlock',{user:user,what:what});
  if(r.ok)lookup('unlockUser','unlockInfo')}
@@ -440,28 +440,28 @@ async function announceAll(){
  await act('announce',{message:message});
  document.getElementById('ann').value=''}
 function giftCash(){const user=document.getElementById('giftUser').value.trim();
- if(!user)return show(false,'Type a username first.');
+ if(!user)return show(false,'Type a player ID (NV-XXXXXX) first.');
  act('money',{user:user,mode:'add',amount:document.getElementById('giftAmt').value})}
 function giftCar(){const user=document.getElementById('giftUser').value.trim();
- if(!user)return show(false,'Type a username first.');
+ if(!user)return show(false,'Type a player ID (NV-XXXXXX) first.');
  act('giftcar-user',{user:user,car:+document.getElementById('giftCarSel').value})}
 function setScoreUser(mode){const user=document.getElementById('giftUser').value.trim();
- if(!user)return show(false,'Type a username first.');
+ if(!user)return show(false,'Type a player ID (NV-XXXXXX) first.');
  act('score-user',{user:user,mode:mode,amount:+document.getElementById('giftScore').value||0})}
 function setRoleUser(){const user=document.getElementById('giftUser').value.trim();
- if(!user)return show(false,'Type a username first.');
+ if(!user)return show(false,'Type a player ID (NV-XXXXXX) first.');
  act('role',{user:user,role:document.getElementById('roleSel').value})}
 function myScore(mode){const user=document.getElementById('gameUser').value.trim();
- if(!user)return show(false,'Type a username first.');
+ if(!user)return show(false,'Type a player ID (NV-XXXXXX) first.');
  act('score-user',{user:user,mode:mode,amount:+document.getElementById('gameScore').value||0})}
 function myHeal(){const user=document.getElementById('gameUser').value.trim();
- if(!user)return show(false,'Type a username first.');
+ if(!user)return show(false,'Type a player ID (NV-XXXXXX) first.');
  act('heal-user',{user:user})}
 function myWanted(){const user=document.getElementById('gameUser').value.trim();
- if(!user)return show(false,'Type a username first.');
+ if(!user)return show(false,'Type a player ID (NV-XXXXXX) first.');
  act('wanted-user',{user:user,stars:+document.getElementById('gameStars').value})}
 function mySettings(){const user=document.getElementById('gameUser').value.trim();
- if(!user)return show(false,'Type a username first.');
+ if(!user)return show(false,'Type a player ID (NV-XXXXXX) first.');
  act('settings-user',{user:user,settings:{
   traffic:document.getElementById('setTraffic').checked,
   police:document.getElementById('setPolice').checked,
@@ -469,7 +469,7 @@ function mySettings(){const user=document.getElementById('gameUser').value.trim(
   mode:document.getElementById('setMode').value}})}
 async function upgradeAll(){
  const user=document.getElementById('gameUser').value.trim();
- if(!user)return show(false,'Type a username first.');
+ if(!user)return show(false,'Type a player ID (NV-XXXXXX) first.');
  const r=await panel('account',{user:user});
  if(!r.ok)return show(false,r.b.error||'not found');
  const a=r.b.account,p=a.nitro||{owned:0,need:0,levels:0,cost:0};
@@ -495,7 +495,7 @@ function renderPlayers(){
  document.getElementById('players').innerHTML=rows.map(p=>{
   const b=(label,action,extra)=>'<button class="alt" onclick="playerAct(\\''+action+'\\',\\''+p.room+'\\',\\''+p.id+'\\','+
    JSON.stringify(extra||{}).replace(/"/g,'&quot;')+')">'+label+'</button>';
-  return '<tr><td>'+esc(p.room)+'</td><td>'+esc(p.name)+' <span class="small">'+esc(p.id)+'</span></td><td>#'+p.car+'</td><td>'+
+  return '<tr><td>'+esc(p.room)+'</td><td>'+esc(p.name)+' <span class="small">'+esc(p.playerId||p.id)+'</span></td><td>#'+p.car+'</td><td>'+
    Math.round(p.x)+', '+Math.round(p.y)+'</td><td>'+
    b('+$10k','grant',{amount:10000})+b('🏎️ Car','giftcar',{car:24})+b('⭐★1','clear')+
    b('❤️ Heal','heal')+b('🔓 Unlock','unlock')+b('🌀 TP downtown','tp',{place:'downtown'})+
@@ -595,17 +595,17 @@ async function load(){
    ['💾 STORAGE',s.storage],['⏱ UPTIME',Math.round(s.uptime/60)+' min']]
   .map(x=>'<div class="stat"><small>'+x[0]+'</small><b>'+esc(x[1])+'</b></div>').join('');
  document.getElementById('accounts').innerHTML=(DATA.accounts||[]).map(a=>
-  '<button class="alt" data-acct="'+esc(a.user)+'" style="margin:3px 4px 3px 0">👤 '+esc(a.user)+'</button> 💵 $'+fmtBig(a.cash)+' · 🏎️ '+a.cars+'/132 · 🎡 '+a.abilities+'/28 · ⭐ '+fmtBig(a.bestScore)+
+  '<button class="alt" data-acct="'+esc(a.id||a.user)+'" style="margin:3px 4px 3px 0">👤 '+esc(a.user)+' · '+esc(a.id||'')+'</button> 💵 $'+fmtBig(a.cash)+' · 🏎️ '+a.cars+'/132 · 🎡 '+a.abilities+'/28 · ⭐ '+fmtBig(a.bestScore)+
   (a.owner?' · 👑':'')+(a.role?' · '+esc(a.role):'')).join('<br>')||
   'No cloud accounts yet — open the game and LOGIN with username + password once (game pass alone does not create one), then Refresh here.';
  document.querySelectorAll('[data-acct]').forEach(btn=>btn.onclick=()=>{
   const u=btn.getAttribute('data-acct');
   ['moneyUser','unlockUser','gameUser','giftUser'].forEach(id=>{
    const el=document.getElementById(id);if(el)el.value=u});
-  show(true,'Picked '+u+' — username filled in Money / Unlock / My Game / Gift boxes.')});
- document.getElementById('acctList').innerHTML=(DATA.accounts||[]).map(a=>'<option value="'+esc(a.user)+'">').join('');
+  show(true,'Picked '+u+' — player ID filled in Money / Unlock / My Game / Gift boxes.')});
+ document.getElementById('acctList').innerHTML=(DATA.accounts||[]).map(a=>'<option value="'+esc(a.id||a.user)+'" label="'+esc(a.user)+'">').join('');
  document.getElementById('rolesList').textContent='Roles: '+
-  ((DATA.roles||[]).map(x=>x.user+' = '+x.role).join(', ')||'none');
+  ((DATA.roles||[]).map(x=>x.user+' ('+(x.id||'')+') = '+x.role).join(', ')||'none');
  if(DATA.nitroRules){
   document.getElementById('nitroDev').value=String(DATA.nitroRules.devmod);
   document.getElementById('nitroAnn').value=String(DATA.nitroRules.announcer)}
@@ -735,13 +735,14 @@ const STORAGE_MODE = (process.env.NITROVERSE_DATA || fs.existsSync("/var/data"))
   ? "disk" : "ephemeral";
 try { fs.mkdirSync(path.dirname(DATA_FILE), { recursive: true }); } catch (e) {}
 console.log("[cloud] account storage:", STORAGE_MODE, DATA_FILE);
-let acctStore = { users: {}, codes: {}, globalCodes: {}, revokedCodes: {}, roles: {}, nitroRules: { devmod: 0, announcer: 'normal' } };
+let acctStore = { users: {}, codes: {}, globalCodes: {}, revokedCodes: {}, roles: {}, bannedIds: {}, nitroRules: { devmod: 0, announcer: 'normal' } };
 try { const parsed = JSON.parse(fs.readFileSync(DATA_FILE, "utf8"));
   if (parsed && parsed.users && typeof parsed.users === "object") acctStore = parsed;
   if (!acctStore.codes || typeof acctStore.codes !== "object") acctStore.codes = {};
   if (!acctStore.globalCodes || typeof acctStore.globalCodes !== "object") acctStore.globalCodes = {};
   if (!acctStore.revokedCodes || typeof acctStore.revokedCodes !== "object") acctStore.revokedCodes = {};
   if (!acctStore.roles || typeof acctStore.roles !== "object") acctStore.roles = {};
+  if (!acctStore.bannedIds || typeof acctStore.bannedIds !== "object") acctStore.bannedIds = {};
 } catch (e) { /* first run: no data file yet */ }
 function persistAccounts() { // synchronous + fsync: a deploy/restart right
   // after a save must not lose the account (file is small, writes are rare)
@@ -764,6 +765,30 @@ function acctRateOk(ip) {
 }
 const cleanUser = (u) => String(u || "").trim();
 const userKey = (u) => cleanUser(u).toLowerCase();
+/* Stage74 permanent player IDs: every account gets NV-XXXXXX, shown in
+   profile/leaderboard/admin and used as THE admin target. Usernames may
+   repeat (same name + different password = different person, different
+   ID); login picks the account whose password matches, and a restore
+   re-register adopts the ID the device presents so it survives the
+   free-server storage wipe. */
+const ID_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+const validPid = (v) => /^NV-[A-HJ-NP-Z2-9]{6}$/.test(String(v || "").toUpperCase());
+const normPid = (v) => validPid(v) ? String(v).toUpperCase() : null;
+function newPid() { let id;
+  do { id = "NV-" + Array.from({ length: 6 },
+    () => ID_CHARS[crypto.randomInt(0, ID_CHARS.length)]).join(""); }
+  while (Object.values(acctStore.users).some((a) => a.id === id));
+  return id; }
+function ensurePid(acct, want) {
+  if (validPid(acct.id)) return acct.id;
+  const w = normPid(want);
+  acct.id = (w && !Object.values(acctStore.users)
+    .some((a) => a !== acct && a.id === w)) ? w : newPid();
+  return acct.id; }
+function acctById(id) { const q = normPid(id); if (!q) return null;
+  return Object.values(acctStore.users).find((a) => a.id === q) || null; }
+function acctsByUser(user) { const q = userKey(user);
+  return Object.values(acctStore.users).filter((a) => userKey(a.user) === q); }
 function hashPass(pass, salt) {
   return crypto.scryptSync(String(pass), salt, 64).toString("hex");
 }
@@ -811,6 +836,9 @@ function sanitizeSave(s) {
   try { out = JSON.parse(JSON.stringify(s)); } catch (e) { return null; }
   if (JSON.stringify(out).length > 250000) return null;
   out.cash = Number.isFinite(out.cash) ? clampCash(out.cash) : 500;
+  out.playerId = normPid(out.playerId) || undefined; // Stage74
+  out.cashAt = Number.isFinite(out.cashAt) ? Math.max(0, out.cashAt) : 0; // Stage74 newest cash wins merge
+  out.scoreAt = Number.isFinite(out.scoreAt) ? Math.max(0, out.scoreAt) : 0;
   out.score = Number.isFinite(out.score) ? Math.max(0, Math.min(SCORE_MAX, Math.round(out.score))) : 0;
   // Stage51 personal best: score field IS the best (leaderboard), never summed
   out.bestScore = Math.max(out.score,
@@ -1183,13 +1211,17 @@ const ROLE_PERMS = {
   devmod: ["announce", "kick", "gift", "giftcar", "wanted", "teleport",
            "settings", "spawn", "debug"],
 };
-function roleOfUser(user) {
-  const r = acctStore.roles[userKey(user || "")];
-  return r && ROLE_PERMS[r.role] ? r.role : null;
-}
+function roleOfAcct(acct) { if (!acct) return null;
+  const r = acctStore.roles[acct.id] ||
+    Object.values(acctStore.roles).find((x) => x.id === acct.id) ||
+    acctStore.roles[userKey(acct.user)]; // legacy username-keyed role
+  return r && ROLE_PERMS[r.role] ? r.role : null; }
+function roleOfUser(user) { const list = acctsByUser(user);
+  return list.length === 1 ? roleOfAcct(list[0]) : null; }
 function roleOfToken(token) {
   const auth = token ? authToken(token) : null;
-  return auth ? { user: auth.acct.user, role: roleOfUser(auth.acct.user) } : null;
+  return auth ? { user: auth.acct.user, id: ensurePid(auth.acct),
+    role: roleOfAcct(auth.acct) } : null;
 }
 const announceRate = new Map(); // identity -> {n, until}
 function announceRateOk(who) { const now = Date.now(), r = announceRate.get(who);
@@ -1240,7 +1272,7 @@ function handleRoles(req, res, u, ip) {
           created: meta.created, lastActive: meta.lastActive, players });
       }
       list.sort((a, b2) => b2.lastActive - a.lastActive);
-      return json(res, 200, { ok: true, stage: 73, rooms: list, players: total,
+      return json(res, 200, { ok: true, stage: 74, rooms: list, players: total,
         note: "Own-server rooms only; public relay rooms are not trackable." });
     }
     if (u.pathname === "/api/roles/me") {
@@ -1251,23 +1283,27 @@ function handleRoles(req, res, u, ip) {
     if (u.pathname === "/api/roles/list") {
       return json(res, 200, { ok: true, storage: STORAGE_MODE,
         roles: Object.values(acctStore.roles)
-          .map((r) => ({ user: r.user, role: r.role, at: r.at || 0 })) });
+          .map((r) => ({ id: r.id || null, user: r.user, role: r.role, at: r.at || 0 })) });
     }
     if (u.pathname === "/api/roles/assign") {
       if (!codeTokenOk(b.token))
         return json(res, 401, { error: "Owner only — enter the owner code first." });
-      const user = cleanUser(b.user);
-      if (!/^[A-Za-z0-9_]{3,24}$/.test(user))
-        return json(res, 400, { error: "Username: 3-24 letters, numbers or _" });
       const role = String(b.role || "").toLowerCase();
       if (!["devmod", "announcer", "none"].includes(role))
         return json(res, 400, { error: "Role must be devmod, announcer or none." });
-      if (role === "none") delete acctStore.roles[userKey(user)];
-      else acctStore.roles[userKey(user)] = { user, role, at: Date.now() };
-      persistAccounts(); auditLog("role-assign", { user, role });
-      return json(res, 200, { ok: true, user, role: role === "none" ? null : role,
+      const found = findAcct(b.id || b.user || "");
+      if (!found.acct)
+        return json(res, 404, { error: found.matches.length > 1
+          ? "That username matches " + found.matches.join(", ") + " — use the player ID."
+          : "No account with that ID/username. They must login in game once first." });
+      const acct = found.acct, user = acct.user, id = ensurePid(acct);
+      if (role === "none") { delete acctStore.roles[id];
+        delete acctStore.roles[userKey(user)]; }
+      else acctStore.roles[id] = { id, user, role, at: Date.now() };
+      persistAccounts(); auditLog("role-assign", { id, user, role });
+      return json(res, 200, { ok: true, id, user, role: role === "none" ? null : role,
         roles: Object.values(acctStore.roles)
-          .map((r) => ({ user: r.user, role: r.role, at: r.at || 0 })) });
+          .map((r) => ({ id: r.id || null, user: r.user, role: r.role, at: r.at || 0 })) });
     }
     if (u.pathname === "/api/roles/action") {
       const type = String(b.type || "");
@@ -1356,9 +1392,16 @@ function handleAccount(req, res, u, ip) {
         return json(res, 400, { error: "Username: 3-24 letters, numbers or _" });
       if (pass.length < 4 || pass.length > 128)
         return json(res, 400, { error: "Password needs at least 4 characters." });
-      const k = userKey(user), acct = acctStore.users[k];
+      const sameName = acctsByUser(user);
+      const passOk = (a) => { const got = Buffer.from(hashPass(pass, a.salt), "hex");
+        const want = Buffer.from(a.hash, "hex");
+        return got.length === want.length && crypto.timingSafeEqual(got, want); };
       if (u.pathname.endsWith("register")) {
-        if (acct) return json(res, 409, { error: "That username already exists — login instead.", code: "exists" });
+        /* Stage74: duplicate usernames are allowed — same name + same
+           password is the same person (exists), same name + different
+           password is a NEW account with its own player ID. */
+        const dupe = sameName.find(passOk);
+        if (dupe) return json(res, 409, { error: "That username + password already exists — login instead.", code: "exists", id: ensurePid(dupe) });
         const salt = crypto.randomBytes(16).toString("hex");
         // Stage67: restore-register may carry the device save so the
         // account + progress land atomically (admin finds it at once).
@@ -1366,28 +1409,32 @@ function handleAccount(req, res, u, ip) {
         if (carried) carried.name = user;
         const fresh = { user, salt, hash: hashPass(pass, salt), created: Date.now(),
           save: carried, updatedAt: carried ? Date.now() : 0, sessions: [] };
-        acctStore.users[k] = fresh;
+        ensurePid(fresh, b.playerId || (carried && carried.playerId));
+        if (carried) carried.playerId = fresh.id;
+        acctStore.users[fresh.id] = fresh;
         const { token, sess, persisted } = newSession(fresh, deviceLabel(req, b.device));
-        return json(res, 200, { ok: true, user, token, save: fresh.save, updatedAt: fresh.updatedAt,
-          storage: STORAGE_MODE, persisted, stage: 73,
+        return json(res, 200, { ok: true, user, id: fresh.id, token, save: fresh.save, updatedAt: fresh.updatedAt,
+          storage: STORAGE_MODE, persisted, stage: 74,
           devices: deviceList(fresh, sess.id) });
       }
-      if (!acct) return json(res, 404, { error: "No cloud account named \"" + user + "\" on the server. If you made it on another device, open the game there and login once to restore it — do not sign up again or you will start fresh.", code: "no-account", storage: STORAGE_MODE });
-      const got = Buffer.from(hashPass(pass, acct.salt), "hex");
-      const want = Buffer.from(acct.hash, "hex");
-      if (got.length !== want.length || !crypto.timingSafeEqual(got, want))
-        return json(res, 401, { error: "Wrong password for \"" + acct.user + "\". Check caps lock and try again.", code: "wrong-pass" });
+      if (!sameName.length) return json(res, 404, { error: "No cloud account named \"" + user + "\" on the server. If you made it on another device, open the game there and login once to restore it — do not sign up again or you will start fresh.", code: "no-account", storage: STORAGE_MODE });
+      let acct = sameName.find((a) => normPid(b.playerId) && a.id === normPid(b.playerId) && passOk(a))
+        || sameName.find(passOk);
+      if (!acct) return json(res, 401, { error: "Wrong password for \"" + user + "\". Check caps lock and try again.", code: "wrong-pass" });
+      ensurePid(acct, b.playerId);
+      if (acct.save) acct.save.playerId = acct.id;
       const { token, sess, persisted } = newSession(acct, deviceLabel(req, b.device));
-      return json(res, 200, { ok: true, user: acct.user, token, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 73,
+      return json(res, 200, { ok: true, user: acct.user, id: acct.id, token, save: acct.save,
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 74,
         devices: deviceList(acct, sess.id) });
     }
     const auth = authToken(b.token);
     if (!auth) return json(res, 401, { error: "Session expired — login again.", code: "bad-token" });
     const { acct, sess } = auth;
+    ensurePid(acct);
     if (u.pathname === "/api/account/load")
-      return json(res, 200, { ok: true, user: acct.user, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 73,
+      return json(res, 200, { ok: true, user: acct.user, id: acct.id, save: acct.save,
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 74,
         devices: deviceList(acct, sess.id) });
     if (u.pathname === "/api/account/save") {
       const clean = sanitizeSave(b.save);
@@ -1401,7 +1448,7 @@ function handleAccount(req, res, u, ip) {
         return json(res, 409, { error: "Newer progress on another device.",
           code: "conflict", save: acct.save, updatedAt: acct.updatedAt || 0,
           storage: STORAGE_MODE });
-      acct.save = clean; acct.updatedAt = Date.now();
+      clean.playerId = acct.id; acct.save = clean; acct.updatedAt = Date.now();
       const persisted = persistAccounts();
       return json(res, 200, { ok: true, updatedAt: acct.updatedAt,
         storage: STORAGE_MODE, persisted,
@@ -1459,11 +1506,11 @@ function nitroUpgradeAllPlan(s) {
 function acctSummary(acct) {
   const s = acct.save || {};
   const st = (s.settings && typeof s.settings === "object") ? s.settings : {};
-  return { user: acct.user, cash: Math.round(+s.cash || 0),
+  return { id: ensurePid(acct), user: acct.user, cash: Math.round(+s.cash || 0),
     cars: Array.isArray(s.owned) ? s.owned.length : 0,
     abilities: Array.isArray(s.abilities) ? s.abilities.length : 0,
     bestScore: Math.round(+s.bestScore || +s.score || 0),
-    owner: !!s.owner, role: roleOfUser(acct.user),
+    owner: !!s.owner, role: roleOfAcct(acct),
     nitro: (() => { const p = nitroUpgradeAllPlan(s);
       return { owned: p.owned, need: p.need, levels: p.levels, cost: p.cost }; })(),
     settings: { traffic: st.traffic !== false, police: st.police !== false,
@@ -1473,23 +1520,30 @@ function acctSummary(acct) {
 /* Stage67: admin lookup is case-insensitive and accepts a unique
    partial name (eason -> Eason5643). Ambiguous partials list matches. */
 function findAcct(name) {
-  const q = userKey(name || "");
+  const raw = String(name || "").trim();
+  const byId = acctById(raw); // Stage74: player ID is THE target
+  if (byId) return { acct: byId, matches: [byId.user + " (" + byId.id + ")"] };
+  const q = userKey(raw);
   if (!q) return { acct: null, matches: [] };
-  if (acctStore.users[q]) return { acct: acctStore.users[q], matches: [acctStore.users[q].user] };
-  const hits = Object.values(acctStore.users)
+  const exact = acctsByUser(raw);
+  const hits = exact.length ? exact : Object.values(acctStore.users)
     .filter((a) => a.user.toLowerCase().includes(q));
   return { acct: hits.length === 1 ? hits[0] : null,
-    matches: hits.map((a) => a.user) };
+    matches: hits.map((a) => a.user + " (" + ensurePid(a) + ")") };
 }
 function ensureAcctSave(acct) {
   if (!acct.save) acct.save = sanitizeSave({ name: acct.user });
+  acct.save.playerId = ensurePid(acct);
   return acct.save;
 }
+function stampCash(s) { s.cashAt = Date.now(); } // Stage74 newest cash wins
+function stampScore(s) { s.scoreAt = Date.now(); }
 function findOnlineByName(name) {
-  const q = String(name || "").toLowerCase();
+  const q = String(name || "").toLowerCase(), qid = normPid(name);
   for (const [room, m] of rooms) for (const [pid, p] of m)
-    if (p.state && p.state.name.toLowerCase() === q)
-      return { room, id: pid, name: p.state.name };
+    if (p.state && ((qid && p.state.playerId === qid) ||
+        p.state.name.toLowerCase() === q))
+      return { room, id: pid, name: p.state.name, playerId: p.state.playerId || null };
   return null;
 }
 function b32encode(buf) { let bits = 0, val = 0, out = "";
@@ -1535,12 +1589,12 @@ function handleAdminPanel(req, res, ip) {
         { user: b.user || undefined, error });
       return json(res, code || 400, { error }); };
     const needAcct = () => {
-      const { acct, matches } = findAcct(b.user || "");
+      const { acct, matches } = findAcct(b.id || b.user || "");
       if (!acct) {
-        const all = Object.values(acctStore.users).map((a) => a.user);
+        const all = Object.values(acctStore.users).map((a) => a.user + " (" + ensurePid(a) + ")");
         fail(matches.length > 1
           ? "\"" + cleanUser(b.user) + "\" matches more than one account: " +
-            matches.join(", ") + ". Type the full username."
+            matches.join(", ") + ". Use the player ID (NV-XXXXXX)."
           : "No cloud account named \"" + cleanUser(b.user) + "\". " +
             (all.length
               ? "Cloud accounts that exist: " + all.slice(0, 12).join(", ") +
@@ -1553,7 +1607,7 @@ function handleAdminPanel(req, res, ip) {
       prune();
       const players = [];
       for (const [r, m] of rooms) for (const [pid, p] of m)
-        if (p.state) players.push({ room: r, id: pid, name: p.state.name,
+        if (p.state) players.push({ room: r, id: pid, playerId: p.state.playerId || null, name: p.state.name,
           car: p.state.car, x: p.state.x, y: p.state.y, online: !!p.res });
       const servers = [...rooms.entries()].map(([room, m]) => {
         const meta = roomMeta.get(room) || {};
@@ -1562,8 +1616,8 @@ function handleAdminPanel(req, res, ip) {
           host: hostP && hostP.state ? hostP.state.name : meta.hostId || null,
           created: meta.created || 0, lastActive: meta.lastActive || 0,
           playerList: [...m.entries()].filter(([, p]) => p.state)
-            .map(([pid, p]) => ({ id: pid, name: p.state.name })) }; });
-      return json(res, 200, { ok: true, stage: 73,
+            .map(([pid, p]) => ({ id: pid, playerId: p.state.playerId || null, name: p.state.name })) }; });
+      return json(res, 200, { ok: true, stage: 74,
         stats: { rooms: rooms.size, players: players.length,
           cloudUsers: Object.keys(acctStore.users).length, bans: bans.size,
           codes: Object.keys(acctStore.codes).length +
@@ -1573,7 +1627,7 @@ function handleAdminPanel(req, res, ip) {
         players, servers, carTiers: CAR_TIERS.map((t, i) => i === 130 ? "OWNER ONLY" : t), // Stage71 EASON DEMON badge in admin
         accounts: Object.values(acctStore.users).map(acctSummary)
           .sort((x, y) => y.bestScore - x.bestScore),
-        roles: Object.values(acctStore.roles).map((r) => ({ user: r.user, role: r.role })),
+        roles: Object.values(acctStore.roles).map((r) => ({ id: r.id || null, user: r.user, role: r.role })),
         nitroRules: acctStore.nitroRules || { devmod: 0, announcer: "normal" },
         codes: { server: Object.keys(acctStore.codes).map((id) =>
             codePublic(id, acctStore.codes[id])),
@@ -1594,12 +1648,12 @@ function handleAdminPanel(req, res, ip) {
       const s = ensureAcctSave(acct), before = Math.round(+s.cash || 0);
       s.cash = mode === "add" ? clampCash(before + amount)
         : mode === "remove" ? Math.max(0, before - amount) : amount;
-      acct.updatedAt = Date.now(); persistAccounts();
-      const t = findOnlineByName(acct.user);
+      stampCash(s); acct.updatedAt = Date.now(); persistAccounts();
+      const t = findOnlineByName(acct.id);
       let live = false;
-      if (t) live = sendTo(t.room, t.id, { admin: "cashset", cash: s.cash });
+      if (t) live = sendTo(t.room, t.id, { admin: "cashset", cash: s.cash, cashAt: s.cashAt });
       return done(acct.user + " money: $" + fmtBig(before) + " → $" +
-        fmtBig(s.cash) + (live ? " (sent live too)." :
+        fmtBig(s.cash) + " [" + acct.id + "]" + (live ? " (sent live too)." :
         " (cloud — appears on next login/sync)."));
     }
     if (action === "unlock") {
@@ -1622,7 +1676,7 @@ function handleAdminPanel(req, res, ip) {
         s.abilities = [...new Set([...(s.abilities || []), ...names])];
       }
       acct.updatedAt = Date.now(); persistAccounts();
-      const t = findOnlineByName(acct.user);
+      const t = findOnlineByName(acct.id);
       let live = false;
       if (t) live = sendTo(t.room, t.id, { admin: "unlockall", what, owner: isOwnerAcct });
       return done("Unlocked " + what + " for " + acct.user + " (" +
@@ -1638,7 +1692,7 @@ function handleAdminPanel(req, res, ip) {
       const had = (s.owned || []).includes(car);
       s.owned = [...new Set([...(s.owned || []), car])];
       acct.updatedAt = Date.now(); persistAccounts();
-      const t = findOnlineByName(acct.user);
+      const t = findOnlineByName(acct.id);
       if (t) sendTo(t.room, t.id, { admin: "giftcar", car });
       return done((had ? acct.user + " already had car #" + car + "."
         : "Gave car #" + car + " (" + CAR_TIERS[car] + ") to " + acct.user + ".") +
@@ -1651,9 +1705,9 @@ function handleAdminPanel(req, res, ip) {
       const cur = Math.round(+s.bestScore || +s.score || 0);
       const next = Math.max(0, Math.min(SCORE_MAX,
         b.mode === "add" ? cur + amount : amount));
-      s.bestScore = next; s.score = next;
+      s.bestScore = next; s.score = next; stampScore(s);
       acct.updatedAt = Date.now(); persistAccounts();
-      const t = findOnlineByName(acct.user);
+      const t = findOnlineByName(acct.id);
       if (t) sendTo(t.room, t.id, { admin: "score", amount: next, add: false });
       return done(acct.user + " best score = " + fmtBig(next) + " (cloud saved).");
     }
@@ -1663,7 +1717,7 @@ function handleAdminPanel(req, res, ip) {
       s.settings = { traffic: given.traffic !== false, police: given.police !== false,
         shake: given.shake !== false, mode: given.mode === "free" ? "free" : "chase" };
       acct.updatedAt = Date.now(); persistAccounts();
-      const t = findOnlineByName(acct.user);
+      const t = findOnlineByName(acct.id);
       if (t) sendTo(t.room, t.id, { admin: "settings", settings: s.settings });
       return done("Settings saved for " + acct.user + ": traffic " +
         (s.settings.traffic ? "ON" : "OFF") + ", police " +
@@ -1671,7 +1725,7 @@ function handleAdminPanel(req, res, ip) {
         (s.settings.shake ? "ON" : "OFF") + ", mode " + s.settings.mode + ".");
     }
     if (action === "heal-user" || action === "wanted-user") {
-      const t = findOnlineByName(b.user);
+      const t = findOnlineByName(b.id || b.user);
       if (!t) return fail(cleanUser(b.user) +
         " is not online in a room right now (heal/wanted need them online).");
       if (action === "heal-user") { sendTo(t.room, t.id, { admin: "heal" });
@@ -1681,15 +1735,16 @@ function handleAdminPanel(req, res, ip) {
       return done(t.name + " wanted = ★" + stars + ".");
     }
     if (action === "role") {
-      const user = cleanUser(b.user), role = String(b.role || "").toLowerCase();
-      if (!/^[A-Za-z0-9_]{3,24}$/.test(user))
-        return fail("Username: 3-24 letters, numbers or _");
+      const role = String(b.role || "").toLowerCase();
       if (!["devmod", "announcer", "none"].includes(role))
         return fail("Role must be devmod, announcer or none.");
-      if (role === "none") delete acctStore.roles[userKey(user)];
-      else acctStore.roles[userKey(user)] = { user, role, at: Date.now() };
+      const acct = needAcct(); if (!acct) return;
+      const id = ensurePid(acct);
+      if (role === "none") { delete acctStore.roles[id];
+        delete acctStore.roles[userKey(acct.user)]; }
+      else acctStore.roles[id] = { id, user: acct.user, role, at: Date.now() };
       persistAccounts();
-      return done(user + " role = " + role + ".");
+      return done(acct.user + " (" + id + ") role = " + role + ".");
     }
     if (action === "upgrade-all") {
       const acct = needAcct(); if (!acct) return;
@@ -1702,14 +1757,14 @@ function handleAdminPanel(req, res, ip) {
         p.need + " vehicles ($" + fmtBig(p.cost) + " total, has $" +
         fmtBig(p.cash) + "). Nothing charged, nothing upgraded.");
       const before = p.cash;
-      s.cash = before - p.cost; // deducted once
+      s.cash = before - p.cost; stampCash(s); // deducted once
       s.nitroUp = (s.nitroUp && typeof s.nitroUp === "object") ? s.nitroUp : {};
       for (const r of p.rows) s.nitroUp[r.i] = r.max; // owned only
       acct.updatedAt = Date.now(); persistAccounts();
-      const t = findOnlineByName(acct.user);
+      const t = findOnlineByName(acct.id);
       let live = false;
       if (t) live = sendTo(t.room, t.id,
-        { admin: "nitroupgradeall", nitroUp: s.nitroUp, cash: s.cash });
+        { admin: "nitroupgradeall", nitroUp: s.nitroUp, cash: s.cash, cashAt: s.cashAt });
       return done("🔥 Upgraded " + p.need + " vehicles of " + acct.user +
         " to max nitro (+" + p.levels + " levels) for $" +
         fmtBig(p.cost) + " — cash $" + fmtBig(before) +
@@ -1746,7 +1801,11 @@ function handleAdminPanel(req, res, ip) {
       const room = cleanRoom(b.room), pid = cleanId(b.id), what = String(b.do || "");
       if (!pid) return fail("Missing player id.");
       if (what === "kick" || what === "ban") {
-        if (what === "ban") bans.add(pid); else kicks.set(pid, Date.now() + 60000);
+        if (what === "ban") { bans.add(pid);
+          const bp = rooms.get(room) && rooms.get(room).get(pid);
+          const bpid = normPid(b.playerId) || (bp && bp.state && bp.state.playerId);
+          if (bpid) { acctStore.bannedIds[bpid] = Date.now(); persistAccounts(); } }
+        else kicks.set(pid, Date.now() + 60000);
         sendTo(room, pid, { admin: what, message: what === "ban"
           ? "You were banned by admin." : "You were kicked by admin." });
         const p = rooms.get(room) && rooms.get(room).get(pid);
@@ -1868,7 +1927,7 @@ const server = http.createServer((req, res) => {
   if (u.pathname === "/offline" || u.pathname === "/offline.html") return sendFile(res, "offline.html", "text/html; charset=utf-8");
   if (u.pathname === "/favicon.ico") { res.writeHead(204); return res.end(); }
   if (u.pathname === "/health")
-    return json(res, 200, { ok: true, game: "nitroverse", stage: 73, rooms: rooms.size,
+    return json(res, 200, { ok: true, game: "nitroverse", stage: 74, rooms: rooms.size,
       players: [...rooms.values()].reduce((n, m) => n + m.size, 0), admin: true,
       cloudAccounts: true, cloudStorage: STORAGE_MODE,
       cloudUsers: Object.keys(acctStore.users).length, roles: Object.keys(acctStore.roles).length,
@@ -1884,10 +1943,10 @@ const server = http.createServer((req, res) => {
   if (u.pathname === "/api/leaderboard" && req.method === "GET") {
     const rows = Object.values(acctStore.users)
       .filter((a) => a && a.save && Number.isFinite(a.save.score))
-      .map((a) => ({ name: String(a.save.name || a.user || "PLAYER")
+      .map((a) => ({ id: ensurePid(a), name: String(a.save.name || a.user || "PLAYER")
           .replace(/[<>&"']/g, "").slice(0, 24),
         score: Math.max(0, Math.min(SCORE_MAX, Math.round(a.save.score))),
-        role: roleOfUser(a.user),
+        role: roleOfAcct(a),
         profile: (a.save.profile && typeof a.save.profile === "object")
           ? a.save.profile : {} }))
       .sort((x, y) => y.score - x.score).slice(0, 10);
@@ -2009,7 +2068,7 @@ const server = http.createServer((req, res) => {
           created: meta.created || 0, lastActive: meta.lastActive || 0 }; });
       return json(res, 200, { rooms: rooms.size, players, bans: [...bans],
         servers,
-        roles: Object.values(acctStore.roles).map((r) => ({ user: r.user, role: r.role })),
+        roles: Object.values(acctStore.roles).map((r) => ({ id: r.id || null, user: r.user, role: r.role })),
         codes: { server: Object.keys(acctStore.codes).length,
           global: Object.keys(acctStore.globalCodes).length,
           revoked: Object.keys(acctStore.revokedCodes).length },
@@ -2037,7 +2096,11 @@ const server = http.createServer((req, res) => {
         }
         if (!pid) return json(res, 400, { error: "missing player id" });
         if (type === "kick" || type === "ban") {
-          if (type === "ban") bans.add(pid); else kicks.set(pid, Date.now() + 60000);
+          if (type === "ban") { bans.add(pid);
+            const bp = rooms.get(r) && rooms.get(r).get(pid);
+            const bpid = normPid(b.playerId) || (bp && bp.state && bp.state.playerId);
+            if (bpid) { acctStore.bannedIds[bpid] = Date.now(); persistAccounts(); } }
+          else kicks.set(pid, Date.now() + 60000);
           sendTo(r, pid, { admin: type, message: type === "ban" ? "You were banned by admin." : "You were kicked by admin." });
           const p = rooms.get(r) && rooms.get(r).get(pid);
           if (p && p.res) { try { p.res.end(); } catch (e) {} }
@@ -2047,6 +2110,8 @@ const server = http.createServer((req, res) => {
           return json(res, 200, { ok: true });
         }
         if (type === "unban") { bans.delete(pid); kicks.delete(pid);
+          const qid = normPid(b.playerId) || normPid(pid);
+          if (qid && acctStore.bannedIds) { delete acctStore.bannedIds[qid]; persistAccounts(); }
           auditLog("unban", { id: pid }); return json(res, 200, { ok: true }); }
         if (type === "grant") {
           const amount = clampCash(parseBig(b.amount));
@@ -2088,7 +2153,7 @@ const server = http.createServer((req, res) => {
         const rest = parts.join(" ");
         const HELP = ["/help — this list",
           "/announce MESSAGE — banner to EVERYONE (solo too)",
-          "/gift NAME AMOUNT — Custom Cash (online or cloud account)",
+          "/gift NV-XXXXXX AMOUNT — Custom Cash by PLAYER ID (username works if unique)",
           "/giftcar NAME #12 — unlock car number (owner car never)",
           "/kick NAME · /ban NAME · /unban NAME-or-ID",
           "/wanted NAME 1-7 · /clear NAME — reset stars to ★1",
@@ -2098,10 +2163,11 @@ const server = http.createServer((req, res) => {
           "/tp NAME downtown|neon|harbor|palm|eclipse|void|sunset|summit|marina",
           "/servers · /players · /codes"].join("  ·  ");
         const findPlayer = (name) => {
-          const q = String(name || "").toLowerCase();
+          const q = String(name || "").toLowerCase(), qid = normPid(name);
           for (const [room, m] of rooms) for (const [pid, p] of m)
-            if (p.state && (p.state.name.toLowerCase() === q || pid.toLowerCase() === q))
-              return { room, id: pid, name: p.state.name };
+            if (p.state && ((qid && p.state.playerId === qid) ||
+                p.state.name.toLowerCase() === q || pid.toLowerCase() === q))
+              return { room, id: pid, name: p.state.name, playerId: p.state.playerId || null };
           return null; };
         const cloudAcct = (name) => findAcct(name || "").acct;
         const done = (message) => { auditLog("command", { cmd, rest: rest.slice(0, 120), message });
@@ -2134,16 +2200,24 @@ const server = http.createServer((req, res) => {
         if (cmd === "unban") {
           const t = findPlayer(parts[0]);
           bans.delete(t ? t.id : cleanId(parts[0])); kicks.delete(t ? t.id : cleanId(parts[0]));
+          const qid = normPid(parts[0]) || (t && t.playerId);
+          if (qid && acctStore.bannedIds) { delete acctStore.bannedIds[qid]; persistAccounts(); }
           return done("Unbanned " + (parts[0] || "") + ".");
         }
         if (cmd === "role") {
           const [user, roleRaw] = parts; const role = String(roleRaw || "").toLowerCase();
           if (!user || !["devmod", "announcer", "none"].includes(role))
-            return fail("Usage: /role NAME devmod|announcer|none");
-          if (role === "none") delete acctStore.roles[userKey(user)];
-          else acctStore.roles[userKey(user)] = { user: cleanUser(user), role, at: Date.now() };
+            return fail("Usage: /role NV-XXXXXX devmod|announcer|none");
+          const found = findAcct(user);
+          if (!found.acct) return fail(found.matches.length > 1
+            ? "Matches " + found.matches.join(", ") + " — use the player ID."
+            : "No account with that ID/username.");
+          const id = ensurePid(found.acct);
+          if (role === "none") { delete acctStore.roles[id];
+            delete acctStore.roles[userKey(found.acct.user)]; }
+          else acctStore.roles[id] = { id, user: found.acct.user, role, at: Date.now() };
           persistAccounts();
-          return done(user + " role = " + role + ".");
+          return done(found.acct.user + " (" + id + ") role = " + role + ".");
         }
         const name = parts[0], arg = parts[1];
         if (!name) return fail("Usage: /" + cmd + " NAME ... — /help lists everything.");
@@ -2154,7 +2228,7 @@ const server = http.createServer((req, res) => {
           if (!amount) return fail("Usage: /gift NAME AMOUNT");
           if (t && sendTo(t.room, t.id, { admin: "grant", amount }))
             return done("Gave $" + fmtBig(amount) + " to " + t.name + " (online).");
-          if (acct && acct.save) { acct.save.cash = clampCash((acct.save.cash || 0) + amount);
+          if (acct && acct.save) { acct.save.cash = clampCash((acct.save.cash || 0) + amount); stampCash(acct.save);
             acct.updatedAt = Date.now(); persistAccounts();
             return done("Gave $" + fmtBig(amount) + " to cloud account " + acct.user + " (offline — lands on next login)."); }
           return fail(name + " is not online and has no cloud save.");
@@ -2196,14 +2270,16 @@ const server = http.createServer((req, res) => {
             return done("Score " + rawAmt + " sent to " + t.name + ".");
           if (acct && acct.save) { const cur = acct.save.bestScore || acct.save.score || 0;
             const next = Math.max(0, Math.min(SCORE_MAX, (rawAmt.startsWith("+") || rawAmt.startsWith("-")) ? cur + amount : amount));
-            acct.save.bestScore = next; acct.save.score = next;
+            acct.save.bestScore = next; acct.save.score = next; stampScore(acct.save);
             acct.updatedAt = Date.now(); persistAccounts();
             return done("Score for " + acct.user + " = " + fmtBig(next) + " (cloud)."); }
           return fail(name + " is not online and has no cloud save.");
         }
         if (!t) return fail(name + " is not in a room right now (kick/ban/wanted/heal/tp need them online).");
         if (cmd === "kick" || cmd === "ban") {
-          if (cmd === "ban") bans.add(t.id); else kicks.set(t.id, Date.now() + 60000);
+          if (cmd === "ban") { bans.add(t.id);
+            if (t.playerId) { acctStore.bannedIds[t.playerId] = Date.now(); persistAccounts(); } }
+          else kicks.set(t.id, Date.now() + 60000);
           sendTo(t.room, t.id, { admin: cmd, message: cmd === "ban" ? "You were banned by admin." : "You were kicked by admin." });
           const p = rooms.get(t.room) && rooms.get(t.room).get(t.id);
           if (p && p.res) { try { p.res.end(); } catch (e) {} }
@@ -2248,7 +2324,9 @@ const server = http.createServer((req, res) => {
   }
 
   /* ----- multiplayer (server-validated) ----- */
-  const blocked = bans.has(id) || (kicks.get(id) || 0) > Date.now();
+  const qPid = normPid(u.searchParams.get("pid"));
+  const blocked = bans.has(id) || (kicks.get(id) || 0) > Date.now() ||
+    (qPid && acctStore.bannedIds && acctStore.bannedIds[qPid]);
   if (u.pathname === "/events" && room && id) {
     if (blocked) return json(res, 403, { error: "removed by admin" });
     res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-store",
@@ -2301,7 +2379,7 @@ const server = http.createServer((req, res) => {
       if (ev === "announce" && !announceRateOk("state:" + id)) ev = undefined;
       if (ev === "giftcar" && CAR_TIERS[Math.min(130, Math.round(num(s.giftCar, 0)))] === "ADMIN ONLY") ev = undefined;
       const state = {
-        id, role: senderRole, name: String(s.name || "PLAYER").replace(/[<>&"']/g, "").slice(0, 14) || "PLAYER",
+        id, playerId: normPid(s.playerId), role: senderRole, name: String(s.name || "PLAYER").replace(/[<>&"']/g, "").slice(0, 14) || "PLAYER",
         x, y, a: num(s.a, 0),
         car: Math.max(0, Math.min(131, num(s.car, 0) | 0)),
         onFoot: s.onFoot ? 1 : 0,
