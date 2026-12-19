@@ -1174,3 +1174,34 @@ Root causes of "cloud doesn't save / can't login on phone":
   enlarged, moved farther off the body (W*.88 / W*1.04), brighter
   cyan/purple tops + under-glow + end fins, animated bob in gameplay
   3D; 2D top view + garage blades enlarged/brightened to match.
+
+## Stage 59 (Dec 18) — Complete Car Bodies
+- 🚗 Root cause of the skeleton look: the lofted body profile was a
+  narrow dome, so from top-down only a spine/canopy read as body and
+  the trunk/rear deck looked missing on every car. Loft profile now
+  takes a flat-deck exponent (body .36, SUV .3, F1 .45, glass .55,
+  owner body .32) giving broad solid hood/trunk decks.
+- 🧱 Solid shell panels on EVERY car (gameplay 3D, traffic + police
+  included): hood deck, trunk/rear deck, tail + nose panels, door/
+  side panels, front/rear fenders + arch lips over wheels. Roof/
+  canopy, bumpers, headlights/taillights, mirrors and tier spoilers
+  unchanged. 2D top view + garage side get matching hood/trunk/door
+  panels. Physics box, speeds (owner 109 MPH base), particle caps
+  and all Stage 58 collision/crash/hearts/equipped-spawn/blade
+  systems preserved.
+- 👑 Owner car: solid silver hood/nose/trunk/tail/quarter/door/
+  fender panels under the futuristic blades, LED lines and red
+  chevron spine (scales now sit on the trunk deck); fender arch
+  lips render at every detail level.
+- 🛡️ /admin full commands: slash command box + /help, player search
+  + per-player buttons, rooms/servers list, code-generator summary,
+  command history, clear success/error. Commands: announce, gift,
+  giftcar, kick/ban/unban, wanted/clear, unlock, score, heal, role,
+  tp, servers/players/codes. Owner session required, rate-limited,
+  audit-logged; gift/giftcar/unlock/score also land on cloud
+  accounts offline. Owner car can never be gifted.
+- 📣 Global announcements: server stores announcements (id +
+  timestamp, 10-min expiry); every client polls every 4s and shows
+  the big banner once, queued — solo, room, relay, homepage and
+  driving all receive them, sender included. Forged creation is
+  blocked (owner/role paths only).

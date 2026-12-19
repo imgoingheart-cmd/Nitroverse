@@ -563,7 +563,7 @@ body{background:#2b3440}
 <input id="passInput" type="password" inputmode="numeric" maxlength="24" placeholder="GAME PASS" autocomplete="off">
 <div id="passMsg"></div><button class="btn" id="passBtn">🔓 ENTER GAME</button>
 <button class="btn alt" id="passLogout">LOGOUT</button></div></div>
-<div id="loader"><div class="logo">NITROVERSE</div><div class="sub2">STAGE 58 · SOLID CARS + REAL CRASHES</div>
+<div id="loader"><div class="logo">NITROVERSE</div><div class="sub2">STAGE 59 · COMPLETE CAR BODIES</div>
 <canvas id="loadCar" width="1120" height="380"></canvas>
 <div id="loadBarWrap"><div id="loadBar"></div></div>
 <div id="loadTip">Building the new city…</div><div class="spinRing"></div></div>
@@ -592,7 +592,7 @@ body{background:#2b3440}
 <div id="camHint">C switch view · scroll / pinch zoom · drag screen to orbit · R/F height · , . angle · − / = zoom · 0 reset. Saved automatically.</div>
 </div>
 <div class="hud" id="help">WASD drive/walk · SPACE tap = get out/in car/boat · hold SPACE drift · SHIFT nitro/run · E ability · M menu · H home · C camera</div>
-<div id="title"><h1>NITROVERSE</h1><p>STAGE 58 · SOLID CARS + REAL CRASHES — no driving through cars · solo by default · owner car 109 MPH</p><button class="btn" id="playBtn">▶ DRIVE</button></div>
+<div id="title"><h1>NITROVERSE</h1><p>STAGE 59 · COMPLETE CAR BODIES — full hood, trunk, doors and fenders on every car · solo by default · owner car 109 MPH</p><button class="btn" id="playBtn">▶ DRIVE</button></div>
 <div class="touch" id="touchL"><button data-k="left">◀</button><button data-k="right">▶</button></div>
 <div id="nitroCd">🔥</div><div class="touch" id="touchR"><button data-k="shift" title="Nitro">🔥</button><button data-k="up">▲</button><button data-k="down">▼</button></div>
 <div class="panel" id="profilePanel"><div class="card" style="width:min(860px,96vw)">
@@ -876,7 +876,7 @@ let NV_USER='';try{NV_USER=sessionStorage.getItem('nitroverse_user')||''}catch(e
    migration only ADDS missing fields, never deletes or resets any. A raw
    backup snapshot is taken before the first save of each stage, every
    persist also writes a per-account backup, and progress autosaves. */
-const NV_STAGE=58;
+const NV_STAGE=59;
 const STARTER_CAR=24; // Stage55: City Hatch (COMMON). Index 0 is Celestial Phantom (GODLY) — never a starter.
 function migrateSave(s){if(!s||typeof s!=='object'||Array.isArray(s))s={};
  if(!Array.isArray(s.owned)||!s.owned.length)s.owned=[STARTER_CAR];
@@ -1010,7 +1010,10 @@ function roadDist(v){let m=((v%ROAD)+ROAD)%ROAD;return Math.min(m,ROAD-m)}
 const isRoad=(x,y)=>x<COAST_X&&(roadDist(x)<RW/2||roadDist(y)<RW/2); // Stage51: no roads over the ocean
 function toast(t){let e=document.getElementById('toast');e.textContent=t;e.style.opacity=1;clearTimeout(e._t);e._t=setTimeout(()=>e.style.opacity=0,2200)}
 let lastAnnounceKey='',lastAnnounceAt=0;
-function showAnnounce(msg,from){const b=document.getElementById('announceBanner');if(!b)return;
+const announceSeen=new Set(),announceQueue=[];let announceBusy=false;
+function showAnnounce(msg,from,id){const b=document.getElementById('announceBanner');if(!b)return;
+ if(id){if(announceSeen.has(id))return;announceSeen.add(id);
+  announceQueue.push([msg,from]);pumpAnnounce();return}
  const key=String(msg||'');const now=Date.now();
  if(key&&key===lastAnnounceKey&&now-lastAnnounceAt<4000)return; // Stage48 peer+server dedupe
  lastAnnounceKey=key;lastAnnounceAt=now;
@@ -1019,6 +1022,24 @@ function showAnnounce(msg,from){const b=document.getElementById('announceBanner'
  b._t=setTimeout(()=>b.style.display='none',6500);
  toast('📣 '+String(msg||'').slice(0,140));try{sirenChirp()}catch(e){}}
 window.__announce=showAnnounce;
+function pumpAnnounce(){if(announceBusy||!announceQueue.length)return;
+ announceBusy=true;const [msg,from]=announceQueue.shift();
+ const b=document.getElementById('announceBanner');
+ if(b){b.textContent='📣 '+(from?from+': ':'ADMIN: ')+String(msg||'').slice(0,140);
+  b.style.display='block';clearTimeout(b._t);
+  b._t=setTimeout(()=>{b.style.display='none';announceBusy=false;pumpAnnounce()},6500)}
+ else announceBusy=false;
+ toast('📣 '+String(msg||'').slice(0,140));try{sirenChirp()}catch(e){}}
+/* Stage59 global announce poll: solo, relay, homepage and driving all
+   receive owner announcements (sender included), queued + deduped. */
+let announceSince=0;
+async function pollAnnounce(){if(!location.protocol.startsWith('http'))return;
+ try{const r=await fetch('/api/announce/latest?since='+announceSince);
+  if(!r.ok)return;const j=await r.json();
+  for(const a of (j.items||[]))showAnnounce(a.message,a.from,a.id);
+  if(Number.isFinite(j.latest))announceSince=Math.max(announceSince,j.latest)}catch(e){}}
+setInterval(pollAnnounce,4000);setTimeout(pollAnnounce,1200);
+window.__announcePoll={poll:pollAnnounce,seen:announceSeen,queue:announceQueue};
 function addCash(n,why){save.cash+=n;persist();updateHud();if(why)toast((n>=0?'+$':'-$')+Math.abs(n).toLocaleString()+' '+why)}
 /* STAGE46 score: +1 every second while playing, +1/sec for every wanted
    star, and smashing/colliding pays an instant bonus plus a temporary
@@ -1367,6 +1388,12 @@ function drawStreamTop(c,car,wheelRot,steerVis){
  c.fillStyle='#0a0f1e';c.beginPath();
  c.moveTo(-L*.12,0);c.lineTo(-L*.52,-Wd*.045);c.lineTo(-L*.52,Wd*.045);c.closePath();c.fill();
  c.strokeStyle='rgba(168,85,247,.95)';c.lineWidth=1.6;c.stroke();
+ // Stage59 solid hood + trunk decks (top view)
+ c.fillStyle='rgba(226,236,250,.92)';c.strokeStyle='rgba(70,90,130,.8)';c.lineWidth=1.4;
+ c.beginPath();c.moveTo(L*.5,-Wd*.26);c.lineTo(L*.34,-Wd*.42);c.lineTo(L*.16,-Wd*.4);
+ c.lineTo(L*.16,Wd*.4);c.lineTo(L*.34,Wd*.42);c.lineTo(L*.5,Wd*.26);c.closePath();c.fill();c.stroke();
+ c.beginPath();c.moveTo(-L*.24,-Wd*.42);c.lineTo(-L*.46,-Wd*.44);c.lineTo(-L*.53,-Wd*.28);
+ c.lineTo(-L*.53,Wd*.28);c.lineTo(-L*.46,Wd*.44);c.lineTo(-L*.24,Wd*.42);c.closePath();c.fill();c.stroke();
  // red chevron spine scales on rear deck (neat, not dots)
  c.shadowBlur=8;c.shadowColor='#ef4444';
  for(let row=0;row<4;row++)for(const sy of[-1,1]){
@@ -1461,6 +1488,16 @@ function drawCar(c,car,scale,wheelRot,steerVis,policeCar,squash){
  c.save();c.translate(0,7);bodyPath();c.fillStyle='rgba(2,6,23,.88)';c.fill();c.restore();
  c.save();c.translate(0,3.5);bodyPath();c.fillStyle=car.c2;c.fill();c.restore();
  bodyPath();c.fillStyle=g;c.strokeStyle='rgba(15,23,42,.65)';c.lineWidth=1.6;c.fill();c.stroke();
+ // Stage59 solid hood + trunk + door panels (top view, every car)
+ c.save();bodyPath();c.clip();
+ c.fillStyle=car.c1;c.strokeStyle='rgba(2,6,23,.5)';c.lineWidth=1.6;
+ c.beginPath();c.moveTo(L*.52,-Wd*.3);c.lineTo(L*.36,-Wd*.48);c.lineTo(L*.18,-Wd*.46);
+ c.lineTo(L*.18,Wd*.46);c.lineTo(L*.36,Wd*.48);c.lineTo(L*.52,Wd*.3);c.closePath();c.fill();c.stroke();
+ c.beginPath();c.moveTo(-L*.3,-Wd*.46);c.lineTo(-L*.5,-Wd*.4);c.lineTo(-L*.52,-Wd*.2);
+ c.lineTo(-L*.52,Wd*.2);c.lineTo(-L*.5,Wd*.4);c.lineTo(-L*.3,Wd*.46);c.closePath();c.fill();c.stroke();
+ for(const sy of[-1,1]){c.fillRect(-L*.28,sy>0?Wd*.34:-Wd*.5,L*.46,Wd*.16);
+  c.strokeRect(-L*.28,sy>0?Wd*.34:-Wd*.5,L*.46,Wd*.16)} // door panels
+ c.restore();
  // paint highlight + stripes
  c.fillStyle='rgba(255,255,255,.20)';c.beginPath();c.ellipse(L*.08,-Wd*.18,L*.34,Wd*.16,-.08,0,7);c.fill();
  c.fillStyle=car.trim;c.fillRect(-L*.48,-3,L*.94,2.4);c.fillRect(-L*.48,2,L*.94,2.4);
@@ -1809,6 +1846,13 @@ function drawDetail(c,car,view){
    c.quadraticCurveTo(cx+L*.53,gy-h*.07,cx+L*.45,gy-h*.04);c.lineTo(cx-L*.42,gy-h*.04);
    c.quadraticCurveTo(cx-L*.5,gy-h*.045,cx-L*.5,gy-h*.07)}
   c.closePath();c.fill();c.stroke();paintTexture(c,cx,gy,L,bodyH,car);
+  // Stage59 hood + trunk deck panels (garage side)
+  c.strokeStyle='rgba(2,6,23,.55)';c.lineWidth=2.5;
+  c.beginPath();c.moveTo(cx+L*.18,topY+h*.09);c.lineTo(cx+L*.44,gy-h*.16);c.stroke();
+  c.beginPath();c.moveTo(cx-L*.3,topY+h*.07);c.lineTo(cx-L*.48,gy-h*.14);c.stroke();
+  c.fillStyle='rgba(255,255,255,.16)';
+  c.beginPath();c.moveTo(cx+L*.2,topY+h*.08);c.lineTo(cx+L*.44,gy-h*.17);c.lineTo(cx+L*.3,topY+h*.13);c.closePath();c.fill();
+  c.beginPath();c.moveTo(cx-L*.32,topY+h*.06);c.lineTo(cx-L*.48,gy-h*.15);c.lineTo(cx-L*.38,topY+h*.12);c.closePath();c.fill();
   // glasshouse + interior
   c.fillStyle=glassGrad(c,cx-L*.3,topY,cx+L*.25,gy);c.beginPath();
   if(suv){roundRectPath(c,cx-L*.42,topY+h*.025,L*.66,bodyH*.52,16)}
@@ -3684,6 +3728,17 @@ function mpJoinServer(room){MP.mode='server';
    else if(s.admin==='announce')showAnnounce(s.message); // big banner everyone sees
    else if(s.admin==='grant'){addCash(s.amount,'admin grant');toast('🛡️ Admin granted $'+s.amount.toLocaleString())}
    else if(s.admin==='giftcar')applyGiftCar(s.car);
+   else if(s.admin==='wanted'){setWanted(s.stars);toast('🛡️ Admin set wanted ★'+wanted)}
+   else if(s.admin==='clear'){resetWantedByAbility();toast('🛡️ Admin reset stars to ★1')}
+   else if(s.admin==='heal'){healCar(true);toast('🛡️ Admin healed you ❤️❤️❤️❤️❤️')}
+   else if(s.admin==='score'){score=s.add?Math.max(0,score+(s.amount||0)):Math.max(0,s.amount||0);
+    save.bestScore=Math.max(save.bestScore||0,score);save.score=save.bestScore;persist();updateHud();
+    toast('🛡️ Admin set score '+score.toLocaleString())}
+   else if(s.admin==='unlock'){save.owned=[...new Set([...(save.owned||[]),
+     ...Array.from({length:130},(_,i)=>i)])];persist();updateHud();
+    toast('🛡️ Admin unlocked all cars (except owner car)!')}
+   else if(s.admin==='tp'){P.x=s.x||0;P.y=s.y||0;P.vx=P.vy=P.av=0;shake=0;
+    toast('🛡️ Admin teleported you')}
    else if(s.admin==='kick'||s.admin==='ban'){toast('🛡️ '+s.message);mpLeave(true);
     mpSetStatus('🛡️ '+s.message)}
    else mpOnState(s)}catch(err){}};
@@ -3752,6 +3807,7 @@ document.getElementById('mpCopy').onclick=async()=>{
   :'Open Nitroverse-Multiplayer.html and join code '+room;
  try{await navigator.clipboard.writeText(link);toast(roomCodeHidden()?'🔗 Invite copied (code hidden)':'🔗 Invite copied: '+link)}
  catch(e){prompt('Copy your invite:',link)}};
+window.__stage59={shell:'flat-deck-loft+hood+trunk+doors+fenders+arch-lips',owner:'solid-silver-black+blades+spine'};
 window.__stage58={crashTier,solveVehicleCollisions,obbHit,collidePair,substepHz:240,
  damageStage,explodeCar,healCar,heartsText,get hearts(){return hearts},
  set hearts(v){hearts=clamp(+v||0,0,5);updateHud()}};
@@ -4719,7 +4775,7 @@ function wheel(cx,cy,cz,r,wd,fx,trim,detail){const keepM=MAT;MAT=13;
    tail). Original procedural geometry; flat facets are small enough to
    read as smooth curves under the env-reflection shader. */
 let LOFT_Q=1; // 1=hero car, 0=traffic (cheaper loft, same silhouette)
-function loft(sections,fx,col,shade,round){
+function loft(sections,fx,col,shade,round,flat){ // Stage59 flat<.82 = broad solid deck (hood/trunk), not a narrow dome
  // Stage28 smooth: Catmull-Rom section interpolation + 48-point rounded
  // profile so body/glass silhouettes curve instead of faceting/pixel steps.
  const sm=(a,b,c,d,t)=>{let t2=t*t,t3=t2*t;
@@ -4740,7 +4796,7 @@ function loft(sections,fx,col,shade,round){
  for(let j=0;j<NP;j++){let a=j/NP*Math.PI*2;
   let pz=Math.sin(a),py=(Math.cos(a)+1)/2;
   pz=Math.sign(pz)*Math.pow(Math.abs(pz),round);
-  py=Math.pow(py,.82);
+  py=Math.pow(py,flat||.82);
   prof.push([pz,py])}
  const P=(lx,ly,lz)=>[fx[0]+lx*fx[1]-lz*fx[2],ly,fx[3]+lx*fx[2]+lz*fx[1]];
  const rings=secs.map(([sx,hw,yb,yt])=>prof.map(([pz,py])=>P(sx,yb+(yt-yb)*py,pz*hw)));
@@ -4852,7 +4908,7 @@ function turbineWheel3D(cx,cy,cz,r,wd,fx,detail){
  MAT=keepM}
 function streamCar3D(x,y,a,car,sc,fx,detail){
  const L=176*sc,W=68*sc; // Stage56 v5 futuristic, physics box unchanged
- const silver=[.88,.92,.97],silverD=[.52,.61,.78],dark=[.035,.045,.09],
+ const silver=[.62,.7,.84],silverD=[.34,.42,.6],dark=[.035,.045,.09],
        blue=[.08,.55,1],cyan=[.45,.9,1],ice=[.85,.96,1],purple=[.55,.25,1],
        red=[.95,.12,.22],pink=[1,.16,.45];
  // cyan/purple underglow + v5 hover glow pads + underglow trail
@@ -4866,8 +4922,17 @@ function streamCar3D(x,y,a,car,sc,fx,detail){
  const bot=6*sc,top=27*sc;
  loft([[.58,.05,.22],[.54,.24,.38],[.45,.42,.58],[.3,.5,.76],[.06,.53,.9],
        [-.2,.555,1],[-.4,.54,.95],[-.5,.47,.8],[-.545,.3,.58]]
-      .map(([sx,hw,yt])=>[sx*L,hw*W,bot,bot+(top-bot)*yt]),fx,silver,1.08,.62);
+      .map(([sx,hw,yt])=>[sx*L,hw*W,bot,bot+(top-bot)*yt]),fx,silver,1.08,.62,.32); // Stage59 broad solid deck
  lbox(0,7.5*sc,0,L*.92,5*sc,W*.96,fx,0,dark,1); // black lower aero
+ // Stage59 COMPLETE BODY: solid hood + trunk/rear deck + rear quarters
+ tbox(L*.3,22.5*sc,0,L*.3,4.5*sc,W*.82,W*.94,-3*sc,5*sc,fx,silver,1.14);   // hood deck
+ tbox(L*.48,18.6*sc,0,L*.16,4*sc,W*.62,W*.8,-2*sc,4*sc,fx,silver,1.1);     // nose deck
+ tbox(-L*.38,25.2*sc,0,L*.32,4.5*sc,W*.94,W*.8,2*sc,4*sc,fx,silver,1.14);  // trunk / rear deck
+ tbox(-L*.5,21.5*sc,0,L*.12,4*sc,W*.8,W*.66,1*sc,3*sc,fx,silverD,1.08);    // tail panel
+ for(const sd of[1,-1]){
+  lbox(-L*.34,16*sc,sd*W*.52,L*.32,13*sc,3*sc,fx,0,silver,1.06);          // rear quarter panel
+  lbox(L*.34,16.5*sc,sd*W*.51,L*.3,12*sc,3*sc,fx,0,silver,1.06);          // front fender panel
+  lbox(-L*.02,14.5*sc,sd*W*.515,L*.34,13*sc,3*sc,fx,0,silver,1.08)}       // door panel (solid)
  // nose: splitter + full-width cyan LED blade + black intake
  lbox(L*.55,6*sc,0,15*sc,3*sc,W*.86,fx,0,dark,1);
  lbox(L*.565,8.4*sc,0,8*sc,1.7*sc,W*.7,fx,0,cyan,2);
@@ -4896,7 +4961,7 @@ function streamCar3D(x,y,a,car,sc,fx,detail){
   // must read clearly top-down + chase (were thin/dark/hugging body)
   const bob=Math.sin(time*3.1+sd*1.7)*2.6*sc;
   lbox(-L*.02,(26*sc)+bob,sd*W*.88,L*.72,3.4*sc,12*sc,fx,0,dark,1.15);
-  lbox(-L*.02,(28.2*sc)+bob,sd*W*.88,L*.68,2*sc,12.8*sc,fx,0,sd>0?cyan:purple,2.25);
+  lbox(-L*.02,(28.2*sc)+bob,sd*W*.88,L*.68,2*sc,7*sc,fx,0,sd>0?[.05,.75,1]:[.62,.2,1],1.9); // Stage59 saturated glow, not white
   lbox(-L*.02,(23.6*sc)+bob,sd*W*.88,L*.6,1.4*sc,10*sc,fx,0,sd>0?purple:cyan,1.9); // under-glow
   lbox(L*.34,(27*sc)+bob,sd*W*.88,L*.06,9*sc,3*sc,fx,0,cyan,2);   // front end fin
   lbox(-L*.38,(27*sc)+bob,sd*W*.88,L*.06,9*sc,3*sc,fx,0,purple,2); // rear end fin
@@ -4917,7 +4982,7 @@ function streamCar3D(x,y,a,car,sc,fx,detail){
  setMat(7);
  loft([[.32,.05,.05],[.25,.2,.48],[.1,.29,.9],[-.08,.31,1],[-.22,.26,.7],[-.34,.13,.28]]
       .map(([sx,hw,yt])=>[sx*L,hw*W,cabBot,cabBot+(cabTop-cabBot)*yt]),
-      fx,[.05,.09,.32],1.18,.6);
+      fx,[.05,.09,.32],1.18,.6,.5);
  setMat(11);
  for(const sd of[1,-1])for(let i=0;i<3;i++)
   lbox(-L*.01,(26.5+i*3.4)*sc,sd*W*(.26-i*.022),L*.36,1.6*sc,1.8*sc,fx,0,i%2?cyan:blue,1.95);
@@ -4944,7 +5009,7 @@ function streamCar3D(x,y,a,car,sc,fx,detail){
  const rows=detail?4:3,per=5;
  for(let row=0;row<rows;row++)for(let i=0;i<per;i++){
   let sx=-L*(.3+row*.05),sz=(i-(per-1)/2)*W*.125*(1-row*.13),
-      sy=(30-row*2)*sc;
+      sy=(31.5-row*1.7)*sc; // Stage59 on solid trunk deck
   lbox(sx,sy,sz,8.5*sc,2.4*sc,6.5*sc,fx,0,(row+i)%2?red:pink,2)}
  // pink rear LED strip + diffuser + cyan fins
  lbox(-L*.545,20*sc,0,3.2*sc,3.2*sc,W*.84,fx,0,pink,2.15);
@@ -4956,16 +5021,16 @@ function streamCar3D(x,y,a,car,sc,fx,detail){
  turbineWheel3D(wx,wrF,-wz,wrF,11*sc,fx,detail);
  turbineWheel3D(-wx,wrR,wz,wrR,12*sc,fx,detail);
  turbineWheel3D(-wx,wrR,-wz,wrR,12*sc,fx,detail);
- if(detail)for(const sd of[1,-1])for(const [ax,wr] of [[wx,wrF],[-wx,wrR]])
+ for(const sd of[1,-1])for(const [ax,wr] of [[wx,wrF],[-wx,wrR]]) // Stage59 fender lips always
   for(let i=0;i<7;i++){let aa=Math.PI*(.08+.84*i/6);
    lbox(ax+Math.cos(aa)*(wr+2.8*sc),wr+Math.sin(aa)*(wr+2*sc),sd*W*.51,
-        10*sc,4*sc,2.8*sc,fx,0,i===3?cyan:silverD,i===3?1.9:1.3)}
+        11*sc,4.5*sc,4.5*sc,fx,0,i===3?cyan:silverD,i===3?1.9:1.3)}
  // v6: second floating blade layer, crown core, roof spine, nose fins
  const magenta=[.91,.47,.98];
  for(const sd of[1,-1]){
   const bob2=Math.sin(time*3.1+sd*1.7+Math.PI)*2.2*sc;
   lbox(-L*.06,(35*sc)+bob2,sd*W*1.04,L*.6,3*sc,10*sc,fx,0,dark,1.15);
-  lbox(-L*.06,(37*sc)+bob2,sd*W*1.04,L*.56,1.8*sc,10.8*sc,fx,0,sd>0?ice:magenta,2.25);
+  lbox(-L*.06,(37*sc)+bob2,sd*W*1.04,L*.56,1.8*sc,6*sc,fx,0,sd>0?[.05,.75,1]:[.85,.2,.95],1.9);
   lbox(L*.5,13*sc,sd*W*.42,L*.14,2*sc,8*sc,fx,0,dark,1.05);
   lbox(L*.5,14.4*sc,sd*W*.42,L*.13,1.2*sc,8.4*sc,fx,0,cyan,2);
   for(let i=0;i<5;i++)lbox(L*(.36-i*.17),8.5*sc,sd*W*.545,L*.07,1.6*sc,1.8*sc,fx,0,i%2?purple:cyan,2)}
@@ -4996,11 +5061,24 @@ function car3D(x,y,a,car,sc,pol,steer,detail,body){detail=detail===undefined?1:d
   wedge:[[.54,.3,.42],[.46,.44,.58],[.3,.49,.76],[.08,.5,.9],[-.18,.515,.99],[-.4,.52,1],[-.52,.48,.86]],
   f1:[[.56,.16,.4],[.46,.3,.5],[.32,.42,.62],[.12,.48,.78],[-.12,.5,.88],[-.36,.52,.92],[-.52,.5,.8]]}[bt]
   ||[[.52,.4,.66],[.46,.47,.86],[.32,.49,.96],[.1,.485,1],[-.16,.49,1.01],[-.36,.51,.98],[-.48,.48,.9],[-.52,.44,.76]];
- loft(SEC.map(([sx,hw,yt])=>[sx*L,hw*W,bot,bot+(top-bot)*yt]),fx,c1,1,bt==='suv'?.72:.9);
+ loft(SEC.map(([sx,hw,yt])=>[sx*L,hw*W,bot,bot+(top-bot)*yt]),fx,c1,1,bt==='suv'?.72:.9,bt==='suv'?.3:bt==='f1'?.45:.36); // Stage59 broad solid deck
  // sculpted hood power-dome + rear haunch crease highlights
  if(detail){lbox(L*.3,top-bh*.06,0,L*.3,3*sc,W*.3,fx,0,c1,1.12);
   for(const sd of[1,-1])lbox(-L*.3,by+bh*.3,sd*W*.515,L*.34,3.5*sc,2.5*sc,fx,0,c2,1.22)}
  lbox(0,by-bh*.52,0,L*.94,7*sc,W*1.02,fx,0,dark,1);                     // lower skirt
+ // Stage59 COMPLETE BODY SHELL (every car, traffic + police too):
+ // solid hood deck, trunk/rear deck, door panels, fenders over wheels.
+ {const dw=bt==='f1'?W*.58:W*.9;
+  tbox(L*.34,top-bh*.1,0,L*.36,bh*.24,dw*.88,dw,-3*sc,5*sc,fx,c1,1.12);        // hood
+  tbox(-L*.39,top-bh*.08,0,L*.3,bh*.26,dw,dw*.84,2*sc,4*sc,fx,c1,1.12);        // trunk / rear deck
+  tbox(-L*.5,by+bh*.18,0,L*.1,bh*.5,W*.9,W*.82,0,3*sc,fx,c1,1.05);             // tail panel
+  tbox(L*.5,by+bh*.14,0,L*.1,bh*.46,W*.84,W*.9,0,3*sc,fx,c1,1.05);             // nose panel
+  for(const sd of[1,-1]){
+   lbox(-L*.02,by,sd*W*.512,L*.6,bh*.8,3*sc,fx,0,c1,1.04);                     // door / side panel
+   lbox(L*.34,by+bh*.3,sd*W*.52,L*.32,bh*.36,4.5*sc,fx,0,c1,1.08);             // front fender
+   lbox(-L*.34,by+bh*.3,sd*W*.52,L*.32,bh*.36,4.5*sc,fx,0,c1,1.08);            // rear fender
+   lbox(L*.34,by+bh*.52,sd*W*.5,L*.3,3.5*sc,5*sc,fx,0,c2,1.15);                // arch lip front
+   lbox(-L*.34,by+bh*.52,sd*W*.5,L*.3,3.5*sc,5*sc,fx,0,c2,1.15)}}              // arch lip rear
  if(detail){
   lbox(-L*.02,by-bh*.42,0,L*.9,bh*.16,W*.995,fx,0,c2,.92);               // subtle lower body band
   if(['super','gt','f1','wedge'].includes(car.body))
@@ -5026,7 +5104,7 @@ function car3D(x,y,a,car,sc,pol,steer,detail,body){detail=detail===undefined?1:d
   :car.body==='f1'
   ?[[.16,.2,.3],[.06,.3,.9],[-.08,.33,1],[-.2,.3,.75],[-.28,.22,.3]]
   :[[.24,.3,.18],[.15,.385,.78],[.02,.41,1],[-.14,.405,.97],[-.28,.38,.68],[-.38,.3,.22]];
- setMat(7);loft(CAB.map(([sx,hw,yt])=>[sx*L,hw*W,cabBot,cabBot+(cabTop-cabBot)*yt]),fx,glass,1.08,.95);setMat(11);
+ setMat(7);loft(CAB.map(([sx,hw,yt])=>[sx*L,hw*W,cabBot,cabBot+(cabTop-cabBot)*yt]),fx,glass,1.08,.95,.55);setMat(11);
  tbox(-L*.09,cabY+cabH/2+2.5*sc,0,cabL*.78,6*sc,W*.66,W*.7,-2*sc,5*sc,fx,c1,1.1);
  lbox(-L*.06,cabY,W*.4,5*sc,cabH*.86,3*sc,fx,0,c1,1);
  lbox(-L*.06,cabY,-W*.4,5*sc,cabH*.86,3*sc,fx,0,c1,1);
@@ -6459,7 +6537,10 @@ $('adminBtn').addEventListener('click',()=>setTimeout(()=>{refresh();
 <script>
 /* STAGE41 update log + save export/import */
 (function(){const $=id=>document.getElementById(id);
-const ENTRIES=[[58,'Dec 18, 2026','Solid Cars + Real Crashes',[
+const ENTRIES=[[59,'Dec 18, 2026','Complete Car Bodies',[
+ '🚗 Every car now has a COMPLETE solid body: hood, trunk/rear deck, doors, fenders over the wheels, bumpers, lights and mirrors — no more skeleton look from top-down.',
+ '👑 Owner car keeps its futuristic blades, LED lines and red spine, now on a full silver/black body with a real trunk deck.']],
+[58,'Dec 18, 2026','Solid Cars + Real Crashes',[
  '🚗 Cars are solid now — no more driving through traffic or police stacking inside each other, even at nitro/launch speed.',
  '💥 Crashes feel real: bounce, spin, sparks, smoke, debris, skid marks and sounds scale with impact. Light tap = gentle, hard crash = dramatic.',
  '🔧 Hard hits dent your car and flicker the headlights — Quick Repair fixes it.',

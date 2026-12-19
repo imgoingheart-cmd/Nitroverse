@@ -39,6 +39,22 @@ const bans = new Set();        // banned player ids (server-authoritative)
 const kicks = new Map();       // id -> until timestamp
 const audit = [];              // last 100 admin actions
 const loginFails = new Map();  // ip -> {n, until}
+/* Stage59 global announcements: stored server-side with id/timestamp so
+   EVERY client sees them — solo, room, relay, homepage or driving —
+   via polling. Only owner/role announce paths can create them. */
+const announcements = []; let announceSeq = 0;
+function pushAnnounce(message, from) {
+  const a = { id: ++announceSeq, message: String(message || "").slice(0, 140),
+    from: String(from || "ADMIN").slice(0, 24), at: Date.now(),
+    exp: Date.now() + 10 * 60 * 1000 };
+  announcements.push(a);
+  while (announcements.length > 20) announcements.shift();
+  return a;
+}
+const adminRate = new Map(); // ip -> {n,until} Stage59 command rate limit
+function adminRateOk(ip) { const now = Date.now(), r = adminRate.get(ip);
+  if (!r || r.until <= now) { adminRate.set(ip, { n: 1, until: now + 60000 }); return true; }
+  return ++r.n <= 60; }
 
 const cleanRoom = (r) => String(r || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12);
 const cleanId = (i) => String(i || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 40);
@@ -122,48 +138,91 @@ const ADMIN_PAGE = `<!DOCTYPE html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Nitroverse Admin</title><style>
 body{font-family:system-ui,Arial;background:#0b1026;color:#e2e8f0;margin:0;padding:24px}
-.card{max-width:900px;margin:auto;background:#111827;border:1px solid #334155;border-radius:18px;padding:22px}
-h1{margin:0 0 6px}input,button,select{padding:11px 14px;border-radius:11px;border:1px solid #475569;
+.card{max-width:980px;margin:auto;background:#111827;border:1px solid #334155;border-radius:18px;padding:22px}
+h1{margin:0 0 6px}h3{margin:22px 0 8px}input,button,select{padding:11px 14px;border-radius:11px;border:1px solid #475569;
 background:#020617;color:#fff;font-weight:700;margin:4px 4px 4px 0}
 button{background:linear-gradient(120deg,#7c3aed,#db2777);border:0;cursor:pointer}
+button.alt{background:#1e293b;border:1px solid #475569}
 table{width:100%;border-collapse:collapse;margin:12px 0}td,th{padding:8px;border-bottom:1px solid #1e293b;text-align:left}
-.small{color:#94a3b8;font-size:13px}pre{background:#020617;padding:12px;border-radius:12px;overflow:auto;max-height:240px}
+.small{color:#94a3b8;font-size:13px}pre{background:#020617;padding:12px;border-radius:12px;overflow:auto;max-height:260px;white-space:pre-wrap}
+#cmd{width:min(640px,92%)}#result{padding:12px;border-radius:12px;background:#020617;min-height:22px;font-weight:700}
+.ok{color:#4ade80}.err{color:#f87171}code{color:#67e8f9}
 </style></head><body><div class="card">
-<h1>🛡️ Nitroverse Admin</h1><p class="small">Enter owner code to log in.</p>
+<h1>🛡️ Nitroverse Admin</h1><p class="small">Enter owner code to log in. Stage 59 — full commands.</p>
 <div id="login"><input id="tok" type="password" placeholder="Enter owner code" autocomplete="current-password">
 <button onclick="login()">LOGIN</button> <span id="lmsg"></span></div>
 <div id="dash" style="display:none">
 <p id="stats"></p>
-<div><input id="ann" placeholder="Announcement to all players" size="38">
-<button onclick="act('announce')">📣 ANNOUNCE</button>
-<button onclick="load()">↻ REFRESH</button>
-<button onclick="logout()">LOGOUT</button></div>
+<h3>⌨️ Commands</h3>
+<div><input id="cmd" placeholder="/help — try /announce hello, /gift NAME 5000, /kick NAME">
+<button onclick="runCmd()">▶ RUN</button><button class="alt" onclick="document.getElementById('cmd').value='/help';runCmd()">/help</button></div>
+<div id="result">Type <code>/help</code> for every command.</div>
+<p class="small">Quick: <button class="alt" onclick="quick('/servers')">🌐 Servers</button>
+<button class="alt" onclick="quick('/players')">👥 Players</button>
+<button class="alt" onclick="quick('/codes')">🎟️ Codes</button>
+<button class="alt" onclick="load()">↻ Refresh</button>
+<button class="alt" onclick="logout()">Logout</button></p>
+<div><input id="ann" placeholder="Announcement to ALL players (solo too)" size="38">
+<button onclick="act('announce')">📣 ANNOUNCE</button></div>
+<h3>👥 Players <span class="small">(search + actions)</span></h3>
+<input id="search" placeholder="Search player name / room / id" oninput="renderPlayers()">
 <table><thead><tr><th>Room</th><th>Player</th><th>Car</th><th>Position</th><th>Actions</th></tr></thead>
 <tbody id="players"></tbody></table>
+<h3>🌐 Rooms / servers</h3><div id="servers" class="small">—</div>
+<h3>🎟️ Code generator</h3><div id="codes" class="small">—</div>
+<p class="small">Create codes in-game: Admin Panel → 🎟️ CODES (global signed codes). Summary above; <code>/codes</code> lists counts.</p>
+<h3>🕘 Command history</h3><pre id="history">No commands yet this session.</pre>
 <h3>Audit log</h3><pre id="audit"></pre></div></div>
 <script>
+let PLAYERS=[],HISTORY=[];
 async function j(u,o){const r=await fetch(u,o);return{ok:r.ok,s:r.status,b:await r.json().catch(()=>({}))}}
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function login(){const r=await j('/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},
  body:JSON.stringify({ownerCode:document.getElementById('tok').value})});
  document.getElementById('lmsg').textContent=r.ok?'✅':(r.b.error||'failed');if(r.ok)load()}
 async function logout(){await j('/api/admin/logout',{method:'POST'});location.reload()}
-async function act(type,room,id){const body={type,room,id,
+function showResult(ok,text){const el=document.getElementById('result');
+ el.className=ok?'ok':'err';el.textContent=(ok?'✅ ':'❌ ')+text}
+async function runCmd(){const input=document.getElementById('cmd');const command=input.value.trim();
+ if(!command)return;
+ const r=await j('/api/admin/command',{method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({command})});
+ const text=r.b.message||r.b.error||'failed';
+ showResult(r.ok,text);
+ HISTORY.unshift(new Date().toLocaleTimeString()+'  '+command+'  →  '+(r.ok?'✅ ':'❌ ')+text);
+ document.getElementById('history').textContent=HISTORY.slice(0,30).join('\\n');
+ if(r.ok)input.value='';load()}
+function quick(c){document.getElementById('cmd').value=c;runCmd()}
+document.getElementById('cmd').addEventListener('keydown',e=>{if(e.key==='Enter')runCmd()});
+async function act(type,room,id,extra){const body=Object.assign({type,room,id,
  message:document.getElementById('ann').value,
- amount:type==='grant'?10000:undefined};
+ amount:type==='grant'?10000:undefined},extra||{});
  const r=await j('/api/admin/action',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
- alert(r.ok?'Done: '+type:(r.b.error||'failed'));load()}
+ showResult(r.ok,r.b.message||(r.ok?'Done: '+type:(r.b.error||'failed')));load()}
+function pbtn(label,type,p,extra){return '<button class="alt" onclick="act(\\''+type+'\\',\\''+p.room+'\\',\\''+p.id+'\\','+
+ JSON.stringify(extra||{}).replace(/"/g,'&quot;')+')">'+label+'</button>'}
+function renderPlayers(){const q=document.getElementById('search').value.toLowerCase();
+ const rows=PLAYERS.filter(p=>!q||(p.name+' '+p.room+' '+p.id).toLowerCase().includes(q));
+ document.getElementById('players').innerHTML=rows.map(p=>
+  '<tr><td>'+esc(p.room)+'</td><td>'+esc(p.name)+' <span class="small">'+esc(p.id)+'</span></td><td>'+p.car+'</td><td>'+
+  Math.round(p.x)+', '+Math.round(p.y)+'</td><td>'+
+  pbtn('+$10k','grant',p)+pbtn('🏎️ Car','giftcar',p,{car:24})+pbtn('⭐★1','clear',p)+
+  pbtn('❤️ Heal','heal',p)+pbtn('👢 Kick','kick',p)+pbtn('🚫 Ban','ban',p)+
+  '</td></tr>').join('')||'<tr><td colspan="5">No players online</td></tr>'}
 async function load(){const r=await j('/api/admin/stats');if(!r.ok)return;
  document.getElementById('login').style.display='none';
  document.getElementById('dash').style.display='block';
  document.getElementById('stats').textContent='Rooms: '+r.b.rooms+' · Players online: '+r.b.players.length+
-  ' · Bans: '+r.b.bans.length+' · Uptime: '+Math.round(r.b.uptime)+'s';
- document.getElementById('players').innerHTML=r.b.players.map(p=>
-  '<tr><td>'+p.room+'</td><td>'+p.name+' <span class="small">'+p.id+'</span></td><td>'+p.car+'</td><td>'+
-  Math.round(p.x)+', '+Math.round(p.y)+'</td><td>'+
-  '<button onclick="act(\\'grant\\',\\''+p.room+'\\',\\''+p.id+'\\')">+$10k</button>'+
-  '<button onclick="act(\\'kick\\',\\''+p.room+'\\',\\''+p.id+'\\')">KICK</button>'+
-  '<button onclick="act(\\'ban\\',\\''+p.room+'\\',\\''+p.id+'\\')">BAN</button></td></tr>').join('')||
-  '<tr><td colspan="5">No players online</td></tr>';
+  ' · Bans: '+r.b.bans.length+' · Roles: '+(r.b.roles||[]).length+
+  ' · Codes: '+((r.b.codes||{}).server||0)+' server / '+((r.b.codes||{}).global||0)+' global'+
+  ' · Uptime: '+Math.round(r.b.uptime)+'s';
+ PLAYERS=r.b.players;renderPlayers();
+ document.getElementById('servers').innerHTML=(r.b.servers||[]).map(sv=>
+  '🌐 <b>'+esc(sv.room)+'</b> · '+sv.players+' player(s) · host '+esc(sv.host||'?')+
+  ' · last active '+new Date(sv.lastActive).toLocaleTimeString()).join('<br>')||'No active rooms (solo players still get announcements).';
+ document.getElementById('codes').textContent='Server codes: '+((r.b.codes||{}).server||0)+
+  ' · Global codes tracked: '+((r.b.codes||{}).global||0)+' · Revoked: '+((r.b.codes||{}).revoked||0)+
+  ' · Roles: '+((r.b.roles||[]).map(x=>x.user+'='+x.role).join(', ')||'none');
  document.getElementById('audit').textContent=r.b.audit.map(a=>a.t+' '+a.action+' '+JSON.stringify(a.detail)).join('\\n')}
 load();setInterval(load,8000);
 </script></body></html>`;
@@ -755,7 +814,7 @@ function handleRoles(req, res, u, ip) {
           created: meta.created, lastActive: meta.lastActive, players });
       }
       list.sort((a, b2) => b2.lastActive - a.lastActive);
-      return json(res, 200, { ok: true, stage: 58, rooms: list, players: total,
+      return json(res, 200, { ok: true, stage: 59, rooms: list, players: total,
         note: "Own-server rooms only; public relay rooms are not trackable." });
     }
     if (u.pathname === "/api/roles/me") {
@@ -812,6 +871,7 @@ function handleRoles(req, res, u, ip) {
             delivered += broadcast(rm, null, { admin: "announce", message,
               from: isOwner ? "OWNER" : me.user, role: role || "owner" });
         }
+        if (!targetRoom) pushAnnounce(message, isOwner ? "OWNER" : me.user);
         auditLog("role-announce", { who, role, delivered, room: targetRoom || "all" });
         return json(res, 200, { ok: true, delivered, rooms: rooms.size,
           room: targetRoom || null });
@@ -879,7 +939,7 @@ function handleAccount(req, res, u, ip) {
         acctStore.users[k] = fresh;
         const { token, sess, persisted } = newSession(fresh, deviceLabel(req, b.device));
         return json(res, 200, { ok: true, user, token, save: null, updatedAt: 0,
-          storage: STORAGE_MODE, persisted, stage: 58,
+          storage: STORAGE_MODE, persisted, stage: 59,
           devices: deviceList(fresh, sess.id) });
       }
       if (!acct) return json(res, 404, { error: "No cloud account named \"" + user + "\" on the server. If you made it on another device, open the game there and login once to restore it — do not sign up again or you will start fresh.", code: "no-account", storage: STORAGE_MODE });
@@ -889,7 +949,7 @@ function handleAccount(req, res, u, ip) {
         return json(res, 401, { error: "Wrong password for \"" + acct.user + "\". Check caps lock and try again.", code: "wrong-pass" });
       const { token, sess, persisted } = newSession(acct, deviceLabel(req, b.device));
       return json(res, 200, { ok: true, user: acct.user, token, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 58,
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 59,
         devices: deviceList(acct, sess.id) });
     }
     const auth = authToken(b.token);
@@ -897,7 +957,7 @@ function handleAccount(req, res, u, ip) {
     const { acct, sess } = auth;
     if (u.pathname === "/api/account/load")
       return json(res, 200, { ok: true, user: acct.user, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 58,
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 59,
         devices: deviceList(acct, sess.id) });
     if (u.pathname === "/api/account/save") {
       const clean = sanitizeSave(b.save);
@@ -943,7 +1003,7 @@ const server = http.createServer((req, res) => {
   if (u.pathname === "/offline" || u.pathname === "/offline.html") return sendFile(res, "offline.html", "text/html; charset=utf-8");
   if (u.pathname === "/favicon.ico") { res.writeHead(204); return res.end(); }
   if (u.pathname === "/health")
-    return json(res, 200, { ok: true, game: "nitroverse", stage: 58, rooms: rooms.size,
+    return json(res, 200, { ok: true, game: "nitroverse", stage: 59, rooms: rooms.size,
       players: [...rooms.values()].reduce((n, m) => n + m.size, 0), admin: true,
       cloudAccounts: true, cloudStorage: STORAGE_MODE,
       cloudUsers: Object.keys(acctStore.users).length, roles: Object.keys(acctStore.roles).length,
@@ -1065,10 +1125,22 @@ const server = http.createServer((req, res) => {
       for (const [r, m] of rooms) for (const [pid, p] of m)
         if (p.state) players.push({ room: r, id: pid, name: p.state.name, car: p.state.car,
           x: p.state.x, y: p.state.y, online: !!p.res });
+      const servers = [...rooms.entries()].map(([room, m]) => {
+        const meta = roomMeta.get(room) || {};
+        const hostP = meta.hostId && m.get(meta.hostId);
+        return { room, players: m.size,
+          host: hostP && hostP.state ? hostP.state.name : meta.hostId || null,
+          created: meta.created || 0, lastActive: meta.lastActive || 0 }; });
       return json(res, 200, { rooms: rooms.size, players, bans: [...bans],
+        servers,
+        roles: Object.values(acctStore.roles).map((r) => ({ user: r.user, role: r.role })),
+        codes: { server: Object.keys(acctStore.codes).length,
+          global: Object.keys(acctStore.globalCodes).length,
+          revoked: Object.keys(acctStore.revokedCodes).length },
         audit: audit.slice(0, 50), uptime: process.uptime() });
     }
     if (u.pathname === "/api/admin/action" && req.method === "POST") {
+      if (!adminRateOk(ip)) return json(res, 429, { error: "Too many admin actions. Wait a minute." });
       return readBody(req, 2048, (b, err) => {
         if (err) return json(res, err, { error: "bad request" });
         const type = String(b.type || ""), r = cleanRoom(b.room), pid = cleanId(b.id);
@@ -1077,6 +1149,7 @@ const server = http.createServer((req, res) => {
           if (!message) return json(res, 400, { error: "empty announcement" });
           let delivered = 0;
           for (const rm of rooms.keys()) delivered += broadcast(rm, null, { admin: "announce", message });
+          pushAnnounce(message, "OWNER");
           auditLog("announce", { message, delivered });
           return json(res, 200, { ok: true, delivered, rooms: rooms.size });
         }
@@ -1116,10 +1189,175 @@ const server = http.createServer((req, res) => {
           auditLog("giftcar", { room: r, id: pid, car, delivered });
           return json(res, 200, { ok: true, car, delivered });
         }
+        if (["wanted","clear","heal","score","unlock","tp"].includes(type)) {
+          const stars = Math.max(0, Math.min(7, Math.round(+b.stars || 1)));
+          const delivered = sendTo(r, pid, { admin: type, stars,
+            amount: Math.max(-1000000000, Math.min(1000000000, Math.trunc(+b.amount || 0))),
+            x: Math.max(-20000, Math.min(20000, +b.x || 0)),
+            y: Math.max(-20000, Math.min(20000, +b.y || 0)) });
+          auditLog(type, { room: r, id: pid, stars, delivered });
+          return json(res, 200, { ok: true, delivered,
+            message: delivered ? type + " sent to player." : "Player not connected (solo/offline) — not delivered." });
+        }
         return json(res, 400, { error: "unknown action" });
       });
     }
+    if (u.pathname === "/api/admin/command" && req.method === "POST") {
+      if (!adminRateOk(ip)) return json(res, 429, { error: "Too many commands. Wait a minute." });
+      return readBody(req, 2048, (b, err) => {
+        if (err) return json(res, err, { error: "bad request" });
+        const raw = String(b.command || "").trim().slice(0, 300);
+        const parts = raw.replace(/^\//, "").split(/\s+/).filter(Boolean);
+        const cmd = (parts.shift() || "").toLowerCase();
+        const rest = parts.join(" ");
+        const HELP = ["/help — this list",
+          "/announce MESSAGE — banner to EVERYONE (solo too)",
+          "/gift NAME AMOUNT — Custom Cash (online or cloud account)",
+          "/giftcar NAME #12 — unlock car number (owner car never)",
+          "/kick NAME · /ban NAME · /unban NAME-or-ID",
+          "/wanted NAME 1-7 · /clear NAME — reset stars to ★1",
+          "/unlock NAME — all cars except owner car",
+          "/score NAME 50000 or +5000 · /heal NAME — hearts + repair",
+          "/role NAME devmod|announcer|none",
+          "/tp NAME downtown|neon|harbor|palm|eclipse|void|sunset|summit|marina",
+          "/servers · /players · /codes"].join("  ·  ");
+        const findPlayer = (name) => {
+          const q = String(name || "").toLowerCase();
+          for (const [room, m] of rooms) for (const [pid, p] of m)
+            if (p.state && (p.state.name.toLowerCase() === q || pid.toLowerCase() === q))
+              return { room, id: pid, name: p.state.name };
+          return null; };
+        const cloudAcct = (name) => acctStore.users[userKey(name || "")] || null;
+        const done = (message) => { auditLog("command", { cmd, rest: rest.slice(0, 120), message });
+          return json(res, 200, { ok: true, message }); };
+        const fail = (error) => { auditLog("command-failed", { cmd, rest: rest.slice(0, 120), error });
+          return json(res, 400, { error }); };
+        if (!cmd || cmd === "help") return done(HELP);
+        if (cmd === "announce" || cmd === "say") {
+          const message = rest.replace(/[<>&"']/g, "").slice(0, 140);
+          if (!message) return fail("Usage: /announce MESSAGE");
+          let delivered = 0;
+          for (const rm of rooms.keys()) delivered += broadcast(rm, null, { admin: "announce", message, from: "OWNER" });
+          pushAnnounce(message, "OWNER");
+          return done("Announced to everyone (solo players get it within seconds). Live rooms reached: " + delivered);
+        }
+        if (cmd === "servers") {
+          const list = [...rooms.entries()].map(([room, m]) => room + " (" + m.size + ")");
+          return done(list.length ? "Active servers: " + list.join(", ") : "No active rooms. Solo players still get announcements.");
+        }
+        if (cmd === "players") {
+          const list = [];
+          for (const [room, m] of rooms) for (const [, p] of m)
+            if (p.state) list.push(p.state.name + " @ " + room);
+          return done(list.length ? "Online: " + list.join(", ") : "No players in rooms right now.");
+        }
+        if (cmd === "codes")
+          return done("Codes: " + Object.keys(acctStore.codes).length + " server, " +
+            Object.keys(acctStore.globalCodes).length + " global tracked, " +
+            Object.keys(acctStore.revokedCodes).length + " revoked. Create in-game Admin → 🎟️ CODES.");
+        if (cmd === "unban") {
+          const t = findPlayer(parts[0]);
+          bans.delete(t ? t.id : cleanId(parts[0])); kicks.delete(t ? t.id : cleanId(parts[0]));
+          return done("Unbanned " + (parts[0] || "") + ".");
+        }
+        if (cmd === "role") {
+          const [user, roleRaw] = parts; const role = String(roleRaw || "").toLowerCase();
+          if (!user || !["devmod", "announcer", "none"].includes(role))
+            return fail("Usage: /role NAME devmod|announcer|none");
+          if (role === "none") delete acctStore.roles[userKey(user)];
+          else acctStore.roles[userKey(user)] = { user: cleanUser(user), role, at: Date.now() };
+          persistAccounts();
+          return done(user + " role = " + role + ".");
+        }
+        const name = parts[0], arg = parts[1];
+        if (!name) return fail("Usage: /" + cmd + " NAME ... — /help lists everything.");
+        const t = findPlayer(name), acct = cloudAcct(name);
+        if (acct && !acct.save) acct.save = sanitizeSave({ name: acct.user });
+        if (cmd === "gift" || cmd === "cash") {
+          const amount = Math.max(1, Math.min(10000000, Math.trunc(+String(arg || "").replace(/[$,]/g, "") || 0)));
+          if (!amount) return fail("Usage: /gift NAME AMOUNT");
+          if (t && sendTo(t.room, t.id, { admin: "grant", amount }))
+            return done("Gave $" + amount.toLocaleString() + " to " + t.name + " (online).");
+          if (acct && acct.save) { acct.save.cash = Math.min(999999999, (acct.save.cash || 0) + amount);
+            acct.updatedAt = Date.now(); persistAccounts();
+            return done("Gave $" + amount.toLocaleString() + " to cloud account " + acct.user + " (offline — lands on next login)."); }
+          return fail(name + " is not online and has no cloud save.");
+        }
+        if (cmd === "giftcar" || cmd === "givecar") {
+          const car = Math.trunc(+String(arg || "").replace("#", ""));
+          if (!Number.isInteger(car) || car < 0 || car > 129)
+            return fail("Usage: /giftcar NAME #0-129 (owner car 130 can never be gifted)");
+          if (t && sendTo(t.room, t.id, { admin: "giftcar", car }))
+            return done("Gave car #" + car + " to " + t.name + " (online).");
+          if (acct && acct.save) { acct.save.owned = [...new Set([...(acct.save.owned || []), car])];
+            acct.updatedAt = Date.now(); persistAccounts();
+            return done("Gave car #" + car + " to cloud account " + acct.user + " (offline)."); }
+          return fail(name + " is not online and has no cloud save.");
+        }
+        if (cmd === "unlock") {
+          if (t && sendTo(t.room, t.id, { admin: "unlock" }))
+            return done("Unlocked all cars (except owner car) for " + t.name + ".");
+          if (acct && acct.save) { acct.save.owned = [...new Set([...(acct.save.owned || []),
+              ...Array.from({ length: 130 }, (_, i) => i)])];
+            acct.updatedAt = Date.now(); persistAccounts();
+            return done("Unlocked all cars (except owner car) for cloud account " + acct.user + "."); }
+          return fail(name + " is not online and has no cloud save.");
+        }
+        if (cmd === "score") {
+          const rawAmt = String(arg || "").replace(/[$,]/g, "");
+          const amount = Math.trunc(+rawAmt || 0);
+          if (!arg) return fail("Usage: /score NAME 50000 or +5000");
+          if (t && sendTo(t.room, t.id, { admin: "score", amount, add: rawAmt.startsWith("+") || rawAmt.startsWith("-") }))
+            return done("Score " + rawAmt + " sent to " + t.name + ".");
+          if (acct && acct.save) { const cur = acct.save.bestScore || acct.save.score || 0;
+            const next = Math.max(0, Math.min(1e12, (rawAmt.startsWith("+") || rawAmt.startsWith("-")) ? cur + amount : amount));
+            acct.save.bestScore = next; acct.save.score = next;
+            acct.updatedAt = Date.now(); persistAccounts();
+            return done("Score for " + acct.user + " = " + next.toLocaleString() + " (cloud)."); }
+          return fail(name + " is not online and has no cloud save.");
+        }
+        if (!t) return fail(name + " is not in a room right now (kick/ban/wanted/heal/tp need them online).");
+        if (cmd === "kick" || cmd === "ban") {
+          if (cmd === "ban") bans.add(t.id); else kicks.set(t.id, Date.now() + 60000);
+          sendTo(t.room, t.id, { admin: cmd, message: cmd === "ban" ? "You were banned by admin." : "You were kicked by admin." });
+          const p = rooms.get(t.room) && rooms.get(t.room).get(t.id);
+          if (p && p.res) { try { p.res.end(); } catch (e) {} }
+          if (rooms.get(t.room)) rooms.get(t.room).delete(t.id);
+          broadcast(t.room, t.id, { id: t.id, gone: true });
+          return done((cmd === "ban" ? "Banned " : "Kicked ") + t.name + ".");
+        }
+        if (cmd === "wanted" || cmd === "stars") {
+          const stars = Math.max(0, Math.min(7, Math.round(+arg || 1)));
+          sendTo(t.room, t.id, { admin: "wanted", stars });
+          return done(t.name + " wanted = ★" + stars + ".");
+        }
+        if (cmd === "clear") { sendTo(t.room, t.id, { admin: "clear" });
+          return done(t.name + " stars reset to ★1."); }
+        if (cmd === "heal") { sendTo(t.room, t.id, { admin: "heal" });
+          return done("Healed " + t.name + " (hearts + repair)."); }
+        if (cmd === "tp" || cmd === "teleport") {
+          const spots = { downtown: [0, 0], void: [4320, 0], sunset: [-4320, 0],
+            summit: [0, 4320], neon: [0, -4320], harbor: [9920, 0], palm: [-9920, 0],
+            peaks: [0, 9920], bay: [0, -9920], aurora: [8680, 8680],
+            coral: [-8680, 8680], eclipse: [8680, -8680], marina: [-8680, -8680] };
+          const spot = spots[String(arg || "downtown").toLowerCase()];
+          if (!spot) return fail("Unknown place. Try downtown, neon, harbor, palm, eclipse, void, sunset, summit, marina.");
+          sendTo(t.room, t.id, { admin: "tp", x: spot[0], y: spot[1] });
+          return done("Teleported " + t.name + " to " + arg + ".");
+        }
+        return fail("Unknown command /" + cmd + " — /help lists everything.");
+      });
+    }
     return json(res, 404, { error: "not found" });
+  }
+
+  /* Stage59: global announcements for solo/relay/homepage clients.
+     Read-only; creating announcements requires owner/role auth above. */
+  if (u.pathname === "/api/announce/latest" && req.method === "GET") {
+    const since = Math.max(0, Math.trunc(+u.searchParams.get("since") || 0));
+    const now = Date.now();
+    return json(res, 200, { ok: true, latest: announceSeq,
+      items: announcements.filter((a) => a.id > since && a.exp > now) });
   }
 
   /* ----- multiplayer (server-validated) ----- */
