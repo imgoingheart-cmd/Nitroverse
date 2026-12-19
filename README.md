@@ -1,5 +1,29 @@
-# Nitroverse Demo — Stage 364
+# Nitroverse Demo — Stage 372
 
+## Nitroverse Demo — Stage 372
+- 🔒 Relock really locks: locking admin now clears the owner token and code-signing key from the tab, roles older than an account can no longer be inherited, and already-claimed codes never return a reward twice.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 371
+- 🛡️ Role inheritance blocked: registering with a leftover DEV MOD player ID no longer inherits the role, admin Unlock Everything now really sets Ember Vault state, and sign-up can no longer bypass the login lock or leak player IDs.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 370
+- ⚡ Leaner MAX wheels: wheel tread/sidewall math no longer recomputes the same trigonometry ten times per segment on every car every frame — identical wheels, less CPU at MAX.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 369
+- 📱 Notch-safe HUD + keyboard garage: cash, speed, minimap and menu respect phone safe-area insets, touch taps no longer leave cards stuck lifted, and garage/dealership cars are keyboard-focusable with Enter/Space to equip or buy.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 368
+- 🏎️ No LOD flicker: traffic, police, parked and peer cars keep their detail level until clearly past the boundary, so models no longer flicker between detail levels while hovering at one distance.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 367
+- ⚡ Faster startup, correct shadows: road texture generation only wraps near tile edges (much faster load), shadow softness now matches each graphics preset, reduced-motion truly stops looping animations, and garage art survives graphics changes instead of repainting.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 366
+- 🐦 Authored birds: circling birds now have ellipsoid bodies, heads and two-segment flapping wings angled along their flight path instead of three flat boxes.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 365
+- 🌐 Room host + announce bounds: multiplayer room host now migrates to a remaining player when the host leaves instead of pointing at a ghost, and announcement dedupe/queue memory is capped so long sessions cannot grow it forever.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
 ## Nitroverse Demo — Stage 364
 - 🛡️ Unguessable room codes: multiplayer room codes now come from cryptographic randomness instead of Math.random, so private rooms cannot be predicted.
 - 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
