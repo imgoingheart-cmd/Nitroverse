@@ -358,7 +358,8 @@ function sanitizeSave(s) {
     .filter((i) => Number.isInteger(i) && i >= 0 && i < 131))];
   if (!out.owned.length) out.owned = [24];
   out.car = Number.isInteger(out.car) && out.car >= 0 && out.car < 131 && out.owned.includes(out.car)
-    ? out.car : out.owned[0];
+    ? out.car : (out.owned.includes(24) ? 24 : (out.owned.find(i => i !== 0) ?? 24)); // Stage58 never default to Godly index0
+  out.carAt = Number.isFinite(out.carAt) ? out.carAt : 0;
   out.abilities = [...new Set((Array.isArray(out.abilities) ? out.abilities : ["Shockwave"])
     .filter((a) => typeof a === "string" && a.length <= 32))].slice(0, 28); // Stage52: 28 abilities
   if (!out.abilities.length) out.abilities = ["Shockwave"];
@@ -754,7 +755,7 @@ function handleRoles(req, res, u, ip) {
           created: meta.created, lastActive: meta.lastActive, players });
       }
       list.sort((a, b2) => b2.lastActive - a.lastActive);
-      return json(res, 200, { ok: true, stage: 56, rooms: list, players: total,
+      return json(res, 200, { ok: true, stage: 58, rooms: list, players: total,
         note: "Own-server rooms only; public relay rooms are not trackable." });
     }
     if (u.pathname === "/api/roles/me") {
@@ -878,7 +879,7 @@ function handleAccount(req, res, u, ip) {
         acctStore.users[k] = fresh;
         const { token, sess, persisted } = newSession(fresh, deviceLabel(req, b.device));
         return json(res, 200, { ok: true, user, token, save: null, updatedAt: 0,
-          storage: STORAGE_MODE, persisted, stage: 56,
+          storage: STORAGE_MODE, persisted, stage: 58,
           devices: deviceList(fresh, sess.id) });
       }
       if (!acct) return json(res, 404, { error: "No cloud account named \"" + user + "\" on the server. If you made it on another device, open the game there and login once to restore it — do not sign up again or you will start fresh.", code: "no-account", storage: STORAGE_MODE });
@@ -888,7 +889,7 @@ function handleAccount(req, res, u, ip) {
         return json(res, 401, { error: "Wrong password for \"" + acct.user + "\". Check caps lock and try again.", code: "wrong-pass" });
       const { token, sess, persisted } = newSession(acct, deviceLabel(req, b.device));
       return json(res, 200, { ok: true, user: acct.user, token, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 56,
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 58,
         devices: deviceList(acct, sess.id) });
     }
     const auth = authToken(b.token);
@@ -896,7 +897,7 @@ function handleAccount(req, res, u, ip) {
     const { acct, sess } = auth;
     if (u.pathname === "/api/account/load")
       return json(res, 200, { ok: true, user: acct.user, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 56,
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 58,
         devices: deviceList(acct, sess.id) });
     if (u.pathname === "/api/account/save") {
       const clean = sanitizeSave(b.save);
@@ -942,7 +943,7 @@ const server = http.createServer((req, res) => {
   if (u.pathname === "/offline" || u.pathname === "/offline.html") return sendFile(res, "offline.html", "text/html; charset=utf-8");
   if (u.pathname === "/favicon.ico") { res.writeHead(204); return res.end(); }
   if (u.pathname === "/health")
-    return json(res, 200, { ok: true, game: "nitroverse", stage: 56, rooms: rooms.size,
+    return json(res, 200, { ok: true, game: "nitroverse", stage: 58, rooms: rooms.size,
       players: [...rooms.values()].reduce((n, m) => n + m.size, 0), admin: true,
       cloudAccounts: true, cloudStorage: STORAGE_MODE,
       cloudUsers: Object.keys(acctStore.users).length, roles: Object.keys(acctStore.roles).length,

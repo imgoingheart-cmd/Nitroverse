@@ -1116,3 +1116,61 @@ Root causes of "cloud doesn't save / can't login on phone":
   cumulative questTotal preserved for Battle Pass XP/achievements.
   Online the cycle uses server time from /health (clock-exploit
   resistant); offline uses the local timer and says so.
+
+## Stage 57 (Dec 18) — Solo Default Real Fix + Owner Car v6
+- 🏠 SOLO DEFAULT REAL FIX: Stage 55 still auto-joined a room on
+  join (HUD "Room K36TZW · 1 player"). Root cause: the invite room
+  was stashed in sessionStorage and auto-joined after the login/pass
+  gates, and sessionStorage survives refresh + tab restore — so a
+  stale stash, or an entry link still carrying ?room=CODE, put the
+  player in a room every join. Now boot is always SOLO: stale invite
+  stash + room keys cleared, MP.room forced null, no room HUD,
+  leaderboard solo. An invite link (?room=) is stripped from the URL
+  and only shows a Join / Stay Solo prompt after login/pass —
+  default Solo, shown once. Multiplayer only on explicit CREATE
+  ROOM, JOIN code, invite-prompt JOIN tap, or Admin SERVERS join.
+  Leaving a room returns to solo. NV_STAGE corrected to 57.
+- 👑 Owner car v6: a bit more futuristic + higher detail/cooler in
+  the same v5 direction — second floating blade layer, glowing
+  crown core, roof energy spine, nose fins, energy arcs, extra
+  light rows. Garage side/front/rear, gameplay 3D and 2D top view
+  match. Owner-only, 109 MPH base, physics/particle caps unchanged.
+
+## Stage 58 (Dec 18) — Solid Cars + Real Crashes
+- 🚗 Car-through-car fix: physics substeps 120Hz→240Hz (cap 8) so
+  even 2600 u/s ability launches move ~11u/substep (less than a car
+  width — no tunneling); de-penetration 82%→full separation with
+  tiny slop; solver iterates up to 7x until pileup overlap <0.45u;
+  police separation steering so units stop stacking into each
+  other. Phase Shift / God Mode phasing still works only while
+  active. Anti-wedge recovery preserved.
+- 💥 Real crashes: severity tiers by closing speed (tap <55,
+  medium 55-139, hard 140-279, severe 280+ u/s) drive bounce
+  (.04/.16/.30/.42 restitution), knockback/spin (impulse at contact
+  point), screen shake, capped sparks/debris/smoke, skid marks,
+  severity crash sounds (rate-limited, near-player only), damage +
+  temporary dent patches + headlight flicker (Quick Repair clears),
+  traffic brake/hazard reaction and police check-up after hard hits.
+  Light tap stays gentle; hard crash is dramatic. Particle caps kept.
+- ❤️ Hearts + damage stages: 5 hearts HUD (half hearts shown).
+  Repeated crashes accumulate damage by severity: 25+ white smoke,
+  55+ black smoke + fire, 85+ critical sparks, 100 explosion
+  (capped particles/sound/shake) costing exactly 2 hearts; car
+  respawns repaired at a safe road spot with 3s invulnerability.
+  0 hearts = run ends (best kept, score reset), hearts restored.
+  Refill: +½ heart/40s, full at home, ❤️ heart pickups (+1 heart,
+  -45 damage). Quick Repair/God Mode/Owner Everything/shield
+  prevent or repair damage; admin REPAIR + /heal restore all.
+  Damage persists during a run, resets on new run/home.
+- 🏎️ Equipped-car spawn fix: roster-expansion scripts validated the
+  equipped car before the full 131-car roster loaded, so owner car
+  index130 looked invalid and reset to owned[0] (Celestial Phantom
+  GODLY) on every join. Expansions no longer validate equipped/owned;
+  final validation after full roster keeps the equipped car exactly
+  (invalid equip falls back to City Hatch, never Godly). Equip
+  timestamp (carAt) makes cloud merge keep the newest equipped car —
+  a cloud default never overwrites it. Server sanitize same fallback.
+- 🪽 Floating aero blades actually visible: main + upper blades
+  enlarged, moved farther off the body (W*.88 / W*1.04), brighter
+  cyan/purple tops + under-glow + end fins, animated bob in gameplay
+  3D; 2D top view + garage blades enlarged/brightened to match.
