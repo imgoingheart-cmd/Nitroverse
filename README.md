@@ -1,5 +1,32 @@
-# Nitroverse Demo — Stage 281
+# Nitroverse Demo — Stage 290
 
+## Nitroverse Demo — Stage 290
+- ☁️ Living reflections: drifting cloud bands reflect in paint, glass, chrome and wet road.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 289
+- ⚡ Perf: chamfered geometry only on large masses; small props/frames keep the cheap box path so MAX stays smooth.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 288
+- 🏠 Skyline variety: many low storefronts get pitched roofs with ridge caps instead of flat slabs.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 287
+- 🌑 Sharper shadows: tighter near shadow frustum with edge fade — crisper car/building shadows, no cutoff pop.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 286
+- 🚶 Pedestrian bodies: knee/elbow joint masses, jaw taper and fingers near camera instead of stick limbs.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 285
+- 🌳 Leaf-card trees: near canopies get broken leaf-cluster cards over the surface instead of a smooth blob silhouette.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 284
+- 🏎️ Distinct silhouettes: cabin glass/roof/pillars now follow each body template (long SUV cabin, narrow F1, formal lux), GT fastback + upright SUV tail.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 283
+- ✨ Real PBR specular: true GGX + Smith geometry + Schlick Fresnel and a clearcoat lobe on paint replace the fake shine.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 282
+- 🏙️ Beveled city: building/prop corners and roof edges are chamfered instead of razor-sharp boxes, and fake building shadows softened so real shadows lead.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
 ## Nitroverse Demo — Stage 281
 - 🌐 Multiplayer join race fixed; closing the tab can no longer double-count cash against an admin set.
 - 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
