@@ -2,6 +2,13 @@
 /* Nitroverse server — zero dependencies, Node 18+.
    Multiplayer relay (SSE+POST) with server-authoritative validation, plus a
    secure admin dashboard at /admin.
+   Stage66 EMERGENCY /admin login: root cause was a JS syntax error in the
+   served admin script (\' inside the ADMIN_PAGE template literal was
+   served as a bare ', breaking string literals in renderPlayers/
+   renderServers/renderCodes) — the whole script died, so LOGIN did
+   nothing with no error. Fixed escaping; login now in its own small
+   script right after the form (plain button + Enter, no form submit),
+   so a panel-script bug can never kill login again.
    Stage65: golden Santa sleigh redesign + quality/perf pass.
    Stage64: /admin login form renamed (id=nvLoginForm, handler
    nvAdminLogin via addEventListener+preventDefault) — Stage63's
@@ -144,7 +151,7 @@ function sendFile(res, file, type) {
 
 const ADMIN_PAGE = `<!DOCTYPE html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nitroverse Demo — Stage 65 · Admin</title><style>
+<title>Nitroverse Demo — Stage 66 · Admin</title><style>
 body{font-family:system-ui,Arial;background:#0b1026;color:#e2e8f0;margin:0;padding:18px}
 .card{max-width:1180px;margin:auto;background:#111827;border:1px solid #334155;border-radius:18px;padding:20px}
 h1{margin:0 0 6px}h3{margin:18px 0 8px}input,button,select{padding:10px 13px;border-radius:11px;border:1px solid #475569;background:#020617;color:#fff;font-weight:700;margin:4px 4px 4px 0}
@@ -166,10 +173,53 @@ table{width:100%;border-collapse:collapse;margin:10px 0}td,th{padding:7px;border
 .box{background:#0f172a;border:1px solid #334155;border-radius:14px;padding:14px;margin:12px 0}
 label{font-size:13px;color:#cbd5e1;font-weight:800}
 </style></head><body><div class="card">
-<h1>🛡️ Nitroverse Demo — Stage 65 · Admin FULL PANEL</h1>
-<p class="small">Nitroverse Demo — Stage 65 · Enter owner code to log in. Everything from the in-game admin panel is here too.</p>
-<form id="nvLoginForm" autocomplete="off"><input id="tok" name="nv-owner-code" type="password" placeholder="Enter owner code" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true">
-<button id="loginBtn" type="submit">LOGIN</button> <span id="lmsg" role="alert" style="font-weight:900;font-size:16px"></span></form>
+<h1>🛡️ Nitroverse Demo — Stage 66 · Admin FULL PANEL</h1>
+<p class="small">Nitroverse Demo — Stage 66 · Enter owner code to log in. Everything from the in-game admin panel is here too.</p>
+<div id="nvLoginBox"><input id="tok" name="nv-owner-code" type="password" placeholder="Enter owner code" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true">
+<button id="loginBtn" type="button" onclick="nvLogin()">LOGIN</button> <span id="lmsg" role="alert" style="font-weight:900;font-size:16px;color:#facc15">Type owner code, press LOGIN.</span></div>
+<script>
+var nvLockInt=null;
+function nvMsg(t,c){var m=document.getElementById('lmsg');m.textContent=t;m.style.color=c||'#facc15'}
+function nvLock(secs){var btn=document.getElementById('loginBtn'),left=Math.max(1,Math.round(secs||600));
+ clearInterval(nvLockInt);
+ function tick(){var mm=Math.floor(left/60),ss=left%60;
+  nvMsg('❌ Too many wrong tries — locked. Try again in '+mm+':'+(ss<10?'0':'')+ss+'.','#f87171');
+  btn.disabled=true;btn.textContent='🔒 LOCKED '+mm+':'+(ss<10?'0':'')+ss;
+  if(left--<=0){clearInterval(nvLockInt);btn.disabled=false;btn.textContent='LOGIN';
+   nvMsg('✅ Lock over — type the owner code and press LOGIN.','#4ade80')}}
+ tick();nvLockInt=setInterval(tick,1000)}
+async function nvLogin(){
+ var btn=document.getElementById('loginBtn'),input=document.getElementById('tok'),code=input.value.trim();
+ if(btn.disabled)return;
+ if(!code){nvMsg('❌ Type the owner code first.','#f87171');input.focus();return}
+ btn.disabled=true;btn.textContent='⏳ CHECKING…';
+ nvMsg('⏳ Checking… (free server may take up to a minute to wake)');
+ var ctl=('AbortController' in window)?new AbortController():null;
+ var to=setTimeout(function(){if(ctl)ctl.abort()},65000);
+ try{
+  var r=await fetch('/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},
+   credentials:'same-origin',body:JSON.stringify({ownerCode:code}),signal:ctl?ctl.signal:undefined});
+  clearTimeout(to);
+  var txt=await r.text(),b={};try{b=JSON.parse(txt)}catch(e){}
+  if(r.ok){
+   var me=await fetch('/api/admin/me',{credentials:'same-origin'});
+   if(!me.ok){nvMsg('❌ Code accepted (HTTP '+r.status+') but login cookie blocked (HTTP '+me.status+'). Allow cookies, press LOGIN again.','#f87171');
+    btn.disabled=false;btn.textContent='LOGIN';return}
+   nvMsg('✅ Logged in! Loading panel…','#4ade80');input.value='';
+   btn.disabled=false;btn.textContent='LOGIN';
+   if(typeof load==='function'){await load()}else{location.reload()}
+   return}
+  if(r.status===429){nvLock(b.retryAfter||600);return}
+  nvMsg('❌ HTTP '+r.status+': '+(b.error||txt||'Login failed.')+
+   (b.attemptsLeft!=null?' ('+b.attemptsLeft+' tries left before 10-min lock)':'')+
+   ' Code stays in box — fix it, press LOGIN again.','#f87171');
+  btn.disabled=false;btn.textContent='LOGIN';input.focus();input.select();
+ }catch(e){clearTimeout(to);
+  nvMsg('❌ Could not reach server ('+(e&&e.name?e.name:'network')+'). Wait a few seconds, press LOGIN again — code stays in box.','#f87171');
+  btn.disabled=false;btn.textContent='LOGIN'}}
+document.getElementById('tok').addEventListener('keydown',function(e){
+ if(e.key==='Enter'){e.preventDefault();nvLogin()}});
+</script>
 <p class="small">Type the OWNER CODE (not your game username/password). Wrong code shows an error here — the box will not clear.</p>
 <div id="dash" style="display:none">
 <div id="result">✅ Logged in. Pick a tab below.</div>
@@ -327,46 +377,6 @@ async function act(action,body,skipLoad){
  show(r.ok,r.b.message||r.b.error||(r.ok?'Done':'failed'));
  if(r.ok&&!skipLoad)load();
  return r}
-let nvLockTimer=null;
-function nvLockCountdown(secs){
- const btn=document.getElementById('loginBtn'),msg=document.getElementById('lmsg');
- clearInterval(nvLockTimer);let left=Math.max(1,Math.round(secs||600));
- const tick=()=>{const m=Math.floor(left/60),s=left%60;
-  msg.style.color='#f87171';
-  msg.textContent='❌ Too many wrong tries — locked. Try again in '+m+':'+String(s).padStart(2,'0')+'.';
-  btn.disabled=true;btn.textContent='🔒 LOCKED '+m+':'+String(s).padStart(2,'0');
-  if(left--<=0){clearInterval(nvLockTimer);btn.disabled=false;btn.textContent='LOGIN';
-   msg.style.color='#4ade80';msg.textContent='✅ Lock over — type the owner code and press LOGIN.'}};
- tick();nvLockTimer=setInterval(tick,1000)}
-async function nvAdminLogin(){
- const btn=document.getElementById('loginBtn'),msg=document.getElementById('lmsg'),
-  input=document.getElementById('tok'),code=input.value.trim();
- if(btn.disabled)return;
- if(!code){msg.style.color='#f87171';msg.textContent='❌ Type the owner code first.';input.focus();return}
- btn.disabled=true;btn.textContent='⏳ CHECKING…';
- msg.style.color='#facc15';msg.textContent='⏳ Checking… (free server may take up to a minute to wake)';
- let ctl=new AbortController();let to=setTimeout(()=>ctl.abort(),65000);
- try{const r=await fetch('/api/admin/login',{method:'POST',
-   headers:{'Content-Type':'application/json'},credentials:'same-origin',
-   body:JSON.stringify({ownerCode:code}),signal:ctl.signal});
-  clearTimeout(to);const b=await r.json().catch(()=>({}));
-  if(r.ok){
-   const me=await j('/api/admin/me');
-   if(!me.ok){msg.style.color='#f87171';
-    msg.textContent='❌ Code accepted but the login cookie was blocked. Allow cookies for this site, then press LOGIN again.';
-    btn.disabled=false;btn.textContent='LOGIN';return}
-   msg.style.color='#4ade80';msg.textContent='✅ Logged in! Loading panel…';
-   input.value='';btn.textContent='✅ LOGIN';await load();btn.disabled=false;btn.textContent='LOGIN'}
-  else if(r.status===429){nvLockCountdown(b.retryAfter||600)}
-  else{msg.style.color='#f87171';
-   msg.textContent='❌ '+(b.error||'Login failed ('+r.status+').')+
-    (b.attemptsLeft!=null?' ('+b.attemptsLeft+' tr'+(b.attemptsLeft===1?'y':'ies')+' left before a 10-minute lock)':'')+
-    ' Your code stays in the box — fix it and press LOGIN again.';
-   btn.disabled=false;btn.textContent='LOGIN';input.focus();input.select()}}
- catch(e){clearTimeout(to);msg.style.color='#f87171';
-  msg.textContent='❌ Could not reach the server (it may still be waking up). Wait a few seconds and press LOGIN again — your code stays in the box.';
-  btn.disabled=false;btn.textContent='LOGIN'}}
-document.getElementById('nvLoginForm').addEventListener('submit',e=>{e.preventDefault();nvAdminLogin()});
 async function logout(){await j('/api/admin/logout',{method:'POST'});location.reload()}
 document.getElementById('tabs').addEventListener('click',e=>{
  const b=e.target.closest('button[data-tab]');if(!b)return;
@@ -446,13 +456,13 @@ function renderPlayers(){
  const q=document.getElementById('search').value.toLowerCase();
  const rows=(DATA?DATA.players:[]).filter(p=>!q||(p.name+' '+p.room+' '+p.id).toLowerCase().includes(q));
  document.getElementById('players').innerHTML=rows.map(p=>{
-  const b=(label,action,extra)=>'<button class="alt" onclick="playerAct(\''+action+'\',\''+p.room+'\',\''+p.id+'\','+
+  const b=(label,action,extra)=>'<button class="alt" onclick="playerAct(\\''+action+'\\',\\''+p.room+'\\',\\''+p.id+'\\','+
    JSON.stringify(extra||{}).replace(/"/g,'&quot;')+')">'+label+'</button>';
   return '<tr><td>'+esc(p.room)+'</td><td>'+esc(p.name)+' <span class="small">'+esc(p.id)+'</span></td><td>#'+p.car+'</td><td>'+
    Math.round(p.x)+', '+Math.round(p.y)+'</td><td>'+
    b('+$10k','grant',{amount:10000})+b('🏎️ Car','giftcar',{car:24})+b('⭐★1','clear')+
    b('❤️ Heal','heal')+b('🔓 Unlock','unlock')+b('🌀 TP downtown','tp',{place:'downtown'})+
-   b('👢 Kick','kick')+'<button class="danger" onclick="playerAct(\'ban\',\''+p.room+'\',\''+p.id+'\')">🚫 Ban</button>'+
+   b('👢 Kick','kick')+'<button class="danger" onclick="playerAct(\\'ban\\',\\''+p.room+'\\',\\''+p.id+'\\')">🚫 Ban</button>'+
    '</td></tr>'}).join('')||'<tr><td colspan="5">No players online in rooms. Solo players still get announcements; gift/score/role by username below works offline.</td></tr>'}
 function renderServers(){
  document.getElementById('servers').innerHTML=(DATA.servers||[]).map(sv=>
@@ -460,8 +470,8 @@ function renderServers(){
   ' · created '+new Date(sv.created).toLocaleTimeString()+' · last active '+new Date(sv.lastActive).toLocaleTimeString()+
   '<br><span class="small">Join info: in game 🌐 MULTIPLAYER → JOIN → code <b>'+esc(sv.room)+'</b></span><br>'+
   '<input id="ann-'+esc(sv.room)+'" placeholder="Announce to this room only" size="34">'+
-  '<button onclick="serverAnnounce(\''+esc(sv.room)+'\')">📣 ANNOUNCE ROOM</button>'+
-  (sv.playerList||[]).map(p=>' <button class="alt" onclick="playerAct(\'kick\',\''+esc(sv.room)+'\',\''+esc(p.id)+'\')">👢 Kick '+esc(p.name)+'</button>').join('')+
+  '<button onclick="serverAnnounce(\\''+esc(sv.room)+'\\')">📣 ANNOUNCE ROOM</button>'+
+  (sv.playerList||[]).map(p=>' <button class="alt" onclick="playerAct(\\'kick\\',\\''+esc(sv.room)+'\\',\\''+esc(p.id)+'\\')">👢 Kick '+esc(p.name)+'</button>').join('')+
   '</div>').join('')||'<p class="small">No active rooms (solo players still get announcements).</p>'}
 function serverAnnounce(room){
  const message=document.getElementById('ann-'+room).value.trim();
@@ -514,10 +524,10 @@ function renderCodes(){
    (c.expiresAt?new Date(c.expiresAt).toLocaleDateString():'permanent')+'</td><td>'+status+'</td><td>'+
    '<label>max <input id="max-'+kind+'-'+c.id+'" type="number" value="'+c.max+'" style="width:80px"></label>'+
    '<label>days <input id="days-'+kind+'-'+c.id+'" type="number" value="0" style="width:70px"></label>'+
-   '<button class="alt" onclick="codeUpdate(\''+kind+'\',\''+c.id+'\')">💾 SAVE</button>'+
-   (c.disabled?'<button class="good" onclick="codeToggle(\''+kind+'\',\''+c.id+'\',false)">▶ ENABLE</button>'
-              :'<button class="alt" onclick="codeToggle(\''+kind+'\',\''+c.id+'\',true)">⏸ DISABLE</button>')+
-   '<button class="danger" onclick="codeDelete(\''+kind+'\',\''+c.id+'\')">🗑 DELETE</button>'+
+   '<button class="alt" onclick="codeUpdate(\\''+kind+'\\',\\''+c.id+'\\')">💾 SAVE</button>'+
+   (c.disabled?'<button class="good" onclick="codeToggle(\\''+kind+'\\',\\''+c.id+'\\',false)">▶ ENABLE</button>'
+              :'<button class="alt" onclick="codeToggle(\\''+kind+'\\',\\''+c.id+'\\',true)">⏸ DISABLE</button>')+
+   '<button class="danger" onclick="codeDelete(\\''+kind+'\\',\\''+c.id+'\\')">🗑 DELETE</button>'+
    '</td></tr>'};
  const all=[...(DATA.codes.global||[]),...(DATA.codes.server||[])];
  document.getElementById('codesList').innerHTML=all.length?
@@ -531,7 +541,7 @@ async function runCmd(){const input=document.getElementById('cmd');const command
  const text=r.b.message||r.b.error||'failed';
  show(r.ok,text);
  HISTORY.unshift(new Date().toLocaleTimeString()+'  '+command+'  →  '+(r.ok?'✅ ':'❌ ')+text);
- document.getElementById('history').textContent=HISTORY.slice(0,30).join('\n');
+ document.getElementById('history').textContent=HISTORY.slice(0,30).join('\\n');
  if(r.ok)input.value='';load()}
 function quick(c){document.getElementById('cmd').value=c;runCmd()}
 document.getElementById('cmd').addEventListener('keydown',e=>{if(e.key==='Enter')runCmd()});
@@ -539,7 +549,7 @@ async function load(){
  const r=await panel('data',{});
  if(!r.ok)return false;
  DATA=r.b;
- document.getElementById('nvLoginForm').style.display='none';
+ document.getElementById('nvLoginBox').style.display='none';
  document.getElementById('dash').style.display='block';
  const s=DATA.stats;
  document.getElementById('homeStats').innerHTML=
@@ -563,7 +573,7 @@ async function load(){
   document.getElementById('codeCarSel').innerHTML=carOpts}
  renderPlayers();renderServers();renderCodes();
  document.getElementById('audit').textContent=(DATA.audit||[]).map(a=>
-  a.t+' '+a.action+' '+JSON.stringify(a.detail)).join('\n')||'No actions yet.';
+  a.t+' '+a.action+' '+JSON.stringify(a.detail)).join('\\n')||'No actions yet.';
  return true}
 load();setInterval(()=>{if(DATA)load()},15000);
 </script></body></html>
@@ -1184,7 +1194,7 @@ function handleRoles(req, res, u, ip) {
           created: meta.created, lastActive: meta.lastActive, players });
       }
       list.sort((a, b2) => b2.lastActive - a.lastActive);
-      return json(res, 200, { ok: true, stage: 65, rooms: list, players: total,
+      return json(res, 200, { ok: true, stage: 66, rooms: list, players: total,
         note: "Own-server rooms only; public relay rooms are not trackable." });
     }
     if (u.pathname === "/api/roles/me") {
@@ -1309,7 +1319,7 @@ function handleAccount(req, res, u, ip) {
         acctStore.users[k] = fresh;
         const { token, sess, persisted } = newSession(fresh, deviceLabel(req, b.device));
         return json(res, 200, { ok: true, user, token, save: null, updatedAt: 0,
-          storage: STORAGE_MODE, persisted, stage: 65,
+          storage: STORAGE_MODE, persisted, stage: 66,
           devices: deviceList(fresh, sess.id) });
       }
       if (!acct) return json(res, 404, { error: "No cloud account named \"" + user + "\" on the server. If you made it on another device, open the game there and login once to restore it — do not sign up again or you will start fresh.", code: "no-account", storage: STORAGE_MODE });
@@ -1319,7 +1329,7 @@ function handleAccount(req, res, u, ip) {
         return json(res, 401, { error: "Wrong password for \"" + acct.user + "\". Check caps lock and try again.", code: "wrong-pass" });
       const { token, sess, persisted } = newSession(acct, deviceLabel(req, b.device));
       return json(res, 200, { ok: true, user: acct.user, token, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 65,
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 66,
         devices: deviceList(acct, sess.id) });
     }
     const auth = authToken(b.token);
@@ -1327,7 +1337,7 @@ function handleAccount(req, res, u, ip) {
     const { acct, sess } = auth;
     if (u.pathname === "/api/account/load")
       return json(res, 200, { ok: true, user: acct.user, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 65,
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 66,
         devices: deviceList(acct, sess.id) });
     if (u.pathname === "/api/account/save") {
       const clean = sanitizeSave(b.save);
@@ -1460,7 +1470,7 @@ function handleAdminPanel(req, res, ip) {
           created: meta.created || 0, lastActive: meta.lastActive || 0,
           playerList: [...m.entries()].filter(([, p]) => p.state)
             .map(([pid, p]) => ({ id: pid, name: p.state.name })) }; });
-      return json(res, 200, { ok: true, stage: 65,
+      return json(res, 200, { ok: true, stage: 66,
         stats: { rooms: rooms.size, players: players.length,
           cloudUsers: Object.keys(acctStore.users).length, bans: bans.size,
           codes: Object.keys(acctStore.codes).length +
@@ -1738,7 +1748,7 @@ const server = http.createServer((req, res) => {
   if (u.pathname === "/offline" || u.pathname === "/offline.html") return sendFile(res, "offline.html", "text/html; charset=utf-8");
   if (u.pathname === "/favicon.ico") { res.writeHead(204); return res.end(); }
   if (u.pathname === "/health")
-    return json(res, 200, { ok: true, game: "nitroverse", stage: 65, rooms: rooms.size,
+    return json(res, 200, { ok: true, game: "nitroverse", stage: 66, rooms: rooms.size,
       players: [...rooms.values()].reduce((n, m) => n + m.size, 0), admin: true,
       cloudAccounts: true, cloudStorage: STORAGE_MODE,
       cloudUsers: Object.keys(acctStore.users).length, roles: Object.keys(acctStore.roles).length,

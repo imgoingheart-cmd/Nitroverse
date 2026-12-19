@@ -1417,3 +1417,9 @@ error (exactly the video). Stage 59/62 used a `<div id="login">`
   ~+297 lines / +16.7 KB to index.html; the audit removals are
   small. Net growth is the sleigh, not bloat.
 - Naming: "Nitroverse Demo — Stage 65" everywhere; health 65.
+
+## Nitroverse Demo — Stage 66 (Dec 18) — EMERGENCY /admin login fix
+
+- Root cause: `\'` inside the ADMIN_PAGE template literal was served as a bare `'`, breaking JS string literals in renderPlayers/renderServers/renderCodes — the entire admin script had a syntax error, so LOGIN did nothing and showed no error (Stage 62-65).
+- Fix: correct `\\'` escaping; login moved to its own small script right after the login box (plain button onclick + Enter keydown, no form submit), always-visible status, fetch timeout, HTTP status/error shown, lockout countdown, success verifies cookie then loads panel (reload fallback).
+- Naming: "Nitroverse Demo — Stage 66" everywhere; health 66. Sleigh/quality/all systems preserved.
