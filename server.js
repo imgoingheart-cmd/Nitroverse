@@ -45,6 +45,20 @@ function ownerHash(str) { let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
   h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507); h1 ^= h1 >>> 13;
   h2 = Math.imul(h2 ^ (h2 >>> 16), 3266489909); h2 ^= h2 >>> 13;
   return (h2 >>> 0).toString(16).padStart(8, "0") + (h1 >>> 0).toString(16).padStart(8, "0"); }
+const CASH_MAX = 1e18, SCORE_MAX = 1e18; // Stage73: was 999,999,999 / 1e12
+const BIG_SUF = ["","K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc"];
+function fmtBig(n) { n = +n || 0; const neg = n < 0, a = Math.abs(n);
+  if (a < 1e8) return (neg ? "-" : "") + Math.round(a).toLocaleString("en-US");
+  let t = Math.floor(Math.log10(a) / 3); if (t >= BIG_SUF.length) t = BIG_SUF.length - 1;
+  const v = a / Math.pow(10, t * 3);
+  let s = v >= 100 ? String(Math.round(v)) : v >= 10 ? v.toFixed(1) : v.toFixed(2);
+  s = s.replace(/\.0+$/, "").replace(/(\.\d)0$/, "$1");
+  return (neg ? "-" : "") + s + BIG_SUF[t]; }
+function parseBig(v) { if (typeof v === "number") return Number.isFinite(v) ? v : 0;
+  const m = String(v || "").replace(/[$,\s]/g, "").match(/^(-?\d+(?:\.\d+)?)([a-zA-Z]{0,2})$/);
+  if (!m) return 0; const mult = {k:1e3,m:1e6,b:1e9,t:1e12,qa:1e15,qi:1e18,sx:1e21,sp:1e24,oc:1e27,no:1e30,dc:1e33}[m[2].toLowerCase()];
+  if (m[2] && !mult) return 0; return parseFloat(m[1]) * (mult || 1); }
+const clampCash = (n) => Math.max(0, Math.min(CASH_MAX, Math.round(+n || 0)));
 const normCode = (c) => String(c || "").replace(/[^A-Za-z0-9]/g, "").toUpperCase();
 const SESSION_SECRET = process.env.SESSION_SECRET ||
   crypto.createHash("sha256").update("nv-session:" + (ADMIN_TOKEN || ("owner:" + OWNER_HASH))).digest("hex");
@@ -151,7 +165,7 @@ function sendFile(res, file, type) {
 
 const ADMIN_PAGE = `<!DOCTYPE html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nitroverse Demo — Stage 72 · Admin</title><style>
+<title>Nitroverse Demo — Stage 73 · Admin</title><style>
 body{font-family:system-ui,Arial;background:#0b1026;color:#e2e8f0;margin:0;padding:18px}
 .card{max-width:1180px;margin:auto;background:#111827;border:1px solid #334155;border-radius:18px;padding:20px}
 h1{margin:0 0 6px}h3{margin:18px 0 8px}input,button,select{padding:10px 13px;border-radius:11px;border:1px solid #475569;background:#020617;color:#fff;font-weight:700;margin:4px 4px 4px 0}
@@ -173,8 +187,8 @@ table{width:100%;border-collapse:collapse;margin:10px 0}td,th{padding:7px;border
 .box{background:#0f172a;border:1px solid #334155;border-radius:14px;padding:14px;margin:12px 0}
 label{font-size:13px;color:#cbd5e1;font-weight:800}
 </style></head><body><div class="card">
-<h1>🛡️ Nitroverse Demo — Stage 72 · Admin FULL PANEL</h1>
-<p class="small">Nitroverse Demo — Stage 72 · Enter owner code to log in. Everything from the in-game admin panel is here too.</p>
+<h1>🛡️ Nitroverse Demo — Stage 73 · Admin FULL PANEL</h1>
+<p class="small">Nitroverse Demo — Stage 73 · Enter owner code to log in. Everything from the in-game admin panel is here too.</p>
 <div id="nvLoginBox"><input id="tok" name="nv-owner-code" type="password" placeholder="Enter owner code" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true">
 <button id="loginBtn" type="button" onclick="nvLogin()">LOGIN</button> <span id="lmsg" role="alert" style="font-weight:900;font-size:16px;color:#facc15">Type owner code, press LOGIN.</span></div>
 <script>
@@ -253,7 +267,7 @@ document.getElementById('tok').addEventListener('keydown',function(e){
 <label>USERNAME <input id="moneyUser" list="acctList" placeholder="e.g. eason5643"></label>
 <button class="alt" onclick="lookup('moneyUser','moneyInfo')">🔎 LOOK UP</button>
 <div id="moneyInfo" class="small"></div>
-<label>AMOUNT ($) <input id="moneyAmt" type="number" value="10000" min="0"></label>
+<label>AMOUNT ($) <input id="moneyAmt" type="text" inputmode="decimal" value="10000" placeholder="10000 or 100M or 1.5B"></label>
 <button class="alt" onclick="setAmt(1000)">$1,000</button>
 <button class="alt" onclick="setAmt(10000)">$10,000</button>
 <button class="alt" onclick="setAmt(100000)">$100,000</button>
@@ -370,6 +384,7 @@ document.getElementById('tok').addEventListener('keydown',function(e){
 <script>
 let DATA=null,HISTORY=[];
 async function j(u,o){o=Object.assign({credentials:'same-origin'},o||{});const r=await fetch(u,o);return{ok:r.ok,s:r.status,b:await r.json().catch(()=>({}))}}
+function fmtBig(n){n=+n||0;var neg=n<0,a=Math.abs(n);if(a<1e8)return (neg?'-':'')+Math.round(a).toLocaleString('en-US');var S=['','K','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc'];var t=Math.floor(Math.log10(a)/3);if(t>=S.length)t=S.length-1;var v=a/Math.pow(10,t*3);var s=v>=100?String(Math.round(v)):v>=10?v.toFixed(1):v.toFixed(2);s=s.replace(/\.0+$/,'').replace(/(\.\d)0$/,'$1');return (neg?'-':'')+s+S[t]}
 function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function show(ok,text){const el=document.getElementById('result');el.className=ok?'ok':'err';el.textContent=(ok?'✅ ':'❌ ')+text}
 async function panel(action,body){
@@ -394,10 +409,10 @@ async function lookup(inputId,infoId){
  const el=document.getElementById(infoId);
  if(!r.ok){el.textContent='';show(false,r.b.error||'not found');return}
  const a=r.b.account;
- el.innerHTML='👤 <b>'+esc(a.user)+'</b> · 💵 $'+a.cash.toLocaleString()+' · 🏎️ '+a.cars+'/132 cars · 🎡 '+
-  a.abilities+'/28 abilities · ⭐ best '+a.bestScore.toLocaleString()+
+ el.innerHTML='👤 <b>'+esc(a.user)+'</b> · 💵 $'+fmtBig(a.cash)+' · 🏎️ '+a.cars+'/132 cars · 🎡 '+
+  a.abilities+'/28 abilities · ⭐ best '+fmtBig(a.bestScore)+
   (a.owner?' · 👑 OWNER':'')+(a.role?' · role: '+esc(a.role):'')+
-  (a.nitro?' · 🔥 nitro: '+a.nitro.need+'/'+a.nitro.owned+' owned not maxed, $'+a.nitro.cost.toLocaleString()+' to max all':'')+
+  (a.nitro?' · 🔥 nitro: '+a.nitro.need+'/'+a.nitro.owned+' owned not maxed, $'+fmtBig(a.nitro.cost)+' to max all':'')+
   ' · settings: traffic '+(a.settings.traffic?'ON':'OFF')+', police '+(a.settings.police?'ON':'OFF')+
   ', shake '+(a.settings.shake?'ON':'OFF')+', mode '+esc(a.settings.mode);
  if(infoId==='gameInfo'){
@@ -408,9 +423,9 @@ async function lookup(inputId,infoId){
  show(true,'Found '+a.user)}
 async function money(mode){
  const user=document.getElementById('moneyUser').value.trim();
- const amount=+document.getElementById('moneyAmt').value||0;
+ const amount=document.getElementById('moneyAmt').value;
  if(!user)return show(false,'Type a username first.');
- if(mode!=='add'&&!confirm((mode==='set'?'Set ':'Take away $'+amount.toLocaleString()+' from ')+user+'?'))return;
+ if(mode!=='add'&&!confirm((mode==='set'?'Set ':'Take away $'+fmtBig(amount)+' from ')+user+'?'))return;
  const r=await act('money',{user:user,mode:mode,amount:amount});
  if(r.ok)lookup('moneyUser','moneyInfo')}
 async function unlockWhat(what){
@@ -426,7 +441,7 @@ async function announceAll(){
  document.getElementById('ann').value=''}
 function giftCash(){const user=document.getElementById('giftUser').value.trim();
  if(!user)return show(false,'Type a username first.');
- act('money',{user:user,mode:'add',amount:+document.getElementById('giftAmt').value||0})}
+ act('money',{user:user,mode:'add',amount:document.getElementById('giftAmt').value})}
 function giftCar(){const user=document.getElementById('giftUser').value.trim();
  if(!user)return show(false,'Type a username first.');
  act('giftcar-user',{user:user,car:+document.getElementById('giftCarSel').value})}
@@ -461,12 +476,12 @@ async function upgradeAll(){
  const info=document.getElementById('upgradeAllInfo');
  if(!p.need){info.textContent='⭐ All '+p.owned+' owned vehicles of '+a.user+' already max nitro.';
   return show(true,info.textContent)}
- if(a.cash<p.cost){info.textContent='❌ '+a.user+' needs $'+(p.cost-a.cash).toLocaleString()+
-  ' more Custom Cash to max '+p.need+' vehicles ($'+p.cost.toLocaleString()+' total, has $'+a.cash.toLocaleString()+'). Nothing charged.';
+ if(a.cash<p.cost){info.textContent='❌ '+a.user+' needs $'+fmtBig(p.cost-a.cash)+
+  ' more Custom Cash to max '+p.need+' vehicles ($'+fmtBig(p.cost)+' total, has $'+fmtBig(a.cash)+'). Nothing charged.';
   return show(false,info.textContent)}
  if(!confirm('Upgrade ALL '+p.need+' owned vehicles of '+a.user+' to max nitro?\\n'+
-  p.levels+' levels total · cost $'+p.cost.toLocaleString()+' Custom Cash (deducted once)\\n'+
-  'Cash: $'+a.cash.toLocaleString()+' → $'+(a.cash-p.cost).toLocaleString()))return;
+  p.levels+' levels total · cost $'+fmtBig(p.cost)+' Custom Cash (deducted once)\\n'+
+  'Cash: $'+fmtBig(a.cash)+' → $'+fmtBig(a.cash-p.cost)))return;
  const out=await act('upgrade-all',{user:user});
  if(out.ok){info.textContent=out.b.message||'Done.';lookup('gameUser','gameInfo')}}
 function nitroRules(){act('nitro-rules',{devmod:document.getElementById('nitroDev').value,
@@ -539,7 +554,7 @@ function codeDelete(kind,id){
 function renderCodes(){
  const row=c=>{
   const kind=c.global?'global':'server';
-  const reward=c.type==='car'?'🏎️ car #'+c.car:'💵 $'+(+c.amount||0).toLocaleString();
+  const reward=c.type==='car'?'🏎️ car #'+c.car:'💵 $'+fmtBig(+c.amount||0);
   const status=c.disabled?'🚫 DISABLED':(c.expiresAt&&c.expiresAt<Date.now()?'⌛ EXPIRED':(c.used>=c.max?'✅ MAXED':'🟢 ACTIVE'));
   return '<tr><td>'+(c.global?'🌍 ':'🖥️ ')+esc(c.label||'(server code — text shown once at create)')+
    '<br><span class="small">'+esc(String(c.id).slice(0,12))+'…</span></td><td>'+reward+'</td><td>'+c.used+' / '+c.max+'</td><td>'+
@@ -580,7 +595,7 @@ async function load(){
    ['💾 STORAGE',s.storage],['⏱ UPTIME',Math.round(s.uptime/60)+' min']]
   .map(x=>'<div class="stat"><small>'+x[0]+'</small><b>'+esc(x[1])+'</b></div>').join('');
  document.getElementById('accounts').innerHTML=(DATA.accounts||[]).map(a=>
-  '<button class="alt" data-acct="'+esc(a.user)+'" style="margin:3px 4px 3px 0">👤 '+esc(a.user)+'</button> 💵 $'+a.cash.toLocaleString()+' · 🏎️ '+a.cars+'/132 · 🎡 '+a.abilities+'/28 · ⭐ '+a.bestScore.toLocaleString()+
+  '<button class="alt" data-acct="'+esc(a.user)+'" style="margin:3px 4px 3px 0">👤 '+esc(a.user)+'</button> 💵 $'+fmtBig(a.cash)+' · 🏎️ '+a.cars+'/132 · 🎡 '+a.abilities+'/28 · ⭐ '+fmtBig(a.bestScore)+
   (a.owner?' · 👑':'')+(a.role?' · '+esc(a.role):'')).join('<br>')||
   'No cloud accounts yet — open the game and LOGIN with username + password once (game pass alone does not create one), then Refresh here.';
  document.querySelectorAll('[data-acct]').forEach(btn=>btn.onclick=()=>{
@@ -795,11 +810,11 @@ function sanitizeSave(s) {
   let out;
   try { out = JSON.parse(JSON.stringify(s)); } catch (e) { return null; }
   if (JSON.stringify(out).length > 250000) return null;
-  out.cash = Number.isFinite(out.cash) ? Math.max(0, Math.min(999999999, Math.round(out.cash))) : 500;
-  out.score = Number.isFinite(out.score) ? Math.max(0, Math.min(1e12, Math.round(out.score))) : 0;
+  out.cash = Number.isFinite(out.cash) ? clampCash(out.cash) : 500;
+  out.score = Number.isFinite(out.score) ? Math.max(0, Math.min(SCORE_MAX, Math.round(out.score))) : 0;
   // Stage51 personal best: score field IS the best (leaderboard), never summed
   out.bestScore = Math.max(out.score,
-    Number.isFinite(out.bestScore) ? Math.max(0, Math.min(1e12, Math.round(out.bestScore))) : 0);
+    Number.isFinite(out.bestScore) ? Math.max(0, Math.min(SCORE_MAX, Math.round(out.bestScore))) : 0);
   out.score = out.bestScore;
   out.redeemedCodes = [...new Set((Array.isArray(out.redeemedCodes) ? out.redeemedCodes : [])
     .filter((c) => typeof c === "string" && c.length <= 40))].slice(0, 500);
@@ -1225,7 +1240,7 @@ function handleRoles(req, res, u, ip) {
           created: meta.created, lastActive: meta.lastActive, players });
       }
       list.sort((a, b2) => b2.lastActive - a.lastActive);
-      return json(res, 200, { ok: true, stage: 72, rooms: list, players: total,
+      return json(res, 200, { ok: true, stage: 73, rooms: list, players: total,
         note: "Own-server rooms only; public relay rooms are not trackable." });
     }
     if (u.pathname === "/api/roles/me") {
@@ -1354,7 +1369,7 @@ function handleAccount(req, res, u, ip) {
         acctStore.users[k] = fresh;
         const { token, sess, persisted } = newSession(fresh, deviceLabel(req, b.device));
         return json(res, 200, { ok: true, user, token, save: fresh.save, updatedAt: fresh.updatedAt,
-          storage: STORAGE_MODE, persisted, stage: 72,
+          storage: STORAGE_MODE, persisted, stage: 73,
           devices: deviceList(fresh, sess.id) });
       }
       if (!acct) return json(res, 404, { error: "No cloud account named \"" + user + "\" on the server. If you made it on another device, open the game there and login once to restore it — do not sign up again or you will start fresh.", code: "no-account", storage: STORAGE_MODE });
@@ -1364,7 +1379,7 @@ function handleAccount(req, res, u, ip) {
         return json(res, 401, { error: "Wrong password for \"" + acct.user + "\". Check caps lock and try again.", code: "wrong-pass" });
       const { token, sess, persisted } = newSession(acct, deviceLabel(req, b.device));
       return json(res, 200, { ok: true, user: acct.user, token, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 72,
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 73,
         devices: deviceList(acct, sess.id) });
     }
     const auth = authToken(b.token);
@@ -1372,7 +1387,7 @@ function handleAccount(req, res, u, ip) {
     const { acct, sess } = auth;
     if (u.pathname === "/api/account/load")
       return json(res, 200, { ok: true, user: acct.user, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 72,
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 73,
         devices: deviceList(acct, sess.id) });
     if (u.pathname === "/api/account/save") {
       const clean = sanitizeSave(b.save);
@@ -1548,7 +1563,7 @@ function handleAdminPanel(req, res, ip) {
           created: meta.created || 0, lastActive: meta.lastActive || 0,
           playerList: [...m.entries()].filter(([, p]) => p.state)
             .map(([pid, p]) => ({ id: pid, name: p.state.name })) }; });
-      return json(res, 200, { ok: true, stage: 72,
+      return json(res, 200, { ok: true, stage: 73,
         stats: { rooms: rooms.size, players: players.length,
           cloudUsers: Object.keys(acctStore.users).length, bans: bans.size,
           codes: Object.keys(acctStore.codes).length +
@@ -1573,18 +1588,18 @@ function handleAdminPanel(req, res, ip) {
     }
     if (action === "money") {
       const acct = needAcct(); if (!acct) return;
-      const amount = Math.max(0, Math.min(999999999, Math.trunc(+b.amount || 0)));
+      const amount = clampCash(parseBig(b.amount));
       const mode = ["add", "remove", "set"].includes(b.mode) ? b.mode : "add";
       if (mode !== "set" && !amount) return fail("Type an amount above $0.");
       const s = ensureAcctSave(acct), before = Math.round(+s.cash || 0);
-      s.cash = mode === "add" ? Math.min(999999999, before + amount)
+      s.cash = mode === "add" ? clampCash(before + amount)
         : mode === "remove" ? Math.max(0, before - amount) : amount;
       acct.updatedAt = Date.now(); persistAccounts();
       const t = findOnlineByName(acct.user);
       let live = false;
       if (t) live = sendTo(t.room, t.id, { admin: "cashset", cash: s.cash });
-      return done(acct.user + " money: $" + before.toLocaleString() + " → $" +
-        s.cash.toLocaleString() + (live ? " (sent live too)." :
+      return done(acct.user + " money: $" + fmtBig(before) + " → $" +
+        fmtBig(s.cash) + (live ? " (sent live too)." :
         " (cloud — appears on next login/sync)."));
     }
     if (action === "unlock") {
@@ -1631,16 +1646,16 @@ function handleAdminPanel(req, res, ip) {
     }
     if (action === "score-user") {
       const acct = needAcct(); if (!acct) return;
-      const amount = Math.trunc(+b.amount || 0);
+      const amount = Math.trunc(parseBig(b.amount));
       const s = ensureAcctSave(acct);
       const cur = Math.round(+s.bestScore || +s.score || 0);
-      const next = Math.max(0, Math.min(1e12,
+      const next = Math.max(0, Math.min(SCORE_MAX,
         b.mode === "add" ? cur + amount : amount));
       s.bestScore = next; s.score = next;
       acct.updatedAt = Date.now(); persistAccounts();
       const t = findOnlineByName(acct.user);
       if (t) sendTo(t.room, t.id, { admin: "score", amount: next, add: false });
-      return done(acct.user + " best score = " + next.toLocaleString() + " (cloud saved).");
+      return done(acct.user + " best score = " + fmtBig(next) + " (cloud saved).");
     }
     if (action === "settings-user") {
       const acct = needAcct(); if (!acct) return;
@@ -1683,9 +1698,9 @@ function handleAdminPanel(req, res, ip) {
       if (!p.need) return done("⭐ All " + p.owned + " owned vehicles of " +
         acct.user + " already max nitro. Nothing charged.");
       if (p.cash < p.cost) return fail("❌ " + acct.user + " needs $" +
-        (p.cost - p.cash).toLocaleString() + " more Custom Cash to max " +
-        p.need + " vehicles ($" + p.cost.toLocaleString() + " total, has $" +
-        p.cash.toLocaleString() + "). Nothing charged, nothing upgraded.");
+        fmtBig(p.cost - p.cash) + " more Custom Cash to max " +
+        p.need + " vehicles ($" + fmtBig(p.cost) + " total, has $" +
+        fmtBig(p.cash) + "). Nothing charged, nothing upgraded.");
       const before = p.cash;
       s.cash = before - p.cost; // deducted once
       s.nitroUp = (s.nitroUp && typeof s.nitroUp === "object") ? s.nitroUp : {};
@@ -1697,8 +1712,8 @@ function handleAdminPanel(req, res, ip) {
         { admin: "nitroupgradeall", nitroUp: s.nitroUp, cash: s.cash });
       return done("🔥 Upgraded " + p.need + " vehicles of " + acct.user +
         " to max nitro (+" + p.levels + " levels) for $" +
-        p.cost.toLocaleString() + " — cash $" + before.toLocaleString() +
-        " → $" + s.cash.toLocaleString() + "." +
+        fmtBig(p.cost) + " — cash $" + fmtBig(before) +
+        " → $" + fmtBig(s.cash) + "." +
         (live ? " Sent live too." : " Cloud — appears on next login/sync."),
         { nitro: { owned: p.owned, need: 0, levels: p.levels, cost: p.cost } });
     }
@@ -1744,7 +1759,7 @@ function handleAdminPanel(req, res, ip) {
         const amount = Math.max(1, Math.min(10000000, Math.trunc(+b.amount || 0)));
         if (!amount) return fail("Bad amount.");
         const delivered = sendTo(room, pid, { admin: "grant", amount });
-        return done("Gave $" + amount.toLocaleString() + (delivered ? " (live)." : " — player not connected."));
+        return done("Gave $" + fmtBig(amount) + (delivered ? " (live)." : " — player not connected."));
       }
       if (what === "giftcar") {
         const car = Math.trunc(+b.car);
@@ -1853,7 +1868,7 @@ const server = http.createServer((req, res) => {
   if (u.pathname === "/offline" || u.pathname === "/offline.html") return sendFile(res, "offline.html", "text/html; charset=utf-8");
   if (u.pathname === "/favicon.ico") { res.writeHead(204); return res.end(); }
   if (u.pathname === "/health")
-    return json(res, 200, { ok: true, game: "nitroverse", stage: 72, rooms: rooms.size,
+    return json(res, 200, { ok: true, game: "nitroverse", stage: 73, rooms: rooms.size,
       players: [...rooms.values()].reduce((n, m) => n + m.size, 0), admin: true,
       cloudAccounts: true, cloudStorage: STORAGE_MODE,
       cloudUsers: Object.keys(acctStore.users).length, roles: Object.keys(acctStore.roles).length,
@@ -1871,7 +1886,7 @@ const server = http.createServer((req, res) => {
       .filter((a) => a && a.save && Number.isFinite(a.save.score))
       .map((a) => ({ name: String(a.save.name || a.user || "PLAYER")
           .replace(/[<>&"']/g, "").slice(0, 24),
-        score: Math.max(0, Math.min(1e12, Math.round(a.save.score))),
+        score: Math.max(0, Math.min(SCORE_MAX, Math.round(a.save.score))),
         role: roleOfUser(a.user),
         profile: (a.save.profile && typeof a.save.profile === "object")
           ? a.save.profile : {} }))
@@ -2016,7 +2031,7 @@ const server = http.createServer((req, res) => {
         }
         if (type === "self-grant" || type === "self-unlock" || type === "self-clear") {
           // in-game admin panel: only reachable with a valid server session
-          const amount = Math.max(-1000000, Math.min(1000000, Math.trunc(+b.amount || 0)));
+          const amount = Math.max(-CASH_MAX, Math.min(CASH_MAX, Math.trunc(parseBig(b.amount))));
           auditLog(type, { amount });
           return json(res, 200, { ok: true, amount });
         }
@@ -2034,7 +2049,7 @@ const server = http.createServer((req, res) => {
         if (type === "unban") { bans.delete(pid); kicks.delete(pid);
           auditLog("unban", { id: pid }); return json(res, 200, { ok: true }); }
         if (type === "grant") {
-          const amount = Math.max(0, Math.min(1000000, Math.trunc(+b.amount || 0)));
+          const amount = clampCash(parseBig(b.amount));
           const delivered = sendTo(r, pid, { admin: "grant", amount });
           auditLog("grant", { room: r, id: pid, amount, delivered });
           return json(res, 200, { ok: true, amount, delivered });
@@ -2053,7 +2068,7 @@ const server = http.createServer((req, res) => {
         if (["wanted","clear","heal","score","unlock","tp"].includes(type)) {
           const stars = Math.max(0, Math.min(7, Math.round(+b.stars || 1)));
           const delivered = sendTo(r, pid, { admin: type, stars,
-            amount: Math.max(-1000000000, Math.min(1000000000, Math.trunc(+b.amount || 0))),
+            amount: Math.max(-SCORE_MAX, Math.min(SCORE_MAX, Math.trunc(parseBig(b.amount)))),
             x: Math.max(-20000, Math.min(20000, +b.x || 0)),
             y: Math.max(-20000, Math.min(20000, +b.y || 0)) });
           auditLog(type, { room: r, id: pid, stars, delivered });
@@ -2135,13 +2150,13 @@ const server = http.createServer((req, res) => {
         const t = findPlayer(name), acct = cloudAcct(name);
         if (acct && !acct.save) acct.save = sanitizeSave({ name: acct.user });
         if (cmd === "gift" || cmd === "cash") {
-          const amount = Math.max(1, Math.min(10000000, Math.trunc(+String(arg || "").replace(/[$,]/g, "") || 0)));
+          const amount = Math.max(1, Math.min(CASH_MAX, Math.trunc(parseBig(arg))));
           if (!amount) return fail("Usage: /gift NAME AMOUNT");
           if (t && sendTo(t.room, t.id, { admin: "grant", amount }))
-            return done("Gave $" + amount.toLocaleString() + " to " + t.name + " (online).");
-          if (acct && acct.save) { acct.save.cash = Math.min(999999999, (acct.save.cash || 0) + amount);
+            return done("Gave $" + fmtBig(amount) + " to " + t.name + " (online).");
+          if (acct && acct.save) { acct.save.cash = clampCash((acct.save.cash || 0) + amount);
             acct.updatedAt = Date.now(); persistAccounts();
-            return done("Gave $" + amount.toLocaleString() + " to cloud account " + acct.user + " (offline — lands on next login)."); }
+            return done("Gave $" + fmtBig(amount) + " to cloud account " + acct.user + " (offline — lands on next login)."); }
           return fail(name + " is not online and has no cloud save.");
         }
         if (cmd === "giftcar" || cmd === "givecar") {
@@ -2180,10 +2195,10 @@ const server = http.createServer((req, res) => {
           if (t && sendTo(t.room, t.id, { admin: "score", amount, add: rawAmt.startsWith("+") || rawAmt.startsWith("-") }))
             return done("Score " + rawAmt + " sent to " + t.name + ".");
           if (acct && acct.save) { const cur = acct.save.bestScore || acct.save.score || 0;
-            const next = Math.max(0, Math.min(1e12, (rawAmt.startsWith("+") || rawAmt.startsWith("-")) ? cur + amount : amount));
+            const next = Math.max(0, Math.min(SCORE_MAX, (rawAmt.startsWith("+") || rawAmt.startsWith("-")) ? cur + amount : amount));
             acct.save.bestScore = next; acct.save.score = next;
             acct.updatedAt = Date.now(); persistAccounts();
-            return done("Score for " + acct.user + " = " + next.toLocaleString() + " (cloud)."); }
+            return done("Score for " + acct.user + " = " + fmtBig(next) + " (cloud)."); }
           return fail(name + " is not online and has no cloud save.");
         }
         if (!t) return fail(name + " is not in a room right now (kick/ban/wanted/heal/tp need them online).");
@@ -2292,7 +2307,7 @@ const server = http.createServer((req, res) => {
         onFoot: s.onFoot ? 1 : 0,
         char: Math.max(0, Math.min(14, num(s.char, 0) | 0)),
         wheel: num(s.wheel, 0), steer: Math.max(-1, Math.min(1, num(s.steer, 0))),
-        score: Math.max(0, Math.min(1e12, Math.round(num(s.score, 0)))),
+        score: Math.max(0, Math.min(SCORE_MAX, Math.round(num(s.score, 0)))),
         title: /^[a-z0-9-]{1,24}$/.test(String(s.title || "")) ? String(s.title) : "rookie",
         avatar: /^[a-z0-9-]{1,24}$/.test(String(s.avatar || "")) ? String(s.avatar) : "racer",
         frame: /^[a-z0-9-]{1,24}$/.test(String(s.frame || "")) ? String(s.frame) : "classic",

@@ -1533,3 +1533,20 @@ error (exactly the video). Stage 59/62 used a `<div id="login">`
 - Existing nitro levels untouched; caps/cooldowns/owned-only rules
   unchanged. Naming: "Nitroverse Demo — Stage 72" everywhere;
   health 72.
+
+
+## Nitroverse Demo — Stage 73 (Dec 18) — Admin Money Fix + Big Numbers
+- Root cause: cash capped at 999,999,999 in server sanitizeSave, /admin
+  money action, gift command and client cashset/live-event clamps. Once
+  balance passed ~$1B (Eason: $103B), admin ADD added nothing and /admin
+  could clamp back to $999,999,999. Score capped 1e12.
+- Fix: CASH_MAX = SCORE_MAX = 1e18 ($1Qi) client + server; addCash,
+  migrateSave, sanitizeSave, money add/remove/set, gift, cashset and
+  live events all clamp to the new max only. Add/set/remove exact,
+  HUD immediate, persists/cloud-merges (merge already max).
+- fmtBig everywhere money/score shown (HUD, leaderboard, garage,
+  dealership, RNG/wheel, admin in-game + /admin, profile, toasts):
+  below 100M full commas; >=100M shortened M/B/T/Qa/Qi/Sx/Sp/Oc/No/Dc
+  (100M, 103B, 1.23T). Admin amount boxes accept typed suffixes
+  (100M, 1.5B) via parseBig client + server; new $100M/$1B/$1T/$1Qa chips.
+- Naming: "Nitroverse Demo — Stage 73" everywhere; update log entry.
