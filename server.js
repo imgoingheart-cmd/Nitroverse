@@ -238,7 +238,7 @@ function sendFile(req, res, file, type) {
 
 const ADMIN_PAGE = `<!DOCTYPE html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nitroverse Demo — Stage 387 · Admin</title><style>
+<title>Nitroverse Demo — Stage 398 · Admin</title><style>
 body{font-family:system-ui,Arial;background:#0b1026;color:#e2e8f0;margin:0;padding:18px}
 .card{max-width:1180px;margin:auto;background:#111827;border:1px solid #334155;border-radius:18px;padding:20px}
 h1{margin:0 0 6px}h3{margin:18px 0 8px}input,button,select{padding:10px 13px;border-radius:11px;border:1px solid #475569;background:#020617;color:#fff;font-weight:700;margin:4px 4px 4px 0}
@@ -260,7 +260,7 @@ table{width:100%;border-collapse:collapse;margin:10px 0}td,th{padding:7px;border
 .box{background:#0f172a;border:1px solid #334155;border-radius:14px;padding:14px;margin:12px 0}
 label{font-size:13px;color:#cbd5e1;font-weight:800}
 </style></head><body><div class="card">
-<h1>🛡️ Nitroverse Demo — Stage 387 · Admin FULL PANEL</h1>
+<h1>🛡️ Nitroverse Demo — Stage 398 · Admin FULL PANEL</h1>
 <p class="small">Nitroverse Demo — Stage 372 · Enter owner code to log in. Everything from the in-game admin panel is here too.</p>
 <div id="nvLoginBox"><input id="tok" name="nv-owner-code" type="password" placeholder="Enter owner code" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true">
 <button id="loginBtn" type="button" onclick="nvLogin()">LOGIN</button> <span id="lmsg" role="alert" style="font-weight:900;font-size:16px;color:#facc15">Type owner code, press LOGIN.</span></div>
@@ -912,7 +912,7 @@ function newPid() { let id;
 function ensurePid(acct, want) {
   if (validPid(acct.id)) return acct.id;
   const w = normPid(want);
-  acct.id = (w && !acctStore.roles[w] && !Object.values(acctStore.users) /* Stage371 orphan role PID cannot be adopted/inherited */
+  acct.id = (w && !acctStore.roles[w] && !(acctStore.bannedIds && acctStore.bannedIds[w]) /* Stage395 banned ID cannot be re-adopted */ && !Object.values(acctStore.users) /* Stage371 orphan role PID cannot be adopted/inherited */
     .some((a) => a !== acct && a.id === w)) ? w : newPid();
   return acct.id; }
 function acctById(id) { const q = normPid(id); if (!q) return null;
@@ -1599,7 +1599,7 @@ function handleRoles(req, res, u, ip) {
           created: meta.created, lastActive: meta.lastActive, players });
       }
       list.sort((a, b2) => b2.lastActive - a.lastActive);
-      return json(res, 200, { ok: true, stage: 387, rooms: list, players: total,
+      return json(res, 200, { ok: true, stage: 398, rooms: list, players: total,
         note: "Own-server rooms only; public relay rooms are not trackable." });
     }
     if (u.pathname === "/api/roles/me") {
@@ -1786,7 +1786,7 @@ function handleAccount(req, res, u, ip) {
         acctStore.users[fresh.id] = fresh;
         const { token, sess, persisted } = newSession(fresh, deviceLabel(req, b.device));
         return json(res, 200, { ok: true, user, id: fresh.id, token, save: fresh.save, updatedAt: fresh.updatedAt,
-          storage: STORAGE_MODE, persisted, stage: 387, cloudUsers: Object.keys(acctStore.users).length,
+          storage: STORAGE_MODE, persisted, stage: 398, cloudUsers: Object.keys(acctStore.users).length,
           devices: deviceList(fresh, sess.id) });
       }
       if (!sameName.length) { authFail(ip, user); return json(res, 404, { error: "No cloud account named \"" + user + "\" on the server. If you made it on another device, open the game there and login once to restore it — do not sign up again or you will start fresh.", code: "no-account", storage: STORAGE_MODE }); }
@@ -1799,7 +1799,7 @@ function handleAccount(req, res, u, ip) {
       if (acct.save) acct.save.playerId = acct.id;
       const { token, sess, persisted } = newSession(acct, deviceLabel(req, b.device));
       return json(res, 200, { ok: true, user: acct.user, id: acct.id, token, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 387, cloudUsers: Object.keys(acctStore.users).length,
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 398, cloudUsers: Object.keys(acctStore.users).length,
         devices: deviceList(acct, sess.id) });
       } catch (e) { if (e && e.code === "busy") return json(res, 429, { error: "Server busy — try again in a few seconds." });
         console.log("[account] auth failed:", e && e.message); return json(res, 500, { error: "Login failed — try again." }); } })();
@@ -1820,11 +1820,11 @@ function handleAccount(req, res, u, ip) {
       const persisted = persistAccounts();
       auditLog("owner-verify", { id: acct.id, user: acct.user });
       return json(res, 200, { ok: true, owner: true, save: acct.save,
-        updatedAt: acct.updatedAt, persisted, stage: 387 });
+        updatedAt: acct.updatedAt, persisted, stage: 398 });
     }
     if (u.pathname === "/api/account/load")
       return json(res, 200, { ok: true, user: acct.user, id: acct.id, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 387,
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 398,
         devices: deviceList(acct, sess.id) });
     if (u.pathname === "/api/account/save") {
       const clean = sanitizeSave(b.save, acct);
@@ -2010,7 +2010,7 @@ function handleAdminPanel(req, res, ip) {
           created: meta.created || 0, lastActive: meta.lastActive || 0,
           playerList: [...m.entries()].filter(([, p]) => p.state)
             .map(([pid, p]) => ({ id: pid, playerId: p.state.playerId || null, name: p.state.name })) }; });
-      return json(res, 200, { ok: true, stage: 387,
+      return json(res, 200, { ok: true, stage: 398,
         stats: { rooms: rooms.size, players: players.length,
           cloudUsers: Object.keys(acctStore.users).length, bans: bans.size,
           codes: Object.keys(acctStore.codes).length +
@@ -2329,6 +2329,7 @@ function handleAdminPanel(req, res, ip) {
     }
     if (action === "code-update") {
       const kind = b.kind === "global" ? "global" : "server", id = String(b.id || "");
+      if (!/^[A-Za-z0-9_-]{1,64}$/.test(id) || id === "__proto__" || id === "constructor" || id === "prototype") return fail("Bad code id.", 400); /* Stage393 prototype-pollution guard */
       const rec = kind === "global" ? acctStore.globalCodes[id] : acctStore.codes[id];
       if (!rec && kind === "server") return fail("Code not found.", 404);
       if (rec && Number.isFinite(b.max))
@@ -2348,6 +2349,7 @@ function handleAdminPanel(req, res, ip) {
     }
     if (action === "code-delete") {
       const kind = b.kind === "global" ? "global" : "server", id = String(b.id || "");
+      if (!/^[A-Za-z0-9_-]{1,64}$/.test(id) || id === "__proto__" || id === "constructor" || id === "prototype") return fail("Bad code id.", 400); /* Stage393 prototype-pollution guard */
       if (kind === "global") { // signed codes can't be un-issued: revoke online
         acctStore.revokedCodes[id] = Date.now();
         if (acctStore.globalCodes[id]) acctStore.globalCodes[id].disabled = true;
@@ -2375,7 +2377,7 @@ const server = http.createServer((req, res) => {
   if (u.pathname === "/offline" || u.pathname === "/offline.html") return sendFile(req, res, "offline.html", "text/html; charset=utf-8");
   if (u.pathname === "/favicon.ico") { res.writeHead(204); return res.end(); }
   if (u.pathname === "/health")
-    return json(res, 200, { ok: true, game: "nitroverse", stage: 387,
+    return json(res, 200, { ok: true, game: "nitroverse", stage: 398,
       cloudStorage: STORAGE_MODE, boot: BOOT_ID,
       now: Date.now(), questCycleMs: 90 * 60 * 1000 });
 
@@ -2623,9 +2625,10 @@ const server = http.createServer((req, res) => {
           "/servers · /players · /codes"].join("  ·  ");
         const findPlayer = (name) => {
           const q = String(name || "").toLowerCase(), qid = normPid(name);
+          const _ca = qid ? null : findAcct(name || "").acct; /* Stage396 name impostor cannot steal admin gifts */
           for (const [room, m] of rooms) for (const [pid, p] of m)
             if (p.state && ((qid && p.state.authPid && p.state.playerId === qid) || // Stage303 ID targeting only for authenticated peers
-                (p.state.name || "").toLowerCase() === q || pid.toLowerCase() === q))
+                ((_ca ? (p.state.authPid && p.state.playerId === _ca.id) : (p.state.name || "").toLowerCase() === q) || pid.toLowerCase() === q)))
               return { room, id: pid, name: p.state.name, playerId: p.state.playerId || null };
           return null; };
         const cloudAcct = (name) => findAcct(name || "").acct;
@@ -2918,12 +2921,13 @@ const server = http.createServer((req, res) => {
           else giftRate.set(_gk, Date.now());
         }
       }
+      const _ownCos = senderRole === "owner" || !!(senderAuth && senderAuth.acct && senderAuth.acct.save && (senderAuth.acct.save.serverOwner || (Array.isArray(senderAuth.acct.save.owned) && senderAuth.acct.save.owned.includes(130)))); /* Stage394 owner cosmetics need proof */
       const state = {
         id, playerId: derivedPid, authPid: !!senderAuth, role: senderRole, name: String(s.name || "PLAYER").replace(/[<>&"']/g, "").slice(0, 14) || "PLAYER", // Stage305 name field was comment-swallowed in Stage303
         x, y, a: num(s.a, 0),
-        car: Math.max(0, Math.min(131, num(s.car, 0) | 0)),
+        car: (() => { const _c = Math.max(0, Math.min(131, num(s.car, 0) | 0)); return _c === 130 && !_ownCos ? 0 : _c; })(), /* Stage394 */
         onFoot: s.onFoot ? 1 : 0,
-        char: Math.max(0, Math.min(14, num(s.char, 0) | 0)),
+        char: (() => { const _c = Math.max(0, Math.min(14, num(s.char, 0) | 0)); return _c === 14 && !_ownCos ? 0 : _c; })(), /* Stage394 */
         wheel: num(s.wheel, 0), steer: Math.max(-1, Math.min(1, num(s.steer, 0))),
         score: Math.max(0, Math.min(SCORE_MAX, Math.round(num(s.score, 0)))),
         runScore: Math.max(0, Math.min(SCORE_MAX, Math.round(num(s.runScore, 0)))), // Stage234 peers run score

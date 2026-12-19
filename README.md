@@ -1,4 +1,48 @@
-# Nitroverse Demo — Stage 387
+# Nitroverse Demo — Stage 398
+
+## Nitroverse Demo — Stage 398
+- 🖥️ Settings render-scale readout now shows the true effective scale after the device-pixel cap instead of the requested scale.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 397
+- 🎟️ Redeem double-tap can no longer double-grant a code, and a rejected ADMIN car code no longer burns your claim.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 396
+- 🛡️ Admin gifts by name can no longer be stolen by a name impostor in a room — if that name has a cloud account, only its logged-in peer receives it.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 395
+- 🛡️ A banned player ID can no longer be re-adopted by a fresh registration after a storage wipe.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 394
+- 🛡️ Multiplayer peers can no longer fake-display the owner car or owner character — the server only broadcasts them with owner proof.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 393
+- 🛡️ Code update/delete now reject crafted ids like __proto__ that could pollute every object on the server.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 392
+- ⚡ Leaner frames: contact shadows and snowflakes use precomputed unit-circle tables instead of recomputing trig per segment per vehicle/flake — identical picture.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 391
+- ⚡ Leaner MAX frames: your car keeps full 72-segment MAX wheels, traffic/police/peer wheels use 44 — invisible at their distance, ~40% fewer wheel triangles.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 390
+- 🖥️ Toasts now show above open panels instead of hiding behind them, and cards fit phone browser chrome (dvh) without clipping.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 389
+- ♿ Toggle buttons now report their on/off state to screen readers (aria-pressed), and the menu button reports expanded/collapsed.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 388
+- 📱 Notch-safe HUD finished: camera button, hearts, ability button, home button and wanted stars now clear phone notches and rounded corners like the rest of the HUD.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
 
 ## Nitroverse Demo — Stage 387
 - 🔒 Owner lockout really locks: partial wrong-try counts no longer evaporate every minute (4 guesses a minute never locked before), and admin login uses the same failure limiter as every other owner-code check.
