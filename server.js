@@ -68,6 +68,9 @@ const SESSION_SECRET=(process.env.SESSION_SECRET && process.env.SESSION_SECRET.l
 const BOOT_ID = crypto.randomBytes(6).toString("hex"); // Stage82 announce cursor reset detection
 const rooms = new Map();       // room -> Map(id -> {state,res,seen,joinedAt})
 const stateRate = new Map(); // Stage126 /state rate limit
+const giftRate = new Map(); // Stage186 peer gift cooldown
+const sseByIp = new Map(); // Stage186 SSE connections per IP
+let lbCache = { at: 0, rows: [] }; // Stage186 leaderboard cache
 const roomMeta = new Map();    // Stage53 room -> {created,lastActive,hostId}
 const bans = new Set();        // banned player ids (server-authoritative)
 const kicks = new Map();       // room id -> until timestamp
@@ -206,7 +209,7 @@ function sendFile(req, res, file, type) {
 
 const ADMIN_PAGE = `<!DOCTYPE html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nitroverse Demo — Stage 180 · Admin</title><style>
+<title>Nitroverse Demo — Stage 188 · Admin</title><style>
 body{font-family:system-ui,Arial;background:#0b1026;color:#e2e8f0;margin:0;padding:18px}
 .card{max-width:1180px;margin:auto;background:#111827;border:1px solid #334155;border-radius:18px;padding:20px}
 h1{margin:0 0 6px}h3{margin:18px 0 8px}input,button,select{padding:10px 13px;border-radius:11px;border:1px solid #475569;background:#020617;color:#fff;font-weight:700;margin:4px 4px 4px 0}
@@ -228,8 +231,8 @@ table{width:100%;border-collapse:collapse;margin:10px 0}td,th{padding:7px;border
 .box{background:#0f172a;border:1px solid #334155;border-radius:14px;padding:14px;margin:12px 0}
 label{font-size:13px;color:#cbd5e1;font-weight:800}
 </style></head><body><div class="card">
-<h1>🛡️ Nitroverse Demo — Stage 180 · Admin FULL PANEL</h1>
-<p class="small">Nitroverse Demo — Stage 180 · Enter owner code to log in. Everything from the in-game admin panel is here too.</p>
+<h1>🛡️ Nitroverse Demo — Stage 188 · Admin FULL PANEL</h1>
+<p class="small">Nitroverse Demo — Stage 188 · Enter owner code to log in. Everything from the in-game admin panel is here too.</p>
 <div id="nvLoginBox"><input id="tok" name="nv-owner-code" type="password" placeholder="Enter owner code" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true">
 <button id="loginBtn" type="button" onclick="nvLogin()">LOGIN</button> <span id="lmsg" role="alert" style="font-weight:900;font-size:16px;color:#facc15">Type owner code, press LOGIN.</span></div>
 <script>
@@ -1466,7 +1469,7 @@ function handleRoles(req, res, u, ip) {
           created: meta.created, lastActive: meta.lastActive, players });
       }
       list.sort((a, b2) => b2.lastActive - a.lastActive);
-      return json(res, 200, { ok: true, stage: 180, rooms: list, players: total,
+      return json(res, 200, { ok: true, stage: 188, rooms: list, players: total,
         note: "Own-server rooms only; public relay rooms are not trackable." });
     }
     if (u.pathname === "/api/roles/me") {
@@ -1624,7 +1627,7 @@ function handleAccount(req, res, u, ip) {
         acctStore.users[fresh.id] = fresh;
         const { token, sess, persisted } = newSession(fresh, deviceLabel(req, b.device));
         return json(res, 200, { ok: true, user, id: fresh.id, token, save: fresh.save, updatedAt: fresh.updatedAt,
-          storage: STORAGE_MODE, persisted, stage: 180, cloudUsers: Object.keys(acctStore.users).length,
+          storage: STORAGE_MODE, persisted, stage: 188, cloudUsers: Object.keys(acctStore.users).length,
           devices: deviceList(fresh, sess.id) });
       }
       if (!sameName.length) return json(res, 404, { error: "No cloud account named \"" + user + "\" on the server. If you made it on another device, open the game there and login once to restore it — do not sign up again or you will start fresh.", code: "no-account", storage: STORAGE_MODE });
@@ -1635,7 +1638,7 @@ function handleAccount(req, res, u, ip) {
       if (acct.save) acct.save.playerId = acct.id;
       const { token, sess, persisted } = newSession(acct, deviceLabel(req, b.device));
       return json(res, 200, { ok: true, user: acct.user, id: acct.id, token, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 180, cloudUsers: Object.keys(acctStore.users).length,
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 188, cloudUsers: Object.keys(acctStore.users).length,
         devices: deviceList(acct, sess.id) });
     }
     const auth = authToken(b.token);
@@ -1654,11 +1657,11 @@ function handleAccount(req, res, u, ip) {
       const persisted = persistAccounts();
       auditLog("owner-verify", { id: acct.id, user: acct.user });
       return json(res, 200, { ok: true, owner: true, save: acct.save,
-        updatedAt: acct.updatedAt, persisted, stage: 180 });
+        updatedAt: acct.updatedAt, persisted, stage: 188 });
     }
     if (u.pathname === "/api/account/load")
       return json(res, 200, { ok: true, user: acct.user, id: acct.id, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 180,
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 188,
         devices: deviceList(acct, sess.id) });
     if (u.pathname === "/api/account/save") {
       const clean = sanitizeSave(b.save, acct);
@@ -1844,7 +1847,7 @@ function handleAdminPanel(req, res, ip) {
           created: meta.created || 0, lastActive: meta.lastActive || 0,
           playerList: [...m.entries()].filter(([, p]) => p.state)
             .map(([pid, p]) => ({ id: pid, playerId: p.state.playerId || null, name: p.state.name })) }; });
-      return json(res, 200, { ok: true, stage: 180,
+      return json(res, 200, { ok: true, stage: 188,
         stats: { rooms: rooms.size, players: players.length,
           cloudUsers: Object.keys(acctStore.users).length, bans: bans.size,
           codes: Object.keys(acctStore.codes).length +
@@ -2204,7 +2207,7 @@ const server = http.createServer((req, res) => {
   if (u.pathname === "/offline" || u.pathname === "/offline.html") return sendFile(req, res, "offline.html", "text/html; charset=utf-8");
   if (u.pathname === "/favicon.ico") { res.writeHead(204); return res.end(); }
   if (u.pathname === "/health")
-    return json(res, 200, { ok: true, game: "nitroverse", stage: 180, rooms: rooms.size,
+    return json(res, 200, { ok: true, game: "nitroverse", stage: 188, rooms: rooms.size,
       players: [...rooms.values()].reduce((n, m) => n + m.size, 0), admin: true,
       cloudAccounts: true, cloudStorage: STORAGE_MODE,
       cloudUsers: Object.keys(acctStore.users).length, roles: Object.keys(acctStore.roles).length, boot: BOOT_ID,
@@ -2218,6 +2221,7 @@ const server = http.createServer((req, res) => {
 
   /* ----- Stage46 leaderboard: global top scores from cloud accounts ----- */
   if (u.pathname === "/api/leaderboard" && req.method === "GET") {
+    if (Date.now() - lbCache.at < 5000) return json(res, 200, { ok: true, rows: lbCache.rows });
     const rows = Object.values(acctStore.users)
       .filter((a) => a && a.save && Number.isFinite(a.save.score))
       .map((a) => ({ id: ensurePid(a), name: String(a.save.name || a.user || "PLAYER")
@@ -2227,6 +2231,7 @@ const server = http.createServer((req, res) => {
         profile: (a.save.profile && typeof a.save.profile === "object")
           ? a.save.profile : {} }))
       .sort((x, y) => y.score - x.score).slice(0, 10);
+    lbCache = { at: Date.now(), rows };
     return json(res, 200, { ok: true, rows });
   }
 
@@ -2635,6 +2640,8 @@ const server = http.createServer((req, res) => {
     const existingRoom = rooms.get(room);
     if (existingRoom && !existingRoom.has(id) && existingRoom.size >= 32)
       return json(res, 429, { error: "room full" });
+    if ((sseByIp.get(ip) || 0) >= 16) return json(res, 429, { error: "too many connections" }); // Stage186 school NAT friendly cap
+    sseByIp.set(ip, (sseByIp.get(ip) || 0) + 1);
     res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-store",
       Connection: "keep-alive", "X-Accel-Buffering": "no" });
     const m = roomMap(room);
@@ -2647,6 +2654,7 @@ const server = http.createServer((req, res) => {
     const beat = setInterval(() => { try { res.write(": ping\n\n"); } catch (e) {} }, 15000);
     req.on("close", () => {
       clearInterval(beat);
+      sseByIp.set(ip, Math.max(0, (sseByIp.get(ip) || 1) - 1)); // Stage186
       const cur = rooms.get(room) && rooms.get(room).get(id);
       if (cur && cur.res === res) { cur.res = null; cur.seen = Date.now();
         broadcast(room, id, { id, gone: true }); } // Stage178 reconnected id not marked gone
@@ -2705,6 +2713,19 @@ const server = http.createServer((req, res) => {
       if (ev && evPerm[ev] && !evPerm[ev].includes(senderRole)) ev = undefined;
       if (ev === "announce" && !announceRateOk("state:" + id)) ev = undefined;
       if (ev === "giftcar" && (Math.round(num(s.giftCar, 0)) > 129 || Math.round(num(s.giftCar, 0)) < 0)) ev = undefined; // Stage178 owner/LIMITED/negative never
+      const _evSeq = Math.max(0, Math.round(num(s.evSeq, 0)));
+      if (ev && _evSeq > 0 && me.lastEvSeq && _evSeq <= me.lastEvSeq &&
+          Date.now() - (me.lastEvAt || 0) < 15000) ev = undefined; // Stage186 replayed command dropped
+      if (ev && _evSeq > 0) { me.lastEvSeq = _evSeq; me.lastEvAt = Date.now(); }
+      if (ev === "gift") { // Stage186 no self-gift, devmod cap + cooldown
+        const _tgt = String(s.target || "");
+        if (!_tgt || _tgt === id || (derivedPid && _tgt === derivedPid)) ev = undefined;
+        else if (senderRole !== "owner") {
+          const _gk = derivedPid || id, _gl = giftRate.get(_gk) || 0;
+          if (Date.now() - _gl < 5000) ev = undefined;
+          else giftRate.set(_gk, Date.now());
+        }
+      }
       const state = {
         id, playerId: derivedPid, role: senderRole, name: String(s.name || "PLAYER").replace(/[<>&"']/g, "").slice(0, 14) || "PLAYER",
         x, y, a: num(s.a, 0),
@@ -2727,13 +2748,14 @@ const server = http.createServer((req, res) => {
         dx: Math.max(-1, Math.min(1, num(s.dx, 0))), dy: Math.max(-1, Math.min(1, num(s.dy, 0))),
         msg: s.ev === "announce" ? String(s.msg || "").replace(/[<>&"']/g, "").slice(0, 140) : undefined,
         target: /^[A-Za-z0-9_-]{1,32}$/.test(String(s.target || "")) ? String(s.target) : undefined,
-        amt: Math.max(0, Math.min(10000000, Math.round(num(s.amt, 0)))),
+        amt: Math.max(0, Math.min(senderRole === "owner" ? 10000000 : 1000000, Math.round(num(s.amt, 0)))), // Stage186 devmod gift cap
         giftCar: Math.max(0, Math.min(129, Math.round(num(s.giftCar, 0)))),
         evT: num(s.evT, 0), evSeq: Math.max(0, Math.round(num(s.evSeq, 0))), // Stage179
         pol: s.pol ? 1 : 0, unit: ["sedan","interceptor","swat","armored","military","tank"].includes(s.unit) ? s.unit : undefined,
         t: Date.now(),
       };
-      me.state = state; me.seen = Date.now(); m.set(id, me); touchRoom(room, id);
+      me.state = { ...state, ev: undefined, target: undefined, amt: 0, giftCar: 0, msg: undefined, prop: undefined, mode: undefined }; // Stage186 retained state never replays commands
+      me.seen = Date.now(); m.set(id, me); touchRoom(room, id);
       broadcast(room, id, state);
       return json(res, 200, { ok: true, players: m.size });
     });

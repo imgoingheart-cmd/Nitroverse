@@ -1,4 +1,48 @@
-# Nitroverse Demo — Stage 180
+# Nitroverse Demo — Stage 188
+
+## Nitroverse Demo — Stage 188
+- 🏎️ Slim GT wing + flush stripes; orbiting gems instead of white cubes.
+- 🛞 Arch shadow behind the tire; thin underglow/neon strips.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 187
+- 🎨 Paint keeps its colour under clearcoat; building glass deeper, facades richer.
+- 🌳 Organic tree model on the sample block; rounded lamp heads.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 186
+- 🛡️ Peer gifts: no self-gift, DEV MOD cap + cooldown; retained state never replays commands.
+- ⚡ Leaderboard cached, SSE connections capped per IP.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 185
+- 🕊️ Admin score fully ignored in Free Roam; Chase admin set can lower best.
+- ⚡ Locked equipped ability stays selected — never auto-switches to Shockwave.
+- 🛡️ Duplicate usernames can't load each other's local save; walking into walls isn't a crash.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 184
+- 🛡️ Removed the unreachable pre-authored-mesh car renderer — smaller, faster to load.
+- 🚔 Slim police beacon pillar, ground slab gone.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 183
+- 🏢 Tall framed windows, slimmer stone bay towers, subtler floor bands.
+- 🚶 Natural pedestrian proportions — narrower torso, shoulders and head.
+- 🌳 Natural tree greens, round lamp light pools.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 182
+- 🌇 Layered city skyline + sun streak reflected in paint and glass.
+- 🏎️ True smooth normals on lofted bodies — slopes shade as curves, not facets.
+- 🛡️ Update-log stage titles repaired.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 181
+- 🏎️ Sleeker cabin + longer hood, mirrors on the body with rear-facing glass.
+- 🛞 Rounded tire shoulders, deep-dish tapered spokes, domed hub + round lugs.
+- ✨ Curved flush grille/plates/handles — no flat boxes stuck on.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
 
 ## Nitroverse Demo — Stage 180
 - ✨ Metallic paint flake sparkle in sunlight + asphalt aggregate glints — premium materials on MAX.
