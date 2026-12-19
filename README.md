@@ -1,5 +1,98 @@
-# Nitroverse Demo — Stage 398
+# Nitroverse Demo — Stage 429
 
+## Nitroverse Demo — Stage 429
+- 📣 Honest panel delivery: /admin heal/wanted report failure if the player's connection dropped instead of fake success.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 428
+- 🛡️ Offline code reports keep owner: offline GLOBAL-code reports are bound to the player who redeemed and survive identity errors — never dropped or credited to the wrong account.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 427
+- 🛡️ Escaped labels: device labels and code-list values are escaped/coerced before rendering — no HTML injection through a crafted label.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 426
+- 🛡️ Newest code claims kept: server save cleanup keeps the newest 500 code claims instead of dropping them — a just-redeemed code can't become redeemable again.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 425
+- 🛡️ Save junk dropped: imported/migrated saves keep only real game fields (same list as the server) — junk can no longer bloat storage or silently break cloud sync. Name + code-claim lists sanitized.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 424
+- 📣 Honest announcements: announcements no longer banner twice (live + poll), and owner gift/kick only report success when the target is actually in the room.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 423
+- 🛡️ No remote prop griefing: multiplayer prop destruction must come from near the prop (server + relay checked) — no destroying trees/lamps across the map from anywhere.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 422
+- 🔒 Relock really locks: LOCK ADMIN now clears the in-memory code token + signing key, and the owner-device flag is bound to your player ID — another account on a shared Chromebook no longer inherits owner. Your own restore still works.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 421
+- 🛡️ Server hardening: role lookup skips the all-accounts scan when no legacy role exists, and the forwarded IP used for rate limits must be a real IP.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 420
+- 🛡️ Honest car gifts: gifting or coding an ADMIN ONLY car now errors honestly instead of fake success — one giftable-car rule on every path.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 419
+- 🛡️ Code endpoint hardening: direct code update/delete endpoints reject crafted ids like __proto__ (prototype pollution) — legit hex ids unchanged.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 418
+- 🛡️ Cash code mint fix: redeeming a cash code now records the claim like car codes do — it can no longer be redeemed over and over offline. Amounts clamped, LIMITED cars rejected in the grant itself.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 417
+- 🎄 Rounder Christmas tree: tree layers use 18 segments with a round trunk — no more decagon silhouette.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 416
+- 🎄 Round ornaments: Christmas tree lights and ornaments are round baubles instead of cubes.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 415
+- ☁️ Smoother sky: clouds, sun/moon and night stars are rounder — no more 12-gon clouds or square stars.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 414
+- 📦 Smaller first load: the game page is served brotli-compressed (gzip-9 fallback), cached after first hit — faster first load on school Wi-Fi, same game.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 413
+- 🚔 Leaner police lettering: POLICE door lettering keeps its stroke quads + end caps and drops the per-point joint fans — ~85% fewer lettering vertices per police car, same read.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 412
+- ⚡ Organic forms, leaner: ellipsoids and limbs reuse their grid/ring points instead of recomputing trig 4x per quad — identical models, faster city rebuilds and pedestrians.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 411
+- ⚡ Leaner template cache: car template key is a cheap concat (only neon/spoiler matter) and eviction uses a use-counter — no per-frame stringify or dictionary churn.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 410
+- ⛵ Boat quality fix: boat hull detail now follows its own distance (hero when you drive it) instead of inheriting whatever car rendered last.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 409
+- 🗺️ Minimap footer fix: minimap district/N/gate footer now sits in a pill inside the circle instead of being clipped by it, and score/combo HUD nodes are cached.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 408
+- 🌑 Shader fix: Stage403 shader helpers moved to file scope — they were inside main(), which failed shader compile (blue world in real Chrome capture). MAX shader compiles again.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 407
+- 🪧 Round sign poles: street signs get a round pole with a ball finial instead of a square post.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 406
+- 🗑️ Round trash cans: trash cans are tapered round bins with dome lids instead of boxes (still destructible).
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 405
+- 🧯 Round hydrants: fire hydrants are round-bodied with dome caps and side nozzles instead of stacked boxes.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 404
+- 🚦 Real traffic lights: traffic lights get a round pole, round glowing red/yellow/green lenses and visors instead of flat boxes.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 403
+- ⚡ Leaner shader math: fragment shader squares/cubes use multiplies instead of pow() — identical picture, less GPU work per pixel at MAX.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 402
+- ♿ Dialog panels: every panel now reports as a labeled dialog to screen readers and every ✕ close button has a Close label.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 401
+- ⚡ Cached sky: sky dome trig is cached per quality level instead of recomputed every frame — identical sky, leaner frames.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 400
+- ⚡ Leaner minimap: minimap backing store trimmed 300→224px (still 2x its display size, same drawing) — less canvas fill work every frame on Chromebook.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+## Nitroverse Demo — Stage 399
+- ⚡ No brake-press hitch: brake/flicker no longer force a full car-mesh rebuild — the bright brake light bar is drawn live over the cached template, so first brake press and damaged-car flicker stay smooth.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
 ## Nitroverse Demo — Stage 398
 - 🖥️ Settings render-scale readout now shows the true effective scale after the device-pixel cap instead of the requested scale.
 - 🎨 MAX default, Free Roam no score, no game pass, saves preserved.

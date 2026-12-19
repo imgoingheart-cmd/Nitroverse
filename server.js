@@ -213,24 +213,28 @@ function sendFile(req, res, file, type) {
     if (err) { res.writeHead(404, { "Content-Type": "text/plain" }); return res.end("not found"); }
     const hit = _fileCache.get(file);
     const send = (entry) => {
-      const etag = '"' + entry.size + "-" + Math.floor(entry.mtimeMs) + '"'; // Stage140 revalidation
+      const ae = String(req.headers["accept-encoding"] || "");
+      const br = /\bbr\b/.test(ae) && entry.br; // Stage414 brotli first
+      const gz = !br && /\bgzip\b/.test(ae) && entry.gz;
+      const etag = '"' + entry.size + "-" + Math.floor(entry.mtimeMs) + (br ? "-br" : gz ? "-gz" : "") + '"'; // Stage140 revalidation
       if (req.headers["if-none-match"] === etag) {
         res.writeHead(304, { "Cache-Control": "no-cache", "ETag": etag,
           "X-Content-Type-Options": "nosniff" }); return res.end(); }
-      const gz = /\bgzip\b/.test(String(req.headers["accept-encoding"] || "")) && entry.gz;
       res.writeHead(200, { "Content-Type": type, "Cache-Control": "no-cache", "ETag": etag,
         "X-Content-Type-Options": "nosniff", "X-Frame-Options": "SAMEORIGIN",
         "Referrer-Policy": "no-referrer",
         "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
         "Content-Security-Policy": "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https: wss:; frame-ancestors 'self'; base-uri 'none'; object-src 'none'; form-action 'self'",
-        ...(gz ? { "Content-Encoding": "gzip", "Vary": "Accept-Encoding" } : {}) });
-      res.end(gz ? entry.gz : entry.buf);
+        ...(br || gz ? { "Content-Encoding": br ? "br" : "gzip", "Vary": "Accept-Encoding" } : {}) });
+      res.end(br ? entry.br : gz ? entry.gz : entry.buf);
     };
     if (hit && hit.mtimeMs === st.mtimeMs && hit.size === st.size) return send(hit);
     fs.readFile(fp, (err2, buf) => {
       if (err2) { res.writeHead(404, { "Content-Type": "text/plain" }); return res.end("not found"); }
-      let gz = null; try { gz = require("zlib").gzipSync(buf, { level: 6 }); } catch (e) {}
-      const entry = { buf, gz, mtimeMs: st.mtimeMs, size: st.size };
+      let gz = null, br = null; const zlib = require("zlib");
+      try { gz = zlib.gzipSync(buf, { level: 9 }); } catch (e) {} // Stage414 cached once
+      try { br = zlib.brotliCompressSync(buf, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 9 } }); } catch (e) {}
+      const entry = { buf, gz, br, mtimeMs: st.mtimeMs, size: st.size };
       _fileCache.set(file, entry); send(entry);
     });
   });
@@ -238,7 +242,7 @@ function sendFile(req, res, file, type) {
 
 const ADMIN_PAGE = `<!DOCTYPE html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nitroverse Demo — Stage 398 · Admin</title><style>
+<title>Nitroverse Demo — Stage 429 · Admin</title><style>
 body{font-family:system-ui,Arial;background:#0b1026;color:#e2e8f0;margin:0;padding:18px}
 .card{max-width:1180px;margin:auto;background:#111827;border:1px solid #334155;border-radius:18px;padding:20px}
 h1{margin:0 0 6px}h3{margin:18px 0 8px}input,button,select{padding:10px 13px;border-radius:11px;border:1px solid #475569;background:#020617;color:#fff;font-weight:700;margin:4px 4px 4px 0}
@@ -260,7 +264,7 @@ table{width:100%;border-collapse:collapse;margin:10px 0}td,th{padding:7px;border
 .box{background:#0f172a;border:1px solid #334155;border-radius:14px;padding:14px;margin:12px 0}
 label{font-size:13px;color:#cbd5e1;font-weight:800}
 </style></head><body><div class="card">
-<h1>🛡️ Nitroverse Demo — Stage 398 · Admin FULL PANEL</h1>
+<h1>🛡️ Nitroverse Demo — Stage 429 · Admin FULL PANEL</h1>
 <p class="small">Nitroverse Demo — Stage 372 · Enter owner code to log in. Everything from the in-game admin panel is here too.</p>
 <div id="nvLoginBox"><input id="tok" name="nv-owner-code" type="password" placeholder="Enter owner code" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true">
 <button id="loginBtn" type="button" onclick="nvLogin()">LOGIN</button> <span id="lmsg" role="alert" style="font-weight:900;font-size:16px;color:#facc15">Type owner code, press LOGIN.</span></div>
@@ -733,6 +737,7 @@ const RNG_TABLE = [["CASH",40],["CHARACTER",15],["COMMON",22],["RARE",11],["EPIC
   ["MYTHIC",1.5],["GODLY",0.8],["CELESTIAL",0.35],["VOID",0.2],["OMEGA",0.08],
   ["SECRET",0.04],["GLITCH",0.02],["EXE",0.01],["LIMITED",0],["ADMIN ONLY",0]];
 const CAR_TIERS = ["GODLY", "GODLY", "GODLY", "CELESTIAL", "VOID", "CELESTIAL", "CELESTIAL", "VOID", "VOID", "OMEGA", "OMEGA", "OMEGA", "SECRET", "SECRET", "SECRET", "GLITCH", "GLITCH", "GLITCH", "EXE", "EXE", "EXE", "ADMIN ONLY", "ADMIN ONLY", "ADMIN ONLY", "COMMON", "COMMON", "COMMON", "COMMON", "COMMON", "RARE", "RARE", "RARE", "RARE", "RARE", "EPIC", "EPIC", "EPIC", "EPIC", "EPIC", "LEGENDARY", "LEGENDARY", "LEGENDARY", "LEGENDARY", "LEGENDARY", "MYTHIC", "MYTHIC", "MYTHIC", "MYTHIC", "COMMON", "COMMON", "COMMON", "COMMON", "COMMON", "RARE", "RARE", "RARE", "RARE", "EPIC", "EPIC", "EPIC", "EPIC", "EPIC", "LEGENDARY", "LEGENDARY", "LEGENDARY", "LEGENDARY", "MYTHIC", "MYTHIC", "MYTHIC", "MYTHIC", "GODLY", "GODLY", "GODLY", "GODLY", "GODLY", "CELESTIAL", "CELESTIAL", "CELESTIAL", "CELESTIAL", "VOID", "VOID", "VOID", "VOID", "VOID", "OMEGA", "OMEGA", "OMEGA", "OMEGA", "SECRET", "SECRET", "SECRET", "SECRET", "GLITCH", "GLITCH", "GLITCH", "GLITCH", "GLITCH", "EXE", "EXE", "EXE", "EXE", "ADMIN ONLY", "ADMIN ONLY", "ADMIN ONLY", "COMMON", "COMMON", "RARE", "RARE", "EPIC", "EPIC", "LEGENDARY", "LEGENDARY", "MYTHIC", "MYTHIC", "GODLY", "GODLY", "CELESTIAL", "CELESTIAL", "VOID", "VOID", "OMEGA", "OMEGA", "SECRET", "SECRET", "GLITCH", "GLITCH", "EXE", "EXE", "ADMIN ONLY", "ADMIN ONLY", "ADMIN ONLY", "LIMITED"];
+const giftableCar = (car) => Number.isInteger(car) && car >= 0 && car <= 129 && CAR_TIERS[car] !== "ADMIN ONLY" && CAR_TIERS[car] !== "LIMITED"; // Stage420 one rule for every gift/code path
 const rngResults = new Map();   // rollId -> result (idempotency, bounded)
 const rngRate = new Map();      // ip -> {n, until}
 function rngPrize() { const r = crypto.randomInt(0, 10000) / 100;
@@ -1010,7 +1015,7 @@ function sanitizeSave(s, acct) {
     Number.isFinite(out.bestScore) ? Math.max(0, Math.min(SCORE_MAX, Math.round(out.bestScore))) : 0);
   out.score = out.bestScore;
   out.redeemedCodes = [...new Set((Array.isArray(out.redeemedCodes) ? out.redeemedCodes : [])
-    .filter((c) => typeof c === "string" && c.length <= 40))].slice(0, 500);
+    .filter((c) => typeof c === "string" && c.length <= 40))].slice(-500); // Stage426 newest claims kept
   // Stage55 starter fix: index 0 is Celestial Phantom (GODLY), never a
   // starter. New/empty saves start with City Hatch (24, COMMON).
   out.owned = [...new Set((Array.isArray(out.owned) ? out.owned : [24])
@@ -1211,7 +1216,7 @@ function sanitizeSave(s, acct) {
       : cnum(np.mine, 0, 0, 60) };
     out.nitroCdTotal = cnum(out.nitroCdTotal, 5, 0, 3600);
     out.redeemed = [...new Set((Array.isArray(out.redeemed) ? out.redeemed : [])
-      .filter((c) => typeof c === "string" && c.length <= 40))].slice(0, 500);
+      .filter((c) => typeof c === "string" && c.length <= 40))].slice(-500); // Stage426 newest claims kept
     out.titlesSeen = [...new Set((Array.isArray(out.titlesSeen) ? out.titlesSeen : [])
       .filter((t) => typeof t === "string" && /^[a-z0-9-]{1,32}$/.test(t)))].slice(0, 100);
     out.titleChosen = !!out.titleChosen;
@@ -1318,7 +1323,7 @@ function handleCodes(req, res, u, ip) {
       if (type === "cash" && (amount < 1 || amount > 10000000))
         return json(res, 400, { error: "Cash amount must be $1-$10,000,000." });
       if (type === "car") {
-        if (!Number.isInteger(car) || car < 0 || car >= CAR_TIERS.length)
+        if (!giftableCar(car))
           return json(res, 400, { error: "Pick a valid car." });
         if ((CAR_TIERS[car] === "ADMIN ONLY" || CAR_TIERS[car] === "LIMITED"))
           return json(res, 400, { error: "Admin Only / owner cars can never be put in a code." });
@@ -1333,7 +1338,8 @@ function handleCodes(req, res, u, ip) {
       return json(res, 200, { ok: true, id, code: codePublic(id, acctStore.codes[id]) });
     }
     if (u.pathname === "/api/codes/update") {
-      const c = acctStore.codes[String(b.id || "")];
+      if (!/^[a-f0-9]{64}$/.test(String(b.id || ""))) return json(res, 404, { error: "Code not found." }); // Stage419 proto-pollution guard
+      const c = Object.hasOwn(acctStore.codes, String(b.id)) ? acctStore.codes[String(b.id)] : null;
       if (!c) return json(res, 404, { error: "Code not found (server may have reset — recreate it)." });
       if (Number.isFinite(b.max))
         c.max = Math.max(c.used, Math.min(100000, Math.round(b.max)));
@@ -1345,7 +1351,7 @@ function handleCodes(req, res, u, ip) {
       return json(res, 200, { ok: true, code: codePublic(String(b.id), c) });
     }
     if (u.pathname === "/api/codes/delete") {
-      if (!acctStore.codes[String(b.id || "")])
+      if (!/^[a-f0-9]{64}$/.test(String(b.id || "")) || !Object.hasOwn(acctStore.codes, String(b.id)))
         return json(res, 404, { error: "Code not found." });
       delete acctStore.codes[String(b.id)];
       persistAccounts();
@@ -1500,7 +1506,8 @@ function handleGlobalCodes(req, res, u, ip) {
         revoked: Object.keys(acctStore.revokedCodes) });
     if (u.pathname === "/api/codes/global-update") {
       const id = String(b.id || "");
-      const rec = acctStore.globalCodes[id];
+      if (!/^[a-f0-9]{12}$/.test(id)) return json(res, 404, { error: "Code not found on server." }); // Stage419
+      const rec = Object.hasOwn(acctStore.globalCodes, id) ? acctStore.globalCodes[id] : null;
       if (!rec && !b.code) return json(res, 404, { error: "Code not found on server." });
       if ("disabled" in b) {
         if (b.disabled) { acctStore.revokedCodes[id] = Date.now();
@@ -1516,8 +1523,9 @@ function handleGlobalCodes(req, res, u, ip) {
     if (u.pathname === "/api/codes/global-delete") {
       // A signed code can't be un-issued; delete = revoke it online.
       const id = String(b.id || "");
+      if (!/^[a-f0-9]{12}$/.test(id)) return json(res, 404, { error: "Code not found on server." }); // Stage419
       acctStore.revokedCodes[id] = Date.now();
-      if (acctStore.globalCodes[id]) acctStore.globalCodes[id].disabled = true;
+      if (Object.hasOwn(acctStore.globalCodes, id)) acctStore.globalCodes[id].disabled = true;
       persistAccounts();
       return json(res, 200, { ok: true, revoked: true });
     }
@@ -1540,7 +1548,7 @@ const ROLE_PERMS = {
 function roleOfAcct(acct) { if (!acct) return null;
   const r = acctStore.roles[acct.id] ||
     Object.values(acctStore.roles).find((x) => x.id === acct.id) ||
-    (acctsByUser(acct.user).length===1 ? acctStore.roles[userKey(acct.user)] : null); // Stage243 legacy role only if username unique
+    (acctStore.roles[userKey(acct.user)] && acctsByUser(acct.user).length===1 ? acctStore.roles[userKey(acct.user)] : null); // Stage421 scan only if legacy role exists
   if (r && r.at && acct.created && r.at < acct.created - 5000) return null; /* Stage372 role predating account = orphan, no inheritance */
   return r && ROLE_PERMS[r.role] ? r.role : null; }
 function roleOfUser(user) { const list = acctsByUser(user);
@@ -1599,7 +1607,7 @@ function handleRoles(req, res, u, ip) {
           created: meta.created, lastActive: meta.lastActive, players });
       }
       list.sort((a, b2) => b2.lastActive - a.lastActive);
-      return json(res, 200, { ok: true, stage: 398, rooms: list, players: total,
+      return json(res, 200, { ok: true, stage: 429, rooms: list, players: total,
         note: "Own-server rooms only; public relay rooms are not trackable." });
     }
     if (u.pathname === "/api/roles/me") {
@@ -1786,7 +1794,7 @@ function handleAccount(req, res, u, ip) {
         acctStore.users[fresh.id] = fresh;
         const { token, sess, persisted } = newSession(fresh, deviceLabel(req, b.device));
         return json(res, 200, { ok: true, user, id: fresh.id, token, save: fresh.save, updatedAt: fresh.updatedAt,
-          storage: STORAGE_MODE, persisted, stage: 398, cloudUsers: Object.keys(acctStore.users).length,
+          storage: STORAGE_MODE, persisted, stage: 429, cloudUsers: Object.keys(acctStore.users).length,
           devices: deviceList(fresh, sess.id) });
       }
       if (!sameName.length) { authFail(ip, user); return json(res, 404, { error: "No cloud account named \"" + user + "\" on the server. If you made it on another device, open the game there and login once to restore it — do not sign up again or you will start fresh.", code: "no-account", storage: STORAGE_MODE }); }
@@ -1799,7 +1807,7 @@ function handleAccount(req, res, u, ip) {
       if (acct.save) acct.save.playerId = acct.id;
       const { token, sess, persisted } = newSession(acct, deviceLabel(req, b.device));
       return json(res, 200, { ok: true, user: acct.user, id: acct.id, token, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 398, cloudUsers: Object.keys(acctStore.users).length,
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 429, cloudUsers: Object.keys(acctStore.users).length,
         devices: deviceList(acct, sess.id) });
       } catch (e) { if (e && e.code === "busy") return json(res, 429, { error: "Server busy — try again in a few seconds." });
         console.log("[account] auth failed:", e && e.message); return json(res, 500, { error: "Login failed — try again." }); } })();
@@ -1820,11 +1828,11 @@ function handleAccount(req, res, u, ip) {
       const persisted = persistAccounts();
       auditLog("owner-verify", { id: acct.id, user: acct.user });
       return json(res, 200, { ok: true, owner: true, save: acct.save,
-        updatedAt: acct.updatedAt, persisted, stage: 398 });
+        updatedAt: acct.updatedAt, persisted, stage: 429 });
     }
     if (u.pathname === "/api/account/load")
       return json(res, 200, { ok: true, user: acct.user, id: acct.id, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 398,
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 429,
         devices: deviceList(acct, sess.id) });
     if (u.pathname === "/api/account/save") {
       const clean = sanitizeSave(b.save, acct);
@@ -2010,7 +2018,7 @@ function handleAdminPanel(req, res, ip) {
           created: meta.created || 0, lastActive: meta.lastActive || 0,
           playerList: [...m.entries()].filter(([, p]) => p.state)
             .map(([pid, p]) => ({ id: pid, playerId: p.state.playerId || null, name: p.state.name })) }; });
-      return json(res, 200, { ok: true, stage: 398,
+      return json(res, 200, { ok: true, stage: 429,
         stats: { rooms: rooms.size, players: players.length,
           cloudUsers: Object.keys(acctStore.users).length, bans: bans.size,
           codes: Object.keys(acctStore.codes).length +
@@ -2107,7 +2115,7 @@ function handleAdminPanel(req, res, ip) {
     if (action === "giftcar-user") {
       const acct = needAcct(); if (!acct) return;
       const car = Math.trunc(+b.car);
-      if (!Number.isInteger(car) || car < 0 || car > 129) // LIMITED sleigh 131 + owner 130 never gifted
+      if (!giftableCar(car)) // LIMITED sleigh 131 + owner 130 never gifted
         return fail("Pick a car #0-129 (owner car 130 can never be gifted).");
       const s = ensureAcctSave(acct);
       const had = (s.owned || []).includes(car);
@@ -2156,10 +2164,12 @@ function handleAdminPanel(req, res, ip) {
       const t = findOnlineByName(b.id || b.user);
       if (!t) return fail(cleanUser(b.user) +
         " is not online in a room right now (heal/wanted need them online).");
-      if (action === "heal-user") { sendTo(t.room, t.id, { admin: "heal" });
+      if (action === "heal-user") { if (!sendTo(t.room, t.id, { admin: "heal" })) // Stage429 honest delivery
+          return fail(t.name + " connection dropped — heal not delivered.");
         return done("Healed " + t.name + " (hearts + repair)."); }
       const stars = Math.max(0, Math.min(7, Math.round(+b.stars || 1)));
-      sendTo(t.room, t.id, { admin: "wanted", stars });
+      if (!sendTo(t.room, t.id, { admin: "wanted", stars }))
+        return fail(t.name + " connection dropped — wanted not delivered.");
       return done(t.name + " wanted = ★" + stars + ".");
     }
     if (action === "role") {
@@ -2260,7 +2270,7 @@ function handleAdminPanel(req, res, ip) {
       }
       if (what === "giftcar") {
         const car = Math.trunc(+b.car);
-        if (!Number.isInteger(car) || car < 0 || car > 129)
+        if (!giftableCar(car))
           return fail("Bad car (owner/LIMITED cars can never be gifted).");
         const delivered = sendTo(room, pid, { admin: "giftcar", car });
         if (!delivered) { const acct = acctById(b.playerId || pid);
@@ -2297,7 +2307,7 @@ function handleAdminPanel(req, res, ip) {
       const expiresAt = days ? Date.now() + days * 86400000 : null;
       if (type === "cash" && (amount < 1 || amount > 10000000))
         return fail("Cash amount must be $1-$10,000,000.");
-      if (type === "car" && (!Number.isInteger(car) || car < 0 || car > 129))
+      if (type === "car" && (!giftableCar(car)))
         return fail("Pick a car #0-129 (Admin Only / owner cars can never be in a code).");
       let name = normCode(b.name).slice(0, 24);
       if (kind === "global") {
@@ -2370,14 +2380,15 @@ const server = http.createServer((req, res) => {
   const id = cleanId(u.searchParams.get("id"));
   const xff = String(req.headers["x-forwarded-for"] || "").split(",")
     .map((x) => x.trim()).filter(Boolean);
-  const ip = xff.length ? xff[xff.length - 1]
-    : String(req.socket.remoteAddress || "?"); // Stage82 XFF spoof fix
+  const _xffIp = xff.length ? xff[xff.length - 1] : "";
+  const ip = require("net").isIP(_xffIp) ? _xffIp
+    : String(req.socket.remoteAddress || "?"); // Stage421 validated XFF (rate-limit key)
 
   if (u.pathname === "/" || u.pathname === "/index.html") return sendFile(req, res, "index.html", "text/html; charset=utf-8");
   if (u.pathname === "/offline" || u.pathname === "/offline.html") return sendFile(req, res, "offline.html", "text/html; charset=utf-8");
   if (u.pathname === "/favicon.ico") { res.writeHead(204); return res.end(); }
   if (u.pathname === "/health")
-    return json(res, 200, { ok: true, game: "nitroverse", stage: 398,
+    return json(res, 200, { ok: true, game: "nitroverse", stage: 429,
       cloudStorage: STORAGE_MODE, boot: BOOT_ID,
       now: Date.now(), questCycleMs: 90 * 60 * 1000 });
 
@@ -2585,7 +2596,7 @@ const server = http.createServer((req, res) => {
           // forever; duplicate converts to cash client-side). Car 130 is
           // the owner-only car and can never be gifted.
           const car = Math.trunc(+b.car);
-          if (!Number.isInteger(car) || car < 0 || car > 129)
+          if (!giftableCar(car))
             return json(res, 400, { error: "bad car (0-129, owner car cannot be gifted)" });
           const delivered = sendTo(r, pid, { admin: "giftcar", car });
           auditLog("giftcar", { room: r, id: pid, car, delivered });
@@ -2701,7 +2712,7 @@ const server = http.createServer((req, res) => {
         }
         if (cmd === "giftcar" || cmd === "givecar") {
           const car = Math.trunc(+String(arg || "").replace("#", ""));
-          if (!Number.isInteger(car) || car < 0 || car > 129)
+          if (!giftableCar(car))
             return fail("Usage: /giftcar NAME #0-129 (owner car 130 can never be gifted)");
           if (t && sendTo(t.room, t.id, { admin: "giftcar", car }))
             return done("Gave car #" + car + " to " + t.name + " (online).");
@@ -2899,6 +2910,8 @@ const server = http.createServer((req, res) => {
         } else if (!_ts3 || !_ts3.authPid || (derivedPid && _ts3.playerId === derivedPid)) ev = undefined;
       }
       if (ev === "giftcar" && (Math.round(num(s.giftCar, 0)) > 129 || Math.round(num(s.giftCar, 0)) < 0)) ev = undefined; // Stage178 owner/LIMITED/negative never
+      if (ev === "prop") { const _pm = String(s.prop || "").match(/^[a-z]+:(-?\d+),(-?\d+)/); // Stage423 no remote prop griefing
+        if (!_pm || Math.hypot(x - (+_pm[1] * 620 + 310), y - (+_pm[2] * 620 + 310)) > 2000) ev = undefined; }
       const _evSeq = Math.max(0, Math.round(num(s.evSeq, 0)));
       if (ev && _evSeq > 0 && me.lastEvSeq && _evSeq <= me.lastEvSeq &&
           Date.now() - (me.lastEvAt || 0) < 15000) ev = undefined; // Stage186 replayed command dropped
