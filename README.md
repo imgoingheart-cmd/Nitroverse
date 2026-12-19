@@ -1,4 +1,56 @@
-# Nitroverse Demo — Stage 311
+# Nitroverse Demo — Stage 324
+
+## Nitroverse Demo — Stage 324
+- 🖥️ Faster update log: the update log renders the newest 40 stages first with a show-all button instead of building 300+ entries on every open.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 323
+- 🛡️ GPU-reset safety: shadow framebuffer/link failures fall back cleanly, progress saves before a graphics-reset reload, and clock hiccups cannot rewind the frame.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 322
+- 🛡️ Multiplayer hardening: relay peers are whitelisted and capped, relay buffer bounded, and state sends coalesce on slow Wi-Fi without dropping commands.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 321
+- 🛡️ Server audit fixes: account flood ceiling restored (was comment-swallowed), rate maps evicted, duplicate streams closed, partial admin settings can no longer end Free Roam, unlock grants all 8 secrets.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 320
+- 🗺️ Minimap view cone: a soft heading cone on the minimap shows exactly where you are facing.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 319
+- 🏎️ Real car interiors: seats, headrests, dash, console and steering wheel now sit inside the glass canopy on MAX/HIGH detail cars.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 318
+- ⚡ Smoother frame uploads: the dynamic vertex buffer is preallocated and updated in place instead of reallocating every frame — fewer GPU stalls at MAX.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 317
+- 🏎️ Sharper garage art: cached car thumbnails render at double resolution — crisp on Chromebook/retina, still cached and lazy.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 316
+- 🌧️ Real wet streets: rain now darkens asphalt and turns it mirror-wet with stronger sky/sun reflections, not just streaks on screen.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 315
+- 🖥️ Calmer HUD compositing: daytime drops the full-screen tint layer, Settings labels stop updating while closed, and speed/score digits no longer jitter.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 314
+- ⚡ Tiny-prop vertex diet: small ellipsoids and thin limbs use fewer segments where they are subpixel — near MAX detail unchanged, frame budget freed.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 313
+- 🏎️ Leaner shader + true MAX wheels: fragments sample only the texture they use (same look), and MAX wheels now use the full 72 segments the preset promises.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 312
+- ⚡ City frustum culling: blocks behind the camera no longer draw every frame — same MAX city in view, far less GPU work while driving.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
 
 ## Nitroverse Demo — Stage 311
 - 🌑 Shadow shader fix: corrected the soft-shadow rotation hash so the main shader compiles clean on every GPU (caught by real Chrome capture).
