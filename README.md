@@ -1,4 +1,64 @@
-# Nitroverse Demo — Stage 455
+# Nitroverse Demo — Stage 470
+
+## Nitroverse Demo — Stage 470
+- ⚡ Leaner MAX reflections: Skyline reflection detail on roads only computes at grazing angles where you can see it — paint, glass and chrome reflections unchanged.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 469
+- 🔑 Change password: Settings → Cloud Account can now change your account password — other devices log out, this device and your progress stay.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 468
+- 🔒 Logout really logs out: Admin and code tokens are revoked on the server when you lock/logout — a copied token stops working instantly.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 467
+- ⚡ Leaner MAX shader: Fine surface grain detail skips its second noise layer far away where it is invisible — up close MAX is identical.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 466
+- ⚡ Smoother MAX: The shadow map updates every other frame with its exact matrix — same soft shadows, half the shadow GPU cost.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 465
+- ⚡ Leaner MAX shadows: Soft shadow sampling does one rotation instead of eight per pixel — identical shadows, less GPU work every frame.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 464
+- 🌃 Cleaner streets: Fake pale lamp discs no longer show on daytime roads — real warm glow pools still light the streets at dusk and night.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 463
+- 🌆 Horizon depth: Distant city now melts into sky-coloured horizon haze instead of popping at the edge — near streets keep full colour on MAX.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 462
+- 🛢️ Oil Slick fixed: Slicks now expire after 8 seconds and spin later chasers during real gameplay, exactly like the card says.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 461
+- ☁️ Cloud store guard: Sign-up spam can no longer grow the account store forever — existing accounts, logins and saves are never touched.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 460
+- 🔒 Stronger login guard: 20 wrong password tries now locks that network and name for 10 minutes — legit logins and Chromebook restore are never locked by someone else.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 459
+- ☁️ Fair cloud sync: Each account gets its own generous sync budget, so one flooding account can't slow cloud saves for everyone else.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 458
+- 🛡️ Exact heal/wanted: Admin heal and wanted by name now reach the real logged-in account — a room impostor using the same name gets nothing.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 457
+- 🎟️ Class-friendly codes: Only wrong code guesses count toward the redeem limit now — a whole class redeeming a real code on school Wi-Fi no longer locks itself out.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 456
+- 🛡️ IPv6-proof limits: Rotating IPv6 addresses inside one network can no longer bypass login, code and owner lockouts — school IPv4 networks work exactly as before.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
 
 ## Nitroverse Demo — Stage 455
 - 🌐 Room spam guard: Shock, prop and shoot room events are rate-limited per sender on the server — legit ability and minigun cadence is untouched, 40-per-second broadcast spam is dropped.

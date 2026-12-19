@@ -29,6 +29,14 @@
    - Player state is validated/clamped server-side (anti-teleport, car range,
      name sanitization); banned/kicked players are rejected by the server. */
 const http = require("http");
+function rateIp(ip) { const net = require("net"); // Stage456: rotating IPv6 in one /64 can't bypass limiters
+  if (net.isIP(ip) !== 6) return ip;
+  const low = ip.toLowerCase();
+  const m = low.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/); if (m) return m[1];
+  const parts = low.split("::"), L = parts[0] ? parts[0].split(":") : [],
+    R = parts.length > 1 && parts[1] ? parts[1].split(":") : [];
+  const full = [...L, ...Array(Math.max(0, 8 - L.length - R.length)).fill("0"), ...R];
+  return full.slice(0, 4).map((x) => x.padStart(4, "0")).join(":") + "::/64"; }
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
@@ -161,16 +169,20 @@ setInterval(() => { const now = Date.now(); // Stage82 evict expired rate entrie
     if (!v || (v.until || 0) <= now) m.delete(k);
   for (const [k, v] of giftRate) if (!v || now - v > 600000) giftRate.delete(k);
   for (const [k, v] of sseByIp) if (!v) sseByIp.delete(k);
-  for (const m of [authFails, announceRate]) for (const [k, v] of m) // Stage321 unbounded maps evicted
-    if (!v || (v.until || 0) <= now) m.delete(k);
+  for (const [k, v] of authFails) // Stage460 keep escalated locks until they expire
+    if (!v || Math.max(v.until || 0, v.lockUntil || 0) <= now) authFails.delete(k);
+  for (const [k, v] of announceRate) if (!v || (v.until || 0) <= now) announceRate.delete(k);
   for (const [k, v] of kicks) if (!v || v <= now) kicks.delete(k);
   for (const [k, v] of kickedIds) if (!v || (v.until || 0) <= now) kickedIds.delete(k);
   if (typeof tokenIndex !== "undefined" && tokenIndex.size > 10000) tokenIndex.clear();
+  if (typeof tokenDeny !== "undefined") for (const [k, v] of tokenDeny) if (!v || v <= now) tokenDeny.delete(k);
 }, 60000).unref();
 
 /* ---------- admin auth ---------- */
+const tokenDeny = new Map(); // Stage468 jti -> exp, revoked admin/code tokens
 function signSession(exp) {
-  const payload = Buffer.from(JSON.stringify({ exp })).toString("base64url");
+  const payload = Buffer.from(JSON.stringify({ exp,
+    jti: crypto.randomBytes(9).toString("hex") })).toString("base64url");
   const sig = crypto.createHmac("sha256", SESSION_SECRET).update(payload).digest("base64url");
   return payload + "." + sig;
 }
@@ -183,7 +195,8 @@ function sessionOk(req) {
   const expect = crypto.createHmac("sha256", SESSION_SECRET).update(payload).digest("base64url");
   if (sig.length !== expect.length ||
       !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expect))) return false;
-  try { return JSON.parse(Buffer.from(payload, "base64url").toString()).exp > Date.now(); }
+  try { const p = JSON.parse(Buffer.from(payload, "base64url").toString());
+    return p.exp > Date.now() && !(p.jti && (tokenDeny.get(p.jti) || 0) > Date.now()); }
   catch (e) { return false; }
 }
 function auditLog(action, detail) {
@@ -250,7 +263,7 @@ function sendFile(req, res, file, type) {
 
 const ADMIN_PAGE = `<!DOCTYPE html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nitroverse Demo — Stage 455 · Admin</title><style>
+<title>Nitroverse Demo — Stage 470 · Admin</title><style>
 body{font-family:system-ui,Arial;background:#0b1026;color:#e2e8f0;margin:0;padding:18px}
 .card{max-width:1180px;margin:auto;background:#111827;border:1px solid #334155;border-radius:18px;padding:20px}
 h1{margin:0 0 6px}h3{margin:18px 0 8px}input,button,select{padding:10px 13px;border-radius:11px;border:1px solid #475569;background:#020617;color:#fff;font-weight:700;margin:4px 4px 4px 0}
@@ -272,7 +285,7 @@ table{width:100%;border-collapse:collapse;margin:10px 0}td,th{padding:7px;border
 .box{background:#0f172a;border:1px solid #334155;border-radius:14px;padding:14px;margin:12px 0}
 label{font-size:13px;color:#cbd5e1;font-weight:800}
 </style></head><body><div class="card">
-<h1>🛡️ Nitroverse Demo — Stage 455 · Admin FULL PANEL</h1>
+<h1>🛡️ Nitroverse Demo — Stage 470 · Admin FULL PANEL</h1>
 <p class="small">Nitroverse Demo — Stage 372 · Enter owner code to log in. Everything from the in-game admin panel is here too.</p>
 <div id="nvLoginBox"><input id="tok" name="nv-owner-code" type="password" placeholder="Enter owner code" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true">
 <button id="loginBtn" type="button" onclick="nvLogin()">LOGIN</button> <span id="lmsg" role="alert" style="font-weight:900;font-size:16px;color:#facc15">Type owner code, press LOGIN.</span></div>
@@ -903,9 +916,14 @@ function acctRateOk(ip, limit) { // Stage148 sync != auth attempts
 const authFails = new Map(); // ip:user -> {n, until}
 function authFailKey(ip, user) { return ip + ":" + String(user || "").toLowerCase(); }
 function authLocked(ip, user) { const r = authFails.get(authFailKey(ip, user));
-  return !!(r && r.until > Date.now() && r.n >= 20); }
+  return !!(r && ((r.lockUntil || 0) > Date.now() || (r.until > Date.now() && r.n >= 20))); }
 function authFail(ip, user) { const k = authFailKey(ip, user), now = Date.now(), r = authFails.get(k);
-  if (!r || r.until <= now) authFails.set(k, { n: 1, until: now + 60000 }); else r.n++; }
+  // Stage460 escalating lockout (per network+name only, never global, so
+  // nobody can lock the owner out of Chromebook restore): 20 wrong tries
+  // locks that network+name for 10 minutes; a lock never extends itself.
+  if (r && (r.lockUntil || 0) > now) return;
+  if (!r || r.until <= now) authFails.set(k, { n: 1, until: now + 60000 });
+  else if (++r.n >= 20) { r.lockUntil = now + 600000; r.until = r.lockUntil; r.n = 0; } }
 const cleanUser = (u) => String(u || "").trim();
 const userKey = (u) => cleanUser(u).toLowerCase();
 /* Stage74 permanent player IDs: every account gets NV-XXXXXX, shown in
@@ -1259,11 +1277,17 @@ function sanitizeSave(s, acct) {
 const codeId = (c) => crypto.createHash("sha256").update("nv-code:" + normCode(c)).digest("hex");
 const CODE_SECRET = crypto.randomBytes(32).toString("hex");
 function codeToken() { const exp = Date.now() + 30 * 60000;
-  const sig = crypto.createHmac("sha256", CODE_SECRET).update("codes:" + exp).digest("hex");
-  return exp + "." + sig; }
+  const jti = crypto.randomBytes(9).toString("hex"); // Stage468 revocable
+  const sig = crypto.createHmac("sha256", CODE_SECRET).update("codes:" + exp + "." + jti).digest("hex");
+  return exp + "." + jti + "." + sig; }
 function codeTokenOk(t) { if (!t || typeof t !== "string") return false;
-  const [exp, sig] = t.split("."); if (!exp || !sig || +exp < Date.now()) return false;
-  const want = crypto.createHmac("sha256", CODE_SECRET).update("codes:" + exp).digest("hex");
+  const parts = t.split(".");
+  const exp = parts[0], jti = parts.length === 3 ? parts[1] : null,
+    sig = parts.length === 3 ? parts[2] : parts[1];
+  if (!exp || !sig || +exp < Date.now()) return false;
+  if (jti && (tokenDeny.get(jti) || 0) > Date.now()) return false;
+  const want = crypto.createHmac("sha256", CODE_SECRET)
+    .update("codes:" + exp + (jti ? "." + jti : "")).digest("hex");
   const a = Buffer.from(sig), b = Buffer.from(want);
   return a.length === b.length && crypto.timingSafeEqual(a, b); }
 const codeRate = new Map(); // ip -> {n, until} for auth + redeem guessing
@@ -1272,6 +1296,12 @@ function codeRateOk(ip, max) { const now = Date.now(), r = codeRate.get(ip);
   if (!r || r.until <= now) codeRate.set(ip, { n: 1, until: now + 60000 });
   else r.n++;
   return true; }
+// Stage457 failure-only redeem counting: a class redeeming a legit code on
+// school NAT no longer locks itself out; only wrong guesses count.
+const codeRateLocked = (ip, max) => { const r = codeRate.get(ip);
+  return !!(r && r.until > Date.now() && r.n >= max); };
+function codeRateFail(ip) { const now = Date.now(), r = codeRate.get(ip);
+  if (!r || r.until <= now) codeRate.set(ip, { n: 1, until: now + 60000 }); else r.n++; }
 function codePublic(id, c) { return { id, type: c.type, amount: c.amount || 0,
   car: Number.isInteger(c.car) ? c.car : -1, max: c.max, used: c.used,
   expiresAt: c.expiresAt || null, disabled: !!c.disabled, created: c.created }; }
@@ -1279,6 +1309,10 @@ function handleCodes(req, res, u, ip) {
   if (!u.pathname.startsWith("/api/codes/") || req.method !== "POST") return false;
   readBody(req, 8192, (b, err) => {
     if (err) return json(res, err, { error: "bad request" });
+    if (u.pathname === "/api/codes/logout") { // Stage468 revoke code token
+      if (codeTokenOk(b.token)) { const pp = String(b.token).split(".");
+        if (pp.length === 3) tokenDeny.set(pp[1], +pp[0]); }
+      return json(res, 200, { ok: true }); }
     if (u.pathname === "/api/codes/auth") {
       if (ownerLocked(ip)) return json(res, 429, { error: "Too many wrong tries — locked.", retryAfter: ownerLocked(ip) });
       if (!ownerCodeOk(b.ownerCode)) { ownerFail(ip); return json(res, 401, { error: "Wrong owner code." }); }
@@ -1286,12 +1320,12 @@ function handleCodes(req, res, u, ip) {
       return json(res, 200, { ok: true, token: codeToken(), storage: STORAGE_MODE });
     }
     if (u.pathname === "/api/codes/redeem") {
-      if (!codeRateOk(ip, 20)) return json(res, 429, { error: "Too many tries. Wait a minute." });
+      if (codeRateLocked(ip, 20)) return json(res, 429, { error: "Too many tries. Wait a minute." });
       const code = normCode(b.code);
-      if (code.length < 4 || code.length > 24)
-        return json(res, 400, { error: "Wrong code." });
+      if (code.length < 4 || code.length > 24) { codeRateFail(ip);
+        return json(res, 400, { error: "Wrong code." }); }
       const id = codeId(code), c = acctStore.codes[id];
-      if (!c) return json(res, 404, { error: "Wrong code." });
+      if (!c) { codeRateFail(ip); return json(res, 404, { error: "Wrong code." }); }
       if (c.disabled) return json(res, 400, { error: "That code is disabled." });
       if (c.expiresAt && c.expiresAt < Date.now())
         return json(res, 400, { error: "That code expired." });
@@ -1463,9 +1497,9 @@ function handleGlobalCodes(req, res, u, ip) {
     const g = parseGlobalCode(b.code);
     if (u.pathname === "/api/codes/global-redeem" ||
         u.pathname === "/api/codes/global-report") {
-      if (!codeRateOk(ip, 30)) return json(res, 429, { error: "Too many tries. Wait a minute." });
-      if (!g || !verifyGlobalCode(g))
-        return json(res, 400, { error: "Wrong code (signature check failed)." });
+      if (codeRateLocked(ip, 30)) return json(res, 429, { error: "Too many tries. Wait a minute." });
+      if (!g || !verifyGlobalCode(g)) { codeRateFail(ip);
+        return json(res, 400, { error: "Wrong code (signature check failed)." }); }
       if (g.type === "car" && (CAR_TIERS[g.car] === "ADMIN ONLY" || CAR_TIERS[g.car] === "LIMITED"))
         return json(res, 400, { error: "Admin Only cars can never come from a code." });
       const who = whoOf(b);
@@ -1618,7 +1652,7 @@ function handleRoles(req, res, u, ip) {
           created: meta.created, lastActive: meta.lastActive, players });
       }
       list.sort((a, b2) => b2.lastActive - a.lastActive);
-      return json(res, 200, { ok: true, stage: 455, rooms: list, players: total,
+      return json(res, 200, { ok: true, stage: 470, rooms: list, players: total,
         note: "Own-server rooms only; public relay rooms are not trackable." });
     }
     if (u.pathname === "/api/roles/me") {
@@ -1783,6 +1817,11 @@ function handleAccount(req, res, u, ip) {
            password is the same person (exists), same name + different
            password is a NEW account with its own player ID. */
         if (sameName.length >= 5) return json(res, 409, { error: "Too many accounts with that username — login to one of them instead.", code: "too-many" });
+        // Stage461 account-store hard cap (register only, never evict):
+        // rotating sign-ups can't grow the store until saves crawl.
+        const ACCT_CAP = Math.max(100, +process.env.NITROVERSE_ACCT_CAP || 20000);
+        if (Object.keys(acctStore.users).length >= ACCT_CAP)
+          return json(res, 503, { error: "Cloud accounts are full right now — existing accounts can still login.", code: "store-full" });
         let dupe = null; for (const a of sameName) if (await passOk(a)) { dupe = a; break; }
         if (dupe) { authFail(ip, user); return json(res, 409, { error: "That username + password already exists — login instead.", code: "exists" }); } /* Stage371 no PID leak */
         const salt = crypto.randomBytes(16).toString("hex");
@@ -1797,6 +1836,8 @@ function handleAccount(req, res, u, ip) {
            before async hashing, so recheck cap + duplicate right
            before inserting (parallel signups could bypass both). */
         const nowSame = acctsByUser(user);
+        if (Object.keys(acctStore.users).length >= ACCT_CAP)
+          return json(res, 503, { error: "Cloud accounts are full right now — existing accounts can still login.", code: "store-full" });
         if (nowSame.length >= 5) return json(res, 409, { error: "Too many accounts with that username — login to one of them instead.", code: "too-many" });
         for (const a of nowSame) if (await passOk(a)) { authFail(ip, user);
           return json(res, 409, { error: "That username + password already exists — login instead.", code: "exists" }); }
@@ -1805,7 +1846,7 @@ function handleAccount(req, res, u, ip) {
         acctStore.users[fresh.id] = fresh;
         const { token, sess, persisted } = newSession(fresh, deviceLabel(req, b.device));
         return json(res, 200, { ok: true, user, id: fresh.id, token, save: fresh.save, updatedAt: fresh.updatedAt,
-          storage: STORAGE_MODE, persisted, stage: 455, cloudUsers: Object.keys(acctStore.users).length,
+          storage: STORAGE_MODE, persisted, stage: 470, cloudUsers: Object.keys(acctStore.users).length,
           devices: deviceList(fresh, sess.id) });
       }
       if (!sameName.length) { authFail(ip, user); return json(res, 404, { error: "No cloud account named \"" + user + "\" on the server. If you made it on another device, open the game there and login once to restore it — do not sign up again or you will start fresh.", code: "no-account", storage: STORAGE_MODE }); }
@@ -1818,7 +1859,7 @@ function handleAccount(req, res, u, ip) {
       if (acct.save) acct.save.playerId = acct.id;
       const { token, sess, persisted } = newSession(acct, deviceLabel(req, b.device));
       return json(res, 200, { ok: true, user: acct.user, id: acct.id, token, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 455, cloudUsers: Object.keys(acctStore.users).length,
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 470, cloudUsers: Object.keys(acctStore.users).length,
         devices: deviceList(acct, sess.id) });
       } catch (e) { if (e && e.code === "busy") return json(res, 429, { error: "Server busy — try again in a few seconds." });
         console.log("[account] auth failed:", e && e.message); return json(res, 500, { error: "Login failed — try again." }); } })();
@@ -1827,6 +1868,10 @@ function handleAccount(req, res, u, ip) {
     if (!auth) return json(res, 401, { error: "Session expired — login again.", code: "bad-token" });
     const { acct, sess } = auth;
     ensurePid(acct);
+    // Stage459 per-account sync cap: one account/token can't flood saves from
+    // many networks (client syncs ~5/min/device; 120/min is generous).
+    if (_syncPath && !acctRateOk("acct:" + acct.id + ":sync", 120))
+      return json(res, 429, { error: "Syncing too fast — wait a minute." });
     if (u.pathname === "/api/account/owner-verify") {
       // Stage82: owner code verified server-side marks THIS account as
       // the server owner (the only way cloud owner flags are granted).
@@ -1839,11 +1884,11 @@ function handleAccount(req, res, u, ip) {
       const persisted = persistAccounts();
       auditLog("owner-verify", { id: acct.id, user: acct.user });
       return json(res, 200, { ok: true, owner: true, save: acct.save,
-        updatedAt: acct.updatedAt, persisted, stage: 455 });
+        updatedAt: acct.updatedAt, persisted, stage: 470 });
     }
     if (u.pathname === "/api/account/load")
       return json(res, 200, { ok: true, user: acct.user, id: acct.id, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 455,
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 470,
         devices: deviceList(acct, sess.id) });
     if (u.pathname === "/api/account/save") {
       const clean = sanitizeSave(b.save, acct);
@@ -1867,6 +1912,35 @@ function handleAccount(req, res, u, ip) {
       acct.sessions = acct.sessions.filter((x) => x.id !== sess.id);
       persistAccounts();
       return json(res, 200, { ok: true });
+    }
+    if (u.pathname === "/api/account/change-password") {
+      // Stage469 change account password (not game/owner code): current
+      // password required, other devices revoked, rollback on disk failure.
+      return (async () => { try {
+        const cur = String(b.currentPass || ""), np = String(b.newPass || "");
+        if (np.length < 4 || np.length > 128)
+          return json(res, 400, { error: "New password needs at least 4 characters." });
+        if (np === cur) return json(res, 400, { error: "New password is the same as the current one." });
+        if (authLocked(ip, acct.user))
+          return json(res, 429, { error: "Too many wrong tries. Wait a bit." });
+        if (!(await passMatches(cur, acct))) { authFail(ip, acct.user);
+          return json(res, 401, { error: "Current password is wrong." }); }
+        for (const a of acctsByUser(acct.user))
+          if (a !== acct && await passMatches(np, a))
+            return json(res, 409, { error: "That password is already used by another account with this username — pick a different one." });
+        const oldSalt = acct.salt, oldHash = acct.hash, oldSess = acct.sessions;
+        acct.salt = crypto.randomBytes(16).toString("hex");
+        acct.hash = await hashPassAsync(np, acct.salt);
+        acct.sessions = acct.sessions.filter((x) => x.id === sess.id);
+        acct.updatedAt = Date.now();
+        if (!persistAccounts()) { acct.salt = oldSalt; acct.hash = oldHash;
+          acct.sessions = oldSess; persistAccounts();
+          return json(res, 503, { error: "Server could not save — password unchanged, try again." }); }
+        authFails.delete(authFailKey(ip, acct.user));
+        return json(res, 200, { ok: true, devices: deviceList(acct, sess.id) });
+      } catch (e) { if (e && e.code === "busy")
+          return json(res, 429, { error: "Server busy — try again in a few seconds." });
+        return json(res, 500, { error: "Password change failed — try again." }); } })();
     }
     if (u.pathname === "/api/account/revoke-others") {
       acct.sessions = acct.sessions.filter((x) => x.id === sess.id);
@@ -2027,7 +2101,7 @@ function handleAdminPanel(req, res, ip) {
           created: meta.created || 0, lastActive: meta.lastActive || 0,
           playerList: [...m.entries()].filter(([, p]) => p.state)
             .map(([pid, p]) => ({ id: pid, playerId: p.state.playerId || null, name: p.state.name })) }; });
-      return json(res, 200, { ok: true, stage: 455,
+      return json(res, 200, { ok: true, stage: 470,
         stats: { rooms: rooms.size, players: players.length,
           cloudUsers: Object.keys(acctStore.users).length, bans: bans.size,
           codes: Object.keys(acctStore.codes).length +
@@ -2170,7 +2244,10 @@ function handleAdminPanel(req, res, ip) {
         (s.settings.shake ? "ON" : "OFF") + ", mode " + s.settings.mode + ".");
     }
     if (action === "heal-user" || action === "wanted-user") {
-      const t = findOnlineByName(b.id || b.user);
+      // Stage458: name with a cloud account resolves to its logged-in PID only,
+      // so a room name-impostor can't steal a heal or eat a wanted.
+      const _ca = normPid(b.id || b.user) ? null : findAcct(b.id || b.user || "").acct;
+      const t = _ca ? findOnlineByName(_ca.id) : findOnlineByName(b.id || b.user);
       if (!t) return fail(cleanUser(b.user) +
         " is not online in a room right now (heal/wanted need them online).");
       if (action === "heal-user") { if (!sendTo(t.room, t.id, { admin: "heal" })) // Stage429 honest delivery
@@ -2391,14 +2468,15 @@ const server = http.createServer((req, res) => {
   const xff = String(req.headers["x-forwarded-for"] || "").split(",")
     .map((x) => x.trim()).filter(Boolean);
   const _xffIp = xff.length ? xff[xff.length - 1] : "";
-  const ip = require("net").isIP(_xffIp) ? _xffIp
+  const _rawIp = require("net").isIP(_xffIp) ? _xffIp
     : String(req.socket.remoteAddress || "?"); // Stage421 validated XFF (rate-limit key)
+  const ip = rateIp(_rawIp); // Stage456 IPv6 /64 rate key
 
   if (u.pathname === "/" || u.pathname === "/index.html") return sendFile(req, res, "index.html", "text/html; charset=utf-8");
   if (u.pathname === "/offline" || u.pathname === "/offline.html") return sendFile(req, res, "offline.html", "text/html; charset=utf-8");
   if (u.pathname === "/favicon.ico") { res.writeHead(204); return res.end(); }
   if (u.pathname === "/health")
-    return json(res, 200, { ok: true, game: "nitroverse", stage: 455,
+    return json(res, 200, { ok: true, game: "nitroverse", stage: 470,
       cloudStorage: STORAGE_MODE, boot: BOOT_ID,
       now: Date.now(), questCycleMs: 90 * 60 * 1000 });
 
@@ -2533,8 +2611,11 @@ const server = http.createServer((req, res) => {
     }
     if (!sessionOk(req)) return json(res, 401, { error: "Not logged in." });
     if (u.pathname === "/api/admin/me") return json(res, 200, { ok: true, admin: true });
-    if (u.pathname === "/api/admin/logout" && req.method === "POST")
-      return json(res, 200, { ok: true }, { "Set-Cookie": "nv_admin=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0" });
+    if (u.pathname === "/api/admin/logout" && req.method === "POST") {
+      try { const m2 = String(req.headers.cookie || "").match(/(?:^|;\s*)nv_admin=([^;]+)/);
+        const pl = m2 && JSON.parse(Buffer.from(m2[1].split(".")[0], "base64url").toString());
+        if (pl && pl.jti) tokenDeny.set(pl.jti, pl.exp || Date.now() + 8 * 3600e3); } catch (e) {}
+      return json(res, 200, { ok: true }, { "Set-Cookie": "nv_admin=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0" }); }
     if (u.pathname === "/api/admin/stats") {
       const players = [];
       for (const [r, m] of rooms) for (const [pid, p] of m)
