@@ -38,7 +38,7 @@ const ROOT = __dirname;
 const ADMIN_TOKEN = process.env.ADMIN_TOKEN || "";
 /* Stage55: owner code verified against this hash (same as client/codes).
    The code itself is never stored anywhere. */
-const OWNER_HASH = "b653fb48582ff5a1";
+const OWNER_HASH = "c9e5d972bbc8ca44";
 function ownerHash(str) { let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
   for (let i = 0; i < str.length; i++) { const ch = str.charCodeAt(i);
     h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
@@ -65,7 +65,8 @@ const SESSION_SECRET = process.env.SESSION_SECRET ||
 const rooms = new Map();       // room -> Map(id -> {state,res,seen,joinedAt})
 const roomMeta = new Map();    // Stage53 room -> {created,lastActive,hostId}
 const bans = new Set();        // banned player ids (server-authoritative)
-const kicks = new Map();       // id -> until timestamp
+const kicks = new Map();       // room id -> until timestamp
+const kickedIds = new Map();   // Stage75 player ID -> until (unban by ID must clear kick)
 const audit = [];              // last 100 admin actions
 const loginFails = new Map();  // ip -> {n, until}
 /* Stage59 global announcements: stored server-side with id/timestamp so
@@ -165,7 +166,7 @@ function sendFile(res, file, type) {
 
 const ADMIN_PAGE = `<!DOCTYPE html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nitroverse Demo — Stage 74 · Admin</title><style>
+<title>Nitroverse Demo — Stage 75 · Admin</title><style>
 body{font-family:system-ui,Arial;background:#0b1026;color:#e2e8f0;margin:0;padding:18px}
 .card{max-width:1180px;margin:auto;background:#111827;border:1px solid #334155;border-radius:18px;padding:20px}
 h1{margin:0 0 6px}h3{margin:18px 0 8px}input,button,select{padding:10px 13px;border-radius:11px;border:1px solid #475569;background:#020617;color:#fff;font-weight:700;margin:4px 4px 4px 0}
@@ -187,8 +188,8 @@ table{width:100%;border-collapse:collapse;margin:10px 0}td,th{padding:7px;border
 .box{background:#0f172a;border:1px solid #334155;border-radius:14px;padding:14px;margin:12px 0}
 label{font-size:13px;color:#cbd5e1;font-weight:800}
 </style></head><body><div class="card">
-<h1>🛡️ Nitroverse Demo — Stage 74 · Admin FULL PANEL</h1>
-<p class="small">Nitroverse Demo — Stage 74 · Enter owner code to log in. Everything from the in-game admin panel is here too.</p>
+<h1>🛡️ Nitroverse Demo — Stage 75 · Admin FULL PANEL</h1>
+<p class="small">Nitroverse Demo — Stage 75 · Enter owner code to log in. Everything from the in-game admin panel is here too.</p>
 <div id="nvLoginBox"><input id="tok" name="nv-owner-code" type="password" placeholder="Enter owner code" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true">
 <button id="loginBtn" type="button" onclick="nvLogin()">LOGIN</button> <span id="lmsg" role="alert" style="font-weight:900;font-size:16px;color:#facc15">Type owner code, press LOGIN.</span></div>
 <script>
@@ -385,6 +386,7 @@ document.getElementById('tok').addEventListener('keydown',function(e){
 let DATA=null,HISTORY=[];
 async function j(u,o){o=Object.assign({credentials:'same-origin'},o||{});const r=await fetch(u,o);return{ok:r.ok,s:r.status,b:await r.json().catch(()=>({}))}}
 function fmtBig(n){n=+n||0;var neg=n<0,a=Math.abs(n);if(a<1e8)return (neg?'-':'')+Math.round(a).toLocaleString('en-US');var S=['','K','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc'];var t=Math.floor(Math.log10(a)/3);if(t>=S.length)t=S.length-1;var v=a/Math.pow(10,t*3);var s=v>=100?String(Math.round(v)):v>=10?v.toFixed(1):v.toFixed(2);s=s.replace(/\.0+$/,'').replace(/(\.\d)0$/,'$1');return (neg?'-':'')+s+S[t]}
+function parseBigClient(v){var m=String(v||'').replace(/[$,\s]/g,'').match(/^(-?\d+(?:\.\d+)?)([a-zA-Z]{0,2})$/);if(!m)return 0;var mult={k:1e3,m:1e6,b:1e9,t:1e12,qa:1e15,qi:1e18}[m[2].toLowerCase()];return parseFloat(m[1])*(mult||1)}
 function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function show(ok,text){const el=document.getElementById('result');el.className=ok?'ok':'err';el.textContent=(ok?'✅ ':'❌ ')+text}
 async function panel(action,body){
@@ -425,14 +427,24 @@ async function money(mode){
  const user=document.getElementById('moneyUser').value.trim();
  const amount=document.getElementById('moneyAmt').value;
  if(!user)return show(false,'Type a player ID (NV-XXXXXX) first.');
- if(mode!=='add'&&!confirm((mode==='set'?'Set ':'Take away $'+fmtBig(amount)+' from ')+user+'?'))return;
- const r=await act('money',{user:user,mode:mode,amount:amount});
+ const lk=await panel('account',{user:user});
+ if(!lk.ok)return show(false,lk.b.error||'not found');
+ const a=lk.b.account,amt=parseBigClient(amount);
+ const after=mode==='add'?a.cash+amt:mode==='remove'?Math.max(0,a.cash-amt):amt;
+ const verb=mode==='add'?'Add $'+fmtBig(amt)+' to ':mode==='remove'?'Take away $'+fmtBig(amt)+' from ':'Set ';
+ const what=mode==='set'?' cash to $'+fmtBig(amt):' cash';
+ if(!confirm(verb+a.user+' ('+(a.id||user)+')'+what+'?\nCash: $'+fmtBig(a.cash)+' → $'+fmtBig(after)))return;
+ const r=await act('money',{user:a.id||user,mode:mode,amount:amount});
  if(r.ok)lookup('moneyUser','moneyInfo')}
 async function unlockWhat(what){
  const user=document.getElementById('unlockUser').value.trim();
  if(!user)return show(false,'Type a player ID (NV-XXXXXX) first.');
- if(!confirm('Unlock '+what+' for '+user+'?'))return;
- const r=await act('unlock',{user:user,what:what});
+ const lk=await panel('account',{user:user});
+ if(!lk.ok)return show(false,lk.b.error||'not found');
+ const a=lk.b.account;
+ const label=what==='cars'?'ALL cars':what==='abilities'?'ALL abilities':'EVERYTHING (all cars + abilities)';
+ if(!confirm('Unlock '+label+' for '+a.user+' ('+(a.id||user)+')?\nNow: '+a.cars+'/132 cars · '+a.abilities+'/28 abilities'))return;
+ const r=await act('unlock',{user:a.id||user,what:what});
  if(r.ok)lookup('unlockUser','unlockInfo')}
 async function announceAll(){
  const message=document.getElementById('ann').value.trim();
@@ -479,7 +491,7 @@ async function upgradeAll(){
  if(a.cash<p.cost){info.textContent='❌ '+a.user+' needs $'+fmtBig(p.cost-a.cash)+
   ' more Custom Cash to max '+p.need+' vehicles ($'+fmtBig(p.cost)+' total, has $'+fmtBig(a.cash)+'). Nothing charged.';
   return show(false,info.textContent)}
- if(!confirm('Upgrade ALL '+p.need+' owned vehicles of '+a.user+' to max nitro?\\n'+
+ if(!confirm('Upgrade ALL '+p.need+' owned vehicles of '+a.user+' ('+(a.id||user)+') to max nitro?\\n'+
   p.levels+' levels total · cost $'+fmtBig(p.cost)+' Custom Cash (deducted once)\\n'+
   'Cash: $'+fmtBig(a.cash)+' → $'+fmtBig(a.cash-p.cost)))return;
  const out=await act('upgrade-all',{user:user});
@@ -487,19 +499,21 @@ async function upgradeAll(){
 function nitroRules(){act('nitro-rules',{devmod:document.getElementById('nitroDev').value,
  announcer:document.getElementById('nitroAnn').value})}
 function playerAct(action,room,id,extra){
- if((action==='ban'||action==='kick')&&!confirm(action.toUpperCase()+' this player?'))return;
+ const who=((extra&&extra.name)||'this player')+((extra&&extra.playerId)?' ('+extra.playerId+')':'');
+ if(action==='ban'&&!confirm('Ban '+who+' from room '+room+' forever?'))return;
+ if(action==='kick'&&!confirm('Kick '+who+' from room '+room+'?'))return;
  act('player',Object.assign({do:action,room:room,id:id},extra||{}))}
 function renderPlayers(){
  const q=document.getElementById('search').value.toLowerCase();
  const rows=(DATA?DATA.players:[]).filter(p=>!q||(p.name+' '+p.room+' '+p.id).toLowerCase().includes(q));
  document.getElementById('players').innerHTML=rows.map(p=>{
   const b=(label,action,extra)=>'<button class="alt" onclick="playerAct(\\''+action+'\\',\\''+p.room+'\\',\\''+p.id+'\\','+
-   JSON.stringify(extra||{}).replace(/"/g,'&quot;')+')">'+label+'</button>';
+   JSON.stringify(Object.assign({name:p.name,playerId:p.playerId||null},extra||{})).replace(/"/g,'&quot;')+')">'+label+'</button>';
   return '<tr><td>'+esc(p.room)+'</td><td>'+esc(p.name)+' <span class="small">'+esc(p.playerId||p.id)+'</span></td><td>#'+p.car+'</td><td>'+
    Math.round(p.x)+', '+Math.round(p.y)+'</td><td>'+
    b('+$10k','grant',{amount:10000})+b('🏎️ Car','giftcar',{car:24})+b('⭐★1','clear')+
    b('❤️ Heal','heal')+b('🔓 Unlock','unlock')+b('🌀 TP downtown','tp',{place:'downtown'})+
-   b('👢 Kick','kick')+'<button class="danger" onclick="playerAct(\\'ban\\',\\''+p.room+'\\',\\''+p.id+'\\')">🚫 Ban</button>'+
+   b('👢 Kick','kick')+b('🚫 Ban','ban')+
    '</td></tr>'}).join('')||'<tr><td colspan="5">No players online in rooms. Solo players still get announcements; gift/score/role by username below works offline.</td></tr>'}
 function renderServers(){
  document.getElementById('servers').innerHTML=(DATA.servers||[]).map(sv=>
@@ -508,7 +522,7 @@ function renderServers(){
   '<br><span class="small">Join info: in game 🌐 MULTIPLAYER → JOIN → code <b>'+esc(sv.room)+'</b></span><br>'+
   '<input id="ann-'+esc(sv.room)+'" placeholder="Announce to this room only" size="34">'+
   '<button onclick="serverAnnounce(\\''+esc(sv.room)+'\\')">📣 ANNOUNCE ROOM</button>'+
-  (sv.playerList||[]).map(p=>' <button class="alt" onclick="playerAct(\\'kick\\',\\''+esc(sv.room)+'\\',\\''+esc(p.id)+'\\')">👢 Kick '+esc(p.name)+'</button>').join('')+
+  (sv.playerList||[]).map(p=>' <button class="alt" onclick="playerAct(\\'kick\\',\\''+esc(sv.room)+'\\',\\''+esc(p.id)+'\\',{name:\\''+esc(p.name)+'\\',playerId:\\''+esc(p.playerId||'')+'\\'})">👢 Kick '+esc(p.name)+'</button>').join('')+
   '</div>').join('')||'<p class="small">No active rooms (solo players still get announcements).</p>'}
 function serverAnnounce(room){
  const message=document.getElementById('ann-'+room).value.trim();
@@ -545,11 +559,11 @@ function codeUpdate(kind,id){
  const daysEl=document.getElementById('days-'+kind+'-'+id);
  act('code-update',{kind:kind,id:id,
   max:maxEl?+maxEl.value:undefined,days:daysEl?+daysEl.value:undefined})}
-function codeToggle(kind,id,disabled){
- if(disabled&&!confirm('Disable this code? Players will not be able to redeem it.'))return;
+function codeToggle(kind,id,disabled,label){
+ if(disabled&&!confirm('Disable code '+(label||id)+'? Players will not be able to redeem it.'))return;
  act('code-update',{kind:kind,id:id,disabled:disabled})}
-function codeDelete(kind,id){
- if(!confirm('Delete/revoke this code forever?'))return;
+function codeDelete(kind,id,label){
+ if(!confirm('Delete/revoke code '+(label||id)+' forever?'))return;
  act('code-delete',{kind:kind,id:id})}
 function renderCodes(){
  const row=c=>{
@@ -562,9 +576,9 @@ function renderCodes(){
    '<label>max <input id="max-'+kind+'-'+c.id+'" type="number" value="'+c.max+'" style="width:80px"></label>'+
    '<label>days <input id="days-'+kind+'-'+c.id+'" type="number" value="0" style="width:70px"></label>'+
    '<button class="alt" onclick="codeUpdate(\\''+kind+'\\',\\''+c.id+'\\')">💾 SAVE</button>'+
-   (c.disabled?'<button class="good" onclick="codeToggle(\\''+kind+'\\',\\''+c.id+'\\',false)">▶ ENABLE</button>'
-              :'<button class="alt" onclick="codeToggle(\\''+kind+'\\',\\''+c.id+'\\',true)">⏸ DISABLE</button>')+
-   '<button class="danger" onclick="codeDelete(\\''+kind+'\\',\\''+c.id+'\\')">🗑 DELETE</button>'+
+   (c.disabled?'<button class="good" onclick="codeToggle(\\''+kind+'\\',\\''+c.id+'\\',false,\\''+esc(c.label||c.id)+'\\')">▶ ENABLE</button>'
+              :'<button class="alt" onclick="codeToggle(\\''+kind+'\\',\\''+c.id+'\\',true,\\''+esc(c.label||c.id)+'\\')">⏸ DISABLE</button>')+
+   '<button class="danger" onclick="codeDelete(\\''+kind+'\\',\\''+c.id+'\\',\\''+esc(c.label||c.id)+'\\')">🗑 DELETE</button>'+
    '</td></tr>'};
  const all=[...(DATA.codes.global||[]),...(DATA.codes.server||[])];
  document.getElementById('codesList').innerHTML=all.length?
@@ -1047,7 +1061,11 @@ function handleCodes(req, res, u, ip) {
    counts/claims/revocations when online, and verifies signatures itself
    so forged/tampered codes fail everywhere. Admin Only cars are rejected
    at create (client), register, and redeem (here + client). */
-const GC_PUB = { x: "92f99ab171b0a638da41b9a1e7bef41bfa907510ccc2bb852b9dd5f7c8f40cac",
+const GC_PUB = { x: "f501cf0876293ce4c90a8224f3733adf8a1d34fc969ed59b39710f43a93e4f3a",
+                 y: "1f44421daf7b0c028bee957d2da863196674edb29ffbd2994222eb03aa04230e" };
+/* Legacy signing pubkey: global codes created before the Stage 75 owner-code
+   change keep verifying; new codes sign with the new owner code (GC_PUB). */
+const GC_PUB_LEGACY = { x: "92f99ab171b0a638da41b9a1e7bef41bfa907510ccc2bb852b9dd5f7c8f40cac",
                  y: "61ec5f23b0304130d996fb3898abd98a91c92f29fcecd1850f0f3eb71c2533d7" };
 const EC_P = 2n ** 256n - 2n ** 224n + 2n ** 192n + 2n ** 96n - 1n;
 const EC_A = EC_P - 3n;
@@ -1101,8 +1119,11 @@ function verifyGlobalCode(g) {
   const z = BigInt("0x" + crypto.createHash("sha256")
     .update("nitroverse-global-code-v2:").update(g.payload).digest("hex"));
   const w = ecInv(s, EC_N), u1 = ecMod(z * w, EC_N), u2 = ecMod(r * w, EC_N);
-  const pt = ecAdd(ecMul(u1), ecMul(u2, [BigInt("0x" + GC_PUB.x), BigInt("0x" + GC_PUB.y)]));
-  return !!pt && ecMod(pt[0], EC_N) === r;
+  for (const Q of [GC_PUB, GC_PUB_LEGACY]) {
+    const pt = ecAdd(ecMul(u1), ecMul(u2, [BigInt("0x" + Q.x), BigInt("0x" + Q.y)]));
+    if (pt && ecMod(pt[0], EC_N) === r) return true;
+  }
+  return false;
 }
 function globalPublic(id, c) { return { id, global: true, label: c.label || "",
   type: c.type, amount: c.amount || 0, car: Number.isInteger(c.car) ? c.car : -1,
@@ -1272,7 +1293,7 @@ function handleRoles(req, res, u, ip) {
           created: meta.created, lastActive: meta.lastActive, players });
       }
       list.sort((a, b2) => b2.lastActive - a.lastActive);
-      return json(res, 200, { ok: true, stage: 74, rooms: list, players: total,
+      return json(res, 200, { ok: true, stage: 75, rooms: list, players: total,
         note: "Own-server rooms only; public relay rooms are not trackable." });
     }
     if (u.pathname === "/api/roles/me") {
@@ -1414,7 +1435,7 @@ function handleAccount(req, res, u, ip) {
         acctStore.users[fresh.id] = fresh;
         const { token, sess, persisted } = newSession(fresh, deviceLabel(req, b.device));
         return json(res, 200, { ok: true, user, id: fresh.id, token, save: fresh.save, updatedAt: fresh.updatedAt,
-          storage: STORAGE_MODE, persisted, stage: 74,
+          storage: STORAGE_MODE, persisted, stage: 75,
           devices: deviceList(fresh, sess.id) });
       }
       if (!sameName.length) return json(res, 404, { error: "No cloud account named \"" + user + "\" on the server. If you made it on another device, open the game there and login once to restore it — do not sign up again or you will start fresh.", code: "no-account", storage: STORAGE_MODE });
@@ -1425,7 +1446,7 @@ function handleAccount(req, res, u, ip) {
       if (acct.save) acct.save.playerId = acct.id;
       const { token, sess, persisted } = newSession(acct, deviceLabel(req, b.device));
       return json(res, 200, { ok: true, user: acct.user, id: acct.id, token, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 74,
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 75,
         devices: deviceList(acct, sess.id) });
     }
     const auth = authToken(b.token);
@@ -1434,7 +1455,7 @@ function handleAccount(req, res, u, ip) {
     ensurePid(acct);
     if (u.pathname === "/api/account/load")
       return json(res, 200, { ok: true, user: acct.user, id: acct.id, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 74,
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 75,
         devices: deviceList(acct, sess.id) });
     if (u.pathname === "/api/account/save") {
       const clean = sanitizeSave(b.save);
@@ -1617,7 +1638,7 @@ function handleAdminPanel(req, res, ip) {
           created: meta.created || 0, lastActive: meta.lastActive || 0,
           playerList: [...m.entries()].filter(([, p]) => p.state)
             .map(([pid, p]) => ({ id: pid, playerId: p.state.playerId || null, name: p.state.name })) }; });
-      return json(res, 200, { ok: true, stage: 74,
+      return json(res, 200, { ok: true, stage: 75,
         stats: { rooms: rooms.size, players: players.length,
           cloudUsers: Object.keys(acctStore.users).length, bans: bans.size,
           codes: Object.keys(acctStore.codes).length +
@@ -1654,7 +1675,7 @@ function handleAdminPanel(req, res, ip) {
       if (t) live = sendTo(t.room, t.id, { admin: "cashset", cash: s.cash, cashAt: s.cashAt });
       return done(acct.user + " money: $" + fmtBig(before) + " → $" +
         fmtBig(s.cash) + " [" + acct.id + "]" + (live ? " (sent live too)." :
-        " (cloud — appears on next login/sync)."));
+        " (cloud — game pulls it within ~4s, solo too)."));
     }
     if (action === "unlock") {
       const acct = needAcct(); if (!acct) return;
@@ -1805,7 +1826,8 @@ function handleAdminPanel(req, res, ip) {
           const bp = rooms.get(room) && rooms.get(room).get(pid);
           const bpid = normPid(b.playerId) || (bp && bp.state && bp.state.playerId);
           if (bpid) { acctStore.bannedIds[bpid] = Date.now(); persistAccounts(); } }
-        else kicks.set(pid, Date.now() + 60000);
+        else { kicks.set(pid, Date.now() + 60000);
+          const kpid = normPid(b.playerId); if (kpid) kickedIds.set(kpid, { until: Date.now() + 60000, roomId: pid }); }
         sendTo(room, pid, { admin: what, message: what === "ban"
           ? "You were banned by admin." : "You were kicked by admin." });
         const p = rooms.get(room) && rooms.get(room).get(pid);
@@ -1815,17 +1837,32 @@ function handleAdminPanel(req, res, ip) {
         return done((what === "ban" ? "Banned" : "Kicked") + " player from " + room + ".");
       }
       if (what === "grant") {
-        const amount = Math.max(1, Math.min(10000000, Math.trunc(+b.amount || 0)));
+        const amount = Math.max(1, Math.min(CASH_MAX, Math.trunc(parseBig(b.amount))));
         if (!amount) return fail("Bad amount.");
         const delivered = sendTo(room, pid, { admin: "grant", amount });
-        return done("Gave $" + fmtBig(amount) + (delivered ? " (live)." : " — player not connected."));
+        if (!delivered) { // Stage75 cloud fallback by player ID (solo/offline)
+          const acct = acctById(b.playerId || pid);
+          if (acct) { const sv = ensureAcctSave(acct);
+            sv.cash = clampCash((sv.cash || 0) + amount); stampCash(sv);
+            acct.updatedAt = Date.now(); persistAccounts();
+            return done("Gave $" + fmtBig(amount) + " to " + acct.user +
+              " [" + acct.id + "] (cloud — game pulls it within ~4s)."); }
+          return fail("Player not connected and no cloud account with that ID — nothing sent."); }
+        return done("Gave $" + fmtBig(amount) + " (live).");
       }
       if (what === "giftcar") {
         const car = Math.trunc(+b.car);
         if (!Number.isInteger(car) || car < 0 || car > 129)
-          return fail("Bad car (owner car can never be gifted).");
+          return fail("Bad car (owner/LIMITED cars can never be gifted).");
         const delivered = sendTo(room, pid, { admin: "giftcar", car });
-        return done("Gave car #" + car + (delivered ? " (live)." : " — player not connected."));
+        if (!delivered) { const acct = acctById(b.playerId || pid);
+          if (acct) { const sv = ensureAcctSave(acct);
+            sv.owned = [...new Set([...(sv.owned || []), car])];
+            acct.updatedAt = Date.now(); persistAccounts();
+            return done("Gave car #" + car + " to " + acct.user +
+              " [" + acct.id + "] (cloud — appears on next sync)."); }
+          return fail("Player not connected and no cloud account with that ID — nothing sent."); }
+        return done("Gave car #" + car + " (live).");
       }
       if (["clear", "heal", "unlock"].includes(what)) {
         const delivered = sendTo(room, pid,
@@ -1927,7 +1964,7 @@ const server = http.createServer((req, res) => {
   if (u.pathname === "/offline" || u.pathname === "/offline.html") return sendFile(res, "offline.html", "text/html; charset=utf-8");
   if (u.pathname === "/favicon.ico") { res.writeHead(204); return res.end(); }
   if (u.pathname === "/health")
-    return json(res, 200, { ok: true, game: "nitroverse", stage: 74, rooms: rooms.size,
+    return json(res, 200, { ok: true, game: "nitroverse", stage: 75, rooms: rooms.size,
       players: [...rooms.values()].reduce((n, m) => n + m.size, 0), admin: true,
       cloudAccounts: true, cloudStorage: STORAGE_MODE,
       cloudUsers: Object.keys(acctStore.users).length, roles: Object.keys(acctStore.roles).length,
@@ -2100,7 +2137,8 @@ const server = http.createServer((req, res) => {
             const bp = rooms.get(r) && rooms.get(r).get(pid);
             const bpid = normPid(b.playerId) || (bp && bp.state && bp.state.playerId);
             if (bpid) { acctStore.bannedIds[bpid] = Date.now(); persistAccounts(); } }
-          else kicks.set(pid, Date.now() + 60000);
+          else { kicks.set(pid, Date.now() + 60000);
+            const kpid = normPid(b.playerId); if (kpid) kickedIds.set(kpid, { until: Date.now() + 60000, roomId: pid }); }
           sendTo(r, pid, { admin: type, message: type === "ban" ? "You were banned by admin." : "You were kicked by admin." });
           const p = rooms.get(r) && rooms.get(r).get(pid);
           if (p && p.res) { try { p.res.end(); } catch (e) {} }
@@ -2111,6 +2149,7 @@ const server = http.createServer((req, res) => {
         }
         if (type === "unban") { bans.delete(pid); kicks.delete(pid);
           const qid = normPid(b.playerId) || normPid(pid);
+          if (qid) { const kk = kickedIds.get(qid); if (kk) kicks.delete(kk.roomId); kickedIds.delete(qid); }
           if (qid && acctStore.bannedIds) { delete acctStore.bannedIds[qid]; persistAccounts(); }
           auditLog("unban", { id: pid }); return json(res, 200, { ok: true }); }
         if (type === "grant") {
@@ -2201,6 +2240,7 @@ const server = http.createServer((req, res) => {
           const t = findPlayer(parts[0]);
           bans.delete(t ? t.id : cleanId(parts[0])); kicks.delete(t ? t.id : cleanId(parts[0]));
           const qid = normPid(parts[0]) || (t && t.playerId);
+          if (qid) { const kk = kickedIds.get(qid); if (kk) kicks.delete(kk.roomId); kickedIds.delete(qid); }
           if (qid && acctStore.bannedIds) { delete acctStore.bannedIds[qid]; persistAccounts(); }
           return done("Unbanned " + (parts[0] || "") + ".");
         }
@@ -2219,6 +2259,8 @@ const server = http.createServer((req, res) => {
           persistAccounts();
           return done(found.acct.user + " (" + id + ") role = " + role + ".");
         }
+        const KNOWN = ["gift","cash","giftcar","givecar","unlock","score","kick","ban","wanted","stars","clear","heal","tp","teleport"];
+        if (!KNOWN.includes(cmd)) return fail("Unknown command /" + cmd + " — /help lists everything.");
         const name = parts[0], arg = parts[1];
         if (!name) return fail("Usage: /" + cmd + " NAME ... — /help lists everything.");
         const t = findPlayer(name), acct = cloudAcct(name);
@@ -2275,11 +2317,17 @@ const server = http.createServer((req, res) => {
             return done("Score for " + acct.user + " = " + fmtBig(next) + " (cloud)."); }
           return fail(name + " is not online and has no cloud save.");
         }
-        if (!t) return fail(name + " is not in a room right now (kick/ban/wanted/heal/tp need them online).");
+        if (!t && cmd === "ban") { // Stage75 ban by player ID works offline too
+          const qid = normPid(name) || (acct && acct.id);
+          if (qid) { acctStore.bannedIds[qid] = Date.now(); persistAccounts();
+            return done("Banned " + (acct ? acct.user + " (" + qid + ")" : qid) + " by player ID."); }
+          return fail(name + " is not in a room and has no player ID account to ban."); }
+        if (!t) return fail(name + " is not in a room right now (kick/wanted/heal/tp need them online).");
         if (cmd === "kick" || cmd === "ban") {
           if (cmd === "ban") { bans.add(t.id);
             if (t.playerId) { acctStore.bannedIds[t.playerId] = Date.now(); persistAccounts(); } }
-          else kicks.set(t.id, Date.now() + 60000);
+          else { kicks.set(t.id, Date.now() + 60000);
+            if (t.playerId) kickedIds.set(t.playerId, { until: Date.now() + 60000, roomId: t.id }); }
           sendTo(t.room, t.id, { admin: cmd, message: cmd === "ban" ? "You were banned by admin." : "You were kicked by admin." });
           const p = rooms.get(t.room) && rooms.get(t.room).get(t.id);
           if (p && p.res) { try { p.res.end(); } catch (e) {} }
@@ -2326,6 +2374,7 @@ const server = http.createServer((req, res) => {
   /* ----- multiplayer (server-validated) ----- */
   const qPid = normPid(u.searchParams.get("pid"));
   const blocked = bans.has(id) || (kicks.get(id) || 0) > Date.now() ||
+    (qPid && kickedIds.get(qPid) && kickedIds.get(qPid).until > Date.now()) ||
     (qPid && acctStore.bannedIds && acctStore.bannedIds[qPid]);
   if (u.pathname === "/events" && room && id) {
     if (blocked) return json(res, 403, { error: "removed by admin" });

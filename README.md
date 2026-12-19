@@ -1572,3 +1572,34 @@ error (exactly the video). Stage 59/62 used a `<div id="login">`
   event Dec 18-31 America/Los_Angeles; hidden outside event, owned
   sleigh still garage/equip anytime.
 - Naming: "Nitroverse Demo — Stage 74" everywhere; update log entry.
+
+## Nitroverse Demo — Stage 75 (Dec 18) — Admin Money Sync + Admin Audit
+- Custom Cash admin→game sync fix. Root causes: periodic sync only
+  PUSHED (never pulled, and skipped when local save unchanged), so
+  /admin money written to the cloud account never reached a solo game
+  (live events only fire in multiplayer rooms); the pagehide push had
+  no baseUpdatedAt, so refreshing overwrote the admin change with the
+  stale local save; whole-balance newest-wins merge let any local
+  earning stamp (road gift, daily +$250) after an admin change erase
+  the admin money. Now sync pulls first every few seconds + on focus/visible,
+  delta-merges cash against the last-synced baseline (admin money AND
+  local earnings both kept), applies + HUD + persists by player ID,
+  then pushes only if local differs; pagehide push is conflict-guarded
+  and skipped when unchanged; daily no longer stamps cashAt.
+- Full admin audit (in-game + /admin, by player ID): money, unlock,
+  gift cash/car, score, role, kick/ban/unban, announce, servers,
+  codes (server + global), settings, upgrade-all, teleport, heal,
+  wanted — end-to-end harness each action's game/cloud effect, clear
+  errors. Player grant/giftcar now fall back to the cloud account by
+  ID when the player is not live in a room.
+- LIMITED cars are NEVER sold in the Dealership at any time (showcase
+  removed entirely) — Christmas event reward only; owned sleigh
+  equips from Garage.
+- Owner code CHANGED in Stage 75: new OWNER_HASH everywhere
+  (client + server), old code invalid for redeem / /admin login /
+  code signing. New global-code signing pubkey; legacy pubkey kept
+  so gift codes created before the change still verify/redeem
+  (client + server). Owner device proof on already-unlocked
+  devices survives; existing /admin sessions must re-login with
+  the new code (session secret derives from the hash).
+- Naming: "Nitroverse Demo — Stage 75" everywhere; update log entry.
