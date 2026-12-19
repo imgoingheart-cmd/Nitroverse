@@ -1665,3 +1665,20 @@ error (exactly the video). Stage 59/62 used a `<div id="login">`
   respawn/home/admin heal all use the tier max. Hearts persist in
   save + cloud (server clamps to tier max; merge keeps higher fraction).
 - Naming Stage 79 everywhere; health stage 79.
+
+
+## Nitroverse Demo — Stage 80 (Dec 18) — Hearts Rebalance ❤️ xN
+
+- Too many hearts in Stage 79 — max hearts rebalanced: Common ❤️ x2 ·
+  Rare ❤️ x2.5 · Epic ❤️ x3 · Legendary ❤️ x3.5 · Mythic ❤️ x4 ·
+  LIMITED Santa ❤️ x4.5 · Admin Only ❤️ x5 · Owner character ❤️ x7
+  (owner is the special one above Admin Only).
+- Display: HUD/toasts show ❤️ x current/max (❤️ x5/5, ❤️ x7/7,
+  ❤️ x2.5/4.5); character grid shows ❤️ xN max per character.
+- Equip rescales current hearts proportionally (nearest half, never
+  kills); damage (explosion -2, officer shots -0.5), regen +½/40s,
+  heart pickups +1, respawn/home/admin heal all use the tier max.
+- Stage 79 saves rescale to the new max keeping the same fraction
+  (client migrate + server sanitize, once only); hearts persist in
+  save + cloud, merge keeps higher fraction.
+- Naming Stage 80 everywhere; health stage 80.
