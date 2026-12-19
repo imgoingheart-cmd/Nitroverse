@@ -1,4 +1,52 @@
-# Nitroverse Demo — Stage 495
+# Nitroverse Demo — Stage 507
+
+## Nitroverse Demo — Stage 507
+- 🎟️ Code honesty: A global code's admin label can no longer be spoofed by whoever redeems it first.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 506
+- 🆓 Free stays free: Deploy config no longer carries a paid disk, and account data files are git-ignored.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 505
+- 🎁 Gift honesty: ADMIN ONLY cars can no longer be gifted through room commands either — one rule everywhere.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 504
+- 🖥️ Honest graphics readout: Settings now shows FPS, frame time and vertex count — your manual choice, never auto-lowered.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 503
+- 🌆 Horizon depth: Far fog now reaches the city edge so buildings melt into the sky instead of popping out.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 502
+- ⚡ Quick-swap abilities: Q cycles your owned abilities and Shift+Q goes back — equipped stays until you change it, never auto-fires.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 501
+- 🌐 Fair rooms: Repeat teleport snaps in multiplayer are clamped — portals and respawns still work.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 500
+- 🛡️ Sturdier logins: A malformed saved account can no longer crash the server for everyone.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 499
+- 🔑 Stronger sign-ups: New and changed passwords need 6+ characters (old logins still work), and parallel sign-ups can't exceed account caps.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 498
+- 🌐 Relay privacy: Public relay rooms no longer broadcast player IDs or fake owner/LIMITED cars and characters.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 497
+- 🔒 Lock + LIMITED honesty: Relock strips ADMIN/LIMITED cars and Santa too, and non-owner Unlock Everything no longer fakes Christmas gifts.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 496
+- 🛡️ Server stays up: Oversized requests can no longer permanently block logins, sync and codes until restart.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
 
 ## Nitroverse Demo — Stage 495
 - ⚡ Leaner ground FX: Oil slicks, headlight pools and taillight glow discs use shared cached unit circles instead of fresh trig per car at night.
