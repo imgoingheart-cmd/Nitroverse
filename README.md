@@ -1,4 +1,56 @@
-# Nitroverse Demo — Stage 324
+# Nitroverse Demo — Stage 337
+
+## Nitroverse Demo — Stage 337
+- 🖥️ Admin edits survive refresh: the /admin panel auto-refresh no longer wipes what you are typing, overlapping refreshes cannot render out of order, and hidden tabs stop polling.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 336
+- 🎨 MAX at full ceiling: MAX graphics now start at the full 1.75x resolution ceiling instead of 1.6x waiting for headroom that rarely comes — sharper edges and textures from the first frame, still never auto-lowered.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 335
+- 🌐 Peer wheels spin: multiplayer peers' wheels and steering now animate from their real state — the receive whitelist was silently dropping wheel/steer, so other players' cars looked frozen.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 334
+- 🛡️ Imported saves stay put: importing a save file while logged in now keeps your account's player ID, so the imported progress cannot disappear or switch accounts after reload.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 333
+- 🛡️ Rate-limit memory bound: multiplayer state rate limiting now checks the IP bucket before creating per-player entries and hard-caps its memory, so rotating fake IDs cannot grow server memory.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 332
+- 🛡️ Signup race closed: parallel signups can no longer bypass the per-username account cap or create duplicate username+password accounts — both are rechecked right before the account is created.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 331
+- 🌑 Shader spec-safety: the last reversed smoothstep calls (undefined behavior in GLSL, a blue-screen risk on some Chromebook GPUs) are now spec-safe with identical output.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 330
+- 🏙️ Skyline depth: far towers now carry subtle floor-slab and bay rhythm in the shader, distance-faded to avoid shimmer — the skyline stops reading as flat colored slabs.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 329
+- 🏎️ MAX cars detailed farther: car detail distance now follows your graphics preset — on MAX nearby traffic and police keep the detailed mesh much farther instead of dropping to the cheap shape in clear view.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 328
+- ⚡ Leaner MAX shader: environment reflections and PBR specular now compute only on the surfaces that use them — identical image, more frame budget for MAX on Chromebook.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 327
+- 🛡️ Autosave can't be blocked: the main save now writes first and backups are best-effort, so a storage-quota error on the accounts list or a backup can never stop your progress from saving.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 326
+- 🏎️ Paint flake glints: metallic paint flake now glints with the sun angle and fades with distance instead of shimmering as fixed world-space noise while you drive.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 325
+- 🛡️ Unguessable code names: admin-generated redeem code names now use cryptographic randomness instead of Math.random, so generated codes cannot be predicted from other random values.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
 
 ## Nitroverse Demo — Stage 324
 - 🖥️ Faster update log: the update log renders the newest 40 stages first with a show-all button instead of building 300+ entries on every open.
