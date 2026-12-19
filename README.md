@@ -1,4 +1,52 @@
-# Nitroverse Demo — Stage 337
+# Nitroverse Demo — Stage 349
+
+## Nitroverse Demo — Stage 349
+- 🛡️ Save sanitize hardening: claimed ADMIN ONLY cars are stripped from cloud saves unless admin Unlock Everything granted them, and junk achievement/battle-pass fields can no longer crash save sync.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 348
+- 🛡️ DEV MOD gift guard: DEV MOD gift/gift-car now require a logged-in target — joining a room without a cloud token no longer hides a self-gift cash mint.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 347
+- 🛡️ Police lettering fix: a Stage339 comment swallowed the lettering size declaration, breaking police car rendering — restored and verified in real Chrome.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 346
+- 🌃 Lamp glow: street lamps cast warm glow pools on the road at dusk and night, matching the lamp grid.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 345
+- 🗺️ Smoother minimap: police/boat minimap icons are cached sprites instead of emoji text drawn every frame for every unit.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 344
+- 🛡️ City render fix: a Stage340 comment swallowed the shadow-chunk declaration on its line, breaking city rendering every frame — restored and verified in real Chrome.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 343
+- 🛡️ Cloud boot fix: remembered-session login no longer crashes cloud init with a TDZ error before it starts, and the last caught frame error is recorded for diagnosis.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 342
+- 🌴 District trees: Palm Coast/Sunset get real palm trees, Summit gets snow-capped blue-green conifers, Coral Bay pink canopies, Neon Bay deep-teal trees with neon blossom, Carnival confetti canopies — districts read as different places, same collisions.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 341
+- ✨ Ability world FX: Bubble Shield, Phase Shift, Time Freeze, Shadow Mode and Omega Overdrive now show pulsing in-world rings/shards/streaks around your car while active, not just HUD chips.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 340
+- ⚡ Fewer hitches: your car's model template can no longer be evicted from cache by traffic (no mid-drive rebuild stutter), and the static city rebuilds a third less often with the same visible edge distance.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 339
+- ⚡ Leaner wheels: wheels no longer build brake discs, spokes, hubs and lugs on the invisible inner face, and distant police cars skip unreadable door lettering — same look, less geometry rebuilt every frame.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 338
+- 🌑 Soft contact shadows: car contact shadows and night headlight pools now render in the transparent pass with real alpha falloff instead of solid dark/tan ellipse stickers, and no longer cast into the shadow map.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
 
 ## Nitroverse Demo — Stage 337
 - 🖥️ Admin edits survive refresh: the /admin panel auto-refresh no longer wipes what you are typing, overlapping refreshes cannot render out of order, and hidden tabs stop polling.
