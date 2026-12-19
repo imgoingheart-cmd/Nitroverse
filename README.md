@@ -1063,3 +1063,28 @@ Root causes of "cloud doesn't save / can't login on phone":
   only on the rear deck in neat rows, thin pink rear strip, subtle
   underglow. Same design in garage, gameplay 3D and 2D top view.
   Owner-only, 109 MPH base, physics unchanged.
+
+## Stage 55 (Dec 18) — Futuristic Owner Car v4 + Starter Fix
+- 👑 Owner car v4 MORE FUTURISTIC: sharp angular silver/black concept
+  hypercar — full-width cyan LED blade + splitter, sculpted side
+  intakes, floating aero panels, active rear wing + centre fin,
+  glowing cyan/purple light lines, bright turbine wheels with glowing
+  rings and 9 electric-blue blades, smaller panoramic canopy with blue
+  interior glow, red chevron spine scales on the rear deck, pink rear
+  LED strip, camera mirrors, haunches. Same design in garage
+  side/front/rear, gameplay 3D and 2D top view. Owner-only, 109 MPH
+  base, physics unchanged.
+- 🚗 STARTER FIX (auto-Godly bug): the roster's index 0 is Celestial
+  Phantom (GODLY) and every fresh save defaulted to owned [0] / car 0,
+  so everyone joining automatically got a Godly car. New players now
+  start with City Hatch (index 24, COMMON) + Shockwave (COMMON) only.
+  Godly+ cars/abilities come only from RNG, codes or owner unlock.
+  Only the clear fresh-account marker (owned exactly [0], no progress)
+  is reset; existing saves with real progress keep everything earned.
+- 🛡️ /admin login fixed: enter the owner code (verified server-side
+  against the owner hash, rate-limited, HttpOnly session). No
+  ADMIN_TOKEN environment variable required; if one is set it also works.
+- 🌐 Default SOLO: login/refresh/rejoin starts singleplayer. Joining a
+  room no longer writes ?room= into the URL (that caused auto-rejoin on
+  refresh); invite links are consumed once, stripped from the URL, and
+  join after login + game pass. Leaving a room returns to solo.

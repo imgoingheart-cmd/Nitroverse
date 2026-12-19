@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Nitroverse — Stage 54 · Owner Car v3</title>
+<title>Nitroverse — Stage 55 · Futuristic Owner Car v4 + Starter Fix</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;height:100%;overflow:hidden;background:#070a18;color:#fff}
@@ -531,7 +531,7 @@ body{background:#2b3440}
 <input id="passInput" type="password" inputmode="numeric" maxlength="24" placeholder="GAME PASS" autocomplete="off">
 <div id="passMsg"></div><button class="btn" id="passBtn">🔓 ENTER GAME</button>
 <button class="btn alt" id="passLogout">LOGOUT</button></div></div>
-<div id="loader"><div class="logo">NITROVERSE</div><div class="sub2">STAGE 54 · OWNER CAR V3</div>
+<div id="loader"><div class="logo">NITROVERSE</div><div class="sub2">STAGE 55 · FUTURISTIC OWNER CAR V4 + STARTER FIX</div>
 <canvas id="loadCar" width="1120" height="380"></canvas>
 <div id="loadBarWrap"><div id="loadBar"></div></div>
 <div id="loadTip">Building the new city…</div><div class="spinRing"></div></div>
@@ -560,7 +560,7 @@ body{background:#2b3440}
 <div id="camHint">C switch view · scroll / pinch zoom · drag screen to orbit · R/F height · , . angle · − / = zoom · 0 reset. Saved automatically.</div>
 </div>
 <div class="hud" id="help">WASD drive/walk · SPACE tap = get out/in car/boat · hold SPACE drift · SHIFT nitro/run · E ability · M menu · H home · C camera</div>
-<div id="title"><h1>NITROVERSE</h1><p>STAGE 54 · OWNER CAR V3 — sleek silver streamliner, inset turbines · owner car 109 MPH</p><button class="btn" id="playBtn">▶ DRIVE</button></div>
+<div id="title"><h1>NITROVERSE</h1><p>STAGE 55 · FUTURISTIC OWNER CAR V4 — angular silver/black concept, cyan LED blade, turbine rings, rear wing · owner car 109 MPH · new players start Common</p><button class="btn" id="playBtn">▶ DRIVE</button></div>
 <div class="touch" id="touchL"><button data-k="left">◀</button><button data-k="right">▶</button></div>
 <div id="nitroCd">🔥</div><div class="touch" id="touchR"><button data-k="shift" title="Nitro">🔥</button><button data-k="up">▲</button><button data-k="down">▼</button></div>
 <div class="panel" id="profilePanel"><div class="card" style="width:min(860px,96vw)">
@@ -844,9 +844,24 @@ let NV_USER='';try{NV_USER=sessionStorage.getItem('nitroverse_user')||''}catch(e
    migration only ADDS missing fields, never deletes or resets any. A raw
    backup snapshot is taken before the first save of each stage, every
    persist also writes a per-account backup, and progress autosaves. */
-const NV_STAGE=51;
+const NV_STAGE=55;
+const STARTER_CAR=24; // Stage55: City Hatch (COMMON). Index 0 is Celestial Phantom (GODLY) — never a starter.
 function migrateSave(s){if(!s||typeof s!=='object'||Array.isArray(s))s={};
- if(!Array.isArray(s.owned)||!s.owned.length)s.owned=[0];
+ if(!Array.isArray(s.owned)||!s.owned.length)s.owned=[STARTER_CAR];
+ /* Stage55 auto-Godly cleanup: ONLY the clear fresh-account marker is
+    reset — owned exactly [0] (the old starter), car 0, Shockwave only,
+    no quests/achievements/pass/codes/secrets, zero score/stats, not
+    owner. Any save with real progress keeps everything it earned. */
+ {const _st=s.stats||{},_zero=v=>!Number.isFinite(v)||v===0;
+  if(!s.owner&&s.owned.length===1&&s.owned[0]===0&&(s.car===0||s.car===undefined)
+   &&(!Array.isArray(s.abilities)||(s.abilities.length===1&&s.abilities[0]==='Shockwave'))
+   &&!(s.quests||[]).length&&!(s.ach||[]).length&&!(s.bp||[]).length
+   &&!(s.redeemed||[]).length&&!(s.redeemedCodes||[]).length&&!(s.secretFound||[]).length
+   &&_zero(s.score)&&_zero(s.bestScore)
+   &&_zero(_st.pickups)&&_zero(_st.crashes)&&_zero(_st.shocks)&&_zero(_st.smashes)
+   &&_zero(_st.distance)&&_zero(_st.topMph)){
+   s.owned=[STARTER_CAR];s.car=STARTER_CAR;
+   if(!Number.isFinite(s.cash)||s.cash===10830)s.cash=500;}}
  if(!Array.isArray(s.quests))s.quests=[];
  if(!Array.isArray(s.ach))s.ach=[];
  if(!Array.isArray(s.bp))s.bp=[];
@@ -870,6 +885,7 @@ function migrateSave(s){if(!s||typeof s!=='object'||Array.isArray(s))s={};
  s.profile.color=typeof s.profile.color==='string'?s.profile.color:'white';
  if(!Number.isFinite(s.stats.smashes))s.stats.smashes=0; // Stage46 smash score
  if(!Array.isArray(s.titlesSeen))s.titlesSeen=null;
+ if(!Number.isFinite(s.car))s.car=STARTER_CAR;
  s.v=NV_STAGE;return s}
 try{const _rawA=localStorage.getItem('nitroverse_accounts_v1'),_rawL=localStorage.getItem('nitroverse1');
  const _prev=JSON.parse(localStorage.getItem('nitroverse_backup_v1')||'null');
@@ -878,7 +894,7 @@ try{const _rawA=localStorage.getItem('nitroverse_accounts_v1'),_rawL=localStorag
 let save;try{let accts=JSON.parse(localStorage.getItem('nitroverse_accounts_v1'))||{};
  save=(NV_USER&&accts[NV_USER.toLowerCase()]&&accts[NV_USER.toLowerCase()].save)||JSON.parse(localStorage.getItem('nitroverse1'))||{}}catch(e){save={}}
 save=migrateSave(save);
-save.cash=Number.isFinite(save.cash)?save.cash:10830;save.score=Number.isFinite(save.score)?save.score:0;save.owned=save.owned||[0];save.car=save.car??0;save.score=save.score||0;save.name=save.name||"CHEZZ";save.stats=save.stats||{pickups:0,crashes:0,shocks:0};save.quests=save.quests||[];save.owned=[...new Set(save.owned.filter(i=>Number.isInteger(i)&&i>=0&&i<1000))];if(!save.owned.length)save.owned=[0];save.car=Number.isFinite(save.car)?clamp(Math.floor(save.car),0,999):0;/* expansions validate vs final roster; do not clamp to starter 24 */
+save.cash=Number.isFinite(save.cash)?save.cash:500;save.score=Number.isFinite(save.score)?save.score:0;save.owned=save.owned||[STARTER_CAR];save.car=save.car??STARTER_CAR;save.score=save.score||0;save.name=save.name||"CHEZZ";save.stats=save.stats||{pickups:0,crashes:0,shocks:0};save.quests=save.quests||[];save.owned=[...new Set(save.owned.filter(i=>Number.isInteger(i)&&i>=0&&i<1000))];if(!save.owned.length)save.owned=[STARTER_CAR];save.car=Number.isFinite(save.car)?clamp(Math.floor(save.car),0,999):STARTER_CAR;/* expansions validate vs final roster; do not clamp to starter 24 */
 const persist=()=>{try{save.v=NV_STAGE;
  if(NV_USER){let accts=JSON.parse(localStorage.getItem('nitroverse_accounts_v1'))||{};
   let k=NV_USER.toLowerCase();if(accts[k]){accts[k].save=save;localStorage.setItem('nitroverse_accounts_v1',JSON.stringify(accts));
@@ -1014,7 +1030,7 @@ let onFoot=false,driveCar=null,driveStolen=false,drivePolice=false,driveBoat=fal
 const isFreeRoam=()=>!!(save.settings&&save.settings.mode==='free'); // Stage44 mode toggle
 wanted=wantedFloor(); // Stage47 chase starts at ★1, never 0
 const parkedCars=[];
-function currentCar(){return driveCar||CARS[save.car]||CARS[0]}
+function currentCar(){return driveCar||CARS[save.car]||CARS[STARTER_CAR]}
 function setOwnCar(i){if(CARS[i]&&CARS[i].ownerOnly&&!save.owner){toast('👑 OWNER ONLY car — owner unlock only');return}save.car=i;driveCar=null;driveStolen=false;drivePolice=false;driveBoat=false;driveSecret=null;
  if(onFoot){onFoot=false;P.hl=44;P.hw=18;P.vx=P.vy=0}persist()}
 function sirenChirp(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
@@ -1164,106 +1180,130 @@ document.getElementById('modeBtn').onclick=()=>{save.settings=save.settings||{tr
 /* ---------- car renderer (original procedural model, top 3/4) ---------- */
 function roundRect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 
-/* Stage50 owner streamliner (original procedural model, reference-style):
-   liquid-silver teardrop, huge enclosed turbine wheels with glowing blue
-   curved blades, panoramic dark canopy, red scale lights on the rear
-   deck, pink rear strip, blue/purple underglow. No logos/trademarks. */
+/* Stage55 owner car v4 FUTURISTIC (original procedural model): sharp
+   angular silver/black concept hypercar, full-width cyan LED blade,
+   sculpted intakes, floating aero panels, rear wing + fin, glowing
+   cyan/purple light lines, bright turbine wheels with glowing rings,
+   smaller canopy, red chevron spine scales, pink rear strip. */
 function turbineWheel2D(c,x,y,r,rot){
  c.save();c.translate(x,y);
- let dg=c.createRadialGradient(-r*.35,-r*.35,r*.1,0,0,r);
- dg.addColorStop(0,'#232a44');dg.addColorStop(.65,'#0a0e20');dg.addColorStop(1,'#03050c');
+ let dg=c.createRadialGradient(-r*.3,-r*.3,r*.08,0,0,r);
+ dg.addColorStop(0,'#2b3a63');dg.addColorStop(.55,'#0d1531');dg.addColorStop(1,'#04060f');
  c.fillStyle=dg;c.beginPath();c.arc(0,0,r,0,7);c.fill();
- c.strokeStyle='rgba(226,236,248,.95)';c.lineWidth=Math.max(1.6,r*.035);
- c.beginPath();c.arc(0,0,r*.97,0,7);c.stroke();
- c.strokeStyle='rgba(34,170,255,.8)';c.lineWidth=Math.max(1.2,r*.022);
- c.beginPath();c.arc(0,0,r*.9,0,7);c.stroke();
- // Stage54: 7 SLENDER glowing blades on a near-black disc (no pinwheel)
- c.shadowBlur=r*.3;c.shadowColor='#1499ff';
- for(let i=0;i<7;i++){let a=rot+i/7*Math.PI*2;
-  let bg=c.createLinearGradient(0,0,Math.cos(a+.8)*r,Math.sin(a+.8)*r);
-  bg.addColorStop(0,'#a5e3ff');bg.addColorStop(.5,'#1e9bff');bg.addColorStop(1,'#0b3fa8');
+ // bright outer turbine ring (visible, not dark)
+ c.shadowBlur=r*.35;c.shadowColor='#22aaff';
+ c.strokeStyle='#bfe9ff';c.lineWidth=Math.max(2,r*.055);
+ c.beginPath();c.arc(0,0,r*.965,0,7);c.stroke();
+ c.strokeStyle='#1499ff';c.lineWidth=Math.max(1.6,r*.04);
+ c.beginPath();c.arc(0,0,r*.88,0,7);c.stroke();
+ c.strokeStyle='rgba(168,85,247,.9)';c.lineWidth=Math.max(1.2,r*.026);
+ c.beginPath();c.arc(0,0,r*.8,0,7);c.stroke();
+ // 9 bright electric-blue curved turbine blades
+ for(let i=0;i<9;i++){let a=rot+i/9*Math.PI*2;
+  let bg=c.createLinearGradient(0,0,Math.cos(a+.75)*r,Math.sin(a+.75)*r);
+  bg.addColorStop(0,'#e0f4ff');bg.addColorStop(.45,'#38c8ff');bg.addColorStop(1,'#0b5cff');
   c.fillStyle=bg;c.beginPath();
-  c.moveTo(Math.cos(a)*r*.2,Math.sin(a)*r*.2);
-  c.quadraticCurveTo(Math.cos(a+.42)*r*.58,Math.sin(a+.42)*r*.58,
-                     Math.cos(a+.72)*r*.84,Math.sin(a+.72)*r*.84);
-  c.quadraticCurveTo(Math.cos(a+.5)*r*.55,Math.sin(a+.5)*r*.55,
-                     Math.cos(a+.22)*r*.24,Math.sin(a+.22)*r*.24);
+  c.moveTo(Math.cos(a)*r*.17,Math.sin(a)*r*.17);
+  c.quadraticCurveTo(Math.cos(a+.38)*r*.55,Math.sin(a+.38)*r*.55,
+                     Math.cos(a+.7)*r*.84,Math.sin(a+.7)*r*.84);
+  c.quadraticCurveTo(Math.cos(a+.44)*r*.52,Math.sin(a+.44)*r*.52,
+                     Math.cos(a+.16)*r*.2,Math.sin(a+.16)*r*.2);
   c.closePath();c.fill()}
  c.shadowBlur=0;
- let hg=c.createRadialGradient(-r*.05,-r*.05,1,0,0,r*.18);
- hg.addColorStop(0,'#f8fafc');hg.addColorStop(1,'#5b6b84');
- c.fillStyle=hg;c.beginPath();c.arc(0,0,r*.13,0,7);c.fill();
- c.fillStyle='#1499ff';c.beginPath();c.arc(0,0,r*.045,0,7);c.fill();
+ let hg=c.createRadialGradient(-r*.05,-r*.05,1,0,0,r*.2);
+ hg.addColorStop(0,'#ffffff');hg.addColorStop(.6,'#9fd8ff');hg.addColorStop(1,'#2563eb');
+ c.fillStyle=hg;c.beginPath();c.arc(0,0,r*.15,0,7);c.fill();
+ c.fillStyle='#e0f4ff';c.beginPath();c.arc(0,0,r*.05,0,7);c.fill();
  c.restore()}
 function drawStreamTop(c,car,wheelRot,steerVis){
- const L=142,Wd=60; // Stage54 v3: concept-hypercar proportions
- c.shadowBlur=20;c.shadowColor='#2563eb';
- c.fillStyle='rgba(37,64,235,.45)';c.beginPath();c.ellipse(0,4,L*.54,Wd*.62,0,0,7);c.fill();
+ const L=148,Wd=62; // Stage55 v4 futuristic angular proportions
+ c.shadowBlur=22;c.shadowColor='#2563eb';
+ c.fillStyle='rgba(37,64,235,.5)';c.beginPath();c.ellipse(0,4,L*.55,Wd*.64,0,0,7);c.fill();
  c.shadowBlur=0;
- c.fillStyle='rgba(2,6,23,.45)';c.beginPath();c.ellipse(6,10,L*.53,Wd*.58,0,0,7);c.fill();
- // inset turbine wheels: outer edge flush with bodywork, body covers top
- for(const [x,y,r,front] of [[L*.345,-Wd*.42,15.5,1],[L*.345,Wd*.42,15.5,1],[-L*.345,-Wd*.42,17,0],[-L*.345,Wd*.42,17,0]]){
-  c.save();c.translate(x,y);c.scale(1,.55);if(front)c.rotate(steerVis*.3);
+ c.fillStyle='rgba(2,6,23,.5)';c.beginPath();c.ellipse(6,10,L*.54,Wd*.6,0,0,7);c.fill();
+ // rear wing (behind body) + endplates
+ c.fillStyle='#0a0f1e';c.strokeStyle='rgba(56,189,248,.85)';c.lineWidth=1.4;
+ c.beginPath();c.moveTo(-L*.56,-Wd*.58);c.lineTo(-L*.47,-Wd*.5);c.lineTo(-L*.47,Wd*.5);
+ c.lineTo(-L*.56,Wd*.58);c.closePath();c.fill();c.stroke();
+ c.strokeStyle='#fb2c6d';c.lineWidth=2;c.shadowBlur=8;c.shadowColor='#fb2c6d';
+ c.beginPath();c.moveTo(-L*.545,-Wd*.52);c.lineTo(-L*.545,Wd*.52);c.stroke();c.shadowBlur=0;
+ // turbine wheels tucked under angular arches
+ for(const [x,y,r,front] of [[L*.35,-Wd*.43,16,1],[L*.35,Wd*.43,16,1],[-L*.35,-Wd*.43,17.5,0],[-L*.35,Wd*.43,17.5,0]]){
+  c.save();c.translate(x,y);c.scale(1,.58);if(front)c.rotate(steerVis*.3);
   turbineWheel2D(c,0,0,r,wheelRot);c.restore()}
- // liquid-silver body: low needle nose (+x), haunches, tapered tail
+ // angular silver/black body: sharp nose, cut haunches, tapered tail
  let g=c.createLinearGradient(-L/2,-Wd/2,L/2,Wd/2);
- g.addColorStop(0,'#93a7c6');g.addColorStop(.3,'#e9eff8');g.addColorStop(.55,'#ffffff');
- g.addColorStop(.8,'#c7d3e6');g.addColorStop(1,'#8499ba');
+ g.addColorStop(0,'#5f7296');g.addColorStop(.28,'#dfe9f7');g.addColorStop(.52,'#ffffff');
+ g.addColorStop(.78,'#aebfd8');g.addColorStop(1,'#66799e');
  c.beginPath();
- c.moveTo(L*.56,0);
- c.bezierCurveTo(L*.52,-Wd*.2,L*.38,-Wd*.42,L*.1,-Wd*.5);
- c.bezierCurveTo(-L*.2,-Wd*.55,-L*.44,-Wd*.5,-L*.52,-Wd*.24);
- c.quadraticCurveTo(-L*.55,0,-L*.52,Wd*.24);
- c.bezierCurveTo(-L*.44,Wd*.5,-L*.2,Wd*.55,L*.1,Wd*.5);
- c.bezierCurveTo(L*.38,Wd*.42,L*.52,Wd*.2,L*.56,0);
+ c.moveTo(L*.58,0);c.lineTo(L*.5,-Wd*.3);c.lineTo(L*.34,-Wd*.46);c.lineTo(L*.08,-Wd*.5);
+ c.lineTo(-L*.22,-Wd*.55);c.lineTo(-L*.44,-Wd*.5);c.lineTo(-L*.53,-Wd*.3);
+ c.lineTo(-L*.53,Wd*.3);c.lineTo(-L*.44,Wd*.5);c.lineTo(-L*.22,Wd*.55);
+ c.lineTo(L*.08,Wd*.5);c.lineTo(L*.34,Wd*.46);c.lineTo(L*.5,Wd*.3);
  c.closePath();c.fillStyle=g;c.fill();
- c.strokeStyle='rgba(160,190,225,.7)';c.lineWidth=1.2;c.stroke();
- // soft highlight + fender haunch shading
- c.fillStyle='rgba(255,255,255,.45)';c.beginPath();
- c.ellipse(L*.02,-Wd*.18,L*.34,Wd*.14,-.05,0,7);c.fill();
- for(const sy of[-1,1]){c.fillStyle='rgba(90,110,150,.35)';c.beginPath();
-  c.ellipse(-L*.34,sy*Wd*.4,L*.15,Wd*.13,0,0,7);c.fill();
-  c.ellipse(L*.34,sy*Wd*.38,L*.13,Wd*.11,0,0,7);c.fill()}
- // mirrors + door seams + flush handles (silver doors stay visible)
- for(const sy of[-1,1]){c.fillStyle='#eef3fa';c.strokeStyle='rgba(120,150,190,.9)';c.lineWidth=1;
-  c.beginPath();c.ellipse(L*.19,sy*Wd*.56,6.5,3,sy*.45,0,7);c.fill();c.stroke();
-  c.strokeStyle='rgba(40,55,85,.5)';c.lineWidth=1.3;c.beginPath();
-  c.moveTo(L*.17,sy*Wd*.46);c.quadraticCurveTo(L*.1,sy*Wd*.52,-L*.15,sy*Wd*.5);c.stroke();
-  c.strokeStyle='rgba(56,189,248,.9)';c.lineWidth=2;c.beginPath();
-  c.moveTo(-L*.03,sy*Wd*.5);c.lineTo(-L*.1,sy*Wd*.5);c.stroke()}
- // red scale lights ONLY on rear deck, neat rows
- c.shadowBlur=7;c.shadowColor='#ef4444';
- for(let row=0;row<4;row++)for(let i=0;i<5;i++){
-  let x=-L*(.3+row*.055),y=(i-2)*Wd*.13*(1-row*.14);
+ c.strokeStyle='rgba(190,225,255,.85)';c.lineWidth=1.4;c.stroke();
+ // black lower aero + splitter
+ c.fillStyle='#070b16';c.beginPath();
+ c.moveTo(L*.58,0);c.lineTo(L*.5,-Wd*.3);c.lineTo(L*.42,-Wd*.34);c.lineTo(L*.42,Wd*.34);
+ c.lineTo(L*.5,Wd*.3);c.closePath();c.fill();
+ for(const sy of[-1,1]){
+  c.fillStyle='#070b16';c.beginPath(); // sculpted side intake
+  c.moveTo(-L*.02,sy*Wd*.5);c.lineTo(-L*.3,sy*Wd*.54);c.lineTo(-L*.38,sy*Wd*.34);
+  c.lineTo(-L*.12,sy*Wd*.3);c.closePath();c.fill();
+  c.strokeStyle='rgba(56,189,248,.95)';c.lineWidth=1.8;c.stroke();
+  // floating aero panel + light line
+  c.fillStyle='rgba(20,28,52,.92)';c.beginPath();
+  c.moveTo(L*.3,sy*Wd*.47);c.lineTo(L*.02,sy*Wd*.52);c.lineTo(-L*.04,sy*Wd*.4);
+  c.lineTo(L*.24,sy*Wd*.36);c.closePath();c.fill();
+  c.strokeStyle=sy<0?'#22d3ee':'#a855f7';c.lineWidth=2.2;
+  c.shadowBlur=8;c.shadowColor=c.strokeStyle;c.beginPath();
+  c.moveTo(L*.44,sy*Wd*.36);c.lineTo(L*.05,sy*Wd*.5);c.lineTo(-L*.4,sy*Wd*.48);c.stroke();
+  c.shadowBlur=0;
+  // camera mirrors
+  c.fillStyle='#0a0f1e';c.strokeStyle='rgba(56,189,248,.9)';c.lineWidth=1.2;
+  c.beginPath();c.moveTo(L*.2,sy*Wd*.5);c.lineTo(L*.16,sy*Wd*.62);c.lineTo(L*.1,sy*Wd*.6);
+  c.lineTo(L*.13,sy*Wd*.48);c.closePath();c.fill();c.stroke();
+  // door seam + glowing handle
+  c.strokeStyle='rgba(20,32,60,.6)';c.lineWidth=1.4;c.beginPath();
+  c.moveTo(L*.16,sy*Wd*.46);c.lineTo(L*.02,sy*Wd*.5);c.lineTo(-L*.14,sy*Wd*.48);c.stroke();
+  c.strokeStyle='#38bdf8';c.lineWidth=2;c.beginPath();
+  c.moveTo(-L*.02,sy*Wd*.47);c.lineTo(-L*.1,sy*Wd*.47);c.stroke()}
+ // centre fin to rear wing
+ c.fillStyle='#0a0f1e';c.beginPath();
+ c.moveTo(-L*.12,0);c.lineTo(-L*.52,-Wd*.045);c.lineTo(-L*.52,Wd*.045);c.closePath();c.fill();
+ c.strokeStyle='rgba(168,85,247,.95)';c.lineWidth=1.6;c.stroke();
+ // red chevron spine scales on rear deck (neat, not dots)
+ c.shadowBlur=8;c.shadowColor='#ef4444';
+ for(let row=0;row<4;row++)for(const sy of[-1,1]){
+  let x=-L*(.28+row*.055),y=sy*Wd*(.2-row*.032);
   c.fillStyle=row%2?'#dc2626':'#f43f5e';c.beginPath();
-  c.ellipse(x,y,4.6-row*.4,3-row*.25,0,0,7);c.fill()}
+  c.moveTo(x+6,y);c.lineTo(x-3,y-sy*4.6);c.lineTo(x-7,y);c.lineTo(x-3,y+sy*4.6);
+  c.closePath();c.fill()}
  c.shadowBlur=0;
- // thin pink rear strip
- c.strokeStyle='#fb2c6d';c.lineWidth=2.6;c.shadowBlur=10;c.shadowColor='#fb2c6d';
- c.beginPath();c.moveTo(-L*.52,-Wd*.27);c.quadraticCurveTo(-L*.555,0,-L*.52,Wd*.27);c.stroke();
- c.shadowBlur=0;
- // teardrop canopy ON TOP (narrower than body, silver shoulders visible)
- let cg=c.createRadialGradient(L*.06,-Wd*.1,3,0,0,L*.3);
- cg.addColorStop(0,'#3d2f8f');cg.addColorStop(.45,'#111a4d');cg.addColorStop(1,'#05081f');
+ // smaller panoramic canopy, blue interior glow
+ let cg=c.createRadialGradient(L*.08,-Wd*.08,3,0,0,L*.28);
+ cg.addColorStop(0,'#5b3df0');cg.addColorStop(.45,'#141b52');cg.addColorStop(1,'#04061a');
  c.beginPath();
- c.moveTo(L*.3,0);
- c.bezierCurveTo(L*.24,-Wd*.3,-L*.02,-Wd*.36,-L*.18,-Wd*.27);
- c.quadraticCurveTo(-L*.26,0,-L*.18,Wd*.27);
- c.bezierCurveTo(-L*.02,Wd*.36,L*.24,Wd*.3,L*.3,0);
+ c.moveTo(L*.3,0);c.lineTo(L*.2,-Wd*.27);c.lineTo(-L*.06,-Wd*.31);c.lineTo(-L*.2,-Wd*.2);
+ c.lineTo(-L*.23,0);c.lineTo(-L*.2,Wd*.2);c.lineTo(-L*.06,Wd*.31);c.lineTo(L*.2,Wd*.27);
  c.closePath();c.fillStyle=cg;c.fill();
- c.strokeStyle='rgba(190,225,255,.85)';c.lineWidth=1.3;c.stroke();
- c.strokeStyle='rgba(56,189,248,.9)';c.lineWidth=1.5;c.shadowBlur=6;c.shadowColor='#38bdf8';
+ c.strokeStyle='rgba(190,225,255,.95)';c.lineWidth=1.5;c.stroke();
+ c.strokeStyle='rgba(56,189,248,.95)';c.lineWidth=1.6;c.shadowBlur=7;c.shadowColor='#38bdf8';
  for(let i=0;i<3;i++)for(const sy of[-1,1]){c.beginPath();
-  c.moveTo(L*.19,sy*Wd*(.16-i*.04));
-  c.bezierCurveTo(L*.0,sy*Wd*(.24-i*.035),-L*.12,sy*Wd*(.14-i*.025),-L*.18,sy*Wd*(.04-i*.015));
-  c.stroke()}
+  c.moveTo(L*.2,sy*Wd*(.14-i*.035));c.lineTo(-L*.02,sy*Wd*(.2-i*.035));
+  c.lineTo(-L*.17,sy*Wd*(.08-i*.02));c.stroke()}
  c.shadowBlur=0;
- c.fillStyle='rgba(255,255,255,.5)';c.beginPath();
- c.ellipse(L*.1,-Wd*.13,L*.13,Wd*.07,-.25,0,7);c.fill();
- // slim cyan nose blade
- c.strokeStyle='#7dd3fc';c.lineWidth=2.2;c.shadowBlur=8;c.shadowColor='#38bdf8';
- c.beginPath();c.moveTo(L*.47,-Wd*.16);c.quadraticCurveTo(L*.545,0,L*.47,Wd*.16);c.stroke();
- c.shadowBlur=0}
+ c.fillStyle='rgba(255,255,255,.45)';c.beginPath();
+ c.ellipse(L*.1,-Wd*.11,L*.11,Wd*.055,-.2,0,7);c.fill();
+ // full-width cyan LED blade across nose
+ c.strokeStyle='#a5f3fc';c.lineWidth=3.4;c.lineCap='round';
+ c.shadowBlur=13;c.shadowColor='#22d3ee';c.beginPath();
+ c.moveTo(L*.46,-Wd*.34);c.lineTo(L*.55,0);c.lineTo(L*.46,Wd*.34);c.stroke();
+ c.shadowBlur=0;
+ // pink rear LED strip
+ c.strokeStyle='#fb2c6d';c.lineWidth=3;c.shadowBlur=11;c.shadowColor='#fb2c6d';
+ c.beginPath();c.moveTo(-L*.525,-Wd*.3);c.lineTo(-L*.545,0);c.lineTo(-L*.525,Wd*.3);
+ c.stroke();c.shadowBlur=0}
 function drawCar(c,car,scale,wheelRot,steerVis,policeCar,squash){
  c.save();let sq=squash||0;c.scale(scale*(1-.07*sq),scale*(1+.06*sq));
  if(car.body==='stream'&&!policeCar){drawStreamTop(c,car,wheelRot||0,steerVis||0);c.restore();return}
@@ -1384,162 +1424,170 @@ function paintTexture(c,cx,gy,L,bodyH,car){ // Stage22: flake + gloss + carbon s
   c.fillStyle=((x+y)/10)%2?'rgba(20,22,28,.9)':'rgba(52,56,66,.9)';c.fillRect(x,y,10,8)}
  c.restore()}
 
-/* Stage50 owner streamliner garage views: side profile matches the
-   reference (tapered tail + red scales left, low nose right, huge
-   turbine wheels, panoramic canopy); front/rear read the same car. */
+/* Stage55 owner car v4 garage views: futuristic angular concept —
+   cyan LED blade + splitter, sculpted intakes, floating aero panels,
+   rear wing + fin, light lines, bright turbine rings, smaller canopy,
+   red chevron spine scales, pink rear strip. Original, no logos. */
 function drawStreamDetail(c,car,view){
  const w=c.canvas.width,h=c.canvas.height,gy=h*.84,cx=w/2;
- let ug=c.createRadialGradient(cx,gy,10,cx,gy,w*.44);
- ug.addColorStop(0,'rgba(37,99,235,.55)');ug.addColorStop(.6,'rgba(76,29,149,.32)');
+ let ug=c.createRadialGradient(cx,gy,10,cx,gy,w*.46);
+ ug.addColorStop(0,'rgba(34,211,238,.5)');ug.addColorStop(.55,'rgba(76,29,149,.38)');
  ug.addColorStop(1,'rgba(2,6,23,0)');
- c.fillStyle=ug;c.beginPath();c.ellipse(cx,gy+6,w*.44,h*.065,0,0,7);c.fill();
- c.fillStyle='rgba(0,0,0,.5)';c.beginPath();c.ellipse(cx,gy+8,w*.4,h*.03,0,0,7);c.fill();
+ c.fillStyle=ug;c.beginPath();c.ellipse(cx,gy+6,w*.46,h*.07,0,0,7);c.fill();
+ c.fillStyle='rgba(0,0,0,.55)';c.beginPath();c.ellipse(cx,gy+8,w*.42,h*.03,0,0,7);c.fill();
  const silver=(x0,y0,x1,y1)=>{let g=c.createLinearGradient(x0,y0,x1,y1);
-  g.addColorStop(0,'#ffffff');g.addColorStop(.3,'#e3ebf6');g.addColorStop(.55,'#aebfd8');
-  g.addColorStop(.8,'#6d81a3');g.addColorStop(1,'#3c4c6c');return g};
+  g.addColorStop(0,'#ffffff');g.addColorStop(.28,'#e6eef9');g.addColorStop(.52,'#a9bcd6');
+  g.addColorStop(.78,'#5f7296');g.addColorStop(1,'#2c3a5c');return g};
  const canopyGrad=(x0,y0,x1,y1)=>{let g=c.createLinearGradient(x0,y0,x1,y1);
-  g.addColorStop(0,'#4c1d95');g.addColorStop(.4,'#141b52');g.addColorStop(1,'#04061a');return g};
+  g.addColorStop(0,'#5b3df0');g.addColorStop(.4,'#141b52');g.addColorStop(1,'#04061a');return g};
+ const glowLine=(pts,col,lw)=>{c.strokeStyle=col;c.lineWidth=lw;c.lineCap='round';c.lineJoin='round';
+  c.shadowBlur=12;c.shadowColor=col;c.beginPath();c.moveTo(pts[0][0],pts[0][1]);
+  for(let i=1;i<pts.length;i++)c.lineTo(pts[i][0],pts[i][1]);c.stroke();c.shadowBlur=0};
  if(view==='side'){
-  const L=w*.84,roofY=gy-h*.4;
-  const wxF=cx+L*.345,wxR=cx-L*.345,wrF=h*.125,wrR=h*.14;
-  // body silhouette: tapered tail, arched roof, low needle nose,
-  // wheel arches cut into the lower edge (bodywork over wheel tops)
+  const L=w*.86,roofY=gy-h*.42;
+  const wxF=cx+L*.35,wxR=cx-L*.35,wrF=h*.13,wrR=h*.145;
+  // active rear wing on struts + centre fin (behind body)
+  c.fillStyle='#070b16';c.strokeStyle='rgba(56,189,248,.9)';c.lineWidth=1.8;
+  c.beginPath();c.moveTo(cx-L*.58,gy-h*.4);c.lineTo(cx-L*.4,gy-h*.43);
+  c.lineTo(cx-L*.38,gy-h*.39);c.lineTo(cx-L*.55,gy-h*.36);c.closePath();c.fill();c.stroke();
+  glowLine([[cx-L*.57,gy-h*.395],[cx-L*.4,gy-h*.425]],'#fb2c6d',3);
+  c.fillStyle='#0a0f1e';
+  c.beginPath();c.moveTo(cx-L*.5,gy-h*.38);c.lineTo(cx-L*.46,gy-h*.38);
+  c.lineTo(cx-L*.42,gy-h*.24);c.lineTo(cx-L*.47,gy-h*.24);c.closePath();c.fill();
+  c.beginPath();c.moveTo(cx-L*.18,roofY+h*.03);c.lineTo(cx-L*.5,gy-h*.36);
+  c.lineTo(cx-L*.44,gy-h*.2);c.lineTo(cx-L*.2,gy-h*.22);c.closePath();
+  c.fillStyle='rgba(10,15,30,.94)';c.fill();
+  c.strokeStyle='rgba(168,85,247,.95)';c.lineWidth=2;c.stroke();
+  // angular body silhouette with wheel-arch cutouts
   c.beginPath();
-  c.moveTo(cx-L*.5,gy-h*.21);
-  c.bezierCurveTo(cx-L*.48,gy-h*.29,cx-L*.32,roofY+h*.03,cx-L*.1,roofY);
-  c.bezierCurveTo(cx+L*.12,roofY+h*.005,cx+L*.34,gy-h*.26,cx+L*.47,gy-h*.15);
-  c.quadraticCurveTo(cx+L*.53,gy-h*.115,cx+L*.5,gy-h*.075);
-  c.quadraticCurveTo(cx+L*.46,gy-h*.04,cx+L*.43,gy-h*.038);
-  c.quadraticCurveTo(wxF+wrF*.4,gy-h*.24,wxF-wrF*1.05,gy-h*.038); // front arch
-  c.lineTo(wxR+wrR*1.05,gy-h*.038);
-  c.quadraticCurveTo(wxR-wrR*.4,gy-h*.26,cx-L*.46,gy-h*.04);     // rear arch
-  c.quadraticCurveTo(cx-L*.53,gy-h*.05,cx-L*.53,gy-h*.12);
-  c.quadraticCurveTo(cx-L*.53,gy-h*.18,cx-L*.5,gy-h*.21);
-  c.closePath();
-  c.fillStyle=silver(cx,roofY,cx,gy);c.fill();
-  c.strokeStyle='rgba(210,228,248,.65)';c.lineWidth=1.6;c.stroke();
-  // soft liquid shading: top highlight, flank shadow, haunch light
-  c.fillStyle='rgba(255,255,255,.38)';c.beginPath();
-  c.ellipse(cx+L*.02,gy-h*.29,L*.33,h*.04,-.04,0,7);c.fill();
-  c.fillStyle='rgba(38,54,92,.4)';c.beginPath();
-  c.ellipse(cx-L*.02,gy-h*.085,L*.34,h*.035,0,0,7);c.fill();
-  c.fillStyle='rgba(255,255,255,.3)';c.beginPath();
-  c.ellipse(wxR,gy-h*.24,L*.11,h*.045,-.15,0,7);c.fill();
-  c.beginPath();c.ellipse(wxF,gy-h*.22,L*.09,h*.04,-.1,0,7);c.fill();
-  // teardrop canopy on top; silver door/fender below stays visible
-  c.beginPath();
-  c.moveTo(cx-L*.2,gy-h*.235);
-  c.bezierCurveTo(cx-L*.16,roofY+h*.035,cx-L*.02,roofY+h*.012,cx+L*.09,roofY+h*.04);
-  c.bezierCurveTo(cx+L*.19,gy-h*.31,cx+L*.25,gy-h*.26,cx+L*.26,gy-h*.21);
-  c.quadraticCurveTo(cx+L*.05,gy-h*.185,cx-L*.1,gy-h*.19);
-  c.quadraticCurveTo(cx-L*.18,gy-h*.2,cx-L*.2,gy-h*.235);
-  c.closePath();c.fillStyle=canopyGrad(cx,roofY,cx,gy-h*.18);c.fill();
-  c.strokeStyle='rgba(190,225,255,.9)';c.lineWidth=1.8;c.stroke();
-  c.strokeStyle='rgba(56,189,248,.95)';c.lineWidth=2.4;c.shadowBlur=9;c.shadowColor='#38bdf8';
-  for(let i=0;i<3;i++){c.beginPath();
-   c.moveTo(cx+L*.21,gy-h*(.215+i*.024));
-   c.bezierCurveTo(cx+L*.06,gy-h*(.285+i*.026),cx-L*.08,gy-h*(.24+i*.022),cx-L*.16,gy-h*(.215+i*.016));
-   c.stroke()}
-  c.shadowBlur=0;
-  c.fillStyle='rgba(168,85,247,.45)';c.beginPath();
-  c.ellipse(cx+L*.13,gy-h*.27,L*.07,h*.028,-.2,0,7);c.fill();
-  c.fillStyle='rgba(255,255,255,.4)';c.beginPath();
-  c.ellipse(cx+L*.02,gy-h*.31,L*.1,h*.025,-.12,0,7);c.fill();
-  // silver roof spine
-  c.strokeStyle='rgba(250,252,255,.95)';c.lineWidth=h*.013;c.lineCap='round';
-  c.beginPath();c.moveTo(cx-L*.2,gy-h*.245);
-  c.bezierCurveTo(cx-L*.1,roofY+h*.008,cx+L*.05,roofY+h*.01,cx+L*.16,gy-h*.315);c.stroke();
-  // red scale lights ONLY on rear deck, neat rows following deck slope
-  c.shadowBlur=11;c.shadowColor='#ef4444';
-  for(let row=0;row<4;row++)for(let i=0;i<5;i++){
-   let x=cx-L*(.3+row*.048)+(i-2)*L*.016,
-       y=gy-h*(.295-row*.026)+(i-2)*h*.011;
-   c.fillStyle=(row+i)%2?'#dc2626':'#fb2c6d';c.beginPath();
-   c.ellipse(x,y,L*.017,h*.011,-.45,0,7);c.fill()}
-  c.shadowBlur=0;
-  // thin pink rear strip + dark diffuser
-  c.strokeStyle='#fb2c6d';c.lineWidth=3.6;c.shadowBlur=13;c.shadowColor='#fb2c6d';
-  c.beginPath();c.moveTo(cx-L*.525,gy-h*.2);
-  c.quadraticCurveTo(cx-L*.42,gy-h*.185,cx-L*.34,gy-h*.175);c.stroke();c.shadowBlur=0;
+  c.moveTo(cx-L*.52,gy-h*.2);
+  c.lineTo(cx-L*.44,gy-h*.3);c.lineTo(cx-L*.2,roofY+h*.045);c.lineTo(cx+L*.08,roofY+h*.03);
+  c.lineTo(cx+L*.32,gy-h*.27);c.lineTo(cx+L*.5,gy-h*.16);c.lineTo(cx+L*.55,gy-h*.1);
+  c.lineTo(cx+L*.5,gy-h*.045);c.lineTo(cx+L*.44,gy-h*.04);
+  c.quadraticCurveTo(wxF+wrF*.35,gy-h*.25,wxF-wrF*1.08,gy-h*.04);
+  c.lineTo(wxR+wrR*1.08,gy-h*.04);
+  c.quadraticCurveTo(wxR-wrR*.35,gy-h*.27,cx-L*.47,gy-h*.04);
+  c.lineTo(cx-L*.53,gy-h*.06);c.lineTo(cx-L*.53,gy-h*.15);
+  c.closePath();c.fillStyle=silver(cx,roofY,cx,gy);c.fill();
+  c.strokeStyle='rgba(210,228,248,.8)';c.lineWidth=1.8;c.stroke();
+  // black lower aero / splitter / diffuser
   c.fillStyle='#05070f';c.beginPath();
-  c.moveTo(cx-L*.525,gy-h*.11);c.lineTo(cx-L*.45,gy-h*.04);
-  c.lineTo(cx-L*.51,gy-h*.035);c.closePath();c.fill();
-  // silver door: seams, flush handle, mirror, subtle blue sill line
-  c.strokeStyle='rgba(30,45,75,.55)';c.lineWidth=2;
-  c.beginPath();c.moveTo(cx+L*.17,gy-h*.2);
-  c.quadraticCurveTo(cx+L*.13,gy-h*.11,cx+L*.16,gy-h*.045);c.stroke();
-  c.beginPath();c.moveTo(cx-L*.15,gy-h*.195);
-  c.quadraticCurveTo(cx-L*.18,gy-h*.11,cx-L*.15,gy-h*.045);c.stroke();
-  c.strokeStyle='rgba(56,189,248,.95)';c.lineWidth=3;c.shadowBlur=8;c.shadowColor='#38bdf8';
-  c.beginPath();c.moveTo(cx-L*.04,gy-h*.185);c.lineTo(cx-L*.11,gy-h*.185);c.stroke();
-  c.beginPath();c.moveTo(cx+L*.4,gy-h*.065);
-  c.quadraticCurveTo(cx,gy-h*.05,cx-L*.4,gy-h*.06);c.stroke();c.shadowBlur=0;
-  c.fillStyle='#eef3fa';c.strokeStyle='rgba(120,150,190,.9)';c.lineWidth=1.4;
-  c.beginPath();c.ellipse(cx+L*.19,gy-h*.235,L*.024,h*.016,-.4,0,7);c.fill();c.stroke();
-  // slim cyan nose blade
-  c.strokeStyle='#7dd3fc';c.lineWidth=3.2;c.shadowBlur=11;c.shadowColor='#38bdf8';
-  c.beginPath();c.moveTo(cx+L*.46,gy-h*.145);
-  c.quadraticCurveTo(cx+L*.52,gy-h*.11,cx+L*.49,gy-h*.08);c.stroke();c.shadowBlur=0;
-  // inset turbine wheels, then silver arch lips over their tops
+  c.moveTo(cx+L*.55,gy-h*.1);c.lineTo(cx+L*.5,gy-h*.04);c.lineTo(cx+L*.34,gy-h*.04);
+  c.lineTo(cx+L*.42,gy-h*.12);c.closePath();c.fill();
+  c.beginPath();c.moveTo(cx-L*.53,gy-h*.13);c.lineTo(cx-L*.44,gy-h*.04);
+  c.lineTo(cx-L*.53,gy-h*.04);c.closePath();c.fill();
+  glowLine([[cx+L*.44,gy-h*.05],[cx-L*.42,gy-h*.05]],'#1499ff',3);
+  // sculpted side intake (black wedge) + floating aero panel
+  c.fillStyle='#05070f';c.beginPath();
+  c.moveTo(cx-L*.02,gy-h*.21);c.lineTo(cx-L*.3,gy-h*.25);c.lineTo(cx-L*.36,gy-h*.1);
+  c.lineTo(cx-L*.1,gy-h*.08);c.closePath();c.fill();
+  c.strokeStyle='rgba(56,189,248,.95)';c.lineWidth=2.2;c.stroke();
+  c.fillStyle='rgba(18,26,52,.95)';c.beginPath();
+  c.moveTo(cx+L*.3,gy-h*.2);c.lineTo(cx+L*.02,gy-h*.23);c.lineTo(cx-L*.03,gy-h*.16);
+  c.lineTo(cx+L*.24,gy-h*.13);c.closePath();c.fill();
+  c.strokeStyle='rgba(168,85,247,.9)';c.lineWidth=1.8;c.stroke();
+  // haunch + fender creases, door seams, handle, camera mirror
+  c.strokeStyle='rgba(24,38,70,.65)';c.lineWidth=2.4;
+  c.beginPath();c.moveTo(cx-L*.44,gy-h*.28);c.lineTo(cx-L*.2,gy-h*.2);c.stroke();
+  c.beginPath();c.moveTo(cx+L*.18,gy-h*.2);c.lineTo(cx+L*.15,gy-h*.05);c.stroke();
+  c.beginPath();c.moveTo(cx-L*.14,gy-h*.2);c.lineTo(cx-L*.16,gy-h*.05);c.stroke();
+  glowLine([[cx-L*.03,gy-h*.19],[cx-L*.11,gy-h*.19]],'#38bdf8',3.4);
+  c.fillStyle='#070b16';c.strokeStyle='rgba(56,189,248,.95)';c.lineWidth=1.6;
+  c.beginPath();c.moveTo(cx+L*.2,gy-h*.24);c.lineTo(cx+L*.26,gy-h*.29);
+  c.lineTo(cx+L*.3,gy-h*.27);c.lineTo(cx+L*.24,gy-h*.21);c.closePath();c.fill();c.stroke();
+  // glowing body light line nose -> tail
+  glowLine([[cx+L*.5,gy-h*.14],[cx+L*.28,gy-h*.19],[cx-L*.02,gy-h*.225],[cx-L*.42,gy-h*.21]],'#22d3ee',3.2);
+  glowLine([[cx+L*.34,gy-h*.1],[cx,gy-h*.075],[cx-L*.36,gy-h*.085]],'#a855f7',2.4);
+  // smaller angular canopy + blue interior lines
+  c.beginPath();
+  c.moveTo(cx-L*.17,gy-h*.24);c.lineTo(cx-L*.1,roofY+h*.035);c.lineTo(cx+L*.08,roofY+h*.04);
+  c.lineTo(cx+L*.2,gy-h*.27);c.lineTo(cx+L*.23,gy-h*.215);c.lineTo(cx-L*.08,gy-h*.2);
+  c.closePath();c.fillStyle=canopyGrad(cx,roofY,cx,gy-h*.19);c.fill();
+  c.strokeStyle='rgba(190,225,255,.95)';c.lineWidth=2;c.stroke();
+  for(let i=0;i<3;i++)
+   glowLine([[cx+L*.18,gy-h*(.225+i*.026)],[cx+L*.02,gy-h*(.29+i*.026)],[cx-L*.12,gy-h*(.235+i*.02)]],'#38bdf8',2.4);
+  c.fillStyle='rgba(255,255,255,.4)';c.beginPath();
+  c.ellipse(cx+L*.03,gy-h*.32,L*.09,h*.024,-.12,0,7);c.fill();
+  // red chevron spine scales, rear deck only
+  c.shadowBlur=11;c.shadowColor='#ef4444';
+  for(let row=0;row<4;row++)for(let i=0;i<3;i++){
+   let x=cx-L*(.29+row*.05)+(i-1)*L*.02,y=gy-h*(.3-row*.028)+(i-1)*h*.013;
+   c.fillStyle=(row+i)%2?'#dc2626':'#f43f5e';c.beginPath();
+   c.moveTo(x+L*.02,y);c.lineTo(x-L*.008,y-h*.013);c.lineTo(x-L*.02,y);
+   c.lineTo(x-L*.008,y+h*.013);c.closePath();c.fill()}
+  c.shadowBlur=0;
+  glowLine([[cx-L*.525,gy-h*.2],[cx-L*.4,gy-h*.185],[cx-L*.32,gy-h*.175]],'#fb2c6d',4);
+  // full-width cyan LED blade (side read) + nose intake
+  glowLine([[cx+L*.42,gy-h*.17],[cx+L*.53,gy-h*.12],[cx+L*.5,gy-h*.085]],'#a5f3fc',4.4);
+  // bright turbine wheels + angular arch lips
   turbineWheel2D(c,wxR,gy-wrR,wrR,.6);
   turbineWheel2D(c,wxF,gy-wrF,wrF,2.1);
-  c.strokeStyle='rgba(232,240,250,.95)';c.lineWidth=h*.014;c.lineCap='round';
-  c.beginPath();c.arc(wxR,gy-wrR,wrR*1.04,Math.PI*1.08,Math.PI*1.92);c.stroke();
-  c.beginPath();c.arc(wxF,gy-wrF,wrF*1.04,Math.PI*1.08,Math.PI*1.92);c.stroke();
+  c.strokeStyle='rgba(235,244,255,.97)';c.lineWidth=h*.015;c.lineCap='round';
+  c.beginPath();c.arc(wxR,gy-wrR,wrR*1.05,Math.PI*1.06,Math.PI*1.94);c.stroke();
+  c.beginPath();c.arc(wxF,gy-wrF,wrF*1.05,Math.PI*1.06,Math.PI*1.94);c.stroke();
+  glowLine([[wxR-wrR*1.02,gy-wrR*1.62],[wxR,gy-wrR*2.08],[wxR+wrR*1.02,gy-wrR*1.62]],'#22d3ee',2.6);
+  glowLine([[wxF-wrF*1.02,gy-wrF*1.62],[wxF,gy-wrF*2.08],[wxF+wrF*1.02,gy-wrF*1.62]],'#22d3ee',2.6);
   return}
  // FRONT / REAR
- const front=view==='front',cw=w*.66,ch=h*.38,topY=gy-ch;
- turbineWheel2D(c,cx-cw*.42,gy-h*.095,h*.095,.8);
- turbineWheel2D(c,cx+cw*.42,gy-h*.095,h*.095,2.4);
+ const front=view==='front',cw=w*.68,ch=h*.4,topY=gy-ch;
+ if(!front){ // rear wing behind body
+  c.fillStyle='#070b16';c.strokeStyle='rgba(56,189,248,.9)';c.lineWidth=2;
+  c.beginPath();c.moveTo(cx-cw*.58,topY-ch*.12);c.lineTo(cx+cw*.58,topY-ch*.12);
+  c.lineTo(cx+cw*.52,topY+ch*.02);c.lineTo(cx-cw*.52,topY+ch*.02);c.closePath();c.fill();c.stroke();
+  glowLine([[cx-cw*.56,topY-ch*.1],[cx+cw*.56,topY-ch*.1]],'#fb2c6d',4);
+  c.fillStyle='#0a0f1e';
+  c.fillRect(cx-cw*.3,topY,10,ch*.34);c.fillRect(cx+cw*.3-10,topY,10,ch*.34);
+  c.beginPath();c.moveTo(cx-7,topY+ch*.3);c.lineTo(cx+7,topY+ch*.3);
+  c.lineTo(cx+4,topY-ch*.1);c.lineTo(cx-4,topY-ch*.1);c.closePath();c.fill();
+  c.strokeStyle='rgba(168,85,247,.95)';c.stroke()}
+ turbineWheel2D(c,cx-cw*.43,gy-h*.1,h*.1,.8);
+ turbineWheel2D(c,cx+cw*.43,gy-h*.1,h*.1,2.4);
  c.beginPath();
- c.moveTo(cx-cw*.5,gy-h*.045);
- c.bezierCurveTo(cx-cw*.52,gy-ch*.5,cx-cw*.32,topY+ch*.16,cx,topY+ch*.1);
- c.bezierCurveTo(cx+cw*.32,topY+ch*.16,cx+cw*.52,gy-ch*.5,cx+cw*.5,gy-h*.045);
- c.quadraticCurveTo(cx,gy+h*.008,cx-cw*.5,gy-h*.045);
+ c.moveTo(cx-cw*.52,gy-h*.04);c.lineTo(cx-cw*.5,gy-ch*.48);c.lineTo(cx-cw*.3,topY+ch*.18);
+ c.lineTo(cx+cw*.3,topY+ch*.18);c.lineTo(cx+cw*.5,gy-ch*.48);c.lineTo(cx+cw*.52,gy-h*.04);
+ c.lineTo(cx+cw*.34,gy+h*.005);c.lineTo(cx-cw*.34,gy+h*.005);
  c.closePath();c.fillStyle=silver(cx,topY,cx,gy);c.fill();
- c.strokeStyle='rgba(210,228,248,.65)';c.lineWidth=2;c.stroke();
- c.fillStyle='rgba(255,255,255,.35)';c.beginPath();
- c.ellipse(cx-cw*.16,gy-ch*.62,cw*.2,ch*.09,-.25,0,7);c.fill();
- // narrower canopy dome, silver shoulders visible
+ c.strokeStyle='rgba(210,228,248,.85)';c.lineWidth=2;c.stroke();
+ // black side intakes
+ for(const sd of[-1,1]){c.fillStyle='#05070f';c.beginPath();
+  c.moveTo(cx+sd*cw*.5,gy-ch*.42);c.lineTo(cx+sd*cw*.36,gy-ch*.36);
+  c.lineTo(cx+sd*cw*.38,gy-ch*.12);c.lineTo(cx+sd*cw*.51,gy-h*.05);
+  c.closePath();c.fill();c.strokeStyle='rgba(56,189,248,.9)';c.lineWidth=1.8;c.stroke()}
+ // smaller canopy dome
  c.beginPath();
- c.moveTo(cx-cw*.27,gy-ch*.5);
- c.bezierCurveTo(cx-cw*.24,topY+ch*.08,cx+cw*.24,topY+ch*.08,cx+cw*.27,gy-ch*.5);
- c.quadraticCurveTo(cx,gy-ch*.41,cx-cw*.27,gy-ch*.5);
- c.closePath();c.fillStyle=canopyGrad(cx,topY,cx,gy-ch*.4);c.fill();
- c.strokeStyle='rgba(190,225,255,.9)';c.lineWidth=1.8;c.stroke();
- c.strokeStyle='rgba(56,189,248,.9)';c.lineWidth=2.4;c.shadowBlur=9;c.shadowColor='#38bdf8';
- for(const sd of[-1,1]){c.beginPath();
-  c.moveTo(cx+sd*cw*.22,gy-ch*.48);
-  c.quadraticCurveTo(cx+sd*cw*.12,topY+ch*.28,cx+sd*cw*.04,gy-ch*.44);c.stroke()}
- c.shadowBlur=0;
+ c.moveTo(cx-cw*.25,gy-ch*.52);c.lineTo(cx-cw*.18,topY+ch*.1);
+ c.lineTo(cx+cw*.18,topY+ch*.1);c.lineTo(cx+cw*.25,gy-ch*.52);
+ c.lineTo(cx,gy-ch*.44);c.closePath();
+ c.fillStyle=canopyGrad(cx,topY,cx,gy-ch*.42);c.fill();
+ c.strokeStyle='rgba(190,225,255,.95)';c.lineWidth=2;c.stroke();
+ for(const sd of[-1,1])
+  glowLine([[cx+sd*cw*.2,gy-ch*.5],[cx+sd*cw*.1,topY+ch*.3],[cx+sd*cw*.03,gy-ch*.46]],'#38bdf8',2.6);
+ // camera mirrors
+ for(const sd of[-1,1]){c.fillStyle='#070b16';c.strokeStyle='rgba(56,189,248,.95)';c.lineWidth=1.6;
+  c.beginPath();c.moveTo(cx+sd*cw*.3,gy-ch*.5);c.lineTo(cx+sd*cw*.44,gy-ch*.58);
+  c.lineTo(cx+sd*cw*.46,gy-ch*.5);c.lineTo(cx+sd*cw*.33,gy-ch*.44);
+  c.closePath();c.fill();c.stroke()}
  if(front){
-  c.strokeStyle='#7dd3fc';c.lineWidth=5;c.lineCap='round';
-  c.shadowBlur=16;c.shadowColor='#38bdf8';
-  c.beginPath();c.moveTo(cx-cw*.42,gy-ch*.32);
-  c.quadraticCurveTo(cx,gy-ch*.26,cx+cw*.42,gy-ch*.32);c.stroke();c.shadowBlur=0;
+  glowLine([[cx-cw*.46,gy-ch*.34],[cx,gy-ch*.27],[cx+cw*.46,gy-ch*.34]],'#a5f3fc',6);
+  glowLine([[cx-cw*.4,gy-ch*.26],[cx,gy-ch*.21],[cx+cw*.4,gy-ch*.26]],'#22d3ee',3);
   c.fillStyle='#05070f';c.beginPath();
-  c.moveTo(cx-cw*.38,gy-h*.04);c.quadraticCurveTo(cx,gy-ch*.15,cx+cw*.38,gy-h*.04);
-  c.quadraticCurveTo(cx,gy+h*.004,cx-cw*.38,gy-h*.04);c.closePath();c.fill();
-  c.strokeStyle='rgba(20,153,255,.9)';c.lineWidth=3;c.shadowBlur=10;c.shadowColor='#1499ff';
-  c.beginPath();c.moveTo(cx-cw*.32,gy-ch*.11);
-  c.quadraticCurveTo(cx,gy-ch*.06,cx+cw*.32,gy-ch*.11);c.stroke();c.shadowBlur=0;
+  c.moveTo(cx-cw*.4,gy-h*.035);c.lineTo(cx-cw*.3,gy-ch*.17);c.lineTo(cx+cw*.3,gy-ch*.17);
+  c.lineTo(cx+cw*.4,gy-h*.035);c.lineTo(cx,gy+h*.006);c.closePath();c.fill();
+  glowLine([[cx-cw*.34,gy-ch*.1],[cx,gy-ch*.055],[cx+cw*.34,gy-ch*.1]],'#1499ff',3.6);
  }else{
   c.shadowBlur=11;c.shadowColor='#ef4444';
-  for(let row=0;row<3;row++)for(let i=0;i<7;i++){
-   let x=cx+(i-3)*cw*.095*(1-row*.15),y=gy-ch*(.6-row*.085);
-   c.fillStyle=(row+i)%2?'#dc2626':'#fb2c6d';c.beginPath();
-   c.ellipse(x,y,cw*.028,ch*.023,0,0,7);c.fill()}
+  for(let row=0;row<3;row++)for(let i=0;i<5;i++){
+   let x=cx+(i-2)*cw*.11*(1-row*.16),y=gy-ch*(.62-row*.09);
+   c.fillStyle=(row+i)%2?'#dc2626':'#f43f5e';c.beginPath();
+   c.moveTo(x,y-ch*.028);c.lineTo(x+cw*.032,y);c.lineTo(x,y+ch*.028);
+   c.lineTo(x-cw*.032,y);c.closePath();c.fill()}
   c.shadowBlur=0;
-  c.strokeStyle='#fb2c6d';c.lineWidth=5;c.lineCap='round';
-  c.shadowBlur=16;c.shadowColor='#fb2c6d';
-  c.beginPath();c.moveTo(cx-cw*.45,gy-ch*.32);
-  c.quadraticCurveTo(cx,gy-ch*.28,cx+cw*.45,gy-ch*.32);c.stroke();c.shadowBlur=0;
+  glowLine([[cx-cw*.47,gy-ch*.34],[cx,gy-ch*.29],[cx+cw*.47,gy-ch*.34]],'#fb2c6d',6);
   c.fillStyle='#05070f';c.beginPath();
-  c.moveTo(cx-cw*.42,gy-h*.035);c.lineTo(cx-cw*.34,gy-ch*.22);
-  c.lineTo(cx+cw*.34,gy-ch*.22);c.lineTo(cx+cw*.42,gy-h*.035);
-  c.quadraticCurveTo(cx,gy+h*.004,cx-cw*.42,gy-h*.035);c.closePath();c.fill();
-  c.fillStyle='rgba(20,153,255,.85)';
-  for(let i=-3;i<=3;i++)c.fillRect(cx+i*cw*.09-2,gy-ch*.19,4,ch*.14);
+  c.moveTo(cx-cw*.44,gy-h*.03);c.lineTo(cx-cw*.35,gy-ch*.23);c.lineTo(cx+cw*.35,gy-ch*.23);
+  c.lineTo(cx+cw*.44,gy-h*.03);c.lineTo(cx,gy+h*.006);c.closePath();c.fill();
+  for(let i=-3;i<=3;i++)
+   glowLine([[cx+i*cw*.095,gy-ch*.2],[cx+i*cw*.095,gy-ch*.06]],'#1499ff',4);
  }}
 function drawDetail(c,car,view){
  const w=c.canvas.width,h=c.canvas.height;c.clearRect(0,0,w,h);
@@ -3289,6 +3337,11 @@ function mpTick(dt){const now=performance.now();
 function mpLeave(silent){if(MP.es){MP.es.close();MP.es=null}
  if(MP.ws){try{MP.ws.close()}catch(e){}MP.ws=null}
  MP.room=null;MP.mode='offline';MP.peers.clear();MP.spawned=false;roomMask.host=false;roomMask.revealUntil=0;
+ /* Stage55 default SOLO: leaving clears any stale room from the URL and
+    any pending invite, so refresh/rejoin never auto-joins a room. */
+ try{sessionStorage.removeItem('nv_invite_room')}catch(e){}
+ try{const u=new URL(location.href);if(u.searchParams.has('room')){u.searchParams.delete('room');
+  u.searchParams.delete('name');history.replaceState(null,'',u.pathname+u.search)}}catch(e){}
  mpSetStatus('Solo / offline right now. Create a room or enter a friend\'s code.');
  if(!silent)toast('🌐 Left multiplayer — solo mode')}
 function mpSpawnOffset(){let h=0;for(const ch of MP.id)h=(h*31+ch.charCodeAt(0))%997;
@@ -3298,7 +3351,10 @@ async function mpJoin(room,host){roomMask.host=!!host;roomMask.joinedAt=Date.now
  save.name=(mpName.value.trim()||'CHEZZ').slice(0,14);persist();
  mpLeave(true);MP.room=room;mpCode.value=room;mpSpawnOffset();
  mpSetStatus('Connecting to room <b>'+room+'</b>…');
- try{history.replaceState(null,'',location.pathname+'?room='+room)}catch(e){}
+ /* Stage55: do NOT put the room in the URL — that made every refresh
+    auto-rejoin. Invite links still carry ?room= and work once (below). */
+ try{const u=new URL(location.href);u.searchParams.delete('room');u.searchParams.delete('name');
+  history.replaceState(null,'',u.pathname+u.search)}catch(e){}
  if(location.protocol.startsWith('http')){
   try{const ctl=new AbortController();setTimeout(()=>ctl.abort(),1800);
    const r=await fetch('/health',{signal:ctl.signal});
@@ -3406,9 +3462,25 @@ if(q.has('crash')){playing=true;document.getElementById('title').style.display='
  mk(430,38,Math.PI,150,0);mk(38,-520,Math.PI/2,170,1);mk(-38,560,-Math.PI/2,160,2);
  mk(760,-38,Math.PI,120,3);mk(38,-900,Math.PI/2,190,4);mk(-900,-38,0,180,5);
  wanted=2;keys.up=true}
-if(q.get('room')){playing=true;document.getElementById('title').style.display='none';
- if(q.get('name')){save.name=q.get('name').slice(0,14);mpName.value=save.name}
- mpJoin(q.get('room'))}
+/* Stage55 invite link works ONCE: stash the room, strip it from the URL
+   immediately (refresh = solo), join after login + game pass gates. */
+try{const _inv=mpCleanRoom(q.get('room')||'');
+ if(_inv.length>=4){sessionStorage.setItem('nv_invite_room',_inv);
+  if(q.get('name')){save.name=q.get('name').slice(0,14);mpName.value=save.name;persist()}}
+ const _u=new URL(location.href);
+ if(_u.searchParams.has('room')||_u.searchParams.has('name')){
+  _u.searchParams.delete('room');_u.searchParams.delete('name');
+  history.replaceState(null,'',_u.pathname+_u.search)}}catch(e){}
+(function consumeInvite(){let tries=0;
+ const tick=()=>{let room='';try{room=sessionStorage.getItem('nv_invite_room')||''}catch(e){}
+  if(!room)return;
+  const gated=document.getElementById('acct').classList.contains('open')||
+   document.getElementById('passGate').classList.contains('open');
+  if(gated&&++tries<2400){setTimeout(tick,500);return} // wait for login/pass
+  try{sessionStorage.removeItem('nv_invite_room')}catch(e){}
+  if(room.length>=4){playing=true;document.getElementById('title').style.display='none';
+   mpJoin(room);toast('🌐 Joined invite room '+room)}};
+ setTimeout(tick,600)})();
 if(q.has('mp')){playing=true;document.getElementById('title').style.display='none';openPanelEl(mpPanel)}
 updateHud();
 /* Stage 6 premium loading: real progress steps, then reveal menu */
@@ -3503,7 +3575,7 @@ adminRelock.onclick=()=>{save.owner=false;setDeviceOwner(false);
  save.abilities=(save.abilities||[]).filter(a=>!['Owner Wrath','God Mode','Admin Black Hole','Owner Everything'].includes(a));
  if(!save.abilities.includes(save.ability))save.ability='Shockwave';
  save.owned=(save.owned||[]).filter(i=>!(CARS[i]&&CARS[i].ownerOnly));
- if(CARS[save.car]&&CARS[save.car].ownerOnly)save.car=0;
+ if(CARS[save.car]&&CARS[save.car].ownerOnly)save.car=save.owned[0]!==undefined?save.owned[0]:STARTER_CAR;
  persist();ownerUI();
  {const _a=document.getElementById('admin');_a.classList.remove('open');_a.style.display=''}
  toast('🔒 Admin locked')};
@@ -4388,15 +4460,16 @@ function boat3D(x,y,a,car,phase){
  lbox(-L*.56,40+bob,0,16,8,18,fx,0,trim,1.25);
  lbox(L*.3,36+bob,roll*.4,L*.2,3,W*.3,fx,0,trim,1.2)}      // bow trim
 
-/* Stage50 owner streamliner 3D (original procedural geometry): liquid-
-   silver teardrop loft, huge enclosed turbine wheels with glowing blue
-   curved blades, panoramic dark canopy with blue interior glow, red
-   scale lights on the rear deck, pink rear strip, blue/purple underglow.
-   Same size class + equal speed as every car; no logos/trademarks. */
+/* Stage55 owner car v4 3D FUTURISTIC (original procedural geometry):
+   sharp angular silver/black loft, cyan LED blade + splitter, sculpted
+   side intakes, floating aero panels, active rear wing + fin, glowing
+   cyan/purple light lines, bright turbine wheels with glowing rings,
+   smaller canopy, red chevron spine scales, pink rear strip, underglow.
+   Physics box + 109 MPH base unchanged; no logos/trademarks. */
 function turbineWheel3D(cx,cy,cz,r,wd,fx,detail){
  const keepM=MAT;MAT=13;
  const P=(lx,ly,lz)=>[fx[0]+lx*fx[1]-lz*fx[2],ly,fx[3]+lx*fx[2]+lz*fx[1]];
- const SEG=detail?40:22,dark=[.025,.035,.08],blue=[.08,.55,1],cyan=[.45,.85,1];
+ const SEG=detail?40:22,dark=[.03,.04,.09],blue=[.08,.55,1],cyan=[.5,.9,1],ice=[.85,.96,1];
  for(let i=0;i<SEG;i++){let j=(i+1)%SEG,a1=i/SEG*6.283,a2=j/SEG*6.283;
   const n1=[Math.cos(a1)*fx[1],Math.sin(a1),Math.cos(a1)*fx[2]],
         n2=[Math.cos(a2)*fx[1],Math.sin(a2),Math.cos(a2)*fx[2]];
@@ -4408,97 +4481,119 @@ function turbineWheel3D(cx,cy,cz,r,wd,fx,detail){
   for(const sd of[1,-1]){let zo=cz+sd*(wd/2+.6);
    tri(P(cx,cy,zo),P(cx+Math.cos(a1)*r*.98,cy+Math.sin(a1)*r*.98,zo),
        P(cx+Math.cos(a2)*r*.98,cy+Math.sin(a2)*r*.98,zo),
-       [.04,.055,.13],1);
-   quad(P(cx+Math.cos(a1)*r*.93,cy+Math.sin(a1)*r*.93,zo+sd*.5),
-        P(cx+Math.cos(a2)*r*.93,cy+Math.sin(a2)*r*.93,zo+sd*.5),
-        P(cx+Math.cos(a2)*r*.98,cy+Math.sin(a2)*r*.98,zo+sd*.5),
-        P(cx+Math.cos(a1)*r*.98,cy+Math.sin(a1)*r*.98,zo+sd*.5),
-        [.82,.88,.95],1.3)}}
- // Stage54: 7 slender glowing blades, near-black disc (no pinwheel)
- for(const sd of[1,-1]){let zo=cz+sd*(wd/2+1.2);
-  for(let b=0;b<7;b++){let a0=b/7*6.283+.5;
+       [.05,.07,.16],1);
+   // bright outer turbine ring
+   quad(P(cx+Math.cos(a1)*r*.9,cy+Math.sin(a1)*r*.9,zo+sd*.5),
+        P(cx+Math.cos(a2)*r*.9,cy+Math.sin(a2)*r*.9,zo+sd*.5),
+        P(cx+Math.cos(a2)*r*.99,cy+Math.sin(a2)*r*.99,zo+sd*.5),
+        P(cx+Math.cos(a1)*r*.99,cy+Math.sin(a1)*r*.99,zo+sd*.5),
+        i%2?ice:cyan,1.95)}}
+ // 9 bright electric-blue curved blades + glowing rings (visible)
+ for(const sd of[1,-1]){let zo=cz+sd*(wd/2+1.3);
+  for(let b=0;b<9;b++){let a0=b/9*6.283+.5;
    const steps=detail?5:2;
    for(let k=0;k<steps;k++){let t0=k/steps,t1=(k+1)/steps;
-    let r0=r*(.2+.64*t0),r1=r*(.2+.64*t1);
-    let aa0=a0+t0*.62,aa1=a0+t1*.62,w0=.17-.08*t0,w1=.17-.08*t1;
+    let r0=r*(.18+.66*t0),r1=r*(.18+.66*t1);
+    let aa0=a0+t0*.6,aa1=a0+t1*.6,w0=.2-.09*t0,w1=.2-.09*t1;
     quad(P(cx+Math.cos(aa0-w0)*r0,cy+Math.sin(aa0-w0)*r0,zo),
          P(cx+Math.cos(aa1-w1)*r1,cy+Math.sin(aa1-w1)*r1,zo),
          P(cx+Math.cos(aa1+w1)*r1,cy+Math.sin(aa1+w1)*r1,zo),
          P(cx+Math.cos(aa0+w0)*r0,cy+Math.sin(aa0+w0)*r0,zo),
-         k%2?blue:cyan,1.95)}}
-  for(let i=0;i<24;i++){let a1=i/24*6.283,a2=(i+1)/24*6.283;
-   quad(P(cx+Math.cos(a1)*r*.88,cy+Math.sin(a1)*r*.88,zo),
-        P(cx+Math.cos(a2)*r*.88,cy+Math.sin(a2)*r*.88,zo),
-        P(cx+Math.cos(a2)*r*.905,cy+Math.sin(a2)*r*.905,zo),
-        P(cx+Math.cos(a1)*r*.905,cy+Math.sin(a1)*r*.905,zo),cyan,1.8)}
+         k%2?blue:cyan,2.1)}}
+  for(const [rr,cc,sh] of [[.86,cyan,2],[.76,[.62,.3,1],1.8]])
+   for(let i=0;i<28;i++){let a1=i/28*6.283,a2=(i+1)/28*6.283;
+    quad(P(cx+Math.cos(a1)*r*rr,cy+Math.sin(a1)*r*rr,zo),
+         P(cx+Math.cos(a2)*r*rr,cy+Math.sin(a2)*r*rr,zo),
+         P(cx+Math.cos(a2)*r*(rr+.028),cy+Math.sin(a2)*r*(rr+.028),zo),
+         P(cx+Math.cos(a1)*r*(rr+.028),cy+Math.sin(a1)*r*(rr+.028),zo),cc,sh)}
   for(let i=0;i<16;i++){let a1=i/16*6.283,a2=(i+1)/16*6.283;
-   tri(P(cx,cy,zo+sd*.5),P(cx+Math.cos(a1)*r*.13,cy+Math.sin(a1)*r*.13,zo+sd*.5),
-       P(cx+Math.cos(a2)*r*.13,cy+Math.sin(a2)*r*.13,zo+sd*.5),[.85,.89,.95],1.35)}}
+   tri(P(cx,cy,zo+sd*.5),P(cx+Math.cos(a1)*r*.15,cy+Math.sin(a1)*r*.15,zo+sd*.5),
+       P(cx+Math.cos(a2)*r*.15,cy+Math.sin(a2)*r*.15,zo+sd*.5),ice,1.6)}}
  MAT=keepM}
 function streamCar3D(x,y,a,car,sc,fx,detail){
- const L=168*sc,W=64*sc; // Stage54 v3 proportions, physics box unchanged
- const silver=[.86,.9,.96],silverD=[.56,.64,.79],dark=[.04,.05,.1],
-       blue=[.08,.55,1],cyan=[.45,.85,1],purple=[.45,.2,.95],
+ const L=172*sc,W=66*sc; // Stage55 v4 futuristic, physics box unchanged
+ const silver=[.88,.92,.97],silverD=[.52,.61,.78],dark=[.035,.045,.09],
+       blue=[.08,.55,1],cyan=[.45,.9,1],ice=[.85,.96,1],purple=[.55,.25,1],
        red=[.95,.12,.22],pink=[1,.16,.45];
- // subtle blue/purple underglow
- lbox(0,2,0,L*.98,1.6,W*1.08,fx,0,[.1,.25,.95],1.35);
- lbox(-L*.08,3,0,L*.76,1.4,W*.96,fx,0,purple,1.15);
- // liquid-silver body loft: needle nose, haunches, tapered tail
+ // cyan/purple underglow
+ lbox(0,2,0,L*1.0,1.6,W*1.12,fx,0,[.05,.55,.95],1.5);
+ lbox(-L*.08,3,0,L*.78,1.4,W*.98,fx,0,purple,1.25);
+ // angular silver body loft: sharp nose, wide haunches, cut tail
  const bot=6*sc,top=27*sc;
- loft([[.56,.08,.28],[.52,.26,.44],[.44,.42,.6],[.28,.5,.78],[.05,.53,.9],
-       [-.2,.545,1],[-.4,.53,.94],[-.5,.45,.78],[-.545,.27,.55]]
-      .map(([sx,hw,yt])=>[sx*L,hw*W,bot,bot+(top-bot)*yt]),fx,silver,1.06,.95);
- lbox(0,7.5*sc,0,L*.9,5*sc,W*.94,fx,0,dark,1); // dark lower skirt
- // silver doors/fenders on the side + seams + flush handles + mirrors
+ loft([[.58,.05,.22],[.54,.24,.38],[.45,.42,.58],[.3,.5,.76],[.06,.53,.9],
+       [-.2,.555,1],[-.4,.54,.95],[-.5,.47,.8],[-.545,.3,.58]]
+      .map(([sx,hw,yt])=>[sx*L,hw*W,bot,bot+(top-bot)*yt]),fx,silver,1.08,.62);
+ lbox(0,7.5*sc,0,L*.92,5*sc,W*.96,fx,0,dark,1); // black lower aero
+ // nose: splitter + full-width cyan LED blade + black intake
+ lbox(L*.55,6*sc,0,15*sc,3*sc,W*.86,fx,0,dark,1);
+ lbox(L*.565,8.4*sc,0,8*sc,1.7*sc,W*.7,fx,0,cyan,2);
+ lbox(L*.52,11*sc,0,7*sc,6*sc,W*.68,fx,0,dark,1);
+ lbox(L*.555,15*sc,0,3.6*sc,3.2*sc,W*.78,fx,0,ice,2.15);   // LED blade
+ lbox(L*.54,18.5*sc,0,5*sc,2*sc,W*.6,fx,0,cyan,1.9);
  for(const sd of[1,-1]){
-  lbox(-L*.01,16*sc,sd*W*.515,L*.34,13*sc,2.2*sc,fx,0,[.8,.85,.93],1.1); // door panel
-  lbox(L*.17,16*sc,sd*W*.53,2*sc,13*sc,1.8*sc,fx,0,dark,.95);
-  lbox(-L*.18,16*sc,sd*W*.53,2*sc,13*sc,1.8*sc,fx,0,dark,.95);
-  lbox(-L*.07,21*sc,sd*W*.535,11*sc,2*sc,1.8*sc,fx,0,cyan,1.85);      // handle
-  lbox(0,9*sc,sd*W*.52,L*.7,2*sc,2*sc,fx,0,blue,1.6);                  // sill line
-  lbox(-L*.34,23*sc,sd*W*.51,L*.2,2.2*sc,2*sc,fx,0,silverD,1.2);        // haunch crease
-  lbox(L*.3,21*sc,sd*W*.48,L*.2,2*sc,2*sc,fx,0,silver,1.25);            // front fender crease
-  lbox(L*.2,26*sc,sd*W*.44,9*sc,2.2*sc,6*sc,fx,0,silverD,1.15);         // mirror stalk
-  lbox(L*.19,28*sc,sd*W*.5,10*sc,5.5*sc,3.6*sc,fx,0,silver,1.3);        // mirror head
-  lbox(L*.19,28*sc,sd*W*.535,8*sc,4*sc,1.4*sc,fx,0,cyan,1.65)}         // mirror glass
- lbox(L*.53,6.5*sc,0,13*sc,3*sc,W*.82,fx,0,dark,1);                     // splitter
- lbox(L*.54,8.6*sc,0,9*sc,1.6*sc,W*.66,fx,0,blue,1.6);
- lbox(-L*.525,24*sc,0,7*sc,2.4*sc,W*.68,fx,0,silver,1.25);              // deck lip
- // teardrop canopy ON TOP, narrower than body (silver shoulders visible)
- const cabBot=19*sc,cabTop=39*sc;
+  // sculpted side intake (stepped black wedge) + cyan lip
+  lbox(-L*.2,15*sc,sd*W*.525,L*.3,11*sc,2.6*sc,fx,0,dark,1);
+  lbox(-L*.3,18*sc,sd*W*.535,L*.16,7*sc,2.2*sc,fx,0,dark,1);
+  lbox(-L*.06,20.5*sc,sd*W*.54,L*.24,2*sc,2*sc,fx,0,cyan,1.95);
+  // floating aero panel above intake
+  lbox(L*.12,22*sc,sd*W*.53,L*.3,3.2*sc,3.4*sc,fx,0,[.09,.12,.26],1.15);
+  lbox(L*.12,24*sc,sd*W*.535,L*.28,1.6*sc,2*sc,fx,0,purple,1.8);
+  // door panel/seams/handle, haunch + fender creases
+  lbox(L*.02,15*sc,sd*W*.52,L*.3,12*sc,2.2*sc,fx,0,[.82,.87,.94],1.12);
+  lbox(L*.17,15*sc,sd*W*.535,2*sc,12*sc,1.8*sc,fx,0,dark,.95);
+  lbox(-L*.13,15*sc,sd*W*.535,2*sc,12*sc,1.8*sc,fx,0,dark,.95);
+  lbox(-L*.04,20*sc,sd*W*.54,11*sc,2*sc,1.8*sc,fx,0,cyan,1.95);
+  lbox(-L*.36,24*sc,sd*W*.52,L*.2,2.4*sc,2.2*sc,fx,0,silverD,1.25);
+  lbox(L*.32,21*sc,sd*W*.49,L*.2,2.2*sc,2*sc,fx,0,silver,1.3);
+  // glowing light lines nose->tail (cyan upper, purple lower)
+  lbox(L*.08,19.5*sc,sd*W*.545,L*.78,1.7*sc,1.7*sc,fx,0,cyan,2);
+  lbox(L*.02,10*sc,sd*W*.54,L*.72,1.6*sc,1.7*sc,fx,0,purple,1.85);
+  // camera mirrors
+  lbox(L*.21,26*sc,sd*W*.46,8*sc,2*sc,7*sc,fx,0,dark,1);
+  lbox(L*.2,28.5*sc,sd*W*.53,11*sc,5*sc,3.4*sc,fx,0,dark,1.1);
+  lbox(L*.2,28.5*sc,sd*W*.56,9*sc,3.6*sc,1.4*sc,fx,0,cyan,1.9)}
+ // smaller angular canopy, blue interior glow
+ const cabBot=19*sc,cabTop=38*sc;
  setMat(7);
- loft([[.34,.06,.06],[.27,.24,.5],[.12,.34,.92],[-.08,.36,1],[-.24,.31,.72],[-.36,.16,.3]]
+ loft([[.32,.05,.05],[.25,.2,.48],[.1,.29,.9],[-.08,.31,1],[-.22,.26,.7],[-.34,.13,.28]]
       .map(([sx,hw,yt])=>[sx*L,hw*W,cabBot,cabBot+(cabTop-cabBot)*yt]),
-      fx,[.05,.09,.3],1.15,.96);
+      fx,[.05,.09,.32],1.18,.6);
  setMat(11);
  for(const sd of[1,-1])for(let i=0;i<3;i++)
-  lbox(-L*.01,(27+i*3.6)*sc,sd*W*(.3-i*.025),L*.4,1.6*sc,1.8*sc,fx,0,i%2?cyan:blue,1.85);
- lbox(L*.1,31*sc,0,L*.13,2.6*sc,W*.38,fx,0,purple,1.55);
- lbox(-L*.1,27*sc,0,L*.12,8*sc,W*.32,fx,0,[.08,.1,.24],1);
- lbox(-L*.03,cabTop+.8*sc,0,L*.42,2*sc,W*.2,fx,0,silver,1.2);           // roof spine
- // red scale lights ONLY on rear deck, neat rows
+  lbox(-L*.01,(26.5+i*3.4)*sc,sd*W*(.26-i*.022),L*.36,1.6*sc,1.8*sc,fx,0,i%2?cyan:blue,1.95);
+ lbox(L*.09,30*sc,0,L*.12,2.6*sc,W*.34,fx,0,purple,1.65);
+ lbox(-L*.09,26*sc,0,L*.11,8*sc,W*.3,fx,0,[.08,.1,.26],1);
+ lbox(-L*.03,cabTop+.8*sc,0,L*.4,2*sc,W*.16,fx,0,silver,1.25); // roof spine
+ // centre fin canopy -> rear wing
+ lbox(-L*.34,34*sc,0,L*.34,13*sc,2.4*sc,fx,0,dark,1.05);
+ lbox(-L*.34,40.5*sc,0,L*.32,1.8*sc,2.8*sc,fx,0,purple,1.9);
+ // active rear wing + endplates + struts + pink edge
+ lbox(-L*.55,42*sc,0,13*sc,3*sc,W*1.08,fx,0,dark,1.1);
+ lbox(-L*.575,43.8*sc,0,7*sc,1.7*sc,W*1.02,fx,0,pink,2.05);
+ for(const sd of[1,-1]){
+  lbox(-L*.55,42*sc,sd*W*.55,16*sc,11*sc,2.4*sc,fx,0,dark,1.05);
+  lbox(-L*.55,46*sc,sd*W*.55,16*sc,2*sc,2.8*sc,fx,0,cyan,1.9);
+  lbox(-L*.5,34*sc,sd*W*.28,5*sc,14*sc,3*sc,fx,0,dark,1)}
+ // red chevron spine scales on rear deck (neat rows)
  const rows=detail?4:3,per=5;
  for(let row=0;row<rows;row++)for(let i=0;i<per;i++){
-  let sx=-L*(.32+row*.05),sz=(i-(per-1)/2)*W*.125*(1-row*.13),
-      sy=(29.5-row*2)*sc;
-  lbox(sx,sy,sz,8*sc,2.4*sc,6.5*sc,fx,0,(row+i)%2?red:pink,1.9)}
- // thin pink rear strip + diffuser + fins
- lbox(-L*.54,20*sc,0,3.2*sc,3*sc,W*.8,fx,0,pink,2);
- lbox(-L*.5,11*sc,0,11*sc,9*sc,W*.76,fx,0,dark,1);
- for(let i=-3;i<=3;i++)lbox(-L*.54,11*sc,i*W*.095,2.8*sc,7.5*sc,2.4*sc,fx,0,blue,1.55);
- // slim cyan nose blade + intake (no dots)
- lbox(L*.545,14*sc,0,3.6*sc,3*sc,W*.55,fx,0,cyan,2);
- lbox(L*.5,9.5*sc,0,5.5*sc,6.5*sc,W*.66,fx,0,dark,1);
- // inset turbine wheels: outer face flush with bodywork + arch lips
- const wrF=19*sc,wrR=21*sc,wx=L*.345,wz=W*.4;
+  let sx=-L*(.3+row*.05),sz=(i-(per-1)/2)*W*.125*(1-row*.13),
+      sy=(30-row*2)*sc;
+  lbox(sx,sy,sz,8.5*sc,2.4*sc,6.5*sc,fx,0,(row+i)%2?red:pink,2)}
+ // pink rear LED strip + diffuser + cyan fins
+ lbox(-L*.545,20*sc,0,3.2*sc,3.2*sc,W*.84,fx,0,pink,2.15);
+ lbox(-L*.51,11*sc,0,11*sc,9*sc,W*.78,fx,0,dark,1);
+ for(let i=-3;i<=3;i++)lbox(-L*.55,11*sc,i*W*.098,2.8*sc,7.5*sc,2.4*sc,fx,0,cyan,1.75);
+ // bright turbine wheels + angular arch lips with cyan edge
+ const wrF=19.5*sc,wrR=21.5*sc,wx=L*.35,wz=W*.4;
  turbineWheel3D(wx,wrF,wz,wrF,11*sc,fx,detail);
  turbineWheel3D(wx,wrF,-wz,wrF,11*sc,fx,detail);
  turbineWheel3D(-wx,wrR,wz,wrR,12*sc,fx,detail);
  turbineWheel3D(-wx,wrR,-wz,wrR,12*sc,fx,detail);
  if(detail)for(const sd of[1,-1])for(const [ax,wr] of [[wx,wrF],[-wx,wrR]])
   for(let i=0;i<7;i++){let aa=Math.PI*(.08+.84*i/6);
-   lbox(ax+Math.cos(aa)*(wr+2.6*sc),wr+Math.sin(aa)*(wr+1.8*sc),sd*W*.5,
-        10*sc,4*sc,2.8*sc,fx,0,silverD,1.25)}}
+   lbox(ax+Math.cos(aa)*(wr+2.8*sc),wr+Math.sin(aa)*(wr+2*sc),sd*W*.51,
+        10*sc,4*sc,2.8*sc,fx,0,i===3?cyan:silverD,i===3?1.9:1.3)}}
 function car3D(x,y,a,car,sc,pol,steer,detail){detail=detail===undefined?1:detail;LOFT_Q=detail?1:0;
  const wheelDetail=detail;if(pol)detail=0; // Stage28 clean police, no sporty clutter
  setMat(11);
@@ -5401,8 +5496,8 @@ const N=["Metro Mini","Taxi Turbo","Delivery Dash","Campus Coupe","Harbor Hatch"
 const B=["gt","super","suv","lux","wedge","f1"];const C=[["#0ea5e9","#6366f1"],["#ef4444","#f97316"],["#22c55e","#a3e635"],["#a855f7","#ec4899"],["#facc15","#f97316"],["#111827","#7c3aed"],["#06b6d4","#22c55e"]];
 N.forEach((n,i)=>{let t=T[Math.min(T.length-1,Math.floor(i/4.4))];CARS.push({name:n,tier:t[0],body:B[i%6],c1:C[i%7][0],c2:C[i%7][1],trim:["#facc15","#22d3ee","#ec4899","#ffffff"][i%4],price:t[1]+i*220,speed:80,accel:80,grip:80})});
 CARS.forEach(c=>{c.speed=80;c.accel=80;c.grip=80});window.__carCount=CARS.length;CARS.forEach(c=>{c.speed=85;c.accel=85;c.grip=80});window.__equalSpeed={speed:85,accel:85,grip:80,maxV:368,acc:292};
- if(!CARS[save.car])save.car=0;save.owned=[...new Set(save.owned.filter(i=>CARS[i]))];
- if(!save.owned.includes(save.car))save.owned.push(save.car);persist();updateHud();
+ save.owned=[...new Set(save.owned.filter(i=>CARS[i]))];if(!save.owned.length)save.owned=[STARTER_CAR];
+ if(!CARS[save.car]||!save.owned.includes(save.car))save.car=save.owned[0];persist();updateHud();
  if(document.getElementById('garage').classList.contains('open'))buildGarage();})();
 // Stage21: +26 cars (2 per tier) -> 130 total, appended so old save indices never move
 (function(){const T=[["COMMON",750],["RARE",1800],["EPIC",3800],["LEGENDARY",7500],
@@ -5425,9 +5520,8 @@ N.forEach((c,i)=>{let t=T[Math.floor(i/2)];
  CARS.push({name:c[0],tier:t[0],body:c[1],c1:c[2],c2:c[3],trim:c[4],
   price:t[1]+(i%2)*900,speed:85,accel:85,grip:80})});
 window.__carCount=CARS.length;
-if(!CARS[save.car])save.car=0;
-save.owned=[...new Set(save.owned.filter(i=>CARS[i]))];
-if(!save.owned.includes(save.car))save.owned.push(save.car);
+save.owned=[...new Set(save.owned.filter(i=>CARS[i]))];if(!save.owned.length)save.owned=[STARTER_CAR];
+if(!CARS[save.car]||!save.owned.includes(save.car))save.car=save.owned[0];
 persist();updateHud();
 const fa=document.getElementById('filterAll');if(fa)fa.textContent='ALL '+CARS.length+' CARS';
 const au=document.getElementById('adminUnlock');if(au)au.textContent='🔓 UNLOCK ALL '+CARS.length+' CARS';
@@ -5443,7 +5537,7 @@ window.__stage21={cars:CARS.length,abilities:9};})();
   trim:"#22aaff",price:0,speed:109,accel:85,grip:80,ownerOnly:true});
  window.__ownerCar=CARS.length-1;window.__carCount=CARS.length;
  if(!save.owner){save.owned=(save.owned||[]).filter(i=>i!==window.__ownerCar);
-  if(save.car===window.__ownerCar)save.car=0}
+  if(save.car===window.__ownerCar)save.car=save.owned[0]!==undefined?save.owned[0]:STARTER_CAR}
  else if(!save.owned.includes(window.__ownerCar))save.owned.push(window.__ownerCar);
  const fa=document.getElementById('filterAll');if(fa)fa.textContent='ALL '+CARS.length+' CARS';
  const au=document.getElementById('adminUnlock');if(au)au.textContent='🔓 UNLOCK ALL '+CARS.length+' CARS';
@@ -5460,7 +5554,7 @@ async function hashPw(salt,pw){let t=salt+':'+pw;
   return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){
   let h=2166136261;for(let r=0;r<5000;r++)for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}
   return 'fnv'+(h>>>0).toString(16)}}
-function freshSave(name){return{cash:500,score:0,owned:[0],car:0,name,stats:{pickups:0,crashes:0,shocks:0,smashes:0},
+function freshSave(name){return{cash:500,score:0,owned:[STARTER_CAR],car:STARTER_CAR,name,stats:{pickups:0,crashes:0,shocks:0,smashes:0},
  quests:[],ach:[],bp:[],abilities:['Shockwave'],ability:'Shockwave',redeemed:[],redeemedCodes:[],bestScore:0,owner:false,
  profile:{title:'rookie',avatar:'racer',frame:'classic',banner:'midnight',color:'white'},titlesSeen:null}}
 /* STAGE43 cloud accounts: online login works on any device, progress
@@ -5515,7 +5609,7 @@ function mergeSave(a,b){if(!a)return migrateSave(b||{});if(!b)return migrateSave
  out.bestScore=Math.max(A.bestScore||A.score||0,B.bestScore||B.score||0);out.score=out.bestScore; // Stage51 best merges by max, never sums
  out.redeemedCodes=[...new Set([...(A.redeemedCodes||[]),...(B.redeemedCodes||[])])];
  out.owner=!!(A.owner||B.owner);
- out.car=out.owned.includes(B.car)?B.car:(out.owned.includes(A.car)?A.car:0);
+ out.car=out.owned.includes(B.car)?B.car:(out.owned.includes(A.car)?A.car:(out.owned[0]!==undefined?out.owned[0]:STARTER_CAR));
  if(!out.abilities.includes(out.ability))out.ability=out.abilities[0];
  out.stats=Object.assign({},A.stats,B.stats);
  for(const k of Object.keys(out.stats))out.stats[k]=Math.max(A.stats[k]||0,B.stats[k]||0);
@@ -5963,7 +6057,12 @@ $('adminBtn').addEventListener('click',()=>setTimeout(()=>{refresh();
 <script>
 /* STAGE41 update log + save export/import */
 (function(){const $=id=>document.getElementById(id);
-const ENTRIES=[[54,'Dec 18, 2026','Owner Car v3',[
+const ENTRIES=[[55,'Dec 18, 2026','Futuristic Owner Car v4 + Starter Fix',[
+ '👑 Owner car v4 MORE FUTURISTIC: sharp angular silver/black body, full-width cyan LED blade, sculpted intakes, floating aero panels, rear wing + fin, glowing light lines and bright turbine rings. Garage, gameplay and top view match.',
+ '🌐 Default is SOLO now: login/refresh starts singleplayer; multiplayer only when you host, join with a code, use an invite link, or join from Admin SERVERS.',
+ '🛡️ /admin fixed: just enter your owner code — no server token needed.',
+ '🚗 STARTER FIX: new players no longer auto-get a GODLY car. Everyone starts with the Common City Hatch + Shockwave; Godly+ cars/abilities only come from RNG, codes or owner unlock. Earned cars in existing saves are kept.']],
+[54,'Dec 18, 2026','Owner Car v3',[
  '👑 Owner car redesigned again: sleek silver streamliner, inset turbine wheels with slender blue blades, teardrop canopy on top, silver doors, red scales only on the rear deck.']],
 [53,'Dec 18, 2026','Owner Car Redesign + Servers Tab',[
  '👑 OWNER CAR REDESIGN: longer, lower liquid-silver teardrop, huge enclosed turbine wheels tucked inside the bodywork with 9 glowing blue blades, bigger panoramic canopy, mirrors, door seams + glowing handles, splitter and deck lip. Garage, gameplay and top view all match. Still owner-only, 109 MPH base.',
@@ -7104,6 +7203,7 @@ for(const[id,msg]of[['adminBan','Ban this player forever?'],
 setInterval(()=>{try{
  while(detailCache.size>26)detailCache.delete(detailCache.keys().next().value);
  while(thumbCache.size>60)thumbCache.delete(thumbCache.keys().next().value)}catch(e){}},5000);
+window.__stage55={ownerCar:'v4-futuristic/angular-silver-black/cyan-led-blade/turbine-rings/rear-wing-fin/light-lines/109mph',starter:'common-city-hatch-24/no-auto-godly'};
 window.__stage54={ownerCar:'v3/inset-turbines/teardrop-canopy/silver-doors/rear-deck-scales/109mph'};
 window.__stage53={ownerCar:'stage53-streamliner/longer-lower/9-blade-turbines/mirrors-door-seams',serversTab:'owner+devmod/live-rooms/join-announce-kick',hostCodeHide:'10s-mask/tap-reveal-5s'};
 window.__batch52={cars:FLAGSHIP.slice(),names:FLAGSHIP.map(i=>CARS[i].name),

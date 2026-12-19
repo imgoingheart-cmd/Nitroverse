@@ -3,12 +3,12 @@
    Multiplayer relay (SSE+POST) with server-authoritative validation, plus a
    secure admin dashboard at /admin.
 
-   ADMIN SECURITY MODEL
-   - The admin token lives ONLY in the ADMIN_TOKEN environment variable on the
-     server. It is never shipped in index.html or any client file.
-   - If ADMIN_TOKEN is not set, admin is DISABLED (503) — secure by default.
-     Set it on the host (e.g. Render → Environment → ADMIN_TOKEN=<long random>).
-   - Login exchanges the token for an HMAC-signed, HttpOnly, SameSite=Strict
+   ADMIN SECURITY MODEL (Stage55)
+   - /admin login accepts the OWNER CODE, verified server-side against the
+     existing owner hash (the code itself is nowhere in any file). No
+     ADMIN_TOKEN environment variable is required.
+   - If ADMIN_TOKEN is set on the host it also works as an alternative.
+   - Login exchanges the code for an HMAC-signed, HttpOnly, SameSite=Strict
      session cookie (8h). Login attempts are rate-limited per IP.
    - Every admin action is validated server-side, bounded, and audit-logged.
    - Player state is validated/clamped server-side (anti-teleport, car range,
@@ -21,8 +21,18 @@ const crypto = require("crypto");
 const PORT = process.env.PORT || 8787;
 const ROOT = __dirname;
 const ADMIN_TOKEN = process.env.ADMIN_TOKEN || "";
+/* Stage55: owner code verified against this hash (same as client/codes).
+   The code itself is never stored anywhere. */
+const OWNER_HASH = "b653fb48582ff5a1";
+function ownerHash(str) { let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for (let i = 0; i < str.length; i++) { const ch = str.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507); h1 ^= h1 >>> 13;
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 3266489909); h2 ^= h2 >>> 13;
+  return (h2 >>> 0).toString(16).padStart(8, "0") + (h1 >>> 0).toString(16).padStart(8, "0"); }
+const normCode = (c) => String(c || "").replace(/[^A-Za-z0-9]/g, "").toUpperCase();
 const SESSION_SECRET = process.env.SESSION_SECRET ||
-  (ADMIN_TOKEN ? crypto.createHash("sha256").update("nv-session:" + ADMIN_TOKEN).digest("hex") : "");
+  crypto.createHash("sha256").update("nv-session:" + (ADMIN_TOKEN || ("owner:" + OWNER_HASH))).digest("hex");
 const rooms = new Map();       // room -> Map(id -> {state,res,seen,joinedAt})
 const roomMeta = new Map();    // Stage53 room -> {created,lastActive,hostId}
 const bans = new Set();        // banned player ids (server-authoritative)
@@ -70,7 +80,6 @@ function signSession(exp) {
   return payload + "." + sig;
 }
 function sessionOk(req) {
-  if (!ADMIN_TOKEN) return false;
   const cookie = String(req.headers.cookie || "");
   const m = cookie.match(/(?:^|;\s*)nv_admin=([^;]+)/);
   if (!m) return false;
@@ -120,9 +129,8 @@ button{background:linear-gradient(120deg,#7c3aed,#db2777);border:0;cursor:pointe
 table{width:100%;border-collapse:collapse;margin:12px 0}td,th{padding:8px;border-bottom:1px solid #1e293b;text-align:left}
 .small{color:#94a3b8;font-size:13px}pre{background:#020617;padding:12px;border-radius:12px;overflow:auto;max-height:240px}
 </style></head><body><div class="card">
-<h1>🛡️ Nitroverse Admin</h1><p class="small">Server-authoritative dashboard. Token stays on the server;
-login sets an HttpOnly session cookie.</p>
-<div id="login"><input id="tok" type="password" placeholder="Admin token" autocomplete="current-password">
+<h1>🛡️ Nitroverse Admin</h1><p class="small">Enter owner code to log in.</p>
+<div id="login"><input id="tok" type="password" placeholder="Enter owner code" autocomplete="current-password">
 <button onclick="login()">LOGIN</button> <span id="lmsg"></span></div>
 <div id="dash" style="display:none">
 <p id="stats"></p>
@@ -136,7 +144,7 @@ login sets an HttpOnly session cookie.</p>
 <script>
 async function j(u,o){const r=await fetch(u,o);return{ok:r.ok,s:r.status,b:await r.json().catch(()=>({}))}}
 async function login(){const r=await j('/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},
- body:JSON.stringify({token:document.getElementById('tok').value})});
+ body:JSON.stringify({ownerCode:document.getElementById('tok').value})});
  document.getElementById('lmsg').textContent=r.ok?'✅':(r.b.error||'failed');if(r.ok)load()}
 async function logout(){await j('/api/admin/logout',{method:'POST'});location.reload()}
 async function act(type,room,id){const body={type,room,id,
@@ -344,10 +352,13 @@ function sanitizeSave(s) {
   out.score = out.bestScore;
   out.redeemedCodes = [...new Set((Array.isArray(out.redeemedCodes) ? out.redeemedCodes : [])
     .filter((c) => typeof c === "string" && c.length <= 40))].slice(0, 500);
-  out.owned = [...new Set((Array.isArray(out.owned) ? out.owned : [0])
+  // Stage55 starter fix: index 0 is Celestial Phantom (GODLY), never a
+  // starter. New/empty saves start with City Hatch (24, COMMON).
+  out.owned = [...new Set((Array.isArray(out.owned) ? out.owned : [24])
     .filter((i) => Number.isInteger(i) && i >= 0 && i < 131))];
-  if (!out.owned.length) out.owned = [0];
-  out.car = Number.isInteger(out.car) && out.car >= 0 && out.car < 131 ? out.car : 0;
+  if (!out.owned.length) out.owned = [24];
+  out.car = Number.isInteger(out.car) && out.car >= 0 && out.car < 131 && out.owned.includes(out.car)
+    ? out.car : out.owned[0];
   out.abilities = [...new Set((Array.isArray(out.abilities) ? out.abilities : ["Shockwave"])
     .filter((a) => typeof a === "string" && a.length <= 32))].slice(0, 28); // Stage52: 28 abilities
   if (!out.abilities.length) out.abilities = ["Shockwave"];
@@ -381,14 +392,7 @@ function sanitizeSave(s) {
    same hash the client uses, exchanged for a short-lived HMAC token.
    NOTE: on Render FREE the data file is ephemeral, so server codes can
    vanish on deploy/restart exactly like cloud accounts (panel says so). */
-const OWNER_HASH = "b653fb48582ff5a1";
-function ownerHash(str) { let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
-  for (let i = 0; i < str.length; i++) { const ch = str.charCodeAt(i);
-    h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
-  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507); h1 ^= h1 >>> 13;
-  h2 = Math.imul(h2 ^ (h2 >>> 16), 3266489909); h2 ^= h2 >>> 13;
-  return (h2 >>> 0).toString(16).padStart(8, "0") + (h1 >>> 0).toString(16).padStart(8, "0"); }
-const normCode = (c) => String(c || "").replace(/[^A-Za-z0-9]/g, "").toUpperCase();
+/* OWNER_HASH/ownerHash/normCode defined at top (Stage55 /admin login). */
 const codeId = (c) => crypto.createHash("sha256").update("nv-code:" + normCode(c)).digest("hex");
 const CODE_SECRET = crypto.randomBytes(32).toString("hex");
 function codeToken() { const exp = Date.now() + 30 * 60000;
@@ -736,7 +740,7 @@ function handleRoles(req, res, u, ip) {
           created: meta.created, lastActive: meta.lastActive, players });
       }
       list.sort((a, b2) => b2.lastActive - a.lastActive);
-      return json(res, 200, { ok: true, stage: 54, rooms: list, players: total,
+      return json(res, 200, { ok: true, stage: 55, rooms: list, players: total,
         note: "Own-server rooms only; public relay rooms are not trackable." });
     }
     if (u.pathname === "/api/roles/me") {
@@ -860,7 +864,7 @@ function handleAccount(req, res, u, ip) {
         acctStore.users[k] = fresh;
         const { token, sess, persisted } = newSession(fresh, deviceLabel(req, b.device));
         return json(res, 200, { ok: true, user, token, save: null, updatedAt: 0,
-          storage: STORAGE_MODE, persisted, stage: 54,
+          storage: STORAGE_MODE, persisted, stage: 55,
           devices: deviceList(fresh, sess.id) });
       }
       if (!acct) return json(res, 404, { error: "No cloud account named \"" + user + "\" on the server. If you made it on another device, open the game there and login once to restore it — do not sign up again or you will start fresh.", code: "no-account", storage: STORAGE_MODE });
@@ -870,7 +874,7 @@ function handleAccount(req, res, u, ip) {
         return json(res, 401, { error: "Wrong password for \"" + acct.user + "\". Check caps lock and try again.", code: "wrong-pass" });
       const { token, sess, persisted } = newSession(acct, deviceLabel(req, b.device));
       return json(res, 200, { ok: true, user: acct.user, token, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 54,
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 55,
         devices: deviceList(acct, sess.id) });
     }
     const auth = authToken(b.token);
@@ -878,7 +882,7 @@ function handleAccount(req, res, u, ip) {
     const { acct, sess } = auth;
     if (u.pathname === "/api/account/load")
       return json(res, 200, { ok: true, user: acct.user, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 54,
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 55,
         devices: deviceList(acct, sess.id) });
     if (u.pathname === "/api/account/save") {
       const clean = sanitizeSave(b.save);
@@ -924,8 +928,8 @@ const server = http.createServer((req, res) => {
   if (u.pathname === "/offline" || u.pathname === "/offline.html") return sendFile(res, "offline.html", "text/html; charset=utf-8");
   if (u.pathname === "/favicon.ico") { res.writeHead(204); return res.end(); }
   if (u.pathname === "/health")
-    return json(res, 200, { ok: true, game: "nitroverse", stage: 54, rooms: rooms.size,
-      players: [...rooms.values()].reduce((n, m) => n + m.size, 0), admin: !!ADMIN_TOKEN,
+    return json(res, 200, { ok: true, game: "nitroverse", stage: 55, rooms: rooms.size,
+      players: [...rooms.values()].reduce((n, m) => n + m.size, 0), admin: true,
       cloudAccounts: true, cloudStorage: STORAGE_MODE,
       cloudUsers: Object.keys(acctStore.users).length, roles: Object.keys(acctStore.roles).length });
 
@@ -1011,20 +1015,22 @@ const server = http.createServer((req, res) => {
     return res.end(ADMIN_PAGE);
   }
   if (u.pathname.startsWith("/api/admin/")) {
-    if (!ADMIN_TOKEN)
-      return json(res, 503, { error: "Admin disabled: set ADMIN_TOKEN on the server." });
     if (u.pathname === "/api/admin/login" && req.method === "POST") {
       const f = loginFails.get(ip);
       if (f && f.until > Date.now()) return json(res, 429, { error: "Too many attempts. Wait 10 minutes." });
       return readBody(req, 1024, (b, err) => {
         if (err) return json(res, err, { error: "bad request" });
-        const ok = crypto.timingSafeEqual(sha(b.token || ""), sha(ADMIN_TOKEN));
+        const given = String(b.ownerCode || b.token || "");
+        const okOwner = ownerHash(normCode(given)) === OWNER_HASH;
+        const okToken = !!ADMIN_TOKEN &&
+          crypto.timingSafeEqual(sha(given), sha(ADMIN_TOKEN));
+        const ok = okOwner || okToken;
         if (!ok) {
           const cur = loginFails.get(ip) || { n: 0, until: 0 };
           cur.n++; if (cur.n >= 5) { cur.until = Date.now() + 600000; cur.n = 0; }
           loginFails.set(ip, cur);
           auditLog("login-failed", { ip });
-          return json(res, 401, { error: "Wrong token." });
+          return json(res, 401, { error: "Wrong owner code." });
         }
         loginFails.delete(ip);
         auditLog("login", { ip });
@@ -1188,6 +1194,6 @@ const server = http.createServer((req, res) => {
 
 server.listen(PORT, "0.0.0.0", () => {
   console.log("Nitroverse server on http://0.0.0.0:" + PORT + "  (share /?room=CODE)");
-  console.log(ADMIN_TOKEN ? "Admin dashboard: /admin (token from ADMIN_TOKEN env)"
-                          : "Admin DISABLED — set ADMIN_TOKEN env to enable /admin");
+  console.log("Admin dashboard: /admin (enter owner code" +
+    (ADMIN_TOKEN ? ", or ADMIN_TOKEN" : "") + ")");
 });
