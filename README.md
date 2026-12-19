@@ -1266,3 +1266,66 @@ Root causes of "cloud doesn't save / can't login on phone":
   buttons (ban/kick, money set/remove, unlock, code disable/delete).
 - Stage 61 owner car + all systems/saves preserved. Cloud still wipes
   on Render free redeploy (Chromebook login first after deploy).
+
+## Stage 63 (Dec 18) — Owner Everything 10s Cooldown
+- 👑 Owner Everything cooldown 30s -> 10s: `P.abilityCd=10` in
+  useAbility() and backpack ABIL_META cooldown 10 (description now
+  says 10s cooldown). Ability button/backpack countdowns read the
+  same timer, so they show 10s -> ready. Owner-only check, effects
+  (12s god mode + pull/blast etc.), and every other ability
+  cooldown unchanged. Stage 62 full /admin panel + all systems/
+  saves preserved.
+
+## Nitroverse Demo — Stage 63 (full)
+Naming: game shown as "Nitroverse Demo — Stage 63" (title, loading,
+homepage, update log, /admin, README). Future stages: Demo + number.
+- 👑 Owner grant fix: owner ALWAYS owns all 4 owner abilities
+  (Owner Everything/Wrath/God Mode/Admin Black Hole) = 28/28 via
+  redeem/login/device/cloud merge/import (migrateSave +
+  sanitizeAbilities + mergeSave + server sanitize). Non-owners stripped.
+- 🛡️ /admin LOGIN fixed: form submit + Enter, immediate
+  "⏳ CHECKING…" loading, 65s wake timeout, visible wrong-code /
+  lockout / unreachable errors, same-origin cookie session.
+- 🏎️ ALL cars detailed: Stage52 batch geometry now every car
+  (detail LOD), rarity-scaled (Common/Rare clean lip, Epic+ scoop/
+  spoiler, Godly+ intake, Omega+ light line, Secret+ light segments),
+  unique silhouette variant + deterministic unique colours per car,
+  garage opens on ALL + 🎄 LIMITED filter. Traffic keeps cheap LOD.
+- 🚔 On-foot police combat: wanted + exit car -> police stop,
+  officers deploy/chase/shoot (tracer/muzzle/sound, -1/2 heart,
+  0.85s invuln, cover/range/accuracy by stars, military stronger).
+  Ram officer/his car to kill -> weapon drop -> walk-over pickup ->
+  shoot (click/X/J/touch), ammo/reload R, kills +wanted, 0 hearts =
+  run over/respawn. Free roam: no deploy/shoot. Caps 9/32/12.
+  MP basic shoot tracer sync (server whitelist + clamp).
+- 👁️ First person on foot: pointer-lock mouse look / drag look,
+  WASD+strafe, hands+weapon overlay (sleeve = character colour),
+  centre crosshair with gun, hitmarker, V toggles third person.
+  Entering car exits pointer lock; driving camera preference never
+  touched on foot, so original view restores exactly.
+- 🎲 RNG CAR/CASH/CHARACTER: true odds CASH 40 / CHARACTER 15 /
+  car tiers 45 (sum 100, $500, server roll). Character tiers
+  COMMON/RARE/EPIC/LEGENDARY/MYTHIC/LIMITED/ADMIN ONLY; inside
+  CHARACTER: 48/28/15/6.5/2.5, LIMITED Santa 0% (event only),
+  ADMIN ONLY owner character 0%. Duplicates -> cash. 15 characters,
+  equip in Profile, shows on foot/multiplayer/FP sleeve.
+- 🎄 Christmas event Dec 18-31 (Los Angeles): snow, plaza tree,
+  lights, Christmas gifts on roads (drive/walk, respawn, HUD +
+  event page countdown). Reward track claim-once: 10 gifts $2,500,
+  25 EMP Pulse ability, 40 SANTA HELPER title, 60 LIMITED Santa's
+  Sleigh car (appended index 131, detailed sleigh model, equal
+  speed, LIMITED garage filter/badge, never RNG/dealership/code),
+  80 $10,000, 100 LIMITED Santa Claus character. Kept forever once
+  claimed; unclaimed LIMITED gone after Dec 31. Progress
+  saves/cloud-merges (max gifts, union claimed).
+- Roster now 132 cars (indices preserved, sleigh appended).
+  Bug fixes: garage default flagship-only, camera F/V/R keys
+  fighting on-foot controls, bust while on foot, hearts regen on
+  foot, escape distance counts officers.
+- Verified: syntax all scripts + server, IDs unique, node harness
+  22 checks (cooldown, odds, owner grant, combat deploy/shoot/ram/
+  drop/pickup/kill/reload/free-roam, xmas claims once), server
+  integration (health 63, /admin wrong-code + login + cookie,
+  RNG odds + 40 rolls no LIMITED/ADMIN). Headless only — Chromebook
+  play-test is final. Cloud wipes on free redeploy: Chromebook
+  login first, then phone.

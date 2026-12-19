@@ -136,7 +136,7 @@ function sendFile(res, file, type) {
 
 const ADMIN_PAGE = `<!DOCTYPE html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nitroverse Admin — Full Panel</title><style>
+<title>Nitroverse Demo — Stage 63 · Admin</title><style>
 body{font-family:system-ui,Arial;background:#0b1026;color:#e2e8f0;margin:0;padding:18px}
 .card{max-width:1180px;margin:auto;background:#111827;border:1px solid #334155;border-radius:18px;padding:20px}
 h1{margin:0 0 6px}h3{margin:18px 0 8px}input,button,select{padding:10px 13px;border-radius:11px;border:1px solid #475569;background:#020617;color:#fff;font-weight:700;margin:4px 4px 4px 0}
@@ -158,10 +158,10 @@ table{width:100%;border-collapse:collapse;margin:10px 0}td,th{padding:7px;border
 .box{background:#0f172a;border:1px solid #334155;border-radius:14px;padding:14px;margin:12px 0}
 label{font-size:13px;color:#cbd5e1;font-weight:800}
 </style></head><body><div class="card">
-<h1>🛡️ Nitroverse Admin — FULL PANEL</h1>
-<p class="small">Stage 62 · Enter owner code to log in. Everything from the in-game admin panel is here too.</p>
-<div id="login"><input id="tok" type="password" placeholder="Enter owner code" autocomplete="current-password">
-<button onclick="login()">LOGIN</button> <span id="lmsg"></span></div>
+<h1>🛡️ Nitroverse Demo — Stage 63 · Admin FULL PANEL</h1>
+<p class="small">Nitroverse Demo — Stage 63 · Enter owner code to log in. Everything from the in-game admin panel is here too.</p>
+<form id="login" onsubmit="login();return false"><input id="tok" type="password" placeholder="Enter owner code" autocomplete="current-password">
+<button id="loginBtn" type="submit">LOGIN</button> <span id="lmsg" style="font-weight:900;font-size:16px"></span></form>
 <div id="dash" style="display:none">
 <div id="result">✅ Logged in. Pick a tab below.</div>
 <div class="tabs" id="tabs">
@@ -306,7 +306,7 @@ label{font-size:13px;color:#cbd5e1;font-weight:800}
 </div></div>
 <script>
 let DATA=null,HISTORY=[];
-async function j(u,o){const r=await fetch(u,o);return{ok:r.ok,s:r.status,b:await r.json().catch(()=>({}))}}
+async function j(u,o){o=Object.assign({credentials:'same-origin'},o||{});const r=await fetch(u,o);return{ok:r.ok,s:r.status,b:await r.json().catch(()=>({}))}}
 function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function show(ok,text){const el=document.getElementById('result');el.className=ok?'ok':'err';el.textContent=(ok?'✅ ':'❌ ')+text}
 async function panel(action,body){
@@ -318,9 +318,26 @@ async function act(action,body,skipLoad){
  show(r.ok,r.b.message||r.b.error||(r.ok?'Done':'failed'));
  if(r.ok&&!skipLoad)load();
  return r}
-async function login(){const r=await j('/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},
- body:JSON.stringify({ownerCode:document.getElementById('tok').value})});
- document.getElementById('lmsg').textContent=r.ok?'✅':(r.b.error||'failed');if(r.ok)load()}
+async function login(){
+ const btn=document.getElementById('loginBtn'),msg=document.getElementById('lmsg'),
+  code=document.getElementById('tok').value;
+ if(!code.trim()){msg.style.color='#f87171';msg.textContent='❌ Type the owner code first.';return}
+ btn.disabled=true;btn.textContent='⏳ CHECKING…';
+ msg.style.color='#facc15';msg.textContent='⏳ Checking… (free server may take up to a minute to wake)';
+ let ctl=new AbortController();let to=setTimeout(()=>ctl.abort(),65000);
+ try{const r=await fetch('/api/admin/login',{method:'POST',
+   headers:{'Content-Type':'application/json'},credentials:'same-origin',
+   body:JSON.stringify({ownerCode:code}),signal:ctl.signal});
+  clearTimeout(to);const b=await r.json().catch(()=>({}));
+  if(r.ok){msg.style.color='#4ade80';msg.textContent='✅ Logged in! Loading panel…';
+   btn.textContent='✅ LOGIN';load()}
+  else{msg.style.color='#f87171';
+   msg.textContent='❌ '+(r.status===429?'Too many wrong tries — locked. Wait 10 minutes and try again.':
+    (b.error||'Login failed ('+r.status+'). Check the code and try again.'));
+   btn.disabled=false;btn.textContent='LOGIN'}}
+ catch(e){clearTimeout(to);msg.style.color='#f87171';
+  msg.textContent='❌ Could not reach the server (it may still be waking up). Wait a few seconds and press LOGIN again.';
+  btn.disabled=false;btn.textContent='LOGIN'}}
 async function logout(){await j('/api/admin/logout',{method:'POST'});location.reload()}
 document.getElementById('tok').addEventListener('keydown',e=>{if(e.key==='Enter')login()});
 document.getElementById('tabs').addEventListener('click',e=>{
@@ -335,7 +352,7 @@ async function lookup(inputId,infoId){
  const el=document.getElementById(infoId);
  if(!r.ok){el.textContent='';show(false,r.b.error||'not found');return}
  const a=r.b.account;
- el.innerHTML='👤 <b>'+esc(a.user)+'</b> · 💵 $'+a.cash.toLocaleString()+' · 🏎️ '+a.cars+'/131 cars · 🎡 '+
+ el.innerHTML='👤 <b>'+esc(a.user)+'</b> · 💵 $'+a.cash.toLocaleString()+' · 🏎️ '+a.cars+'/132 cars · 🎡 '+
   a.abilities+'/28 abilities · ⭐ best '+a.bestScore.toLocaleString()+
   (a.owner?' · 👑 OWNER':'')+(a.role?' · role: '+esc(a.role):'')+
   ' · settings: traffic '+(a.settings.traffic?'ON':'OFF')+', police '+(a.settings.police?'ON':'OFF')+
@@ -503,7 +520,7 @@ async function load(){
    ['💾 STORAGE',s.storage],['⏱ UPTIME',Math.round(s.uptime/60)+' min']]
   .map(x=>'<div class="stat"><small>'+x[0]+'</small><b>'+esc(x[1])+'</b></div>').join('');
  document.getElementById('accounts').innerHTML=(DATA.accounts||[]).map(a=>
-  '👤 <b>'+esc(a.user)+'</b> · 💵 $'+a.cash.toLocaleString()+' · 🏎️ '+a.cars+'/131 · ⭐ '+a.bestScore.toLocaleString()+
+  '👤 <b>'+esc(a.user)+'</b> · 💵 $'+a.cash.toLocaleString()+' · 🏎️ '+a.cars+'/132 · ⭐ '+a.bestScore.toLocaleString()+
   (a.owner?' · 👑':'')+(a.role?' · '+esc(a.role):'')).join('<br>')||'No cloud accounts yet.';
  document.getElementById('acctList').innerHTML=(DATA.accounts||[]).map(a=>'<option value="'+esc(a.user)+'">').join('');
  document.getElementById('rolesList').textContent='Roles: '+
@@ -533,18 +550,30 @@ load();setInterval(()=>{if(DATA)load()},15000);
    a retried request returns the stored result, never a second grant.
    Note: accounts/cash live in the browser save, so the server controls
    the OUTCOME; it cannot see or debit the wallet. */
-const RNG_TABLE = [["CASH",55],["COMMON",22],["RARE",11],["EPIC",6],["LEGENDARY",3],
+const RNG_TABLE = [["CASH",40],["CHARACTER",15],["COMMON",22],["RARE",11],["EPIC",6],["LEGENDARY",3],
   ["MYTHIC",1.5],["GODLY",0.8],["CELESTIAL",0.35],["VOID",0.2],["OMEGA",0.08],
   ["SECRET",0.04],["GLITCH",0.02],["EXE",0.01],["ADMIN ONLY",0]];
-const CAR_TIERS = ["GODLY", "GODLY", "GODLY", "CELESTIAL", "VOID", "CELESTIAL", "CELESTIAL", "VOID", "VOID", "OMEGA", "OMEGA", "OMEGA", "SECRET", "SECRET", "SECRET", "GLITCH", "GLITCH", "GLITCH", "EXE", "EXE", "EXE", "ADMIN ONLY", "ADMIN ONLY", "ADMIN ONLY", "COMMON", "COMMON", "COMMON", "COMMON", "COMMON", "RARE", "RARE", "RARE", "RARE", "RARE", "EPIC", "EPIC", "EPIC", "EPIC", "EPIC", "LEGENDARY", "LEGENDARY", "LEGENDARY", "LEGENDARY", "LEGENDARY", "MYTHIC", "MYTHIC", "MYTHIC", "MYTHIC", "COMMON", "COMMON", "COMMON", "COMMON", "COMMON", "RARE", "RARE", "RARE", "RARE", "EPIC", "EPIC", "EPIC", "EPIC", "EPIC", "LEGENDARY", "LEGENDARY", "LEGENDARY", "LEGENDARY", "MYTHIC", "MYTHIC", "MYTHIC", "MYTHIC", "GODLY", "GODLY", "GODLY", "GODLY", "GODLY", "CELESTIAL", "CELESTIAL", "CELESTIAL", "CELESTIAL", "VOID", "VOID", "VOID", "VOID", "VOID", "OMEGA", "OMEGA", "OMEGA", "OMEGA", "SECRET", "SECRET", "SECRET", "SECRET", "GLITCH", "GLITCH", "GLITCH", "GLITCH", "GLITCH", "EXE", "EXE", "EXE", "EXE", "ADMIN ONLY", "ADMIN ONLY", "ADMIN ONLY", "COMMON", "COMMON", "RARE", "RARE", "EPIC", "EPIC", "LEGENDARY", "LEGENDARY", "MYTHIC", "MYTHIC", "GODLY", "GODLY", "CELESTIAL", "CELESTIAL", "VOID", "VOID", "OMEGA", "OMEGA", "SECRET", "SECRET", "GLITCH", "GLITCH", "EXE", "EXE", "ADMIN ONLY", "ADMIN ONLY", "ADMIN ONLY"];
+const CAR_TIERS = ["GODLY", "GODLY", "GODLY", "CELESTIAL", "VOID", "CELESTIAL", "CELESTIAL", "VOID", "VOID", "OMEGA", "OMEGA", "OMEGA", "SECRET", "SECRET", "SECRET", "GLITCH", "GLITCH", "GLITCH", "EXE", "EXE", "EXE", "ADMIN ONLY", "ADMIN ONLY", "ADMIN ONLY", "COMMON", "COMMON", "COMMON", "COMMON", "COMMON", "RARE", "RARE", "RARE", "RARE", "RARE", "EPIC", "EPIC", "EPIC", "EPIC", "EPIC", "LEGENDARY", "LEGENDARY", "LEGENDARY", "LEGENDARY", "LEGENDARY", "MYTHIC", "MYTHIC", "MYTHIC", "MYTHIC", "COMMON", "COMMON", "COMMON", "COMMON", "COMMON", "RARE", "RARE", "RARE", "RARE", "EPIC", "EPIC", "EPIC", "EPIC", "EPIC", "LEGENDARY", "LEGENDARY", "LEGENDARY", "LEGENDARY", "MYTHIC", "MYTHIC", "MYTHIC", "MYTHIC", "GODLY", "GODLY", "GODLY", "GODLY", "GODLY", "CELESTIAL", "CELESTIAL", "CELESTIAL", "CELESTIAL", "VOID", "VOID", "VOID", "VOID", "VOID", "OMEGA", "OMEGA", "OMEGA", "OMEGA", "SECRET", "SECRET", "SECRET", "SECRET", "GLITCH", "GLITCH", "GLITCH", "GLITCH", "GLITCH", "EXE", "EXE", "EXE", "EXE", "ADMIN ONLY", "ADMIN ONLY", "ADMIN ONLY", "COMMON", "COMMON", "RARE", "RARE", "EPIC", "EPIC", "LEGENDARY", "LEGENDARY", "MYTHIC", "MYTHIC", "GODLY", "GODLY", "CELESTIAL", "CELESTIAL", "VOID", "VOID", "OMEGA", "OMEGA", "SECRET", "SECRET", "GLITCH", "GLITCH", "EXE", "EXE", "ADMIN ONLY", "ADMIN ONLY", "ADMIN ONLY", "LIMITED"];
 const rngResults = new Map();   // rollId -> result (idempotency, bounded)
 const rngRate = new Map();      // ip -> {n, until}
 function rngPrize() { const r = crypto.randomInt(0, 10000) / 100;
   return r < 50 ? 100 : r < 80 ? 250 : r < 95 ? 500 : r < 99 ? 1000 : 2500; }
-function rngRoll(owned) {
+const CHAR_TIERS = ["COMMON","COMMON","COMMON","RARE","RARE","RARE","EPIC","EPIC","EPIC",
+  "LEGENDARY","LEGENDARY","MYTHIC","MYTHIC","LIMITED","ADMIN ONLY"];
+const CHAR_TIER_ODDS = [["COMMON",48],["RARE",28],["EPIC",15],["LEGENDARY",6.5],
+  ["MYTHIC",2.5],["LIMITED",0],["ADMIN ONLY",0]]; // LIMITED Santa event-only, ADMIN owner-only
+function rngRoll(owned, ownedChars) {
   let roll = crypto.randomInt(0, 1000000) / 10000, tier = "EXE"; // 0..99.9999
   for (const [t, w] of RNG_TABLE) { if (roll < w) { tier = t; break; } roll -= w; }
   if (tier === "CASH") return { outcome: "cash", tier, cash: rngPrize() };
+  if (tier === "CHARACTER") {
+    let r2 = crypto.randomInt(0, 1000000) / 10000, ct = "MYTHIC";
+    for (const [t, w] of CHAR_TIER_ODDS) { if (r2 < w) { ct = t; break; } r2 -= w; }
+    const pool = CHAR_TIERS.map((t, i) => i)
+      .filter((i) => CHAR_TIERS[i] === ct && !(ownedChars || new Set()).has(i));
+    if (!pool.length) return { outcome: "cash", tier: ct, cash: rngPrize(), converted: true, characterTier: ct };
+    return { outcome: "character", tier: ct, character: pool[crypto.randomInt(0, pool.length)] };
+  }
   const pool = CAR_TIERS.map((t, i) => i).filter((i) => CAR_TIERS[i] === tier && !owned.has(i));
   if (!pool.length) return { outcome: "cash", tier, cash: rngPrize(), converted: true };
   return { outcome: "car", tier, car: pool[crypto.randomInt(0, pool.length)] };
@@ -710,18 +739,32 @@ function sanitizeSave(s) {
   // Stage55 starter fix: index 0 is Celestial Phantom (GODLY), never a
   // starter. New/empty saves start with City Hatch (24, COMMON).
   out.owned = [...new Set((Array.isArray(out.owned) ? out.owned : [24])
-    .filter((i) => Number.isInteger(i) && i >= 0 && i < 131))];
+    .filter((i) => Number.isInteger(i) && i >= 0 && i < 132))];
   if (!out.owned.length) out.owned = [24];
-  out.car = Number.isInteger(out.car) && out.car >= 0 && out.car < 131 && out.owned.includes(out.car)
+  out.car = Number.isInteger(out.car) && out.car >= 0 && out.car < 132 && out.owned.includes(out.car)
     ? out.car : (out.owned.includes(24) ? 24 : (out.owned.find(i => i !== 0) ?? 24)); // Stage58 never default to Godly index0
   out.carAt = Number.isFinite(out.carAt) ? out.carAt : 0;
   out.abilities = [...new Set((Array.isArray(out.abilities) ? out.abilities : ["Shockwave"])
     .filter((a) => typeof a === "string" && a.length <= 32))].slice(0, 28); // Stage52: 28 abilities
   if (!out.abilities.length) out.abilities = ["Shockwave"];
+  // Stage63 owner grant + characters + Christmas progress
+  if (out.owner) for (const a of ["Owner Everything","Owner Wrath","God Mode","Admin Black Hole"])
+    if (!out.abilities.includes(a)) out.abilities.push(a);
+  out.characters = [...new Set((Array.isArray(out.characters) ? out.characters : [0])
+    .filter((i) => Number.isInteger(i) && i >= 0 && i < 15))];
+  if (!out.characters.includes(0)) out.characters.unshift(0);
+  if (!out.owner) out.characters = out.characters.filter((i) => i !== 14); // ADMIN ONLY owner character stripped
+  else if (!out.characters.includes(14)) out.characters.push(14);
+  out.character = Number.isInteger(out.character) && out.characters.includes(out.character)
+    ? out.character : 0;
+  const xm = (out.xmas && typeof out.xmas === "object") ? out.xmas : {};
+  out.xmas = { gifts: Math.max(0, Math.min(100000, Math.round(+xm.gifts || 0))),
+    claimed: [...new Set((Array.isArray(xm.claimed) ? xm.claimed : [])
+      .filter((c) => ["cash10","ability25","title40","sleigh60","cash80","santa100"].includes(c)))] };
   // Stage52 nitro upgrades per car (level clamped 0..110)
   const nu = (out.nitroUp && typeof out.nitroUp === "object" && !Array.isArray(out.nitroUp)) ? out.nitroUp : {};
-  out.nitroUp = {}; for (const k of Object.keys(nu).slice(0, 131)) {
-    const i = Number(k); if (Number.isInteger(i) && i >= 0 && i < 131)
+  out.nitroUp = {}; for (const k of Object.keys(nu).slice(0, 132)) {
+    const i = Number(k); if (Number.isInteger(i) && i >= 0 && i < 132)
       out.nitroUp[i] = Math.max(0, Math.min(110, Math.round(+nu[k] || 0))); }
   out.nitroCdEnd = Number.isFinite(out.nitroCdEnd) ? Math.min(out.nitroCdEnd, Date.now() + 30000) : 0;
   // Stage56 quest refresh: persisted 90-min cycle (clamped to a real
@@ -1110,7 +1153,7 @@ function handleRoles(req, res, u, ip) {
           created: meta.created, lastActive: meta.lastActive, players });
       }
       list.sort((a, b2) => b2.lastActive - a.lastActive);
-      return json(res, 200, { ok: true, stage: 62, rooms: list, players: total,
+      return json(res, 200, { ok: true, stage: 63, rooms: list, players: total,
         note: "Own-server rooms only; public relay rooms are not trackable." });
     }
     if (u.pathname === "/api/roles/me") {
@@ -1235,7 +1278,7 @@ function handleAccount(req, res, u, ip) {
         acctStore.users[k] = fresh;
         const { token, sess, persisted } = newSession(fresh, deviceLabel(req, b.device));
         return json(res, 200, { ok: true, user, token, save: null, updatedAt: 0,
-          storage: STORAGE_MODE, persisted, stage: 62,
+          storage: STORAGE_MODE, persisted, stage: 63,
           devices: deviceList(fresh, sess.id) });
       }
       if (!acct) return json(res, 404, { error: "No cloud account named \"" + user + "\" on the server. If you made it on another device, open the game there and login once to restore it — do not sign up again or you will start fresh.", code: "no-account", storage: STORAGE_MODE });
@@ -1245,7 +1288,7 @@ function handleAccount(req, res, u, ip) {
         return json(res, 401, { error: "Wrong password for \"" + acct.user + "\". Check caps lock and try again.", code: "wrong-pass" });
       const { token, sess, persisted } = newSession(acct, deviceLabel(req, b.device));
       return json(res, 200, { ok: true, user: acct.user, token, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 62,
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, persisted, stage: 63,
         devices: deviceList(acct, sess.id) });
     }
     const auth = authToken(b.token);
@@ -1253,7 +1296,7 @@ function handleAccount(req, res, u, ip) {
     const { acct, sess } = auth;
     if (u.pathname === "/api/account/load")
       return json(res, 200, { ok: true, user: acct.user, save: acct.save,
-        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 62,
+        updatedAt: acct.updatedAt || 0, storage: STORAGE_MODE, stage: 63,
         devices: deviceList(acct, sess.id) });
     if (u.pathname === "/api/account/save") {
       const clean = sanitizeSave(b.save);
@@ -1386,7 +1429,7 @@ function handleAdminPanel(req, res, ip) {
           created: meta.created || 0, lastActive: meta.lastActive || 0,
           playerList: [...m.entries()].filter(([, p]) => p.state)
             .map(([pid, p]) => ({ id: pid, name: p.state.name })) }; });
-      return json(res, 200, { ok: true, stage: 62,
+      return json(res, 200, { ok: true, stage: 63,
         stats: { rooms: rooms.size, players: players.length,
           cloudUsers: Object.keys(acctStore.users).length, bans: bans.size,
           codes: Object.keys(acctStore.codes).length +
@@ -1431,9 +1474,12 @@ function handleAdminPanel(req, res, ip) {
       const s = ensureAcctSave(acct);
       const isOwnerAcct = !!s.owner;
       if (what !== "abilities") {
-        const top = isOwnerAcct ? 131 : 130; // owner car only for owner account
+        const top = isOwnerAcct ? 132 : 130; // owner car + LIMITED sleigh only via owner/event
         s.owned = [...new Set([...(s.owned || []),
           ...Array.from({ length: top }, (_, i) => i)])];
+        s.characters = [...new Set([...(s.characters || [0]),
+          ...(isOwnerAcct ? [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14]
+                          : [0,1,2,3,4,5,6,7,8,9,10,11,12])])];
       }
       if (what !== "cars") {
         const names = isOwnerAcct ? ALL_ABILITY_NAMES
@@ -1445,13 +1491,13 @@ function handleAdminPanel(req, res, ip) {
       let live = false;
       if (t) live = sendTo(t.room, t.id, { admin: "unlockall", what });
       return done("Unlocked " + what + " for " + acct.user + " (" +
-        s.owned.length + "/131 cars, " + s.abilities.length + "/28 abilities)" +
+        s.owned.length + "/132 cars, " + s.abilities.length + "/28 abilities)" +
         (live ? " — sent live too." : " — cloud, appears on next login/sync."));
     }
     if (action === "giftcar-user") {
       const acct = needAcct(); if (!acct) return;
       const car = Math.trunc(+b.car);
-      if (!Number.isInteger(car) || car < 0 || car > 129)
+      if (!Number.isInteger(car) || car < 0 || car > 129) // LIMITED sleigh 131 + owner 130 never gifted
         return fail("Pick a car #0-129 (owner car 130 can never be gifted).");
       const s = ensureAcctSave(acct);
       const had = (s.owned || []).includes(car);
@@ -1661,7 +1707,7 @@ const server = http.createServer((req, res) => {
   if (u.pathname === "/offline" || u.pathname === "/offline.html") return sendFile(res, "offline.html", "text/html; charset=utf-8");
   if (u.pathname === "/favicon.ico") { res.writeHead(204); return res.end(); }
   if (u.pathname === "/health")
-    return json(res, 200, { ok: true, game: "nitroverse", stage: 62, rooms: rooms.size,
+    return json(res, 200, { ok: true, game: "nitroverse", stage: 63, rooms: rooms.size,
       players: [...rooms.values()].reduce((n, m) => n + m.size, 0), admin: true,
       cloudAccounts: true, cloudStorage: STORAGE_MODE,
       cloudUsers: Object.keys(acctStore.users).length, roles: Object.keys(acctStore.roles).length,
@@ -1689,8 +1735,8 @@ const server = http.createServer((req, res) => {
 
   /* ----- RNG rolls (server decides) ----- */
   if (u.pathname === "/api/rng/odds" && req.method === "GET")
-    return json(res, 200, { ok: true, price: 500, table: RNG_TABLE,
-      note: "True per-roll odds. No pity. Admin Only never drops from RNG." });
+    return json(res, 200, { ok: true, price: 500, table: RNG_TABLE, charOdds: CHAR_TIER_ODDS,
+      note: "True odds sum 100: CASH 40, CHARACTER 15, car tiers 45. LIMITED Santa + Santa's Sleigh event-only (0%), ADMIN ONLY owner character/car 0%. No pity. Duplicates pay cash." });
   if (u.pathname === "/api/rng/roll" && req.method === "POST") {
     const now = Date.now(), rate = rngRate.get(ip);
     if (rate && rate.until > now && rate.n >= 40)
@@ -1705,8 +1751,10 @@ const server = http.createServer((req, res) => {
       if (rngResults.has(rollId))
         return json(res, 200, Object.assign({ ok: true, replay: true }, rngResults.get(rollId)));
       const owned = new Set((Array.isArray(b.owned) ? b.owned : [])
-        .filter((i) => Number.isInteger(i) && i >= 0 && i < CAR_TIERS.length).slice(0, 131));
-      const result = Object.assign({ rollId, price: 500, server: true }, rngRoll(owned));
+        .filter((i) => Number.isInteger(i) && i >= 0 && i < CAR_TIERS.length).slice(0, 132));
+      const ownedChars = new Set((Array.isArray(b.ownedChars) ? b.ownedChars : [])
+        .filter((i) => Number.isInteger(i) && i >= 0 && i < CHAR_TIERS.length).slice(0, 15));
+      const result = Object.assign({ rollId, price: 500, server: true }, rngRoll(owned, ownedChars));
       rngResults.set(rollId, result);
       if (rngResults.size > 5000) rngResults.delete(rngResults.keys().next().value);
       return json(res, 200, Object.assign({ ok: true }, result));
@@ -2069,14 +2117,16 @@ const server = http.createServer((req, res) => {
       const evPerm = { announce: ["owner", "devmod", "announcer"],
         gift: ["owner", "devmod"], giftcar: ["owner", "devmod"],
         kick: ["owner", "devmod"], ban: ["owner"] };
-      let ev = ["shock","announce","gift","giftcar","kick","ban","prop"].includes(s.ev) ? s.ev : undefined;
+      let ev = ["shock","announce","gift","giftcar","kick","ban","prop","shoot"].includes(s.ev) ? s.ev : undefined;
       if (ev && evPerm[ev] && !evPerm[ev].includes(senderRole)) ev = undefined;
       if (ev === "announce" && !announceRateOk("state:" + id)) ev = undefined;
       if (ev === "giftcar" && CAR_TIERS[Math.min(130, Math.round(num(s.giftCar, 0)))] === "ADMIN ONLY") ev = undefined;
       const state = {
         id, role: senderRole, name: String(s.name || "PLAYER").replace(/[<>&"']/g, "").slice(0, 14) || "PLAYER",
         x, y, a: num(s.a, 0),
-        car: Math.max(0, Math.min(130, num(s.car, 0) | 0)),
+        car: Math.max(0, Math.min(131, num(s.car, 0) | 0)),
+        onFoot: s.onFoot ? 1 : 0,
+        char: Math.max(0, Math.min(14, num(s.char, 0) | 0)),
         wheel: num(s.wheel, 0), steer: Math.max(-1, Math.min(1, num(s.steer, 0))),
         score: Math.max(0, Math.min(1e12, Math.round(num(s.score, 0)))),
         title: /^[a-z0-9-]{1,24}$/.test(String(s.title || "")) ? String(s.title) : "rookie",
