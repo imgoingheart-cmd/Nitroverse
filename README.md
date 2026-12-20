@@ -1,4 +1,28 @@
-# Nitroverse Demo — Stage 708
+# Nitroverse Demo — Stage 714
+
+## Nitroverse Demo — Stage 714
+- 🔧 Fixed Stage 709 physics-table init order (spawnTraffic ran before the tables) — caught by headless page-error check, 0 errors again.
+- 🎨 MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 713
+- ⚡ FPS: collision SAT trig computed once per body, no per-call arrays/closures. 🚦 Traffic lights cycle per-intersection instead of citywide unison.
+- 🎨 MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 712
+- 💥 Severe side hits tear doors off (dark cabin cavity stays), hard rear hits rip the spoiler off — parts land on the road, damage persists until heal/respawn.
+- 🎨 MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 711
+- ⚡ FPS: far car wheels (subpixel past 1500u) skip their draw calls, template attribute state cached between draws — near cars identical.
+- 🎨 MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 710
+- 💥 Crash damage persistence hardened: last hit flushes on tab hide/close, heal clears wreck state, big repairs refit detached bumpers/mirrors/hood, AI glass + detached parts repair with their panels.
+- 🎨 MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 709
+- ⚡ FPS: shader locations cached (no ~140 driver lookups/frame), calm-frame collision solver exits after 1 scan instead of 4, physics tables hoisted — same look, smoother frame times.
+- 🎨 MAX default, Free Roam no score, saves preserved.
 
 ## Nitroverse Demo — Stage 708
 - ⚡ FPS: vertex packing — city, foliage and car templates now 20 bytes/vertex instead of 40 (half the GPU fetch), same look.
