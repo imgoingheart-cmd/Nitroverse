@@ -1,4 +1,28 @@
-# Nitroverse Demo — Stage 757
+# Nitroverse Demo — Stage 763
+
+## Nitroverse Demo — Stage 763
+- ⚡ Alpha culling: far/behind skidmarks, smoke, fire and impact rings skip build+upload; smoke sort pooled.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 762
+- ⚡ Indexed static city/ground/foliage: welded vertices in rebuild slices, chunk ranges draw via index buffer.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 761
+- ⚡ Indexed car/wheel/kit templates: identical packed vertices welded (measured 75% fewer template verts shaded), pixel-identical.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 760
+- ⚡ Lean shader variants for city/ground/foliage/sky (no deform code on static verts) + removed invisible cloud geometry.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 759
+- ⚡ Draw coalescing: contiguous city/ground/foliage/shadow chunk ranges merge into single draws; clouds behind camera culled; zero crash uniforms skipped.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 758
+- ⚡ Road chunk split: every road segment (asphalt+curbs+median+markings) culls behind camera — was one always-drawn chunk with all roads.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
 
 ## Nitroverse Demo — Stage 757
 - 🛠️ Fix Stage755 shadow shader compile (tap declarations restored); far single-tap PCF kept. Never deploy 755/756.
