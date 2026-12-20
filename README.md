@@ -1,4 +1,24 @@
-# Nitroverse Demo — Stage 693
+# Nitroverse Demo — Stage 697
+
+## Nitroverse Demo — Stage 697
+- ✨ Crash overlays (hood/door/bumpers/glass) now follow body deformation, suspension and roll — no floating parts.
+- 💨 Radiator steam from front-end damage on your car and nearby traffic.
+- 🎨 MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 696
+- ⚡ Pileup-proof crash FX: per-pair cooldown + spawn budget, pool never saturates, FPS stays smooth in multi-car crashes.
+- ✨ Finer sparks/shards, detached paint-colored body chunks on hard hits, MAX particle cap raised above ULTRA.
+- 🎨 MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 695
+- 🔧 Crash damage stays on the car: exit/re-enter keeps bent panels, equipping another car restores that car's own damage.
+- 🔧 Only healing or respawning resets damage now (start-run/god/heart/DEV repair paths centralized).
+- 🎨 MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 694
+- 💥 Corner crashes now damage the correct panels — front-left hit crumples that corner + flank, both sides deform independently.
+- 💥 Medium-speed crashes are visibly noticeable: popped hood, drooping bumper, scrape streaks, cracked glass.
+- 🎨 MAX default, Free Roam no score, saves preserved.
 
 ## Nitroverse Demo — Stage 693
 - ✨ Crash FX polish: finer spark streaks + smaller debris shards (less plank-like, same drama).
