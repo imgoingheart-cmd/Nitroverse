@@ -1,4 +1,10 @@
-# Nitroverse Demo — Stage 764
+# Nitroverse Demo — Stage 765
+
+## Nitroverse Demo — Stage 765
+- ⚡ Deep FPS: pedestrians were 55k dynamic verts/frame — far/mid ped parts no longer floored to 240 verts each, micro-detail gates tightened (near peds identical, knockdown kept).
+- ⚡ Sky renders at the far plane (depth-equal): zero sky shading/blend where the city already covers the pixel; lean-static shader drops dead varyings on city/ground/foliage.
+- ⚡ Shadow PCF single-tap beyond 500, micro-normal fade ends 650, traffic detail1 to 360 (police keep 480), tree clusters/blossom/smoke leaner, foliage shadow casters to 800.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
 
 ## Nitroverse Demo — Stage 764
 - ⚡ FPS: ground+foliage chunks draw in start order so range coalescing merges (spawn draws 354→~190); templates fully behind camera skip main-pass draw (shadows unchanged).
