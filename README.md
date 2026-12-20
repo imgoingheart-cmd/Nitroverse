@@ -1,4 +1,25 @@
-# Nitroverse Demo — Stage 742
+# Nitroverse Demo — Stage 747
+
+## Nitroverse Demo — Stage 747
+- ⚡ Fragment diet: micro-normal 6 noise -> 3 noise + hash grain; smoke rounder near / leaner far.
+- 🎨 MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 746
+- ⚡🎄 Christmas gifts + plaza tree are GPU templates: dynamic upload 69k->37k verts/frame in spawn scene.
+- 🎨 MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 745
+- ⚡🎁 Road gifts are GPU template instances (spin+bob via uniforms): dynamic upload -6k verts/frame, shadows kept.
+- 🎨 MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 744
+- ⚡ FPS: uniform/state cache — full uniform set once per program per frame, sampler/texture binds once per program, nearest cop/lamp computed once (was ~5x/frame).
+- 🎨 Aerial perspective: distant city cools toward blue like real air before fog.
+- 🎨 MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 743
+- ⚡🎨 Sky/clouds are GPU templates now: zero per-frame sky build/upload (dynamic verts -4.6k), richer 8-band sky gradient, 3-layer sun halo, shaded cloud puffs instanced by rotation.
+- 🎨 MAX default, Free Roam no score, saves preserved.
 
 ## Nitroverse Demo — Stage 742
 - ⚡ FPS: frustum-cull camera forward computed once per frame (was hypot per entity), squared-distance gate.
