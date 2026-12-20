@@ -1,4 +1,36 @@
-# Nitroverse Demo — Stage 726
+# Nitroverse Demo — Stage 734
+
+## Nitroverse Demo — Stage 734
+- 🔧 Server stage sync: /health and account responses now report the real stage (was stuck at 726 in no-space constants).
+- 🎨 MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 733
+- 🗺️ Map finish: north/west window reveals match south/east, tower rooftop kit clears the setback crown, white edge lines break at junctions like real roads.
+- 🎨 MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 732
+- 🎨 Paint/glass/chrome texture, flake and crash streaks are glued to the panels (local-space, no swimming while driving); car doors keep their color, bent paint loses clearcoat, silver paint keeps its form.
+- 🎨 MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 731
+- 💥 Crash overlay sits on the real panels: hood/trunk/door heights from the body (not cabin), Demon X damage aligned to its mesh, window cracks shade as glass, overlays follow fold wrinkles.
+- 🎨 MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 730
+- ⚡ FPS: pedestrian/officer LOD diet (near detail unchanged), building collision stops after one pass with no contact, dead micro-normal octave skipped in shader. Same MAX look up close.
+- 🎨 MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 729
+- 🎁 Brown-box fix: the tan/red blocks on fenders were road/Christmas gift pickups overlapping the car — gifts are smaller/lower and collect from farther out, so they never sit on an undamaged car.
+- 🎨 MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 728
+- 🏎️ Smooth nose/tail/canopy: cap rings shade with blended axial normals (no facet bands), body and glass normals oriented radially so slopes never shade inside-out. Zero extra verts.
+- 🎨 MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 727
+- 🏎️ Real chrome: trim, grille, beltline, exhausts, rims, spokes and brake discs use the mirror-metal material (was paint/tire shading); black body paint keeps its clearcoat instead of turning carbon.
+- 🎨 MAX default, Free Roam no score, saves preserved.
 
 ## Nitroverse Demo — Stage 726
 - 🐛 Fix Stage724 cull-pool typo that threw a frame error (caught in screenshot test) — city/ground/foliage draw clean again.
