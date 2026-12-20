@@ -1,4 +1,44 @@
-# Nitroverse Demo — Stage 747
+# Nitroverse Demo — Stage 757
+
+## Nitroverse Demo — Stage 757
+- 🛠️ Fix Stage755 shadow shader compile (tap declarations restored); far single-tap PCF kept. Never deploy 755/756.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 756
+- ⚡ City/ground/foliage chunks behind the camera are culled instead of always drawn; snow leaner.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 755
+- ⚡ Shadow/fragment diet: tiny props skip shadow pass, far shadows single-tap, far noise/reflection gates tightened, MAX pixel cap leaner but still above 1080p.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 754
+- ⚡ Far pedestrians/props/birds leaner meshes — near MAX detail identical, less per-frame geometry.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 753
+- 🚶 Pedestrians no longer vanish before impact: nearest-first selection, stable identity, smooth sidestep, real knockdown tumble + get-up.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
+
+## Nitroverse Demo — Stage 752
+- 🎨 Graphics: sun-kissed tree canopies, far skyline lit windows at night, road cat-eye studs after dark — shader-only, no extra verts.
+- 🎨 MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 751
+- ⚡ Fragment diet: micro-normal only asphalt/leaves/paint, shadow PCF without hash/trig, texture/reflection gates tighter, gamma+dither without pow/hash.
+- 🎨 MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 750
+- ⚡ FPS: tiny/far prop meshes leaner (traffic lenses, lamp heads, canopy clusters, thin poles) — smooth normals keep the look, near detail unchanged.
+- 🎨 MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 749
+- ⚡ FPS: lamp/traffic-light tail chunked per intersection — was one always-drawn chunk (~1/3 of drawn city + shadow pass), now culled like blocks. Same geometry.
+- 🎨 MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 748
+- ⚡ FPS: district gates + street furniture are GPU templates (chamfered boxes no longer rebuilt/uploaded per frame at every intersection).
+- 🎨 MAX default, Free Roam no score, saves preserved.
 
 ## Nitroverse Demo — Stage 747
 - ⚡ Fragment diet: micro-normal 6 noise -> 3 noise + hash grain; smoke rounder near / leaner far.
