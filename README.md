@@ -1,4 +1,36 @@
-# Nitroverse Demo — Stage 734
+# Nitroverse Demo — Stage 742
+
+## Nitroverse Demo — Stage 742
+- ⚡ FPS: frustum-cull camera forward computed once per frame (was hypot per entity), squared-distance gate.
+- 🎨 MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 741
+- 👑 Ability fix: Q-cycle with a locked Owner Everything selected no longer equips + stamps Shockwave over it (selection kept, cloud-safe).
+- 🎨 MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 740
+- ⚡ FPS: cloud feather discs 28→18 segments (~660 fewer dynamic verts/frame, soft alpha look unchanged).
+- 🎨 MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 739
+- ⚡ FPS: sky dome gradient bands 10→6 (same colours/dither, ~960 fewer dynamic verts rebuilt+uploaded every frame).
+- 🎨 MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 738
+- 💥 Crash realism: heavy front damage leaks a glossy coolant/oil trail on the road behind you (fades over ~20s, capped for FPS).
+- 🎨 MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 737
+- 🏢 Map detail: north faces get real entrances (recess, glass doors, steps, canopy columns) on most buildings — no more doorless glass band.
+- 🎨 MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 736
+- 🗺️ Map detail: sidewalk joints + red/white no-parking curb paint on all four sides of blocks (hash-gated, not every curb striped).
+- 🎨 MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 735
+- 💥 Crash lighting: hazard flashers blink after impacts, hit-side headlight dies/flickers while the other stays steady-dim.
+- 🎨 MAX default, Free Roam no score, saves preserved.
 
 ## Nitroverse Demo — Stage 734
 - 🔧 Server stage sync: /health and account responses now report the real stage (was stuck at 726 in no-space constants).
