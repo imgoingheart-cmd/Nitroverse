@@ -1,4 +1,20 @@
-# Nitroverse Demo — Stage 718
+# Nitroverse Demo — Stage 722
+
+## Nitroverse Demo — Stage 722
+- ⚡ AI think split: traffic obstacle scan 120Hz→30/15Hz, police patrol/separation 20Hz, drive physics stays every substep. Crash damage panels beveled.
+- 🎨 MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 721
+- 🏎️ Authored smooth mesh across the roster: every body type (gt/super/suv/lux/wedge/f1) + police kit boxes replaced with curved beveled panels on the spline-loft GPU-template bodies, LOD tiers kept.
+- 👑 Demon X palette-scope fix (bobbing blades/halo live again). MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 720
+- 👑 EASON DEMON X authored smooth mesh: every box replaced with curved beveled panels, DRL/rear-light/door/hood crease arcs, spline loft body + teardrop glass, turbine wheels — GPU-templated, LOD tiers kept.
+- 🎅 Santa's Sleigh GPU-templated too. MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 719
+- 👑 EASON DEMON X + Santa's Sleigh GPU-templated: authored mesh built once on GPU, no per-frame CPU rebuild/upload (bobbing blades + crown halo stay live).
+- 🎨 MAX default, Free Roam no score, saves preserved.
 
 ## Nitroverse Demo — Stage 718
 - 🎨 Material fix: packed city/foliage/car templates were decoding material IDs doubled since Stage 708 (paint/glass/leaves shaded wrong) — correct materials restored, same FPS.
