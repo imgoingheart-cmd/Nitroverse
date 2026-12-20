@@ -1,6 +1,91 @@
-# Nitroverse Demo — Stage 666
+# Nitroverse Demo — Stage 684
 
-## Nitroverse Demo — Stage 666
+## Nitroverse Demo — Stage 684
+- ⚡ FPS: city chunk frustum cone tightened so behind-camera blocks stop drawing; near city unchanged.
+- 🎨 MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 683
+- ⚡ FPS: detail-2 cars are player-only now; traffic/police/peers cap at mid detail, far canopy grids leaner. Hero car unchanged.
+- 🎨 MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 682
+- 🐛 Fixed Stage679 light-pool circle index that black-screened the renderer; FPS pill now updates even if a frame errors.
+- 🎨 Cars untouched up close. MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 681
+- ⚡ FPS: far/mid car loft leaner (hero MAX car unchanged), vehicles culled at 2200u, FPS pill clear of score box.
+- 🎨 Cars untouched up close. MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 680
+- 🗂️ Update log repaired: Stages 667–675 entries restored, titles no longer rewritten by bumps, admin subtitle stage fixed.
+- ⚡ Deep FPS work from Stages 667–679 packaged for laptop testing — not claimed fixed until Eason tests.
+- 🎨 Cars untouched up close. MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 679
+- ⚡ FPS: leaner contact shadows, light pools, gift bows, Christmas tree and sky discs — same look, fewer dynamic verts uploaded per frame.
+- 🎨 Cars untouched up close. MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 678
+- ☁️ Login hardened for real: long passwords typeable, existing short-password accounts reroute to LOGIN, duplicate names pick the password-matched ID, restore typo can't become your new password. (Stage 677 was an empty bump.)
+- 🎨 Cars untouched. MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 677
+- ☁️ Login hardened: long passwords typeable, existing short-password accounts reroute to LOGIN, duplicate names pick the password-matched ID, restore typo can't become your new password.
+- 🎨 Cars untouched. MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 676
+- ⚡ FPS: leaner mid/far wheels, far cars skip shadow-map pass, tighter shadow chunks, MAX pixel cap trimmed — hero car and near map unchanged.
+- 📊 FPS pill moved clear of the chase banners.
+- 🎨 Cars untouched up close. MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 675
+- ⚡ FPS: physics substep cap lowered (launch speed keeps finer step), shadow casters culled to sun frustum.
+- 🎨 Cars untouched. MAX default, Free Roam no score, saves preserved.
+
+
+## Nitroverse Demo — Stage 675
+- ⚡ FPS: ped/officer segment caps by distance, ellipsoid allocation removed, physics substeps capped so low FPS can't spiral.
+- 🎨 Cars untouched. MAX default, Free Roam no score, saves preserved.
+
+
+## Nitroverse Demo — Stage 675
+- ⚡ FPS: LOD hysteresis fixed (mid cars drop detail at 570u, not 1240u), ped segment caps by distance, template cache raised with LRU.
+- 🎨 Cars untouched. MAX default, Free Roam no score, saves preserved.
+
+
+## Nitroverse Demo — Stage 675
+- ⚡ DEEP FPS: car bodies are GPU-resident templates now (uploaded once, model-transform uniform) — no per-frame CPU transform/re-upload. Same car models.
+- 📊 Small FPS + frame-time pill on HUD for performance testing.
+- 🎨 Cars untouched. MAX default, Free Roam no score, saves preserved.
+
+
+## Nitroverse Demo — Stage 675
+- ☁️ Stage numbers synced everywhere (client, server /health, admin) so old-cache detection works.
+- 🎨 Cars untouched. MAX default, Free Roam no score, saves preserved.
+
+
+## Nitroverse Demo — Stage 675
+- ⚡ FPS: parked cars capped at mid detail, tighter mid LOD, leaner contact shadows/sky/snow. (Stage 669 was an empty bump.)
+- 🎨 Cars untouched. MAX default, Free Roam no score, saves preserved.
+
+
+## Nitroverse Demo — Stage 675
+- ⚡ FPS: parked/peer cars capped at mid detail, tighter mid LOD, leaner contact shadows/sky/snow.
+- 🎨 Cars untouched. MAX default, Free Roam no score, saves preserved.
+
+
+## Nitroverse Demo — Stage 675
+- ⚡ FPS: ellipsoid/limb/cloud geometry diet (car templates stay full detail), static/dynamic vertex split in Settings readout.
+- 🎨 Cars untouched. MAX default, Free Roam no score, saves preserved.
+
+
+## Nitroverse Demo — Stage 675
+- ⚡ FPS: far buildings/props use cheap box path (near chamfers kept), tighter car LOD, leaner shadow chunks + minimap.
+- ☁️ Login buttons armored visible + compact card on short screens (LOGIN/SIGN UP never below fold).
+- 🎨 Cars untouched. MAX default, Free Roam no score, saves preserved.
+
+
+## Nitroverse Demo — Stage 675
 - ☁️ Account safety: SIGN UP with your existing username+password now logs you in and keeps progress (never a fresh-start trap after server restart).
 - 🎨 Cars untouched. MAX default, Free Roam no score, saves preserved.
 
@@ -2978,7 +3063,7 @@ and road texture 1024->512 (less memory, safe sizes); WebGL context
 attribute fallback chain + context-lost/restored handling; frame self-check
 now triggers graphics safe mode on >82% blue OR >82% black; update log no
 longer auto-opens over the map (NEW badge only). Saves/accounts/odds/prices
-unchanged (NV_STAGE=42, migration still add-only). Server.js unchanged
+unchanged (NV_STAGE=675, migration still add-only). Server.js unchanged
 (still carries Stage 38/39 endpoints — push both files).
 Verified: 3 client scripts + server.js syntax OK, FS/FS_SIMPLE extracted and
 asserted (directive first, normal guard, texture/brightness floors), no
