@@ -1,4 +1,22 @@
-# Nitroverse Demo — Stage 722
+# Nitroverse Demo — Stage 726
+
+## Nitroverse Demo — Stage 726
+- 🐛 Fix Stage724 cull-pool typo that threw a frame error (caught in screenshot test) — city/ground/foliage draw clean again.
+- 👑 Ability regression retested: Owner Everything fires, 10s cooldown blocks, refire works, selection never switches to Shockwave.
+- 🎨 MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 725
+- 💥 Detached bumpers/hoods/doors now cast contact shadows on the road — wreckage sits grounded, not floating.
+- 🗺️ Curb shading where sidewalk meets asphalt (shader, 0 extra verts).
+- 🎨 MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 724
+- ⚡ FPS: city/ground/foliage cull lists pooled (no per-frame array allocs), car template sort key computed once — less GC hitching while driving.
+- 🎨 MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 723
+- 🎨 Paint/glass reflections: varied skyline building heights + lit windows at dusk, Schlick fresnel env on paint — glossier, more realistic cars, same verts.
+- 🎨 MAX default, Free Roam no score, saves preserved.
 
 ## Nitroverse Demo — Stage 722
 - ⚡ AI think split: traffic obstacle scan 120Hz→30/15Hz, police patrol/separation 20Hz, drive physics stays every substep. Crash damage panels beveled.
