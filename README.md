@@ -1,4 +1,9 @@
-# Nitroverse Demo — Stage 763
+# Nitroverse Demo — Stage 764
+
+## Nitroverse Demo — Stage 764
+- ⚡ FPS: ground+foliage chunks draw in start order so range coalescing merges (spawn draws 354→~190); templates fully behind camera skip main-pass draw (shadows unchanged).
+- ⚡ FPS: ellipsoid/limb geometry written directly from scratch grid + cached trig tables — same vertices, ~45% less CPU building pedestrians/props.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
 
 ## Nitroverse Demo — Stage 763
 - ⚡ Alpha culling: far/behind skidmarks, smoke, fire and impact rings skip build+upload; smoke sort pooled.
