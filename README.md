@@ -1,4 +1,16 @@
-# Nitroverse Demo — Stage 684
+# Nitroverse Demo — Stage 687
+
+## Nitroverse Demo — Stage 687
+- ⚡ FPS: front-to-back opaque city/car draw order for early-z, far traffic skips obstacle scan. Same look, screenshot-verified.
+- 🎨 MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 686
+- ⚡ FPS: far pedestrian/bird ellipsoid floors lowered + fixed brake calipers (dynamic verts 158,790→134,058 measured). Near detail unchanged.
+- 🎨 MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 685
+- ⚡ FPS: GPU wheel templates — wheels built once, spin/steer in shader, zero per-frame wheel upload (dynamic verts 208,746→158,790 measured). Cars unchanged.
+- 🎨 MAX default, Free Roam no score, saves preserved. Not claimed fixed until Eason laptop-tests.
 
 ## Nitroverse Demo — Stage 684
 - ⚡ FPS: city chunk frustum cone tightened so behind-camera blocks stop drawing; near city unchanged.
