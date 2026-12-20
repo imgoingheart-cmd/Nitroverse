@@ -1,4 +1,30 @@
-# Nitroverse Demo — Stage 687
+# Nitroverse Demo — Stage 693
+
+## Nitroverse Demo — Stage 693
+- ✨ Crash FX polish: finer spark streaks + smaller debris shards (less plank-like, same drama).
+- 🎨 MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 692
+- 💥 Crash demo mode (?crash) now starts with clean HUD so impacts/deformation are visible.
+- 🎨 MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 691
+- ⚡ FPS: police livery/lettering/lightbar + tier extras are GPU templates now (no per-frame CPU build/upload); mid-detail car loft leaner, hero MAX car unchanged.
+- 🎨 MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 690
+- ✨ Crash FX: directional spark streaks, tumbling glass/metal shards, dust burst, ground impact ring, roof-scrape sparks in rollovers — pooled + distance-LOD.
+- ⚡ FPS: far parked/traffic cars skip collision physics entirely.
+- 🎨 MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 689
+- 💥 Crash deformation: front/rear/side/roof crumple by impact direction + speed, persistent until repair/respawn. Popped hood/trunk, ajar door, drooping bumpers, scrape streaks, cracked glass.
+- 🛞 Suspension pitch/roll springs (accel/brake/cornering/impact kicks), hard hits crumple-absorb instead of bouncing.
+- 🎨 MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 688
+- ⚡ FPS: car + wheel templates are now welded/indexed on the GPU — identical look, far fewer vertex-shader runs per car.
+- 🎨 MAX default, Free Roam no score, saves preserved.
 
 ## Nitroverse Demo — Stage 687
 - ⚡ FPS: front-to-back opaque city/car draw order for early-z, far traffic skips obstacle scan. Same look, screenshot-verified.
