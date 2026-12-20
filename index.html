@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Nitroverse Demo — Stage 703</title>
+<title>Nitroverse Demo — Stage 708</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%23070a18%27/%3E%3Cpath d=%27M14 44 L26 20 L34 36 L42 20 L50 44%27 stroke=%27%2338bdf8%27 stroke-width=%276%27 fill=%27none%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
@@ -787,12 +787,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,.car:focus-visible
 <div id="acctMsg"></div><button class="btn" id="acctLogin">▶ LOGIN — EXISTING ACCOUNT</button>
 <button class="btn alt" id="acctSignup">✨ SIGN UP — NEW ACCOUNT</button>
 <p class="sub">First account imports your existing Stage 15 progress. Later accounts start fresh and stay separate.</p></div></div>
-<div id="loader"><div class="logo">NITROVERSE</div><div class="sub2">Nitroverse Demo — Stage 703</div>
+<div id="loader"><div class="logo">NITROVERSE</div><div class="sub2">Nitroverse Demo — Stage 708</div>
 <canvas id="loadCar" width="1120" height="380"></canvas>
 <div id="loadBarWrap"><div id="loadBar"></div></div>
 <div id="loadTip">Building the new city…</div><div class="spinRing"></div></div>
 <canvas id="gl"></canvas><canvas id="game"></canvas>
-<div class="hud" id="menuBtns"><div class="menuHead">NITROVERSE<span>Demo — Stage 703</span></div><div class="menuGroup">DRIVE</div><button class="btn" id="garageBtn">🏎️ GARAGE</button><button class="btn" id="menuModeBtn">🚔 POLICE CHASE</button><button class="btn" id="dealerBtn">🏪 DEALERSHIP</button><button class="btn" id="charBtn">🧑 CHARACTERS</button><button class="btn" id="weaponBtn" style="background:linear-gradient(120deg,#b45309,#dc2626)">🔫 WEAPONS</button><div class="menuGroup">EARN</div><button class="btn" id="rngBtn">🎲 RNG $500</button><button class="btn" id="wheelBtn">🎡 ABILITY WHEEL</button><button class="btn" id="questBtn">🎯 QUESTS</button><button class="btn" id="bpBtn">🎟️ BATTLE PASS</button><button class="btn" id="achBtn">🏆 ACHIEVEMENTS</button><button class="btn" id="xmasBtn">🎄 CHRISTMAS</button><div class="menuGroup">SOCIAL</div><button class="btn" id="mpBtn">🌐 MULTIPLAYER</button><button class="btn" id="giftBtn">🎁 GIFT / REDEEM</button><button class="btn" id="profileBtn">👤 PROFILE</button><button class="btn" id="packBtn">🎒 BACKPACK</button><div class="menuGroup">SYSTEM</div><button class="btn" id="menuLoginBtn">☁️ LOGIN / ACCOUNT</button><button class="btn" id="settingsBtn">⚙️ SETTINGS</button><button class="btn" id="updatesBtn">📰 UPDATES<span class="newDot">NEW</span></button><button class="btn" id="adminBtn">🔒 ADMIN</button></div><button class="btn" id="menuToggle" title="Menu (M)">☰ MENU</button><button class="btn" id="homeHudBtn" title="Home (H)">🏠 HOME</button>
+<div class="hud" id="menuBtns"><div class="menuHead">NITROVERSE<span>Demo — Stage 708</span></div><div class="menuGroup">DRIVE</div><button class="btn" id="garageBtn">🏎️ GARAGE</button><button class="btn" id="menuModeBtn">🚔 POLICE CHASE</button><button class="btn" id="dealerBtn">🏪 DEALERSHIP</button><button class="btn" id="charBtn">🧑 CHARACTERS</button><button class="btn" id="weaponBtn" style="background:linear-gradient(120deg,#b45309,#dc2626)">🔫 WEAPONS</button><div class="menuGroup">EARN</div><button class="btn" id="rngBtn">🎲 RNG $500</button><button class="btn" id="wheelBtn">🎡 ABILITY WHEEL</button><button class="btn" id="questBtn">🎯 QUESTS</button><button class="btn" id="bpBtn">🎟️ BATTLE PASS</button><button class="btn" id="achBtn">🏆 ACHIEVEMENTS</button><button class="btn" id="xmasBtn">🎄 CHRISTMAS</button><div class="menuGroup">SOCIAL</div><button class="btn" id="mpBtn">🌐 MULTIPLAYER</button><button class="btn" id="giftBtn">🎁 GIFT / REDEEM</button><button class="btn" id="profileBtn">👤 PROFILE</button><button class="btn" id="packBtn">🎒 BACKPACK</button><div class="menuGroup">SYSTEM</div><button class="btn" id="menuLoginBtn">☁️ LOGIN / ACCOUNT</button><button class="btn" id="settingsBtn">⚙️ SETTINGS</button><button class="btn" id="updatesBtn">📰 UPDATES<span class="newDot">NEW</span></button><button class="btn" id="adminBtn">🔒 ADMIN</button></div><button class="btn" id="menuToggle" title="Menu (M)">☰ MENU</button><button class="btn" id="homeHudBtn" title="Home (H)">🏠 HOME</button>
 <div class="hud" id="cash"><small>💵 CUSTOM CASH</small><b id="cashVal">$0</b></div>
 <div class="hud" id="crown">⭐ RUN <span id="scoreVal">0</span> · BEST <span id="bestVal">0</span></div>
 <div class="hud" id="scoreRate">+1/sec</div><div class="hud" id="freeRoamPill" style="display:none;top:58px;right:8px;background:linear-gradient(120deg,#0284c7,#16a34a);color:#fff;border:2px solid #fff;border-radius:999px;padding:4px 12px;font-weight:1000;font-size:12px">🕊️ FREE ROAM · no score</div><div class="hud" id="hearts" title="Hearts — better character tier = more max hearts · car explosion costs 2">❤️ x2/2</div>
@@ -816,7 +816,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,.car:focus-visible
 <div id="camHint">C switch view · scroll / pinch zoom · drag screen to orbit · R/F height · , . angle · − / = zoom · 0 reset. Saved automatically.</div>
 </div>
 <button id="helpBtn" title="Help / controls">❓</button><div class="panel" id="helpPanel"><div class="card"><button class="btn close" id="closeHelp">✕</button><h1>❓ HELP — CONTROLS</h1><p class="sub">Everything the old bottom bar said, plus the secret-map clue. Tap ✕ or outside to close.</p><div class="helpGrid"><div>🏎️ <b>WASD / arrows</b> drive + walk<br>🛑 <b>SPACE hold</b> drift · <b>SPACE tap</b> get out / in car<br>🔥 <b>SHIFT</b> nitro (drive) / run (walk)</div><div>⚡ <b>E</b> ability · 📷 <b>C</b> camera · ☰ <b>M</b> menu · 🏠 <b>H</b> home · 🗺️ <b>N</b> city map (or tap minimap) · 📍 tap map = waypoint<br>🎥 Drag screen = orbit · scroll/pinch = zoom</div><div>🚶 On foot = <b>FIRST PERSON</b> (click screen, mouse look)<br><b>V</b> third person · click/<b>X</b> shoot gun · <b>1-7</b> weapon hotbar · <b>R</b> reload</div><div>🕊️ <b>FREE ROAM</b>: pure driving/exploring — <b>no score, no leaderboard, no run</b>.<br>🚔 <b>POLICE CHASE</b>: the only mode that counts score.</div><div>🌋 <b>SECRET MAP — EMBER VAULT:</b> 3 ember shards are hidden in the city (no minimap markers, faint glow only up close). Clues: <i>where the carnival wheel turns · where the harbor sand meets the road · where a shadow hyper car sleeps in the Summit</i>. Collect all 3, then find the portal in the corner shadow near where the city began (Downtown plaza corner).</div><div>🤫 8 secret hyper spots also hide in the city (gold glow up close, drive them, +$1,000 first find). 🎁 Road gifts = $50. ◆ Colored gateway arches + minimap diamonds mark district entries. 🏪 Dealership stock refreshes every 25 min.<br>🎨 Graphics start on <b>MAX</b> for everyone — lower it manually in Settings if your device lags.</div></div></div></div><div class="hud" id="help" style="display:none">WASD drive/walk · SPACE tap = get out/in car · on foot = FIRST PERSON (mouse look, V = third person) · click/X shoot gun · 1-7 weapon hotbar on foot · R reload · SHIFT nitro/run · E ability · Q swap ability (Shift+Q back) · M menu · H home · C camera</div>
-<div id="title"><h1>Nitroverse Demo — Stage 703</h1><p>Graphics choice locked 🎨</p><div id="cloudPill" style="pointer-events:auto;margin:10px auto;max-width:min(680px,94vw);padding:10px 16px;border-radius:999px;background:#0b1226cc;border:2px solid #38bdf8;color:#e0f2fe;font-weight:900;cursor:pointer">☁️ Checking cloud account…</div><button class="btn" id="titleLoginBtn">☁️ LOGIN / ACCOUNT</button><button class="btn" id="playBtn">▶ DRIVE</button>
+<div id="title"><h1>Nitroverse Demo — Stage 708</h1><p>Graphics choice locked 🎨</p><div id="cloudPill" style="pointer-events:auto;margin:10px auto;max-width:min(680px,94vw);padding:10px 16px;border-radius:999px;background:#0b1226cc;border:2px solid #38bdf8;color:#e0f2fe;font-weight:900;cursor:pointer">☁️ Checking cloud account…</div><button class="btn" id="titleLoginBtn">☁️ LOGIN / ACCOUNT</button><button class="btn" id="playBtn">▶ DRIVE</button>
 <button class="btn" id="homeModeBtn" style="margin-top:10px;background:linear-gradient(120deg,#1d4ed8,#dc2626)">🚔 POLICE CHASE — tap for 🕊️ FREE ROAM</button></div>
 <div class="touch" id="touchL"><button data-k="left">◀</button><button data-k="right">▶</button></div>
 <div id="gfxWarn" style="display:none;position:fixed;inset:0;z-index:999;background:rgba(2,6,23,.72);align-items:center;justify-content:center;padding:18px"><div style="max-width:520px;background:linear-gradient(160deg,#111827,#1e1b4b);border:3px solid #f59e0b;border-radius:22px;padding:24px;color:#fff;text-align:center;box-shadow:0 24px 70px #000c"><div style="font-size:44px">🎨⚠️</div><h2 style="margin:6px 0">MAX GRAPHICS IS ON</h2><p style="line-height:1.55;font-weight:700">MAX graphics are enabled. If you’re experiencing lag, overheating, or low FPS, we recommend lowering your graphics quality in Settings.</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px"><button class="btn" id="gfxWarnSettings" style="background:linear-gradient(120deg,#0284c7,#7c3aed);color:#fff;padding:13px 18px;border-radius:999px;font-weight:1000">🎨 GRAPHICS SETTINGS</button><button class="btn" id="gfxWarnKeep" style="background:linear-gradient(120deg,#f59e0b,#db2777);color:#fff;padding:13px 18px;border-radius:999px;font-weight:1000">✅ KEEP MAX</button></div></div></div><div id="fpsPill" style="position:fixed;top:176px;left:12px /* Stage681 */;z-index:46;pointer-events:none;background:rgba(2,6,23,.55);color:#7dd3fc;font:800 11px system-ui;padding:3px 10px;border-radius:999px">FPS —</div><canvas id="rainCv" style="display:none;position:fixed;inset:0;z-index:41;pointer-events:none;opacity:.55"></canvas><div id="heli" style="display:none;position:fixed;z-index:45;pointer-events:none;font-size:54px;filter:drop-shadow(0 14px 14px #0009);transition:left .4s linear,top .4s linear">🚁<div style="width:0;height:0;margin:-6px auto 0;border-left:46px solid transparent;border-right:46px solid transparent;border-top:150px solid rgba(255,240,180,.20)"></div></div><div id="timeTint" style="position:fixed;inset:0;z-index:40;pointer-events:none;background:transparent;transition:background 2s"></div><div id="ownerFxScreen"></div><div id="nitroCd">🔥</div><div class="touch" id="touchR"><button data-k="shift" title="Nitro">🔥</button><button data-k="up">▲</button><button data-k="down">▼</button></div>
@@ -1118,7 +1118,7 @@ let NV_USER='';try{NV_USER=sessionStorage.getItem('nitroverse_user')||''}catch(e
    migration only ADDS missing fields, never deletes or resets any. A raw
    backup snapshot is taken before the first save of each stage, every
    persist also writes a per-account backup, and progress autosaves. */
-const NV_STAGE=703;
+const NV_STAGE=708;
 /* Stage73 big numbers: >=100M shortened M/B/T/Qa/Qi/Sx/Sp/Oc/No/Dc,
    below full commas. Cash/score max raised 999,999,999 -> 1e18 (the old
    ~$1B cap made admin ADD do nothing once balance passed it). */
@@ -1522,7 +1522,7 @@ function spawnParticle(o){if(!Number.isFinite(o.x)||!Number.isFinite(o.y))return
   if(particles.length>=PERF.cap){p=particles[PERF.ring%particles.length];PERF.ring++}
   else{p=PERF.pool.pop()||{};particles.push(p)}
   for(const k in p)delete p[k]; // pooled objects must not keep stale smoke fields
-  Object.assign(p,o);p.maxLife=Math.min(o.life||1,4);p.life=p.maxLife;p.age=0;
+  Object.assign(p,o);p.maxLife=Math.min(o.life||1,o.kind==='part'?30:4);p.life=p.maxLife;p.age=0; /* Stage707 detached parts persist */
   p.vx=Math.max(-900,Math.min(900,p.vx||0));p.vy=Math.max(-900,Math.min(900,p.vy||0));
   p.vz=Math.max(-500,Math.min(600,p.vz||0));p.sz=Math.max(2,Math.min(60,p.sz||9));
   p.z=Math.max(2,Math.min(340,p.z===undefined?20:p.z));return p} // Stage91 no runaway flying particles
@@ -1549,7 +1549,7 @@ function firePuff(x,y,z,scale,vx,vy){
   rgb:Math.random()<.45?[1,.78,.22]:[1,.42,.1],col:'#f97316'})}
 function stepParticles(dt){for(let i=particles.length-1;i>=0;i--){const q=particles[i];
   q.age=(q.age||0)+dt;
-  if(!Number.isFinite(q.x)||!Number.isFinite(q.y)||!Number.isFinite(q.life)||q.age>4||Math.hypot(q.x-P.x,q.y-P.y)>2600){
+  if(!Number.isFinite(q.x)||!Number.isFinite(q.y)||!Number.isFinite(q.life)||q.age>(q.kind==='part'?30:4)||Math.hypot(q.x-P.x,q.y-P.y)>2600){
    particles[i]=particles[particles.length-1];particles.pop();
    if(PERF.pool.length<PERF.cap)PERF.pool.push(q);continue} // Stage82 return to pool
   if(q.kind==='smoke'||q.kind==='fire'){
@@ -1564,7 +1564,10 @@ function stepParticles(dt){for(let i=particles.length-1;i>=0;i--){const q=partic
    if(q.spin)q.rot=(q.rot||0)+q.spin*dt; /* Stage690 tumbling shards */
    q.x+=q.vx*dt;q.y+=q.vy*dt;
    if(q.vz!==undefined){q.z+=q.vz*dt;q.vz-=520*dt;
-    if(q.z<4){q.z=4;q.vz*=-.35;q.vx*=.7;q.vy*=.7}if(q.z>320)q.z=320}}
+    if(q.z<4){q.z=4;q.vz*=-.35;q.vx*=.7;q.vy*=.7;
+     if(q.kind==='part'){q.vx*=.45;q.vy*=.45;q.spin=(q.spin||0)*.4; /* Stage707 parts bounce, scrape, settle */
+      if(Math.abs(q.vz)<26)q.vz=0;if(Math.hypot(q.vx,q.vy)<9){q.vx=0;q.vy=0;q.spin=0}}}
+    if(q.z>320)q.z=320}}
   q.life-=dt;if(q.life<=0){particles[i]=particles[particles.length-1];
    particles.pop();if(PERF.pool.length<PERF.cap)PERF.pool.push(q)}}}
 window.__perf=PERF;let camSX=0,camSY=0,camZoom=1.05;
@@ -1692,7 +1695,17 @@ function rescaleHearts(oldIdx,newIdx){const om=maxHeartsFor(oldIdx),nm=maxHearts
 function heartsText(){return '❤️ x'+fmtHearts(hearts)+'/'+fmtHearts(maxHearts())} // Stage80: ❤️ x current/max
 function damageStage(d){return d>=100?4:d>=92?3:d>=75?2:d>=45?1:0}
 function crashDamage(tier,closing){return [0,1.2,3.2,6.5][tier]+closing*.006}
-const _carDmg={}; /* Stage695 damage belongs to the car, not the driver:
+const _carDmg=(()=>{try{const raw=JSON.parse(localStorage.getItem('nitroverse_cardmg_v1')||'{}');
+ const out={};for(const k of Object.keys(raw||{})){const d=raw[k];if(!d||typeof d!=='object')continue;
+  const c=d.crash&&typeof d.crash==='object'?{...d.crash}:null;
+  if(c)for(const z of Object.keys(c))c[z]=Number.isFinite(+c[z])?Math.max(-1,Math.min(1,+c[z])):0;
+  out[k]={damage:Math.max(0,Math.min(100,+d.damage||0)),crash:c,squash:+d.squash||0,
+   tireFlat:!!d.tireFlat,engineOff:!!d.engineOff,tireHp:d.tireHp,engineHp:d.engineHp,hp:d.hp,wreck:!!d.wreck}}
+ return out}catch(e){return{}}})(); /* Stage707 damage survives reload */
+let _carDmgSaveAt=0;
+function saveCarDmg(){const now=performance.now();if(now-_carDmgSaveAt<400)return;_carDmgSaveAt=now;
+ try{localStorage.setItem('nitroverse_cardmg_v1',JSON.stringify(_carDmg))}catch(e){}}
+/* Stage695 damage belongs to the car, not the driver:
    equip swaps stash/restore per owned car; only heal/respawn resets. */
 function crashSnapshot(){return{damage:P.damage||0,crash:P.crash?{...P.crash}:null,
  squash:P.squash||0,tireFlat:!!P.tireFlat,engineOff:!!P.engineOff,
@@ -1701,12 +1714,13 @@ function applyCarDmg(d){d=d||{};P.damage=d.damage||0;P.crash=d.crash?{...d.crash
  P.squash=d.squash||0;P.tireFlat=!!d.tireFlat;P.engineOff=!!d.engineOff;
  P.tireHp=d.tireHp;P.engineHp=d.engineHp;P.hp=d.hp;P.wreck=!!d.wreck;
  P.susp=null;P.rollT=0;P.dentT=0;P.flickerT=0}
-function stashOwnCarDmg(){if(!driveCar&&!driveBoat)_carDmg[save.car]=crashSnapshot()}
+function stashOwnCarDmg(){if(!driveCar&&!driveBoat){_carDmg[save.car]=crashSnapshot();saveCarDmg()}}
+if(_carDmg[save.car])applyCarDmg(_carDmg[save.car]); /* Stage707 restore visible damage at spawn */
 function repairCrashPartial(frac){ /* Stage695 heart = partial panel repair */
  const c=P.crash;if(!c)return;const k=Math.max(0,1-frac);
- for(const z of['f','r','l','rt','roof','glass'])c[z]=(c[z]||0)*k;
+ for(const z of['f','r','l','rt','roof','glass','gf','gr','gl','grt'])c[z]=(c[z]||0)*k; /* Stage707 */
  if(Math.max(c.f,c.r,c.l,c.rt,c.roof,c.glass)<=0.02)P.crash=null}
-function healCar(full){if(!driveCar)delete _carDmg[save.car];P.damage=0;P.squash=0;P.dentT=0;P.crash=null;P.susp=null;P.rollT=0; /* Stage689 repair = straight panels + new glass */P.flickerT=0;P.tireFlat=false;P.engineOff=false;P.tireHp=undefined;P.engineHp=undefined;
+function healCar(full){if(!driveCar){delete _carDmg[save.car];saveCarDmg()}P.damage=0;P.squash=0;P.dentT=0;P.crash=null;P.susp=null;P.rollT=0; /* Stage689 repair = straight panels + new glass */P.flickerT=0;P.tireFlat=false;P.engineOff=false;P.tireHp=undefined;P.engineHp=undefined;
  if(full)setHearts(maxHearts());else updateHud()}
 function safeRoadSpot(){ // nearest clear lane centre to current pos
  let best=null;
@@ -3946,10 +3960,21 @@ function crashTier(closing){return closing<55?0:closing<140?1:closing<280?2:3}
 /* Stage689 persistent per-zone crash deformation: front/rear/left/right/
    roof/glass amounts 0..1, driven by closing speed + impact direction.
    Player damage stays until heal/respawn; AI zones fade as damage repairs. */
-function ensureCrash(o){if(!o.crash)o.crash={f:0,r:0,l:0,rt:0,roof:0,glass:0,fo:0,ro:0,lo:0,rto:0};
+function ensureCrash(o){if(!o.crash)o.crash={f:0,r:0,l:0,rt:0,roof:0,glass:0,fo:0,ro:0,lo:0,rto:0,gf:0,gr:0,gl:0,grt:0,bf:0,br:0,mirL:0,mirR:0,hoodOff:0}; /* Stage707 panes+detached */
  if(o.crash.fo===undefined){o.crash.fo=0;o.crash.ro=0;o.crash.lo=0;o.crash.rto=0} /* Stage694 corner offsets on legacy state */
+ for(const k of['gf','gr','gl','grt','bf','br','mirL','mirR','hoodOff'])
+  if(o.crash[k]===undefined)o.crash[k]=0; /* Stage707 legacy state */
  if(!o.susp)o.susp={p:0,pv:0,r:0,rv:0,y:0,yv:0};return o.crash}
 function crashActive(o){const c=o&&o.crash;return!!c&&Math.max(c.f,c.r,c.l,c.rt,c.roof,c.glass)>0.02} /* Stage694 */
+function detachPart(o,cx,cy,part,col,pw,ph,pd){ /* Stage707 real detached body part */
+ let n=0;for(const p of particles)if(p.kind==='part')n++;
+ if(n>=24)return; /* pooled cap: pileups can't flood parts */
+ const dx=cx-o.x,dy=cy-o.y,dl=Math.hypot(dx,dy)||1;
+ spawnParticle({kind:'part',part,x:cx,y:cy,z:16+Math.random()*14,
+  vx:(o.vx||0)*.55+dx/dl*(70+Math.random()*130)+(Math.random()-.5)*70,
+  vy:(o.vy||0)*.55+dy/dl*(70+Math.random()*130)+(Math.random()-.5)*70,
+  vz:90+Math.random()*150,life:24,sz:12,pw,ph,pd,
+  rot:Math.random()*6.283,spin:(Math.random()-.5)*13,col})}
 function crashZoneHit(o,cx,cy,closing,tier){
  /* Stage694 corner impacts: damage is distributed by contact position, not
     one axis. A front-left corner hit crumples the nose (weighted to that
@@ -3973,6 +3998,20 @@ function crashZoneHit(o,cx,cy,closing,tier){
  add('l','lo',wl,clamp(nx,-1,1));add('rt','rto',wrt,clamp(nx,-1,1));
  if(tier>=2)c.glass=Math.min(1,c.glass+amt*0.8*Math.max(wf,wl,wrt,wr*0.7));
  else if(tier===1)c.glass=Math.min(1,c.glass+amt*0.75*Math.max(wf,wl,wrt,wr*0.6));
+ /* Stage707 per-pane broken windows: the pane that took the hit breaks */
+ const _gAmt=amt*(tier>=2?0.85:tier===1?0.7:0.25);
+ c.gf=Math.min(1,(c.gf||0)+_gAmt*wf);c.gr=Math.min(1,(c.gr||0)+_gAmt*wr*0.85);
+ c.gl=Math.min(1,(c.gl||0)+_gAmt*wl);c.grt=Math.min(1,(c.grt||0)+_gAmt*wrt);
+ c.glass=Math.max(c.glass,c.gf,c.gr,c.gl,c.grt);
+ /* Stage707 detached parts: bumper/mirror/hood tear off on hard hits and
+    stay missing (cavity+dangle in overlay) until heal/respawn */
+ if(tier>=2){const _col=(o===P?currentCar():(o.car||{})).c1||'#94a3b8';
+  if(c.f>0.55&&!c.bf){c.bf=1;detachPart(o,cx,cy,'bumper',_col,44,7,11)}
+  if(c.r>0.55&&!c.br){c.br=1;detachPart(o,cx,cy,'bumper',_col,44,7,11)}
+  if(c.f>0.82&&!c.hoodOff){c.hoodOff=1;detachPart(o,cx,cy,'hood',_col,40,3,34)}
+  if(c.l>0.6&&!c.mirL){c.mirL=1;detachPart(o,cx,cy,'mirror',_col,9,6,5)}
+  if(c.rt>0.6&&!c.mirR){c.mirR=1;detachPart(o,cx,cy,'mirror',_col,9,6,5)}}
+ if(o===P&&!driveCar&&!driveBoat){_carDmg[save.car]=crashSnapshot();saveCarDmg()} /* Stage707 */
  // suspension kick: nose dive/rebound + body roll away from the hit
  const su=o.susp;
  su.pv+=amt*(wr*1.3-wf*1.5);su.rv+=amt*(wl-wrt)*1.7;su.yv-=amt*26;
@@ -6796,9 +6835,10 @@ const VS='attribute vec3 p;attribute vec3 c;attribute float mt;attribute vec3 n;
 'float tr=smoothstep(0.18,1.0,-xn);float lr=1.0-0.5*smoothstep(0.1,1.15,abs(zn-uCrash2.z));lp.x+=uCrash.y*tr*tr*lr*uCrashDim.x*0.34;lp.z*=1.0-uCrash.y*tr*lr*0.14;lp.y+=uCrash.y*tr*lr*(yn>0.32?uCrashDim.z*0.09*(yn-0.32):-uCrashDim.z*0.04);'+
 'float tl=smoothstep(0.2,1.0,-zn);float ll=1.0-0.55*smoothstep(0.15,1.15,abs(xn-uCrash2.w));lp.z+=uCrash.z*tl*tl*ll*uCrashDim.y*0.44;lp.y-=uCrash.z*tl*ll*yn*uCrashDim.z*0.05;'+
 'float tt=smoothstep(0.2,1.0,zn);float lt=1.0-0.55*smoothstep(0.15,1.15,abs(xn-uCrash3.x));lp.z-=uCrash.w*tt*tt*lt*uCrashDim.y*0.44;lp.y-=uCrash.w*tt*lt*yn*uCrashDim.z*0.05;'+
+'float _fold=max(max(uCrash.x,uCrash.y),max(uCrash.z,uCrash.w));if(_fold>0.03){float _w1=sin(zn*22.0+xn*9.0)*sin(xn*17.0-zn*6.0);lp.y+=_w1*_fold*uCrashDim.z*0.05*smoothstep(0.12,0.85,yn);lp.x+=sin(zn*26.0+yn*8.0)*uCrash.x*tf*uCrashDim.x*0.022;lp.z+=sin(xn*24.0+yn*7.0)*max(uCrash.z,uCrash.w)*uCrashDim.y*0.034;}' /* Stage707 crumple fold wrinkles */+
 'float tro=smoothstep(0.42,1.05,yn);lp.y-=uCrash2.x*tro*uCrashDim.z*0.30;lp.z*=1.0-uCrash2.x*tro*0.12;}'+
-'float cp=cos(uBody.x),sp=sin(uBody.x);lp=vec3(lp.x*cp-lp.y*sp,lp.x*sp+lp.y*cp,lp.z);'+
-'float cr2=cos(uBody.y),sr=sin(uBody.y);lp=vec3(lp.x,lp.y*cr2-lp.z*sr,lp.y*sr+lp.z*cr2);lp.y+=uBody.z;return lp;}'+
+'if(uBody.x!=0.0||uBody.y!=0.0){float cp=cos(uBody.x),sp=sin(uBody.x);lp=vec3(lp.x*cp-lp.y*sp,lp.x*sp+lp.y*cp,lp.z);' /* Stage706 no per-vertex trig when no suspension */+
+'float cr2=cos(uBody.y),sr=sin(uBody.y);lp=vec3(lp.x,lp.y*cr2-lp.z*sr,lp.y*sr+lp.z*cr2);}lp.y+=uBody.z;return lp;}'+
 'varying vec3 v;varying float d;varying float sy;varying vec3 wp;varying float vm;varying vec3 vn;varying vec2 ndc;varying float vc;'+
 /* Stage307 wind sway: leaf material (9) above trunk height drifts gently; shadow pass mismatch ~2u invisible */
 'void main(){vec3 lp=p;vec3 ln=n;if(uWheelOn>0.5){lp=vec3(p.x*uSpin.x-p.y*uSpin.y,p.x*uSpin.y+p.y*uSpin.x,p.z);ln=vec3(n.x*uSpin.x-n.y*uSpin.y,n.x*uSpin.y+n.y*uSpin.x,n.z);lp=vec3(lp.x*uSpin.z-lp.z*uSpin.w,lp.y,lp.x*uSpin.w+lp.z*uSpin.z)+uHub;ln=vec3(ln.x*uSpin.z-ln.z*uSpin.w,ln.y,ln.x*uSpin.w+ln.z*uSpin.z);}lp=nvDeform(lp);if(gCrash>0.01)ln=normalize(ln+vec3(sin(p.x*0.55+p.y*0.4)*0.38,sin(p.z*0.7+p.x*0.3)*0.30,cos(p.x*0.45-p.y*0.35)*0.38)*gCrash); /* Stage699 fold-striped normals: crumpled metal catches light like bent panels */vec3 pp=vec3(uModel.z+lp.x*uModel.x-lp.z*uModel.y,lp.y,uModel.w+lp.x*uModel.y+lp.z*uModel.x);vec3 nn=vec3(ln.x*uModel.x-ln.z*uModel.y,ln.y,ln.x*uModel.y+ln.z*uModel.x);if(mt>8.5&&mt<9.5&&p.y>26.0){float sw=clamp((p.y-26.0)/64.0,0.0,1.0);pp.x+=sin(tm*1.25+p.x*0.018+p.z*0.015)*2.3*sw;pp.z+=cos(tm*1.05+p.z*0.017+p.x*0.013)*1.8*sw;}'+
@@ -7068,14 +7108,15 @@ function makeRoadTex(){
    window.__anisoRoad=mx}}catch(e){window.__anisoRoad=0}
  window.__roadTex=512;return tx}
 function sh(t,src){let o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))window.__shaderLog=(window.__shaderLog||'')+gl.getShaderInfoLog(o);return o}
-function makeProg(fsSrc){const q=gl.createProgram();
- gl.attachShader(q,sh(gl.VERTEX_SHADER,VS));gl.attachShader(q,sh(gl.FRAGMENT_SHADER,fsSrc));
+function makeProg(fsSrc,vsSrc){const q=gl.createProgram();
+ gl.attachShader(q,sh(gl.VERTEX_SHADER,vsSrc||VS));gl.attachShader(q,sh(gl.FRAGMENT_SHADER,fsSrc));
+ gl.bindAttribLocation(q,0,'p');gl.bindAttribLocation(q,1,'c');gl.bindAttribLocation(q,2,'mt');gl.bindAttribLocation(q,3,'n'); /* Stage706 stable attribs across split programs */
  gl.linkProgram(q);return gl.getProgramParameter(q,gl.LINK_STATUS)?q:null}
 /* Stage37: validate the main program. Before, a shader that failed to compile
    on the Chromebook GPU left an invalid program and every frame was just the
    blue clear color. Now fall back to a simple lit shader (no shadow/sky/bias)
    so the map always renders. */
-const FS_SIMPLE='#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif'+
+const FS_SIMPLE='#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n'+
 'varying vec3 v;varying float d;varying float sy;varying vec3 wp;varying float vm;varying vec3 vn;varying vec2 ndc;varying float vc;'+
 'void main(){if(vm>15.5){gl_FragColor=vec4(clamp(v,0.0,1.0),clamp(vm-16.0,0.0,1.0));return;}'+
 'float nl=length(vn);vec3 n=nl>0.001?vn/nl:vec3(0.0,1.0,0.0);if(!gl_FrontFacing)n=-n;float m=floor(vm+0.5);'+
@@ -7101,6 +7142,32 @@ function bindProgram(p){if(!p)return;pr=p;gl.useProgram(pr);
  if(shTex&&uTexShadow){gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,shTex);gl.uniform1i(uTexShadow,2)}
  gl.activeTexture(gl.TEXTURE0)}
 bindProgram(pr);
+/* Stage706 split shaders: opaque program has NO discard (early-z/HSR
+   restored for city/ground/cars), full program only for foliage chunks,
+   alpha program only for sky/smoke/fire. Same VS, same look. */
+const FS_OPAQUE=FS.replace(/if\(\(_m0>8\.5[\s\S]*?discard;\}\}/,'')
+ .replace('if(m>8.5&&m<9.5&&wp.y>30.0&&nvNoise(puv*0.14+wp.y*0.02)<0.30)discard;','');
+const FS_ALPHA='#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n'+
+'varying vec3 v;varying float vm;'+
+'void main(){vec3 _c=clamp(v,0.0,1.0);if(vm>16.9)_c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-0.5)/255.0;gl_FragColor=vec4(_c,clamp(vm-16.0,0.0,1.0));}';
+const prFull=pr;
+const prOpaque=mainShaderOK?makeProg(FS_OPAQUE):pr;
+const prAlpha=mainShaderOK?makeProg(FS_ALPHA):pr;
+/* Stage708 vertex packing: static/leaf/templates 40B -> 20B
+   pos float3 | color ubyte4 (rgb/3.25) | normal byte3 + mat ubyte.
+   Dynamic stays float (alpha in mat fraction, per-frame CPU writes). */
+const VS_PACKED=VS.replace('attribute vec3 p;attribute vec3 c;attribute float mt;attribute vec3 n;',
+ 'attribute vec3 p;attribute vec4 c;attribute vec4 n;')
+ .replace('vec3 lp=p;vec3 ln=n;','vec3 lp=p;vec3 ln=n.xyz;')
+ .replace('if(mt>8.5&&mt<9.5','if(n.w>0.033&&n.w<0.038')
+ .replace('v=c;d=w.w;','v=c.rgb*3.25;d=w.w;')
+ .replace('vm=mt;','vm=n.w*255.0;');
+const prOpaquePacked=mainShaderOK?makeProg(FS_OPAQUE,VS_PACKED):null;
+const prFullPacked=mainShaderOK?makeProg(FS,VS_PACKED):null;
+const prSafePacked=makeProg(FS_SIMPLE,VS_PACKED);
+window.__shaderSplit={opaque:!!prOpaque&&prOpaque!==prFull,alpha:!!prAlpha&&prAlpha!==prFull,
+ opaqueDiscard:FS_OPAQUE.includes('discard'),
+ packed:!!prOpaquePacked&&!!prFullPacked};
 /* Stage29 shadow map: packed-depth RGBA (no extension needed), 2048px,
    PCF 3x3 in the main shader, texel-snapped ortho frustum on the player. */
 const SHADOW_SIZE=2048; // Stage117 shadow map (viewport scales by graphics level)
@@ -7113,9 +7180,10 @@ gl.attachShader(shPr,sh(gl.VERTEX_SHADER,
 'float tr=smoothstep(0.18,1.0,-xn);float lr=1.0-0.5*smoothstep(0.1,1.15,abs(zn-uCrash2.z));lp.x+=uCrash.y*tr*tr*lr*uCrashDim.x*0.34;lp.z*=1.0-uCrash.y*tr*lr*0.14;lp.y+=uCrash.y*tr*lr*(yn>0.32?uCrashDim.z*0.09*(yn-0.32):-uCrashDim.z*0.04);'+
 'float tl=smoothstep(0.2,1.0,-zn);float ll=1.0-0.55*smoothstep(0.15,1.15,abs(xn-uCrash2.w));lp.z+=uCrash.z*tl*tl*ll*uCrashDim.y*0.44;lp.y-=uCrash.z*tl*ll*yn*uCrashDim.z*0.05;'+
 'float tt=smoothstep(0.2,1.0,zn);float lt=1.0-0.55*smoothstep(0.15,1.15,abs(xn-uCrash3.x));lp.z-=uCrash.w*tt*tt*lt*uCrashDim.y*0.44;lp.y-=uCrash.w*tt*lt*yn*uCrashDim.z*0.05;'+
+'float _fold=max(max(uCrash.x,uCrash.y),max(uCrash.z,uCrash.w));if(_fold>0.03){float _w1=sin(zn*22.0+xn*9.0)*sin(xn*17.0-zn*6.0);lp.y+=_w1*_fold*uCrashDim.z*0.05*smoothstep(0.12,0.85,yn);lp.x+=sin(zn*26.0+yn*8.0)*uCrash.x*tf*uCrashDim.x*0.022;lp.z+=sin(xn*24.0+yn*7.0)*max(uCrash.z,uCrash.w)*uCrashDim.y*0.034;}' /* Stage707 crumple fold wrinkles */+
 'float tro=smoothstep(0.42,1.05,yn);lp.y-=uCrash2.x*tro*uCrashDim.z*0.30;lp.z*=1.0-uCrash2.x*tro*0.12;}'+
-'float cp=cos(uBody.x),sp=sin(uBody.x);lp=vec3(lp.x*cp-lp.y*sp,lp.x*sp+lp.y*cp,lp.z);'+
-'float cr2=cos(uBody.y),sr=sin(uBody.y);lp=vec3(lp.x,lp.y*cr2-lp.z*sr,lp.y*sr+lp.z*cr2);lp.y+=uBody.z;return lp;}'+
+'if(uBody.x!=0.0||uBody.y!=0.0){float cp=cos(uBody.x),sp=sin(uBody.x);lp=vec3(lp.x*cp-lp.y*sp,lp.x*sp+lp.y*cp,lp.z);' /* Stage706 no per-vertex trig when no suspension */+
+'float cr2=cos(uBody.y),sr=sin(uBody.y);lp=vec3(lp.x,lp.y*cr2-lp.z*sr,lp.y*sr+lp.z*cr2);}lp.y+=uBody.z;return lp;}'+
 
  'void main(){vec3 lp=p;if(uWheelOn>0.5){lp=vec3(p.x*uSpin.x-p.y*uSpin.y,p.x*uSpin.y+p.y*uSpin.x,p.z);lp=vec3(lp.x*uSpin.z-lp.z*uSpin.w,lp.y,lp.x*uSpin.w+lp.z*uSpin.z)+uHub;}lp=nvDeform(lp);vec3 pp=vec3(uModel.z+lp.x*uModel.x-lp.z*uModel.y,lp.y,uModel.w+lp.x*uModel.y+lp.z*uModel.x);vec4 w=m*vec4(pp,1.0);gl_Position=w;z=w.z/w.w*0.5+0.5;}'));
 gl.attachShader(shPr,sh(gl.FRAGMENT_SHADER,
@@ -7177,11 +7245,25 @@ try{if(window.__gfxCur)window.__setAniso(window.__gfxCur.aniso)}catch(e){}
    6 roof 7 glass 8 fabric 9 leaves 10 bark 11 paint 12 carbon 13 tire
    14 chrome 15 emissive */
 let MAT=0;const setMat=m=>{MAT=m};
-let buf=gl.createBuffer(),buf2=gl.createBuffer();const sbuf=gl.createBuffer();let dynCap=0,dynCap2=0; /* Stage543 double-buffered dynamic upload */ /* Stage318 dynamic buffer capacity */let staticCache=null;gl.enable(gl.DEPTH_TEST); // Stage32 static city buffer
+let buf=gl.createBuffer(),buf2=gl.createBuffer();let sbuf=gl.createBuffer(),sbufAlt=gl.createBuffer(),sbufCap=0,sbufAltCap=0,staticJob=null;
+let lbuf=gl.createBuffer(),lbufAlt=gl.createBuffer(),lbufCap=0,lbufAltCap=0; /* Stage706 foliage buffer */ /* Stage704 double-buffered static city */let dynCap=0,dynCap2=0; /* Stage543 double-buffered dynamic upload */ /* Stage318 dynamic buffer capacity */let staticCache=null;gl.enable(gl.DEPTH_TEST); // Stage32 static city buffer
 const _idxExt=gl.getExtension('OES_element_index_uint');window.__idxOK=!!_idxExt; /* Stage688 indexed templates */
 function weldTpl(tpl){return tpl} /* Stage691 weld measured useless (verts genuinely unique); plain GPU templates win */
+function packVerts(src,fromF,toF,dst){ /* Stage708 float stride10 -> packed 20B */
+ const f32=new Float32Array(dst),u8=new Uint8Array(dst),i8=new Int8Array(dst);
+ for(let o=fromF,v=fromF/10;o<toF;o+=10,v++){const b=v*20,fb=v*5;
+  f32[fb]=src[o];f32[fb+1]=src[o+1];f32[fb+2]=src[o+2];
+  u8[b+12]=Math.max(0,Math.min(255,src[o+3]/3.25*255));
+  u8[b+13]=Math.max(0,Math.min(255,src[o+4]/3.25*255));
+  u8[b+14]=Math.max(0,Math.min(255,src[o+5]/3.25*255));u8[b+15]=255;
+  i8[b+16]=Math.max(-127,Math.min(127,src[o+7]*127));
+  i8[b+17]=Math.max(-127,Math.min(127,src[o+8]*127));
+  i8[b+18]=Math.max(-127,Math.min(127,src[o+9]*127));
+  u8[b+19]=Math.max(0,Math.min(15,Math.round(src[o+6])))}}
 function drawTplBuf(_t){if(!_t._glBuf){_t._glBuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,_t._glBuf);
-  gl.bufferData(gl.ARRAY_BUFFER,_t._uniq||_t,gl.STATIC_DRAW);
+  const _src=_t._uniq||_t,_pk=new ArrayBuffer(_src.length/10*20);
+  packVerts(_src,0,_src.length,_pk);
+  gl.bufferData(gl.ARRAY_BUFFER,_pk,gl.STATIC_DRAW); /* Stage708 packed templates */
   if(_t._idx){_t._glIdxBuf=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,_t._glIdxBuf);
    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,_t._idx,gl.STATIC_DRAW)}}
  else{gl.bindBuffer(gl.ARRAY_BUFFER,_t._glBuf);
@@ -7192,16 +7274,18 @@ const hexCache={};
 function rgb(h){if(hexCache[h])return hexCache[h];let n=parseInt(h.slice(1),16);
  return hexCache[h]=[(n>>16&255)/255,(n>>8&255)/255,(n&255)/255]}
 let V=new Float32Array(1<<21),VN=0; // Stage32: direct writes, no push/GC
+let leafMode=false,LV=new Float32Array(1<<18),LVN=0; /* Stage706 mat9/10 partition during static build */
 function triN(a,b,c,col,shade,na,nb,nc){let r=col[0]*shade,g=col[1]*shade,bl=col[2]*shade;
  let m=MAT;const lum=col[0]*.3+col[1]*.59+col[2]*.11;
  if(m===11&&lum<.15)m=12;                       // car dark parts -> carbon weave
  if(m===11&&shade>=1.45)m=15;                   // car lights/trim glow -> lens grid
  if(m===5&&col[2]>col[0]+.12&&lum>.35)m=7;      // facade blue quads -> glass
- if(VN+30>V.length){const nv=new Float32Array(V.length*2);nv.set(V);V=nv}
- let o=VN;VN+=30;
- V[o]=a[0];V[o+1]=a[1];V[o+2]=a[2];V[o+3]=r;V[o+4]=g;V[o+5]=bl;V[o+6]=m;V[o+7]=na[0];V[o+8]=na[1];V[o+9]=na[2];
- V[o+10]=b[0];V[o+11]=b[1];V[o+12]=b[2];V[o+13]=r;V[o+14]=g;V[o+15]=bl;V[o+16]=m;V[o+17]=nb[0];V[o+18]=nb[1];V[o+19]=nb[2];
- V[o+20]=c[0];V[o+21]=c[1];V[o+22]=c[2];V[o+23]=r;V[o+24]=g;V[o+25]=bl;V[o+26]=m;V[o+27]=nc[0];V[o+28]=nc[1];V[o+29]=nc[2]}
+ const _leaf=leafMode&&(m===9||m===10);let _A=_leaf?LV:V,_o=_leaf?LVN:VN; /* Stage706 */
+ if(_o+30>_A.length){const nv=new Float32Array(_A.length*2);nv.set(_A);_A=nv;if(_leaf)LV=nv;else V=nv}
+ const o=_o;if(_leaf)LVN+=30;else VN+=30;
+ _A[o]=a[0];_A[o+1]=a[1];_A[o+2]=a[2];_A[o+3]=r;_A[o+4]=g;_A[o+5]=bl;_A[o+6]=m;_A[o+7]=na[0];_A[o+8]=na[1];_A[o+9]=na[2];
+ _A[o+10]=b[0];_A[o+11]=b[1];_A[o+12]=b[2];_A[o+13]=r;_A[o+14]=g;_A[o+15]=bl;_A[o+16]=m;_A[o+17]=nb[0];_A[o+18]=nb[1];_A[o+19]=nb[2];
+ _A[o+20]=c[0];_A[o+21]=c[1];_A[o+22]=c[2];_A[o+23]=r;_A[o+24]=g;_A[o+25]=bl;_A[o+26]=m;_A[o+27]=nc[0];_A[o+28]=nc[1];_A[o+29]=nc[2]}
 const _triN=[0,1,0]; /* Stage611 shared scratch normal: triN reads synchronously */
 function tri(a,b,c,col,shade){ // flat face normal from winding
  const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];
@@ -8364,12 +8448,15 @@ function crashOverlay(fx,sc,L,W,top,body,detail,car){
  const keepM=MAT;setMat(11);
  if(c.f>0.16){lboxO(L*.35,top*.60, /* Stage702 medium hits pop hood */(c.fo||0)*W*.14,L*.30,3.2*sc,W*.60,dark,0.9); // engine bay, shifted to hit corner
   const lift=(c.f-0.16)*34*sc; /* Stage694 medium hits pop the hood */
-  quad(P3(L*.18,top*.80,-W*.30),P3(L*.18,top*.80,W*.30),
+  if(!c.hoodOff){quad(P3(L*.18,top*.80,-W*.30),P3(L*.18,top*.80,W*.30),
        P3(L*.54,top*.72+lift,W*.27),P3(L*.54,top*.72+lift,-W*.27),c1,1.05); // popped hood
   quad(P3(L*.18,top*.78,-W*.30),P3(L*.54,top*.70+lift,-W*.27),
-       P3(L*.54,top*.70+lift,W*.27),P3(L*.18,top*.78,W*.30),dark,0.85);
+       P3(L*.54,top*.70+lift,W*.27),P3(L*.18,top*.78,W*.30),dark,0.85)}
+  else for(const sd of[1,-1])lboxO(L*.20,top*.82,sd*W*.26,L*.08,2*sc,2.4*sc,dark,1.1); /* Stage707 torn hood hinges, bay exposed */
   for(let i=0;i<3;i++)lboxO(L*(.26+i*.1),top*.82+lift*.5,(c.fo||0)*W*.16,L*.07,1.4*sc,W*.4,i%2?[.7,.72,.76]:dark,1.2)} /* Stage702 hood crease folds, not a flat slab */
- if(c.f>0.15){const drop=(c.f-0.1)*22*sc,_bs=(c.fo||0)>=0?1:-1; // drooping front bumper, hit corner down
+ if(c.bf){lboxO(L*.53,12*sc,0,L*.06,12*sc,W*.78,dark,0.7); /* Stage707 bumper gone: dark cavity */
+  quad(P3(L*.55,16*sc,W*.34),P3(L*.55,16*sc,W*.44),P3(L*.58,2*sc,W*.42),P3(L*.58,2*sc,W*.32),c1,0.95)} // dangling trim strip
+ else if(c.f>0.15){const drop=(c.f-0.1)*22*sc,_bs=(c.fo||0)>=0?1:-1; // drooping front bumper, hit corner down
   quad(P3(L*.55,13*sc,-W*.42),P3(L*.55,13*sc,W*.42),
        P3(L*.60,7*sc-(_bs>0?drop:drop*.35),W*.40),P3(L*.60,7*sc-(_bs>0?drop*.35:drop),-W*.40),dark,1.0)}
  if(c.f>0.12)for(let i=0;i<3;i++) // front scrape streaks, medium hits read clearly
@@ -8378,7 +8465,9 @@ function crashOverlay(fx,sc,L,W,top,body,detail,car){
   lboxO(-L*.36,top*.62,(c.ro||0)*W*.14,L*.28,3*sc,W*.58,dark,0.9);
   quad(P3(-L*.18,top*.82,-W*.29),P3(-L*.54,top*.74+lift,-W*.26),
        P3(-L*.54,top*.74+lift,W*.26),P3(-L*.18,top*.82,W*.29),c1,1.05)}
- if(c.r>0.15){const drop=(c.r-0.1)*20*sc,_bs=(c.ro||0)>=0?1:-1;
+ if(c.br){lboxO(-L*.53,12*sc,0,L*.06,12*sc,W*.78,dark,0.7); /* Stage707 rear bumper gone */
+  quad(P3(-L*.55,16*sc,-W*.44),P3(-L*.55,16*sc,-W*.34),P3(-L*.58,2*sc,-W*.32),P3(-L*.58,2*sc,-W*.42),c1,0.95)}
+ else if(c.r>0.15){const drop=(c.r-0.1)*20*sc,_bs=(c.ro||0)>=0?1:-1;
   quad(P3(-L*.55,13*sc,W*.42),P3(-L*.55,13*sc,-W*.42),
        P3(-L*.60,7*sc-(_bs>0?drop:drop*.35),W*.40),P3(-L*.60,7*sc-(_bs>0?drop*.35:drop),-W*.40),dark,1.0)}
  if(c.r>0.12)for(let i=0;i<3;i++)
@@ -8392,21 +8481,32 @@ function crashOverlay(fx,sc,L,W,top,body,detail,car){
         P3(-L*.24,top*.78,sd*(W*.53+out)),P3(L*.10,top*.78,sd*W*.53),c1,1.02);
    quad(P3(L*.10,top*.32,sd*W*.525),P3(L*.10,top*.76,sd*W*.525),
         P3(-L*.23,top*.76,sd*(W*.525+out)),P3(-L*.23,top*.32,sd*(W*.525+out)),dark,0.9)}}
+ for(const sd of[1,-1])if(sd>0?c.mirR:c.mirL) /* Stage707 mirror torn off: stub + wires */
+  lboxO(L*.16,top*.72,sd*W*.545,L*.05,2*sc,2*sc,dark,1.1);
  if(c.roof>0.2)lboxO(-L*.02,top*0.99,0,L*.30,2.4*sc,W*.5,dark,0.95); // roof crease
- if(c.glass>0.11){const _rear=c.r>Math.max(c.f,c.l,c.rt);const cx=_rear?-L*.30:L*.17,cy=top*.86,cz=(_rear?(c.ro||0):(c.fo||0))*W*.22; // Stage702 crack on the pane that took the hit (rear window on rear-ends)
-  for(let i=0;i<7;i++){const a=i/7*6.283,r=(9+c.glass*15)*sc;
-   const y2=cy+Math.sin(a)*r*.62,z2=cz+Math.cos(a)*r;
-   const x1=cx-(cy-top*.68)*.4,x2=cx-(y2-top*.68)*.4;
-   quad(P3(x1,cy,cz),P3(x2,y2,z2),P3(x2,y2+1.1*sc,z2),P3(x1,cy+1.1*sc,cz),glassC,1.55)}
-  if(c.glass>0.45)for(let i=0;i<5;i++){const a=i/5*6.283; // shattered patch
-   tri(P3(cx,cy,cz),P3(cx-Math.sin(a)*6*sc,cy+Math.sin(a)*10*sc,cz+Math.cos(a)*16*sc),
-       P3(cx-Math.sin(a+1.2)*6*sc,cy+Math.sin(a+1.2)*10*sc,cz+Math.cos(a+1.2)*16*sc),glassC,1.35)}
-  const sd=c.rt>=c.l?1:-1; // side-window cracks on the worse flank
-  for(let i=0;i<5;i++){const a=i/5*6.283;
-   quad(P3(-L*.02,top*.82,sd*W*.535),
-        P3(-L*.02+Math.cos(a)*L*.13,top*.82+Math.sin(a)*top*.13,sd*W*.535),
-        P3(-L*.02+Math.cos(a)*L*.13,top*.82+Math.sin(a)*top*.13+1.1*sc,sd*W*.535),
-        P3(-L*.02,top*.82+1.1*sc,sd*W*.535),glassC,1.5)}}
+ /* Stage707 per-pane broken windows: crack star, milky shatter, then a
+    real hole with glass teeth — each pane breaks on its own hit */
+ const _pane=(cx,cy,cz,amt,dir)=>{if(amt<0.11)return;
+  const r=(8+amt*17)*sc;
+  for(let i=0;i<8;i++){const a=i/8*6.283+amt*2;
+   const y2=cy+Math.sin(a)*r*.62,z2=cz+Math.cos(a)*r*(dir===0?0.55:1);
+   const x1=cx-(cy-top*.68)*.4*dir,x2=dir===0?cx+Math.cos(a)*r*.8:cx-(y2-top*.68)*.4*dir;
+   const zz=dir===0?cz:z2;
+   quad(P3(x1,cy,cz),P3(x2,y2,zz),P3(x2,y2+1.1*sc,zz),P3(x1,cy+1.1*sc,cz),glassC,1.55)}
+  if(amt>0.4)for(let i=0;i<6;i++){const a=i/6*6.283; /* milky shattered patch */
+   tri(P3(cx,cy,cz),
+    P3(dir===0?cx+Math.cos(a)*r*.62:cx-Math.sin(a)*6*sc,cy+Math.sin(a)*r*.5,dir===0?cz:cz+Math.cos(a)*r*.72),
+    P3(dir===0?cx+Math.cos(a+1.05)*r*.62:cx-Math.sin(a+1.05)*6*sc,cy+Math.sin(a+1.05)*r*.5,dir===0?cz:cz+Math.cos(a+1.05)*r*.72),
+    amt>0.62?dark:glassC,amt>0.62?0.55:1.35)} /* Stage707 hole: dark interior */
+  if(amt>0.62)for(let i=0;i<7;i++){const a=i/7*6.283; /* glass teeth around hole */
+   tri(P3(dir===0?cx+Math.cos(a)*r*.6:cx,cy+Math.sin(a)*r*.48,dir===0?cz:cz+Math.cos(a)*r*.7),
+    P3(dir===0?cx+Math.cos(a+.5)*r*.6:cx,cy+Math.sin(a+.5)*r*.48,dir===0?cz:cz+Math.cos(a+.5)*r*.7),
+    P3(dir===0?cx+Math.cos(a+.25)*r*.34:cx,cy+Math.sin(a+.25)*r*.27,dir===0?cz:cz+Math.cos(a+.25)*r*.4),
+    glassC,1.5)}};
+ _pane(L*.17,top*.86,(c.fo||0)*W*.2,Math.max(c.gf||0,c.glass>0.11&&c.f>=Math.max(c.r,c.l,c.rt)?c.glass:0),1); /* windshield */
+ _pane(-L*.30,top*.86,(c.ro||0)*W*.2,Math.max(c.gr||0,c.glass>0.11&&c.r>Math.max(c.f,c.l,c.rt)?c.glass:0),-1); /* rear window */
+ _pane(-L*.02,top*.82,W*.535,c.grt||0,0); /* right side window */
+ _pane(-L*.02,top*.82,-W*.535,c.gl||0,0); /* left side window */
  if(body.flickerT>0||c.f>0.35){const _fl=body.flickerT>0?(Math.sin(time*47)>0?.25:1.5):Math.max(.2,1.5-c.f*1.3);setMat(15); /* Stage702 damaged headlights flicker/dim */
   for(const sd of[1,-1])quad(P3(L*.545,top*.52,sd*W*.30),P3(L*.545,top*.52,sd*W*.08),
    P3(L*.545,top*.66,sd*W*.08),P3(L*.545,top*.66,sd*W*.30),[.72,.9,1],_fl);setMat(11)}
@@ -9402,6 +9502,274 @@ function drawStage85(){
    setMat(3);box(fx+Math.cos(a)*rr,fz+Math.sin(a)*rr,13,13,
     66+Math.sin(time*3.4+i*1.4)*20,34,[.65,.9,1],[.85,.97,1]);setMat(0)}}
 }
+/* Stage704: static city as a resumable generator (P = build centre snapshot) */
+function* buildStaticGen(cx,cy){const P={x:cx,y:cy};
+  VN=0;LVN=0;const R=((window.__gfxCur||{}).drawR||2720)+300; /* Stage340 */ let staticShadowStart=0;const _shMarks=[];const _lMarks=[];const _gMarks=[[0,0,0,0,1]];const _gm=(cx,cz,r,al)=>_gMarks.push([VN/10,cx,cz,r||340,al?1:0]); /* Stage705 ground chunks */
+ const gx0=Math.floor((P.x-R)/ROAD),gx1=Math.ceil((P.x+R)/ROAD);
+ const gy0=Math.floor((P.y-R)/ROAD),gy1=Math.ceil((P.y+R)/ROAD);
+ /* Stage24 road quality: neutral asphalt tone, worn wheel tracks, gutter
+    strips, raised curbs, textured worn paint markings */
+ const ASPH=[.12,.13,.15] /* Stage662 dark premium asphalt, paint pops */ /* Stage294 dark asphalt */,PAINTW=[.88,.89,.87],PAINTY=[.92,.66,.12]; // worn paint, not neon // Stage81 darker asphalt, lines pop
+ for(let i=gx0;i<=gx1;i++){yield;let x=i*ROAD;if(x>COAST_X)continue; // Stage51 no vertical roads over beach/ocean
+  for(let yy=P.y-R;yy<P.y+R;yy+=ROAD){setMat(2);flat(x,yy+ROAD/2,RW+44,ROAD+2,1,[.66,.65,.6],1);
+   setMat(4);flat(x,yy+ROAD/2,RW,ROAD+2,3,ASPH,1);
+   setMat(2);
+   box(x-RW/2-5,yy+ROAD/2,10,ROAD-RW,0,8,[.78,.77,.72],[.88,.87,.82]);   // raised curb
+   box(x+RW/2+5,yy+ROAD/2,10,ROAD-RW,0,8,[.78,.77,.72],[.88,.87,.82]);
+   setMat(0)}
+  for(let yy=Math.floor((P.y-R)/ROAD)*ROAD;yy<P.y+R;yy+=ROAD){if(Math.abs(x)%(ROAD*2))continue; /* Stage662 raised median, gaps at intersections */
+   setMat(2);box(x,yy+ROAD/2,16,ROAD-RW-30,3,7,[.5,.52,.5],[.62,.64,.6]);setMat(1);flat(x,yy+ROAD/2,13,ROAD-RW-36,10.5,[.22,.42,.26],1);setMat(0)}
+  setMat(0);
+  flat(x-RW/2+9,P.y,11,R*2.2,4.2,PAINTW,1);flat(x+RW/2-9,P.y,11,R*2.2,4.2,PAINTW,1); // crisp white edge lines
+  for(let y=Math.floor((P.y-R)/96)*96;y<P.y+R;y+=96){
+   if(roadDist(y)<RW/2+26)continue;
+   flat(x-8,y,8,64,4.4,PAINTY,1);flat(x+8,y,8,64,4.4,PAINTY,1)}         // crisp double-yellow
+  setMat(0)}
+ for(let i=gy0;i<=gy1;i++){yield;let y=i*ROAD;
+  for(let xx=P.x-R;xx<P.x+R;xx+=ROAD){if(xx>COAST_X)continue; // Stage51 horizontal roads end at the beach
+   setMat(2);flat(xx+ROAD/2,y,ROAD+2,RW+44,1,[.66,.65,.6],1);
+   setMat(4);flat(xx+ROAD/2,y,ROAD+2,RW,3,ASPH,1);
+   setMat(2);
+   box(xx+ROAD/2,y-RW/2-5,ROAD-RW,10,0,8,[.78,.77,.72],[.88,.87,.82]);
+   box(xx+ROAD/2,y+RW/2+5,ROAD-RW,10,0,8,[.78,.77,.72],[.88,.87,.82]);
+   setMat(0)}
+  setMat(0);
+  {const hx1=Math.min(P.x+R*1.1,COAST_X),hx0=P.x-R*1.1; // Stage51 edge lines stop at coast
+   if(hx1>hx0){flat((hx0+hx1)/2,y-RW/2+9,hx1-hx0,11,4.2,PAINTW,1);flat((hx0+hx1)/2,y+RW/2-9,hx1-hx0,11,4.2,PAINTW,1)}}
+  for(let x=Math.floor((P.x-R)/96)*96;x<P.x+R;x+=96){
+   if(x>COAST_X||roadDist(x)<RW/2+26)continue; // Stage51 no dashes over ocean
+   flat(x,y-8,64,8,4.4,PAINTY,1);flat(x,y+8,64,8,4.4,PAINTY,1)}
+  setMat(0)}
+ // zebra crosswalks + stop lines at every nearby intersection
+ for(let i=gx0;i<=gx1;i++)for(let j=gy0;j<=gy1;j++){yield;let x=i*ROAD,y=j*ROAD;_gm(x,y,340);
+  if(x>COAST_X||Math.hypot(x-P.x,y-P.y)>R*.78)continue; // Stage51 no crosswalks over ocean
+  setMat(0);
+  for(let k=-3;k<=3;k++){let wob=(hash(i*9+k,j*5)-.5)*3;
+   flat(x+k*30+wob,y-RW/2-24,16,38,4.6,PAINTW,1);flat(x+k*30-wob,y+RW/2+24,16,38,4.6,PAINTW,1);
+   flat(x-RW/2-24,y+k*30+wob,38,16,4.6,PAINTW,1);flat(x+RW/2+24,y+k*30-wob,38,16,4.6,PAINTW,1)}
+  setMat(4);flat(x,y,RW+10,RW+10,3.4,[.1,.11,.13],1);setMat(0); /* Stage662 dark intersection apron */
+  for(const sx of[1,-1])for(const sz of[1,-1]){setMat(2);box(x+sx*(RW/2+26),y+sz*(RW/2+26),34,34,0,7,[.68,.67,.62],[.8,.79,.74]);setMat(0);
+   flat(x+sx*(RW/2+26),y+sz*(RW/2+26),20,20,7.6,[.95,.8,.25],1)} /* corner islands + tactile pads */
+  flat(x-54,y-RW/2-52,88,9,4.6,PAINTW,1);flat(x+54,y+RW/2+52,88,9,4.6,PAINTW,1);   // stop lines
+  flat(x-RW/2-52,y+54,9,88,4.6,PAINTW,1);flat(x+RW/2+52,y-54,9,88,4.6,PAINTW,1);
+  for(const [ax,az,rot] of [[x+54,y-RW/2-102,0],[x-54,y+RW/2+102,1],[x-RW/2-102,y+54,2],[x+RW/2+102,y-54,3]]){
+   // straight-ahead arrow pointing toward the intersection
+   const dir=[[0,1],[0,-1],[1,0],[-1,0]][rot],side=[dir[1],dir[0]];
+   const P2=(along,lat)=>[ax+dir[0]*along+side[0]*lat,az+dir[1]*along+side[1]*lat];
+   let s1=P2(-38,-6),s2=P2(8,-6),s3=P2(8,6),s4=P2(-38,6);
+   quad([s1[0],4.6,s1[1]],[s2[0],4.6,s2[1]],[s3[0],4.6,s3[1]],[s4[0],4.6,s4[1]],PAINTW,1);
+   let h1=P2(8,-21),h2=P2(42,0),h3=P2(8,21);
+   tri([h1[0],4.6,h1[1]],[h2[0],4.6,h2[1]],[h3[0],4.6,h3[1]],PAINTW,1)}
+  setMat(0)}
+ /* Stage117 sample-block markings: parking bays + bike lane around
+    block (1,0) only — other streets unchanged until approval. */
+ _gm(0,0,0,1);{const bx0=ROAD,bx1=2*ROAD,by0=0,by1=ROAD;setMat(0);
+  for(let i=0;i<6;i++){const px=bx0+150+i*64; // south parking bays
+   flat(px,by0-RW/2+34,4,62,4.7,PAINTW,1);flat(px,by1+RW/2-34,4,62,4.7,PAINTW,1)}
+  flat(bx0+310,by0-RW/2+66,380,4,4.7,PAINTW,1);flat(bx0+310,by1+RW/2-66,380,4,4.7,PAINTW,1);
+  for(let i=0;i<6;i++){const pz=by0+150+i*64; // east/west parking bays
+   flat(bx1+RW/2-34,pz,62,4,4.7,PAINTW,1);flat(bx0-RW/2+34,pz,62,4,4.7,PAINTW,1)}
+  flat(bx0-RW/2+82,by0+310,26,380,4.65,[.2,.72,.42],1); // green bike lane west
+  flat(bx0-RW/2+66,by0+310,4,380,4.7,PAINTW,1);flat(bx0-RW/2+98,by0+310,4,380,4.7,PAINTW,1);
+  for(let i=0;i<3;i++){const az=by0+170+i*140; // bike arrows
+   quad([bx0-RW/2+76,4.75,az],[bx0-RW/2+88,4.75,az],[bx0-RW/2+82,4.75,az+34],[bx0-RW/2+82,4.75,az+34],PAINTW,1)}
+  setMat(0)}
+ /* Stage700 parking bays on near blocks citywide (sample-block look everywhere, static, no shadow cost) */
+ for(let bx=gx0;bx<=gx1;bx++)for(let by=gy0;by<=gy1;by++){yield;const _cx=bx*ROAD+ROAD/2,_cz=by*ROAD+ROAD/2;_gm(_cx,_cz,480);
+  if(bx===1&&by===0)continue;
+  if(_cx>COAST_X||Math.hypot(_cx-P.x,_cz-P.y)>R*.62)continue;setMat(0);
+  for(let i=0;i<6;i++){const px=bx*ROAD+150+i*64;
+   flat(px,by*ROAD-RW/2+34,4,62,4.7,PAINTW,1);flat(px,(by+1)*ROAD+RW/2-34,4,62,4.7,PAINTW,1)}
+  flat(bx*ROAD+310,by*ROAD-RW/2+66,380,4,4.7,PAINTW,1);
+  flat(bx*ROAD+310,(by+1)*ROAD+RW/2-66,380,4,4.7,PAINTW,1)}
+ /* Stage26 clean road: no patches/cracks/oil/manhole clutter */
+ for(let i=gx0;i<=gx1;i++)for(let j=gy0;j<=gy1;j++){yield;let x=i*ROAD,y=j*ROAD;_gm(x,y,340);
+  if(x>COAST_X||Math.hypot(x-P.x,y-P.y)>R*.72)continue; // Stage51 no sidewalk joints over ocean
+  // sidewalk expansion joints + red/white curb paint
+  for(let k=-3;k<=3;k++){
+   flat(x+RW/2+22,y+k*86,44,4,2.2,[.55,.54,.5],1);
+   flat(x-RW/2-22,y+k*86,44,4,2.2,[.55,.54,.5],1);
+   flat(x+RW/2+3,y+k*86+40,7,42,3.4,k%2?[.92,.3,.3]:[.95,.95,.92],1)}}
+ // diagonal avenues + ring highway (segmented ribbons)
+ const ribbon=(pts,w,col,yy)=>{for(let i=0;i<pts.length-1;i++){
+  let [ax,az]=pts[i],[bx2,bz]=pts[i+1];let dx=bx2-ax,dz=bz-az,l=Math.hypot(dx,dz)||1;
+  let nx=-dz/l*w/2,nz=dx/l*w/2;
+  quad([ax+nx,yy||2,az+nz],[ax-nx,yy||2,az-nz],[bx2-nx,yy||2,bz-nz],[bx2+nx,yy||2,bz+nz],col,1)}};
+ /* Stage30: actually draw the highways — outer ring (7600) + diagonal
+    avenues to +/-11200, only segments near the player. Buildings/trees
+    are cleared from these corridors in buildingAt/collideTrees, so the
+    ribbon is drivable with no invisible walls. */
+ setMat(4);
+ for(let i=0;i<120;i++){yield;if(i%4===0)_gm(Math.cos((i+2)/120*6.283)*OUTER_RING,Math.sin((i+2)/120*6.283)*OUTER_RING,900);let a1=i/120*6.283,a2=(i+1)/120*6.283;
+  let mx=Math.cos((a1+a2)/2)*OUTER_RING,mz=Math.sin((a1+a2)/2)*OUTER_RING;
+  if(Math.hypot(mx-P.x,mz-P.y)>R+600)continue;
+  ribbon([[Math.cos(a1)*OUTER_RING,Math.sin(a1)*OUTER_RING],
+          [Math.cos(a2)*OUTER_RING,Math.sin(a2)*OUTER_RING]],330,[.22,.23,.25],4.8);
+  for(const _o of[-150,150])ribbon([[Math.cos(a1)*(OUTER_RING+_o),Math.sin(a1)*(OUTER_RING+_o)],
+          [Math.cos(a2)*(OUTER_RING+_o),Math.sin(a2)*(OUTER_RING+_o)]],7,[.8,.81,.78],5.05);
+  if(i%2===0){ribbon([[Math.cos(a1)*OUTER_RING,Math.sin(a1)*OUTER_RING],
+          [Math.cos(a2)*OUTER_RING,Math.sin(a2)*OUTER_RING]],9,[.78,.58,.16],5.1);
+   for(const _o of[-75,75])ribbon([[Math.cos(a1)*(OUTER_RING+_o),Math.sin(a1)*(OUTER_RING+_o)],
+          [Math.cos(a2)*(OUTER_RING+_o),Math.sin(a2)*(OUTER_RING+_o)]],6,[.75,.76,.73],5.05)}}
+ for(const sg of[1,-1])for(let t=-11200;t<11200;t+=310){yield;_gm(t+155,sg*(t+155),300);
+  let mx=t+155,mz=sg*(t+155);
+  if(mx>COAST_X||Math.hypot(mx,mz)<3600||Math.hypot(mx-P.x,mz-P.y)>R+600)continue; // Stage51 diagonals end at coast
+  ribbon([[t,sg*t],[t+310,sg*(t+310)]],310,[.22,.23,.25],4.8);
+  if((t/310)%2===0)ribbon([[t,sg*t],[t+310,sg*(t+310)]],9,[.8,.81,.78],5.1)}
+ setMat(0);
+ /* Stage664 highway furniture: sign gantries + tunnel portals on the
+    ring (pillars outside the ribbon, drive-through, no collision). */
+ for(let gi=0;gi<8;gi++){yield;const a=gi/8*6.283+.39,gx=Math.cos(a)*OUTER_RING,gz=Math.sin(a)*OUTER_RING;_gm(gx,gz,320);
+  if(Math.hypot(gx-P.x,gz-P.y)>R+500)continue;
+  const rx=Math.cos(a),rz=Math.sin(a);
+  for(const sd of[1,-1])box(gx+rx*sd*185,gz+rz*sd*185,16,16,0,150,[.4,.45,.55]);
+  box(gx,gz,Math.abs(rx)>Math.abs(rz)?390:18,Math.abs(rx)>Math.abs(rz)?18:390,150,14,[.35,.4,.5]);
+  setMat(15);box(gx,gz,Math.abs(rx)>Math.abs(rz)?220:8,Math.abs(rx)>Math.abs(rz)?8:220,164,34,[.1,.42,.3],null);setMat(0)}
+ for(let ti=0;ti<4;ti++){yield;const a=ti/4*6.283+.78,tx=Math.cos(a)*OUTER_RING,tz=Math.sin(a)*OUTER_RING;_gm(tx,tz,380);
+  if(Math.hypot(tx-P.x,tz-P.y)>R+700)continue;
+  const rx=Math.cos(a),rz=Math.sin(a),txd=-rz,tzd=rx;
+  for(const sd of[1,-1])box(tx+rx*sd*190,tz+rz*sd*190,34,34,0,190,[.3,.32,.38],[.42,.45,.52]);
+  for(let k=0;k<9;k++){const t=k/8,ox=(t-.5)*380,oy=190+Math.sin(t*Math.PI)*70;
+   box(tx+rx*ox,tz+rz*ox,52,52,oy,26,[.36,.38,.45],[.48,.5,.58])}
+  setMat(15);for(let k=-2;k<=2;k++)box(tx+txd*30+rx*k*70,tz+tzd*30+rz*k*70,16,16,238,16,[1,.72,.3],null);setMat(0)}
+
+ /* Stage83 Carnival landmark: ferris ring + stalls at district centre,
+    only built when nearby (static cache), no collision (off-road plaza). */
+ _gm(-6820,-6510,620);if(Math.hypot(-6820-P.x,-6820-P.y)<R+500){setMat(0);
+  for(let i=0;i<24;i++){const a1=i/24*6.283,a2=(i+1)/24*6.283;
+   quad([-6820+Math.cos(a1)*300,330+Math.sin(a1)*300,-6510],[-6820+Math.cos(a2)*300,330+Math.sin(a2)*300,-6510],
+        [-6820+Math.cos(a2)*272,330+Math.sin(a2)*272,-6510],[-6820+Math.cos(a1)*272,330+Math.sin(a1)*272,-6510],
+        i%3?[.68,.3,.4]:[.2,.55,.62],1.3);
+   box(-6820+Math.cos(a1)*300,-6510,34,20,300+Math.sin(a1)*300,34,i%2?[.98,.8,.15]:[.6,.3,.95],[1,1,1])}
+  box(-7000,-6510,26,26,0,330,[.4,.45,.55]);box(-6640,-6510,26,26,0,330,[.4,.45,.55]);
+  for(let i=0;i<6;i++)box(-7300+i*190,-6250,120,90,0,64,[.95,.45,.2],[.98,.85,.3])}
+
+ /* Stage569 district landmarks: skyline identity + navigation anchors,
+    near-only static build like Carnival, no collision, off-road plazas. */
+ {const _lm=(x,y)=>{_gm(x,y,760);return Math.hypot(x-P.x,y-P.y)<R+2600}; /* Stage576 landmarks visible across districts as navigation anchors */
+  if(_lm(0,6200)){setMat(0); /* Summit peak + beacon */
+   for(let i=0;i<7;i++){const r=340-i*44;box(310,6510,r*2,r*2,i*62,64,i%2?[.42,.46,.55]:[.52,.57,.66],[.9,.93,.97])}
+   setMat(15);box(310,6510,26,26,434,60,[1,.3,.25],null);setMat(0)}
+  if(_lm(0,-6200)){setMat(0);box(310,-5890,60,60,0,520,[.16,.14,.3]); /* Neon sign tower */
+   setMat(15);for(let i=0;i<6;i++)box(310,-5890,120,18,120+i*68,44,i%2?[1,.25,.8]:[.2,.9,1],null);setMat(0)}
+  if(_lm(9900,0)){setMat(0); /* Harbor crane + containers */
+   box(10210,-310,40,40,0,380,[.9,.5,.15]);box(10210,310,40,40,0,380,[.9,.5,.15]);
+   box(10210,0,44,700,380,36,[.95,.6,.2]);box(10210,120,16,16,250,130,[.3,.32,.38]);
+   for(let i=0;i<6;i++)box(9600+(i%3)*170,420+Math.floor(i/3)*110,150,90,0,64,
+    [[.58,.24,.2],[.18,.34,.56],[.2,.46,.3],[.66,.5,.18],[.4,.28,.52],[.18,.5,.54]][i],[1,1,1])}
+  if(_lm(-9900,0)){setMat(0); /* Palm Coast giant palms */
+   for(const [px,pz] of [[-9590,310],[-9590,-310],[-10210,310]]){
+    box(px,pz,30,30,0,300,[.55,.42,.3]);
+    for(let i=0;i<8;i++){const a=i/8*6.283;
+     quad([px,308,pz],[px+Math.cos(a)*190,262,pz+Math.sin(a)*190],
+          [px+Math.cos(a+.3)*150,282,pz+Math.sin(a+.3)*150],[px,316,pz],[.14,.42,.22],1.15)}}}
+  if(_lm(6200,0)){setMat(0);box(6510,310,150,150,0,560,[.07,.06,.12]); /* Void monolith */
+   setMat(15);for(let i=0;i<5;i++)box(6510,310,158,20,80+i*110,10,[.65,.3,1],null);setMat(0)}
+  if(_lm(9200,9200)){setMat(0); /* Aurora arch */
+   box(8890,9510,44,44,0,340,[.3,.5,.55]);box(9510,9510,44,44,0,340,[.3,.5,.55]);
+   setMat(15);for(let i=0;i<12;i++){const a=i/11*Math.PI;
+    box(9200+Math.cos(a)*310,9510,54,26,340+Math.sin(a)*210,30,
+     [[.3,1,.7],[.3,.8,1],[.7,.4,1]][i%3],null)}setMat(0)}}
+ /* Stage86 bridges: raised deck + rails + pylons + cables where vertical
+    roads cross the river bands (y=kk*5120+2560). Visual only, road stays
+    flat/drivable underneath; near-player static cache only. */
+ for(let kk=Math.floor((P.y-R-2560)/5120);kk<=Math.ceil((P.y+R-2560)/5120);kk++){yield;
+  const ry=kk*5120+2560;_gm(P.x,ry,1900);if(Math.abs(ry-P.y)>1700)continue; // Stage86 perf
+  setMat(3);flat(P.x,ry,R*2.3,340,1.6,[.2,.68,.96],1.02);setMat(0); // river water
+  flat(P.x,ry-196,R*2.3,52,2,[.9,.82,.6],1);flat(P.x,ry+196,R*2.3,52,2,[.9,.82,.6],1); // banks
+  for(let i=gx0;i<=gx1;i++){const x=i*ROAD;if(x>COAST_X)continue;
+   if(Math.hypot(x-P.x,ry-P.y)>R+200)continue;
+   setMat(4);flat(x,ry,RW,430,7,ASPH,1);setMat(0); // deck
+   flat(x-8,ry,8,430,8.4,PAINTY,1);flat(x+8,ry,8,430,8.4,PAINTY,1);
+   for(const sd of[1,-1]){ // rails + posts + cable pylons
+    box(x+sd*(RW/2+8),ry,10,430,7,34,[.72,.76,.84],[.85,.88,.94]);
+    box(x+sd*(RW/2+8),ry,14,430,40,7,[.95,.45,.2],[1,.6,.3]);
+    for(let k=-3;k<=3;k++)box(x+sd*(RW/2+8),ry+k*60,8,8,7,40,[.55,.6,.7]);
+    box(x+sd*(RW/2+16),ry-150,20,20,0,300,[.62,.68,.78],[.8,.84,.9]);
+    box(x+sd*(RW/2+16),ry+150,20,20,0,300,[.62,.68,.78],[.8,.84,.9]);
+    setMat(15);box(x+sd*(RW/2+16),ry-150,12,12,300,14,[1,.75,.3],null);
+    box(x+sd*(RW/2+16),ry+150,12,12,300,14,[1,.75,.3],null);setMat(0);
+    for(let k=0;k<6;k++){const t0=k/6,t1=(k+1)/6; // sagging cables
+     const sag=t=>300-Math.sin(t*Math.PI)*190;
+     quad([x+sd*(RW/2+16),sag(t0),ry-150+t0*300],
+          [x+sd*(RW/2+16)+4,sag(t0),ry-150+t0*300],
+          [x+sd*(RW/2+16)+4,sag(t1),ry-150+t1*300],
+          [x+sd*(RW/2+16),sag(t1),ry-150+t1*300],[.25,.28,.34],1)}}}}
+ /* Stage657 horizon skyline: snapped-grid silhouette towers beyond the
+    static city so districts end in a skyline, not empty sky. Static since Stage701,
+    fog-tinted, no collision. */
+ if(!inEmberVault()){const _dr=((window.__gfxCur||{}).drawR||2720),_ring=_dr+760;
+  const _gx=Math.round(P.x/ROAD),_gy=Math.round(P.y/ROAD),_cells=Math.ceil(_ring/ROAD)+1;
+  setMat(5);
+  for(let i=-_cells;i<=_cells;i++)for(let j=-_cells;j<=_cells;j++){yield;
+   const bx=_gx+i,by=_gy+j,cx=bx*ROAD+ROAD/2,cz=by*ROAD+ROAD/2;_gm(cx,cz,360);
+   const d=Math.hypot(cx-P.x,cz-P.y);if(d<_ring-340||d>_ring+980||cx>COAST_X+900)continue;
+   const hh=hash(bx*7,by*11);if(hh<.3)continue;
+   const zone=zoneAt(cx,cz),core=Math.max(0,1-Math.hypot(cx,cz)/5200);
+   const ht=(150+Math.pow(hash(bx*3,by),1.25)*560)*zone.height*(1+core*1.7);
+   const w=190+hash(bx,by*5)*150,col=PAL[(Math.floor(hash(bx*3,by*7)*PAL.length)+zone.pal)%PAL.length];
+   box(cx,cz,w,w*.86,0,ht,col.map(v=>v*.72+.2),col.map(v=>v*.6+.24));
+   if(ht>430){box(cx,cz,w*.52,w*.46,ht,ht*.22,col.map(v=>v*.62+.18));
+    setMat(15);box(cx,cz,12,12,ht*1.22,14,[1,.42,.36],null);setMat(5)}}}
+ staticShadowStart=VN/10; // Stage32: flat ground/roads/markings never cast
+ // blocks: sidewalk slabs, varied buildings, parks, street props
+ for(let bx=gx0;bx<=gx1;bx++)for(let by=gy0;by<=gy1;by++){yield;
+  let b=buildingAt(bx,by),cx=bx*ROAD+ROAD/2,cz=by*ROAD+ROAD/2;
+  _shMarks.push([VN/10,cx,cz]);_lMarks.push([LVN/10,cx,cz]); // Stage306/706 per-block chunk marks
+  if(Math.hypot(cx-P.x,cz-P.y)>R+420)continue;
+  if(cx>10800){ // Stage51 harbor coast: sand then open water — no sidewalk slab framing the ocean like city blocks
+   if(cx>11400){setMat(3);flat(cx,cz,ROAD+2,ROAD+2,.8,[.22,.72,.98],1.02)}
+   else{setMat(2);flat(cx,cz,ROAD+2,ROAD+2,.8,[.93,.85,.62],1)}
+   setMat(0);continue}
+  setMat(2);flat(cx,cz,ROAD-RW+34,ROAD-RW+34,.6,(cx<-14500&&cz<-14500)?[.24,.2,.21]:[.55,.55,.53],1);setMat(0); // Stage306 sidewalk material reset restored (was comment-swallowed)
+  if(!b&&cx>10800){ // (kept) harbor coast blocks: sand then water, no park trees
+   if(cx>11400){setMat(3);flat(cx,cz,ROAD+2,ROAD+2,.8,[.22,.72,.98],1.02)}
+   else{setMat(2);flat(cx,cz,ROAD+2,ROAD+2,.8,[.93,.85,.62],1)}
+   setMat(0);continue}
+  if(!b&&isHighwayBlock(cx,cz)){ // highway shoulder paving under the ribbon
+   setMat(4);flat(cx,cz,ROAD+2,ROAD+2,1.2,[.3,.34,.3],1);setMat(0);continue}
+  if(!b){const _emb=cx<-14500&&cz<-14500; // Stage85 Ember Vault park = basalt + ember rocks, no green
+   setMat(_emb?4:1);flat(cx,cz,ROAD-RW-8,ROAD-RW-8,1,_emb?[.34,.3,.31]:zoneAt(cx,cz).grass,1);
+   setMat(2);flat(cx,cz,ROAD-RW-8,34,1.5,_emb?[.34,.24,.2]:[.72,.68,.6],1);
+   flat(cx,cz,34,ROAD-RW-8,1.5,_emb?[.34,.24,.2]:[.72,.68,.6],1);setMat(0);
+   if(_emb){for(let i=0;i<7;i++){const rx=cx+(hash(bx+i,by)-.5)*320,rz=cz+(hash(bx,by+i)-.5)*320;
+     box(rx,rz,30+hash(i,bx)*26,26+hash(i,by)*22,0,18+hash(bx+i,by+i)*30,[.14,.12,.14],[.22,.18,.17]);
+     if(i%2){setMat(15);box(rx,rz,12,12,30+hash(i,bx)*30,14,[1,.5,.15],null);setMat(0)}}continue}
+   if(propAlive('hedge:'+bx+','+by+',0'))hedge(cx-90,cz+90,190);
+   if(propAlive('hedge:'+bx+','+by+',1'))hedge(cx+110,cz-100,150);
+   for(let i=0;i<9;i++)if(propAlive('tree:'+bx+','+by+','+i))
+     tree(cx+(hash(bx+i,by)-.5)*300,cz+(hash(bx,by+i)-.5)*300,.82+hash(i,bx+by)*.36);
+   if(Math.hypot(cx-P.x,cz-P.y)<1500){setMat(9); // Stage260 grass tufts + flower dots, near parks only
+    for(let i=0;i<26;i++){const gx=cx+(hash(bx*31+i,by*7)-.5)*330,gz=cz+(hash(bx*7,by*31+i)-.5)*330;
+     ellip(0,5,0,9,6,9,[gx,1,0,gz],i%3?[.16,.38,.2]:[.22,.46,.24],1,8);
+     if(i%5===0){setMat(15);ellip(0,10,0,3,3,3,[gx+6,1,0,gz+4],i%10?[1,.62,.78]:[1,.9,.45],1.1,8);setMat(9)}}setMat(0)}
+   if(hash(bx*29,by*31)>.55){setMat(3);ellip(0,2,0,86,2,54,[cx+70,1,0,cz-70],[.25,.6,.9],1.05,18);setMat(0)} /* Stage664 park pond */
+   if(hash(bx*31,by*29)>.6){box(cx-110,cz-110,70,50,0,8,[.85,.45,.2],[.95,.6,.3]);box(cx-110,cz-110,8,8,8,54,[.5,.55,.65]);box(cx-82,cz-110,8,8,8,54,[.5,.55,.65]);box(cx-96,cz-110,64,8,58,8,[.9,.3,.35],[1,.45,.5])} /* playground */
+   if(propAlive('bench:'+bx+','+by+',0'))bench(cx-70,cz+42);
+   if(propAlive('bench:'+bx+','+by+',1'))bench(cx+80,cz-46);continue}
+  tower(bx,by,b); // buildings stay solid — only small props damage
+  if(propAlive('tree:'+bx+','+by+',a'))tree(bx*ROAD+RW/2+30,by*ROAD+RW/2+30,.88);
+  if(propAlive('tree:'+bx+','+by+',b'))tree(bx*ROAD+ROAD-RW/2-30,by*ROAD+ROAD-RW/2-30,.96);
+  if(hash(bx*7,by*3)>.55&&propAlive('cone:'+bx+','+by))cone(bx*ROAD+RW/2+18,by*ROAD+ROAD/2);
+  if(hash(bx*3,by*9)>.6&&propAlive('bench:'+bx+','+by+',c'))bench(cx,by*ROAD+RW/2+24);
+  if(Math.hypot(cx-P.x,cz-P.y)<1500){
+   if(hash(bx*11,by*13)>.5&&propAlive('hydrant:'+bx+','+by))hydrant(bx*ROAD+RW/2+26,by*ROAD+ROAD-RW/2-26);
+   if(hash(bx*13,by*11)>.45&&propAlive('sign:'+bx+','+by))streetSign(bx*ROAD+RW/2+30,by*ROAD+RW/2+30,bx,by);
+   if(propAlive('hedge:'+bx+','+by+',c'))hedge(cx,by*ROAD+RW/2+18,220)}}
+ _shMarks.push([VN/10,P.x,P.y,1]);_lMarks.push([LVN/10,P.x,P.y,1]); // Stage481/706 lamp tail own always-drawn chunk: last block chunk can cull now
+ for(let i=gx0;i<=gx1;i++)for(let j=gy0;j<=gy1;j++){yield;
+  if(i*ROAD>COAST_X||Math.hypot(i*ROAD-P.x,j*ROAD-P.y)>R*.87)continue; // Stage51 no lamps/traffic lights in the ocean
+  if(propAlive('lamp:'+i+','+j+',0'))lamp(i*ROAD+RW/2+22,j*ROAD-RW/2-22,-1,1);
+  if(propAlive('lamp:'+i+','+j+',1'))lamp(i*ROAD-RW/2-22,j*ROAD+RW/2+22,1,-1);
+  if(propAlive('traffic:'+i+','+j))trafficLight(i*ROAD+RW/2+24,j*ROAD+RW/2+24,-1,0);
+  if(propAlive('traffic:'+i+','+j+'b'))trafficLight(i*ROAD-RW/2-24,j*ROAD-RW/2-24,1,0);
+  if(hash(i*3,j*7)>.35&&propAlive('trash:'+i+','+j))trashCan(i*ROAD-RW/2-24,j*ROAD-RW/2-24)}
+return{x:P.x,y:P.y,verts:VN/10,leafVerts:LVN/10,shadowStart:staticShadowStart,
+   leafChunks:_lMarks.map((m,i)=>({start:m[0],end:i+1<_lMarks.length?_lMarks[i+1][0]:LVN/10,cx:m[1],cz:m[2],always:!!m[3]})).filter(c=>c.end>c.start),
+   groundChunks:_gMarks.map((m,i)=>({start:m[0],end:Math.min(i+1<_gMarks.length?_gMarks[i+1][0]:staticShadowStart,staticShadowStart),cx:m[1],cz:m[2],r:m[3],always:!!m[4]})).filter(c=>c.end>c.start),
+   shadowChunks:_shMarks.map((m,i)=>({start:Math.max(m[0],staticShadowStart),
+     end:i+1<_shMarks.length?_shMarks[i+1][0]:VN/10,cx:m[1],cz:m[2],always:!!m[3]}))
+     .filter(c=>c.end>c.start)};}
 const oldRender=render;
 render=function(){
  /* Stage24 smooth AA: supersample above CSS pixels (browser downscales =
@@ -9449,276 +9817,48 @@ render=function(){
 /* Stage32 perf: the city is deterministic/static, so build+upload it once
     and reuse until the player moves 520 units (built with +620 margin).
     Was: ~216k verts rebuilt in JS and re-uploaded every single frame. */
- if(!staticCache||window.__gfxDirty||Math.hypot(P.x-staticCache.x,P.y-staticCache.y)>900|| // Stage340 fewer full-city rebuild hitches (build radius +300 keeps same edge)
-   (propStaticDirtyAt&&performance.now()-propStaticDirtyAt>180)){ // Stage51 prop destroyed/bent/respawned
-  window.__gfxDirty=false;
-  propStaticDirtyAt=0;for(const st of propState.values())st.staticGone=true;
-  VN=0;const R=((window.__gfxCur||{}).drawR||2720)+300; /* Stage340 */ let staticShadowStart=0;const _shMarks=[]; // Stage306 shadow chunks
- const gx0=Math.floor((P.x-R)/ROAD),gx1=Math.ceil((P.x+R)/ROAD);
- const gy0=Math.floor((P.y-R)/ROAD),gy1=Math.ceil((P.y+R)/ROAD);
- /* Stage24 road quality: neutral asphalt tone, worn wheel tracks, gutter
-    strips, raised curbs, textured worn paint markings */
- const ASPH=[.12,.13,.15] /* Stage662 dark premium asphalt, paint pops */ /* Stage294 dark asphalt */,PAINTW=[.88,.89,.87],PAINTY=[.92,.66,.12]; // worn paint, not neon // Stage81 darker asphalt, lines pop
- for(let i=gx0;i<=gx1;i++){let x=i*ROAD;if(x>COAST_X)continue; // Stage51 no vertical roads over beach/ocean
-  for(let yy=P.y-R;yy<P.y+R;yy+=ROAD){setMat(2);flat(x,yy+ROAD/2,RW+44,ROAD+2,1,[.66,.65,.6],1);
-   setMat(4);flat(x,yy+ROAD/2,RW,ROAD+2,3,ASPH,1);
-   setMat(2);
-   box(x-RW/2-5,yy+ROAD/2,10,ROAD-RW,0,8,[.78,.77,.72],[.88,.87,.82]);   // raised curb
-   box(x+RW/2+5,yy+ROAD/2,10,ROAD-RW,0,8,[.78,.77,.72],[.88,.87,.82]);
-   setMat(0)}
-  for(let yy=Math.floor((P.y-R)/ROAD)*ROAD;yy<P.y+R;yy+=ROAD){if(Math.abs(x)%(ROAD*2))continue; /* Stage662 raised median, gaps at intersections */
-   setMat(2);box(x,yy+ROAD/2,16,ROAD-RW-30,3,7,[.5,.52,.5],[.62,.64,.6]);setMat(1);flat(x,yy+ROAD/2,13,ROAD-RW-36,10.5,[.22,.42,.26],1);setMat(0)}
-  setMat(0);
-  flat(x-RW/2+9,P.y,11,R*2.2,4.2,PAINTW,1);flat(x+RW/2-9,P.y,11,R*2.2,4.2,PAINTW,1); // crisp white edge lines
-  for(let y=Math.floor((P.y-R)/96)*96;y<P.y+R;y+=96){
-   if(roadDist(y)<RW/2+26)continue;
-   flat(x-8,y,8,64,4.4,PAINTY,1);flat(x+8,y,8,64,4.4,PAINTY,1)}         // crisp double-yellow
-  setMat(0)}
- for(let i=gy0;i<=gy1;i++){let y=i*ROAD;
-  for(let xx=P.x-R;xx<P.x+R;xx+=ROAD){if(xx>COAST_X)continue; // Stage51 horizontal roads end at the beach
-   setMat(2);flat(xx+ROAD/2,y,ROAD+2,RW+44,1,[.66,.65,.6],1);
-   setMat(4);flat(xx+ROAD/2,y,ROAD+2,RW,3,ASPH,1);
-   setMat(2);
-   box(xx+ROAD/2,y-RW/2-5,ROAD-RW,10,0,8,[.78,.77,.72],[.88,.87,.82]);
-   box(xx+ROAD/2,y+RW/2+5,ROAD-RW,10,0,8,[.78,.77,.72],[.88,.87,.82]);
-   setMat(0)}
-  setMat(0);
-  {const hx1=Math.min(P.x+R*1.1,COAST_X),hx0=P.x-R*1.1; // Stage51 edge lines stop at coast
-   if(hx1>hx0){flat((hx0+hx1)/2,y-RW/2+9,hx1-hx0,11,4.2,PAINTW,1);flat((hx0+hx1)/2,y+RW/2-9,hx1-hx0,11,4.2,PAINTW,1)}}
-  for(let x=Math.floor((P.x-R)/96)*96;x<P.x+R;x+=96){
-   if(x>COAST_X||roadDist(x)<RW/2+26)continue; // Stage51 no dashes over ocean
-   flat(x,y-8,64,8,4.4,PAINTY,1);flat(x,y+8,64,8,4.4,PAINTY,1)}
-  setMat(0)}
- // zebra crosswalks + stop lines at every nearby intersection
- for(let i=gx0;i<=gx1;i++)for(let j=gy0;j<=gy1;j++){let x=i*ROAD,y=j*ROAD;
-  if(x>COAST_X||Math.hypot(x-P.x,y-P.y)>R*.78)continue; // Stage51 no crosswalks over ocean
-  setMat(0);
-  for(let k=-3;k<=3;k++){let wob=(hash(i*9+k,j*5)-.5)*3;
-   flat(x+k*30+wob,y-RW/2-24,16,38,4.6,PAINTW,1);flat(x+k*30-wob,y+RW/2+24,16,38,4.6,PAINTW,1);
-   flat(x-RW/2-24,y+k*30+wob,38,16,4.6,PAINTW,1);flat(x+RW/2+24,y+k*30-wob,38,16,4.6,PAINTW,1)}
-  setMat(4);flat(x,y,RW+10,RW+10,3.4,[.1,.11,.13],1);setMat(0); /* Stage662 dark intersection apron */
-  for(const sx of[1,-1])for(const sz of[1,-1]){setMat(2);box(x+sx*(RW/2+26),y+sz*(RW/2+26),34,34,0,7,[.68,.67,.62],[.8,.79,.74]);setMat(0);
-   flat(x+sx*(RW/2+26),y+sz*(RW/2+26),20,20,7.6,[.95,.8,.25],1)} /* corner islands + tactile pads */
-  flat(x-54,y-RW/2-52,88,9,4.6,PAINTW,1);flat(x+54,y+RW/2+52,88,9,4.6,PAINTW,1);   // stop lines
-  flat(x-RW/2-52,y+54,9,88,4.6,PAINTW,1);flat(x+RW/2+52,y-54,9,88,4.6,PAINTW,1);
-  for(const [ax,az,rot] of [[x+54,y-RW/2-102,0],[x-54,y+RW/2+102,1],[x-RW/2-102,y+54,2],[x+RW/2+102,y-54,3]]){
-   // straight-ahead arrow pointing toward the intersection
-   const dir=[[0,1],[0,-1],[1,0],[-1,0]][rot],side=[dir[1],dir[0]];
-   const P2=(along,lat)=>[ax+dir[0]*along+side[0]*lat,az+dir[1]*along+side[1]*lat];
-   let s1=P2(-38,-6),s2=P2(8,-6),s3=P2(8,6),s4=P2(-38,6);
-   quad([s1[0],4.6,s1[1]],[s2[0],4.6,s2[1]],[s3[0],4.6,s3[1]],[s4[0],4.6,s4[1]],PAINTW,1);
-   let h1=P2(8,-21),h2=P2(42,0),h3=P2(8,21);
-   tri([h1[0],4.6,h1[1]],[h2[0],4.6,h2[1]],[h3[0],4.6,h3[1]],PAINTW,1)}
-  setMat(0)}
- /* Stage117 sample-block markings: parking bays + bike lane around
-    block (1,0) only — other streets unchanged until approval. */
- {const bx0=ROAD,bx1=2*ROAD,by0=0,by1=ROAD;setMat(0);
-  for(let i=0;i<6;i++){const px=bx0+150+i*64; // south parking bays
-   flat(px,by0-RW/2+34,4,62,4.7,PAINTW,1);flat(px,by1+RW/2-34,4,62,4.7,PAINTW,1)}
-  flat(bx0+310,by0-RW/2+66,380,4,4.7,PAINTW,1);flat(bx0+310,by1+RW/2-66,380,4,4.7,PAINTW,1);
-  for(let i=0;i<6;i++){const pz=by0+150+i*64; // east/west parking bays
-   flat(bx1+RW/2-34,pz,62,4,4.7,PAINTW,1);flat(bx0-RW/2+34,pz,62,4,4.7,PAINTW,1)}
-  flat(bx0-RW/2+82,by0+310,26,380,4.65,[.2,.72,.42],1); // green bike lane west
-  flat(bx0-RW/2+66,by0+310,4,380,4.7,PAINTW,1);flat(bx0-RW/2+98,by0+310,4,380,4.7,PAINTW,1);
-  for(let i=0;i<3;i++){const az=by0+170+i*140; // bike arrows
-   quad([bx0-RW/2+76,4.75,az],[bx0-RW/2+88,4.75,az],[bx0-RW/2+82,4.75,az+34],[bx0-RW/2+82,4.75,az+34],PAINTW,1)}
-  setMat(0)}
- /* Stage700 parking bays on near blocks citywide (sample-block look everywhere, static, no shadow cost) */
- for(let bx=gx0;bx<=gx1;bx++)for(let by=gy0;by<=gy1;by++){
-  if(bx===1&&by===0)continue;const _cx=bx*ROAD+ROAD/2,_cz=by*ROAD+ROAD/2;
-  if(_cx>COAST_X||Math.hypot(_cx-P.x,_cz-P.y)>R*.62)continue;setMat(0);
-  for(let i=0;i<6;i++){const px=bx*ROAD+150+i*64;
-   flat(px,by*ROAD-RW/2+34,4,62,4.7,PAINTW,1);flat(px,(by+1)*ROAD+RW/2-34,4,62,4.7,PAINTW,1)}
-  flat(bx*ROAD+310,by*ROAD-RW/2+66,380,4,4.7,PAINTW,1);
-  flat(bx*ROAD+310,(by+1)*ROAD+RW/2-66,380,4,4.7,PAINTW,1)}
- /* Stage26 clean road: no patches/cracks/oil/manhole clutter */
- for(let i=gx0;i<=gx1;i++)for(let j=gy0;j<=gy1;j++){let x=i*ROAD,y=j*ROAD;
-  if(x>COAST_X||Math.hypot(x-P.x,y-P.y)>R*.72)continue; // Stage51 no sidewalk joints over ocean
-  // sidewalk expansion joints + red/white curb paint
-  for(let k=-3;k<=3;k++){
-   flat(x+RW/2+22,y+k*86,44,4,2.2,[.55,.54,.5],1);
-   flat(x-RW/2-22,y+k*86,44,4,2.2,[.55,.54,.5],1);
-   flat(x+RW/2+3,y+k*86+40,7,42,3.4,k%2?[.92,.3,.3]:[.95,.95,.92],1)}}
- // diagonal avenues + ring highway (segmented ribbons)
- const ribbon=(pts,w,col,yy)=>{for(let i=0;i<pts.length-1;i++){
-  let [ax,az]=pts[i],[bx2,bz]=pts[i+1];let dx=bx2-ax,dz=bz-az,l=Math.hypot(dx,dz)||1;
-  let nx=-dz/l*w/2,nz=dx/l*w/2;
-  quad([ax+nx,yy||2,az+nz],[ax-nx,yy||2,az-nz],[bx2-nx,yy||2,bz-nz],[bx2+nx,yy||2,bz+nz],col,1)}};
- /* Stage30: actually draw the highways — outer ring (7600) + diagonal
-    avenues to +/-11200, only segments near the player. Buildings/trees
-    are cleared from these corridors in buildingAt/collideTrees, so the
-    ribbon is drivable with no invisible walls. */
- setMat(4);
- for(let i=0;i<120;i++){let a1=i/120*6.283,a2=(i+1)/120*6.283;
-  let mx=Math.cos((a1+a2)/2)*OUTER_RING,mz=Math.sin((a1+a2)/2)*OUTER_RING;
-  if(Math.hypot(mx-P.x,mz-P.y)>R+600)continue;
-  ribbon([[Math.cos(a1)*OUTER_RING,Math.sin(a1)*OUTER_RING],
-          [Math.cos(a2)*OUTER_RING,Math.sin(a2)*OUTER_RING]],330,[.22,.23,.25],4.8);
-  for(const _o of[-150,150])ribbon([[Math.cos(a1)*(OUTER_RING+_o),Math.sin(a1)*(OUTER_RING+_o)],
-          [Math.cos(a2)*(OUTER_RING+_o),Math.sin(a2)*(OUTER_RING+_o)]],7,[.8,.81,.78],5.05);
-  if(i%2===0){ribbon([[Math.cos(a1)*OUTER_RING,Math.sin(a1)*OUTER_RING],
-          [Math.cos(a2)*OUTER_RING,Math.sin(a2)*OUTER_RING]],9,[.78,.58,.16],5.1);
-   for(const _o of[-75,75])ribbon([[Math.cos(a1)*(OUTER_RING+_o),Math.sin(a1)*(OUTER_RING+_o)],
-          [Math.cos(a2)*(OUTER_RING+_o),Math.sin(a2)*(OUTER_RING+_o)]],6,[.75,.76,.73],5.05)}}
- for(const sg of[1,-1])for(let t=-11200;t<11200;t+=310){
-  let mx=t+155,mz=sg*(t+155);
-  if(mx>COAST_X||Math.hypot(mx,mz)<3600||Math.hypot(mx-P.x,mz-P.y)>R+600)continue; // Stage51 diagonals end at coast
-  ribbon([[t,sg*t],[t+310,sg*(t+310)]],310,[.22,.23,.25],4.8);
-  if((t/310)%2===0)ribbon([[t,sg*t],[t+310,sg*(t+310)]],9,[.8,.81,.78],5.1)}
- setMat(0);
- /* Stage664 highway furniture: sign gantries + tunnel portals on the
-    ring (pillars outside the ribbon, drive-through, no collision). */
- for(let gi=0;gi<8;gi++){const a=gi/8*6.283+.39,gx=Math.cos(a)*OUTER_RING,gz=Math.sin(a)*OUTER_RING;
-  if(Math.hypot(gx-P.x,gz-P.y)>R+500)continue;
-  const rx=Math.cos(a),rz=Math.sin(a);
-  for(const sd of[1,-1])box(gx+rx*sd*185,gz+rz*sd*185,16,16,0,150,[.4,.45,.55]);
-  box(gx,gz,Math.abs(rx)>Math.abs(rz)?390:18,Math.abs(rx)>Math.abs(rz)?18:390,150,14,[.35,.4,.5]);
-  setMat(15);box(gx,gz,Math.abs(rx)>Math.abs(rz)?220:8,Math.abs(rx)>Math.abs(rz)?8:220,164,34,[.1,.42,.3],null);setMat(0)}
- for(let ti=0;ti<4;ti++){const a=ti/4*6.283+.78,tx=Math.cos(a)*OUTER_RING,tz=Math.sin(a)*OUTER_RING;
-  if(Math.hypot(tx-P.x,tz-P.y)>R+700)continue;
-  const rx=Math.cos(a),rz=Math.sin(a),txd=-rz,tzd=rx;
-  for(const sd of[1,-1])box(tx+rx*sd*190,tz+rz*sd*190,34,34,0,190,[.3,.32,.38],[.42,.45,.52]);
-  for(let k=0;k<9;k++){const t=k/8,ox=(t-.5)*380,oy=190+Math.sin(t*Math.PI)*70;
-   box(tx+rx*ox,tz+rz*ox,52,52,oy,26,[.36,.38,.45],[.48,.5,.58])}
-  setMat(15);for(let k=-2;k<=2;k++)box(tx+txd*30+rx*k*70,tz+tzd*30+rz*k*70,16,16,238,16,[1,.72,.3],null);setMat(0)}
-
- /* Stage83 Carnival landmark: ferris ring + stalls at district centre,
-    only built when nearby (static cache), no collision (off-road plaza). */
- if(Math.hypot(-6820-P.x,-6820-P.y)<R+500){setMat(0);
-  for(let i=0;i<24;i++){const a1=i/24*6.283,a2=(i+1)/24*6.283;
-   quad([-6820+Math.cos(a1)*300,330+Math.sin(a1)*300,-6510],[-6820+Math.cos(a2)*300,330+Math.sin(a2)*300,-6510],
-        [-6820+Math.cos(a2)*272,330+Math.sin(a2)*272,-6510],[-6820+Math.cos(a1)*272,330+Math.sin(a1)*272,-6510],
-        i%3?[.68,.3,.4]:[.2,.55,.62],1.3);
-   box(-6820+Math.cos(a1)*300,-6510,34,20,300+Math.sin(a1)*300,34,i%2?[.98,.8,.15]:[.6,.3,.95],[1,1,1])}
-  box(-7000,-6510,26,26,0,330,[.4,.45,.55]);box(-6640,-6510,26,26,0,330,[.4,.45,.55]);
-  for(let i=0;i<6;i++)box(-7300+i*190,-6250,120,90,0,64,[.95,.45,.2],[.98,.85,.3])}
-
- /* Stage569 district landmarks: skyline identity + navigation anchors,
-    near-only static build like Carnival, no collision, off-road plazas. */
- {const _lm=(x,y)=>Math.hypot(x-P.x,y-P.y)<R+2600; /* Stage576 landmarks visible across districts as navigation anchors */
-  if(_lm(0,6200)){setMat(0); /* Summit peak + beacon */
-   for(let i=0;i<7;i++){const r=340-i*44;box(310,6510,r*2,r*2,i*62,64,i%2?[.42,.46,.55]:[.52,.57,.66],[.9,.93,.97])}
-   setMat(15);box(310,6510,26,26,434,60,[1,.3,.25],null);setMat(0)}
-  if(_lm(0,-6200)){setMat(0);box(310,-5890,60,60,0,520,[.16,.14,.3]); /* Neon sign tower */
-   setMat(15);for(let i=0;i<6;i++)box(310,-5890,120,18,120+i*68,44,i%2?[1,.25,.8]:[.2,.9,1],null);setMat(0)}
-  if(_lm(9900,0)){setMat(0); /* Harbor crane + containers */
-   box(10210,-310,40,40,0,380,[.9,.5,.15]);box(10210,310,40,40,0,380,[.9,.5,.15]);
-   box(10210,0,44,700,380,36,[.95,.6,.2]);box(10210,120,16,16,250,130,[.3,.32,.38]);
-   for(let i=0;i<6;i++)box(9600+(i%3)*170,420+Math.floor(i/3)*110,150,90,0,64,
-    [[.58,.24,.2],[.18,.34,.56],[.2,.46,.3],[.66,.5,.18],[.4,.28,.52],[.18,.5,.54]][i],[1,1,1])}
-  if(_lm(-9900,0)){setMat(0); /* Palm Coast giant palms */
-   for(const [px,pz] of [[-9590,310],[-9590,-310],[-10210,310]]){
-    box(px,pz,30,30,0,300,[.55,.42,.3]);
-    for(let i=0;i<8;i++){const a=i/8*6.283;
-     quad([px,308,pz],[px+Math.cos(a)*190,262,pz+Math.sin(a)*190],
-          [px+Math.cos(a+.3)*150,282,pz+Math.sin(a+.3)*150],[px,316,pz],[.14,.42,.22],1.15)}}}
-  if(_lm(6200,0)){setMat(0);box(6510,310,150,150,0,560,[.07,.06,.12]); /* Void monolith */
-   setMat(15);for(let i=0;i<5;i++)box(6510,310,158,20,80+i*110,10,[.65,.3,1],null);setMat(0)}
-  if(_lm(9200,9200)){setMat(0); /* Aurora arch */
-   box(8890,9510,44,44,0,340,[.3,.5,.55]);box(9510,9510,44,44,0,340,[.3,.5,.55]);
-   setMat(15);for(let i=0;i<12;i++){const a=i/11*Math.PI;
-    box(9200+Math.cos(a)*310,9510,54,26,340+Math.sin(a)*210,30,
-     [[.3,1,.7],[.3,.8,1],[.7,.4,1]][i%3],null)}setMat(0)}}
- /* Stage86 bridges: raised deck + rails + pylons + cables where vertical
-    roads cross the river bands (y=kk*5120+2560). Visual only, road stays
-    flat/drivable underneath; near-player static cache only. */
- for(let kk=Math.floor((P.y-R-2560)/5120);kk<=Math.ceil((P.y+R-2560)/5120);kk++){
-  const ry=kk*5120+2560;if(Math.abs(ry-P.y)>1700)continue; // Stage86 perf
-  setMat(3);flat(P.x,ry,R*2.3,340,1.6,[.2,.68,.96],1.02);setMat(0); // river water
-  flat(P.x,ry-196,R*2.3,52,2,[.9,.82,.6],1);flat(P.x,ry+196,R*2.3,52,2,[.9,.82,.6],1); // banks
-  for(let i=gx0;i<=gx1;i++){const x=i*ROAD;if(x>COAST_X)continue;
-   if(Math.hypot(x-P.x,ry-P.y)>R+200)continue;
-   setMat(4);flat(x,ry,RW,430,7,ASPH,1);setMat(0); // deck
-   flat(x-8,ry,8,430,8.4,PAINTY,1);flat(x+8,ry,8,430,8.4,PAINTY,1);
-   for(const sd of[1,-1]){ // rails + posts + cable pylons
-    box(x+sd*(RW/2+8),ry,10,430,7,34,[.72,.76,.84],[.85,.88,.94]);
-    box(x+sd*(RW/2+8),ry,14,430,40,7,[.95,.45,.2],[1,.6,.3]);
-    for(let k=-3;k<=3;k++)box(x+sd*(RW/2+8),ry+k*60,8,8,7,40,[.55,.6,.7]);
-    box(x+sd*(RW/2+16),ry-150,20,20,0,300,[.62,.68,.78],[.8,.84,.9]);
-    box(x+sd*(RW/2+16),ry+150,20,20,0,300,[.62,.68,.78],[.8,.84,.9]);
-    setMat(15);box(x+sd*(RW/2+16),ry-150,12,12,300,14,[1,.75,.3],null);
-    box(x+sd*(RW/2+16),ry+150,12,12,300,14,[1,.75,.3],null);setMat(0);
-    for(let k=0;k<6;k++){const t0=k/6,t1=(k+1)/6; // sagging cables
-     const sag=t=>300-Math.sin(t*Math.PI)*190;
-     quad([x+sd*(RW/2+16),sag(t0),ry-150+t0*300],
-          [x+sd*(RW/2+16)+4,sag(t0),ry-150+t0*300],
-          [x+sd*(RW/2+16)+4,sag(t1),ry-150+t1*300],
-          [x+sd*(RW/2+16),sag(t1),ry-150+t1*300],[.25,.28,.34],1)}}}}
- /* Stage657 horizon skyline: snapped-grid silhouette towers beyond the
-    static city so districts end in a skyline, not empty sky. Static since Stage701,
-    fog-tinted, no collision. */
- if(!inEmberVault()){const _dr=((window.__gfxCur||{}).drawR||2720),_ring=_dr+760;
-  const _gx=Math.round(P.x/ROAD),_gy=Math.round(P.y/ROAD),_cells=Math.ceil(_ring/ROAD)+1;
-  setMat(5);
-  for(let i=-_cells;i<=_cells;i++)for(let j=-_cells;j<=_cells;j++){
-   const bx=_gx+i,by=_gy+j,cx=bx*ROAD+ROAD/2,cz=by*ROAD+ROAD/2;
-   const d=Math.hypot(cx-P.x,cz-P.y);if(d<_ring-340||d>_ring+980||cx>COAST_X+900)continue;
-   const hh=hash(bx*7,by*11);if(hh<.3)continue;
-   const zone=zoneAt(cx,cz),core=Math.max(0,1-Math.hypot(cx,cz)/5200);
-   const ht=(150+Math.pow(hash(bx*3,by),1.25)*560)*zone.height*(1+core*1.7);
-   const w=190+hash(bx,by*5)*150,col=PAL[(Math.floor(hash(bx*3,by*7)*PAL.length)+zone.pal)%PAL.length];
-   box(cx,cz,w,w*.86,0,ht,col.map(v=>v*.72+.2),col.map(v=>v*.6+.24));
-   if(ht>430){box(cx,cz,w*.52,w*.46,ht,ht*.22,col.map(v=>v*.62+.18));
-    setMat(15);box(cx,cz,12,12,ht*1.22,14,[1,.42,.36],null);setMat(5)}}}
- staticShadowStart=VN/10; // Stage32: flat ground/roads/markings never cast
- // blocks: sidewalk slabs, varied buildings, parks, street props
- for(let bx=gx0;bx<=gx1;bx++)for(let by=gy0;by<=gy1;by++){
-  let b=buildingAt(bx,by),cx=bx*ROAD+ROAD/2,cz=by*ROAD+ROAD/2;
-  _shMarks.push([VN/10,cx,cz]); // Stage306 per-block shadow chunk mark
-  if(Math.hypot(cx-P.x,cz-P.y)>R+420)continue;
-  if(cx>10800){ // Stage51 harbor coast: sand then open water — no sidewalk slab framing the ocean like city blocks
-   if(cx>11400){setMat(3);flat(cx,cz,ROAD+2,ROAD+2,.8,[.22,.72,.98],1.02)}
-   else{setMat(2);flat(cx,cz,ROAD+2,ROAD+2,.8,[.93,.85,.62],1)}
-   setMat(0);continue}
-  setMat(2);flat(cx,cz,ROAD-RW+34,ROAD-RW+34,.6,(cx<-14500&&cz<-14500)?[.24,.2,.21]:[.55,.55,.53],1);setMat(0); // Stage306 sidewalk material reset restored (was comment-swallowed)
-  if(!b&&cx>10800){ // (kept) harbor coast blocks: sand then water, no park trees
-   if(cx>11400){setMat(3);flat(cx,cz,ROAD+2,ROAD+2,.8,[.22,.72,.98],1.02)}
-   else{setMat(2);flat(cx,cz,ROAD+2,ROAD+2,.8,[.93,.85,.62],1)}
-   setMat(0);continue}
-  if(!b&&isHighwayBlock(cx,cz)){ // highway shoulder paving under the ribbon
-   setMat(4);flat(cx,cz,ROAD+2,ROAD+2,1.2,[.3,.34,.3],1);setMat(0);continue}
-  if(!b){const _emb=cx<-14500&&cz<-14500; // Stage85 Ember Vault park = basalt + ember rocks, no green
-   setMat(_emb?4:1);flat(cx,cz,ROAD-RW-8,ROAD-RW-8,1,_emb?[.34,.3,.31]:zoneAt(cx,cz).grass,1);
-   setMat(2);flat(cx,cz,ROAD-RW-8,34,1.5,_emb?[.34,.24,.2]:[.72,.68,.6],1);
-   flat(cx,cz,34,ROAD-RW-8,1.5,_emb?[.34,.24,.2]:[.72,.68,.6],1);setMat(0);
-   if(_emb){for(let i=0;i<7;i++){const rx=cx+(hash(bx+i,by)-.5)*320,rz=cz+(hash(bx,by+i)-.5)*320;
-     box(rx,rz,30+hash(i,bx)*26,26+hash(i,by)*22,0,18+hash(bx+i,by+i)*30,[.14,.12,.14],[.22,.18,.17]);
-     if(i%2){setMat(15);box(rx,rz,12,12,30+hash(i,bx)*30,14,[1,.5,.15],null);setMat(0)}}continue}
-   if(propAlive('hedge:'+bx+','+by+',0'))hedge(cx-90,cz+90,190);
-   if(propAlive('hedge:'+bx+','+by+',1'))hedge(cx+110,cz-100,150);
-   for(let i=0;i<9;i++)if(propAlive('tree:'+bx+','+by+','+i))
-     tree(cx+(hash(bx+i,by)-.5)*300,cz+(hash(bx,by+i)-.5)*300,.82+hash(i,bx+by)*.36);
-   if(Math.hypot(cx-P.x,cz-P.y)<1500){setMat(9); // Stage260 grass tufts + flower dots, near parks only
-    for(let i=0;i<26;i++){const gx=cx+(hash(bx*31+i,by*7)-.5)*330,gz=cz+(hash(bx*7,by*31+i)-.5)*330;
-     ellip(0,5,0,9,6,9,[gx,1,0,gz],i%3?[.16,.38,.2]:[.22,.46,.24],1,8);
-     if(i%5===0){setMat(15);ellip(0,10,0,3,3,3,[gx+6,1,0,gz+4],i%10?[1,.62,.78]:[1,.9,.45],1.1,8);setMat(9)}}setMat(0)}
-   if(hash(bx*29,by*31)>.55){setMat(3);ellip(0,2,0,86,2,54,[cx+70,1,0,cz-70],[.25,.6,.9],1.05,18);setMat(0)} /* Stage664 park pond */
-   if(hash(bx*31,by*29)>.6){box(cx-110,cz-110,70,50,0,8,[.85,.45,.2],[.95,.6,.3]);box(cx-110,cz-110,8,8,8,54,[.5,.55,.65]);box(cx-82,cz-110,8,8,8,54,[.5,.55,.65]);box(cx-96,cz-110,64,8,58,8,[.9,.3,.35],[1,.45,.5])} /* playground */
-   if(propAlive('bench:'+bx+','+by+',0'))bench(cx-70,cz+42);
-   if(propAlive('bench:'+bx+','+by+',1'))bench(cx+80,cz-46);continue}
-  tower(bx,by,b); // buildings stay solid — only small props damage
-  if(propAlive('tree:'+bx+','+by+',a'))tree(bx*ROAD+RW/2+30,by*ROAD+RW/2+30,.88);
-  if(propAlive('tree:'+bx+','+by+',b'))tree(bx*ROAD+ROAD-RW/2-30,by*ROAD+ROAD-RW/2-30,.96);
-  if(hash(bx*7,by*3)>.55&&propAlive('cone:'+bx+','+by))cone(bx*ROAD+RW/2+18,by*ROAD+ROAD/2);
-  if(hash(bx*3,by*9)>.6&&propAlive('bench:'+bx+','+by+',c'))bench(cx,by*ROAD+RW/2+24);
-  if(Math.hypot(cx-P.x,cz-P.y)<1500){
-   if(hash(bx*11,by*13)>.5&&propAlive('hydrant:'+bx+','+by))hydrant(bx*ROAD+RW/2+26,by*ROAD+ROAD-RW/2-26);
-   if(hash(bx*13,by*11)>.45&&propAlive('sign:'+bx+','+by))streetSign(bx*ROAD+RW/2+30,by*ROAD+RW/2+30,bx,by);
-   if(propAlive('hedge:'+bx+','+by+',c'))hedge(cx,by*ROAD+RW/2+18,220)}}
- _shMarks.push([VN/10,P.x,P.y,1]); // Stage481 lamp tail own always-drawn chunk: last block chunk can cull now
- for(let i=gx0;i<=gx1;i++)for(let j=gy0;j<=gy1;j++){
-  if(i*ROAD>COAST_X||Math.hypot(i*ROAD-P.x,j*ROAD-P.y)>R*.87)continue; // Stage51 no lamps/traffic lights in the ocean
-  if(propAlive('lamp:'+i+','+j+',0'))lamp(i*ROAD+RW/2+22,j*ROAD-RW/2-22,-1,1);
-  if(propAlive('lamp:'+i+','+j+',1'))lamp(i*ROAD-RW/2-22,j*ROAD+RW/2+22,1,-1);
-  if(propAlive('traffic:'+i+','+j))trafficLight(i*ROAD+RW/2+24,j*ROAD+RW/2+24,-1,0);
-  if(propAlive('traffic:'+i+','+j+'b'))trafficLight(i*ROAD-RW/2-24,j*ROAD-RW/2-24,1,0);
-  if(hash(i*3,j*7)>.35&&propAlive('trash:'+i+','+j))trashCan(i*ROAD-RW/2-24,j*ROAD-RW/2-24)}
-  staticCache={x:P.x,y:P.y,verts:VN/10,shadowStart:staticShadowStart,
-   shadowChunks:_shMarks.map((m,i)=>({start:Math.max(m[0],staticShadowStart),
-     end:i+1<_shMarks.length?_shMarks[i+1][0]:VN/10,cx:m[1],cz:m[2],always:!!m[3]}))
-     .filter(c=>c.end>c.start)}; // Stage306 lamp tail rides last chunk (small)
-  gl.bindBuffer(gl.ARRAY_BUFFER,sbuf);
-  gl.bufferData(gl.ARRAY_BUFFER,V.subarray(0,VN),gl.STATIC_DRAW)}
+/* Stage704 time-sliced static rebuild: build+upload spread over frames
+    into the alternate buffer while the old city keeps drawing — the
+    every-900u full rebuild hitch is gone. First build stays synchronous. */
+ {const _need=!staticCache||window.__gfxDirty||Math.hypot(P.x-staticCache.x,P.y-staticCache.y)>700||
+   (propStaticDirtyAt&&performance.now()-propStaticDirtyAt>180);
+  if(_need&&!staticJob){window.__gfxDirty=false;propStaticDirtyAt=0;
+   for(const st of propState.values())st.staticGone=true;
+   const _est=staticCache?Math.ceil(staticCache.verts*1.15):1200000;
+   if(sbufAltCap<_est){sbufAltCap=_est;gl.bindBuffer(gl.ARRAY_BUFFER,sbufAlt);
+    gl.bufferData(gl.ARRAY_BUFFER,sbufAltCap*20,gl.STATIC_DRAW)} /* Stage708 packed cap=verts */
+   const _lest=staticCache?Math.ceil(((staticCache.leafVerts||200000)+1000)*1.15):300000;
+   if(lbufAltCap<_lest){lbufAltCap=_lest;gl.bindBuffer(gl.ARRAY_BUFFER,lbufAlt);
+    gl.bufferData(gl.ARRAY_BUFFER,lbufAltCap*20,gl.STATIC_DRAW)}
+   staticJob={gen:buildStaticGen(P.x,P.y),arr:new Float32Array(1<<21),vn:0,mat:0,up:0,ms:0,slices:0,larr:new Float32Array(1<<18),lvn:0,lup:0,pk:new ArrayBuffer(1<<22),lpk:new ArrayBuffer(1<<21)};
+   window.__staticJobActive=true}
+  if(staticJob){const _job=staticJob,_sync=!staticCache,_t0=performance.now();
+   const _keepV=V,_keepVN=VN,_keepMat=MAT,_keepLV=LV,_keepLVN=LVN;V=_job.arr;VN=_job.vn;MAT=_job.mat;LV=_job.larr;LVN=_job.lvn;leafMode=true;
+   let _done=false,_res=null;
+   do{const _r=_job.gen.next();if(_r.done){_done=true;_res=_r.value}
+    _job.slices++;
+    if(VN/10>sbufAltCap){sbufAltCap=Math.ceil(VN/10*1.4);gl.bindBuffer(gl.ARRAY_BUFFER,sbufAlt);
+     gl.bufferData(gl.ARRAY_BUFFER,sbufAltCap*20,gl.STATIC_DRAW);_job.up=0}
+    if(VN>_job.up){if(_job.pk.byteLength<VN/10*20){const _np=new ArrayBuffer(Math.ceil(VN/10*20*1.5));
+      new Uint8Array(_np).set(new Uint8Array(_job.pk,0,_job.up/10*20));_job.pk=_np}
+     packVerts(V,_job.up,VN,_job.pk);gl.bindBuffer(gl.ARRAY_BUFFER,sbufAlt);
+     gl.bufferSubData(gl.ARRAY_BUFFER,_job.up/10*20,new Uint8Array(_job.pk,_job.up/10*20,(VN-_job.up)/10*20));_job.up=VN}
+    if(LVN/10>lbufAltCap){lbufAltCap=Math.ceil(LVN/10*1.4);gl.bindBuffer(gl.ARRAY_BUFFER,lbufAlt);
+     gl.bufferData(gl.ARRAY_BUFFER,lbufAltCap*20,gl.STATIC_DRAW);_job.lup=0}
+    if(LVN>_job.lup){if(_job.lpk.byteLength<LVN/10*20){const _np=new ArrayBuffer(Math.ceil(LVN/10*20*1.5));
+      new Uint8Array(_np).set(new Uint8Array(_job.lpk,0,_job.lup/10*20));_job.lpk=_np}
+     packVerts(LV,_job.lup,LVN,_job.lpk);gl.bindBuffer(gl.ARRAY_BUFFER,lbufAlt);
+     gl.bufferSubData(gl.ARRAY_BUFFER,_job.lup/10*20,new Uint8Array(_job.lpk,_job.lup/10*20,(LVN-_job.lup)/10*20));_job.lup=LVN}
+   }while(!_done&&(_sync||performance.now()-_t0<2.5));
+   _job.arr=V;_job.vn=VN;_job.mat=MAT;_job.larr=LV;_job.lvn=LVN;V=_keepV;VN=_keepVN;MAT=_keepMat;LV=_keepLV;LVN=_keepLVN;leafMode=false;
+   const _sliceMs=performance.now()-_t0;_job.ms+=_sliceMs;
+   if(!_sync)window.__staticSliceMaxMs=Math.max(window.__staticSliceMaxMs||0,_sliceMs);
+   if(_done){staticCache=_res;const _tb=sbuf;sbuf=sbufAlt;sbufAlt=_tb;
+    const _tc=sbufCap;sbufCap=sbufAltCap;sbufAltCap=_tc;
+    const _tl=lbuf;lbuf=lbufAlt;lbufAlt=_tl;const _tlc=lbufCap;lbufCap=lbufAltCap;lbufAltCap=_tlc;
+    window.__staticBuildMs=Math.round(_job.ms);window.__staticSlices=_job.slices;
+    window.__staticRebuilds=(window.__staticRebuilds||0)+1;staticJob=null;
+    window.__staticJobActive=false}}}
  VN=0;window.__gpuTpl=[];window.__tplVerts=0;window.__tplUniqVerts=0; /* Stage675/688 */
  /* Stage129 safe sky: gradient dome + sun/moon + drifting clouds/stars.
     Drawn first, depth-write off, inside far plane; cannot cover city. */
@@ -9951,6 +10091,9 @@ render=function(){
   const c=p.col&&p.col[0]==='#'?rgb(p.col):[1,.6,.25];
   if(p.kind==='spark'){const _sa=Math.atan2(p.vy,p.vx),_sl=Math.min(13,4+Math.hypot(p.vx,p.vy)*0.014); /* Stage697 shorter spark streaks */
    setMat(15);lbox(0,p.z||16,0,_sl,0.8,0.8,[p.x,Math.cos(_sa),Math.sin(_sa),p.y],0,c,1.9);setMat(0)} /* Stage690 spark streak */
+  else if(p.kind==='part'){const _ra=p.rot||0;setMat(11); /* Stage707 detached bumper/hood/mirror on the road */
+   lbox(0,(p.z||8)+2,0,p.pw||30,p.ph||6,p.pd||10,[p.x,Math.cos(_ra),Math.sin(_ra),p.y],0,c,1.05);
+   lbox(0,(p.z||8)+2+(p.ph||6)*.6,0,(p.pw||30)*.92,1.6,(p.pd||10)*.7,[p.x,Math.cos(_ra),Math.sin(_ra),p.y],0,[.1,.11,.13],0.9);setMat(0)}
   else if(p.kind==='shard'){const _ra=p.rot||0;
    lbox(0,p.z||14,0,(p.sz||5)*1.05,1.1,(p.sz||5)*0.62, /* Stage693 smaller shards */[p.x,Math.cos(_ra),Math.sin(_ra),p.y],0,c,1.25)} /* Stage690 tumbling shard */
   else box(p.x,p.y,p.sz||9,p.sz||9,p.z!==undefined?p.z:20,p.sz||9,c,[1,.8,.4])} // pixel debris
@@ -10044,7 +10187,7 @@ render=function(){
  gl.bindBuffer(gl.ARRAY_BUFFER,buf);
  if(VN>dynCap){dynCap=Math.ceil(VN*1.5);gl.bufferData(gl.ARRAY_BUFFER,dynCap*4,gl.DYNAMIC_DRAW)} /* Stage318 orphan+subData, no per-frame realloc */
  gl.bufferSubData(gl.ARRAY_BUFFER,0,V.subarray(0,VN));
- window.__dynVerts=VN/10;window.__totalVerts=staticCache.verts+VN/10+(window.__tplVerts||0);window.__staticVerts=staticCache.verts;window.__uploadVerts=VN/10; /* Stage675 upload excludes GPU templates */ /* Stage675 split readout */
+ window.__dynVerts=VN/10;window.__totalVerts=staticCache.verts+(staticCache.leafVerts||0)+VN/10+(window.__tplVerts||0);window.__staticVerts=staticCache.verts+(staticCache.leafVerts||0);window.__leafVerts=staticCache.leafVerts||0;window.__uploadVerts=VN/10; /* Stage675 upload excludes GPU templates */ /* Stage675 split readout */
  let sm=window.__shSm||null; /* Stage529 sun matrix only when shadow re-renders */
  const _shSize=window.__gfxCur?window.__gfxCur.shadowMap:2048; /* Stage377 LOW shadowMap:0 really off (0||2048 paid full MAX shadow pass) */
  const _nightNoSun=window.__todPhase==='night';
@@ -10064,17 +10207,21 @@ render=function(){
   gl.disableVertexAttribArray(aN);
   gl.enableVertexAttribArray(shAP);
   gl.bindBuffer(gl.ARRAY_BUFFER,sbuf);
-  gl.vertexAttribPointer(shAP,3,gl.FLOAT,false,40,0);
+  gl.vertexAttribPointer(shAP,3,gl.FLOAT,false,20,0); /* Stage708 packed */
   if(staticCache.shadowChunks&&staticCache.shadowChunks.length){ // Stage306 only near chunks cast (950 frustum+block diag+margin)
    for(const c of staticCache.shadowChunks)
     if(Math.hypot(c.cx-P.x,c.cz-P.y)<960)gl.drawArrays /* Stage703 shadow casters within sun frustum only */ /* Stage676 tighter shadow chunks */ /* Stage675 */(gl.TRIANGLES,c.start,c.end-c.start)} /* Stage593 shadow chunks tighter, same shadows */
   else gl.drawArrays(gl.TRIANGLES,staticCache.shadowStart,staticCache.verts-staticCache.shadowStart);
+  if(staticCache.leafChunks&&staticCache.leafChunks.length){gl.bindBuffer(gl.ARRAY_BUFFER,lbuf);
+   gl.vertexAttribPointer(shAP,3,gl.FLOAT,false,20,0); /* Stage706/708 foliage still casts, packed */
+   for(const c of staticCache.leafChunks)
+    if(Math.hypot(c.cx-P.x,c.cz-P.y)<960)gl.drawArrays(gl.TRIANGLES,c.start,c.end-c.start)}
   gl.bindBuffer(gl.ARRAY_BUFFER,buf);
   gl.vertexAttribPointer(shAP,3,gl.FLOAT,false,40,0);
   gl.drawArrays(gl.TRIANGLES,dynShadowStart,Math.max(0,(dynShadowEnd||dynSmokeStart)-dynShadowStart)); /* Stage196/625 trimmed shadow range */
   if(playerShadowEnd>playerShadowStart)gl.drawArrays(gl.TRIANGLES,playerShadowStart,playerShadowEnd-playerShadowStart); /* Stage639 hero shadow */
   for(const _q of (window.__gpuTpl||[])){if((_q[3]-P.x)*(_q[3]-P.x)+(_q[4]-P.y)*(_q[4]-P.y)>810000)continue; /* Stage676 far cars cast no shadow-map shadow (contact shadow remains) */ const _t=_q[0];drawTplBuf(_t);
-   gl.vertexAttribPointer(shAP,3,gl.FLOAT,false,40,0);if(shUModel)gl.uniform4f(shUModel,_q[1],_q[2],_q[3],_q[4]);
+   gl.vertexAttribPointer(shAP,3,gl.FLOAT,false,20,0);if(shUModel)gl.uniform4f(shUModel,_q[1],_q[2],_q[3],_q[4]); /* Stage708 packed templates */
    {const _cv=_q[6],_cd=_q[7],_bv=_q[8],_c2=_q[9],_c3=_q[10];
     if(shUCrash)gl.uniform4f(shUCrash,_cv?_cv[0]:0,_cv?_cv[1]:0,_cv?_cv[2]:0,_cv?_cv[3]:0);
     if(shUCrash2)gl.uniform4f(shUCrash2,_c2?_c2[0]:0,_c2?_c2[1]:0,_c2?_c2[2]:0,_c2?_c2[3]:0);
@@ -10096,11 +10243,14 @@ render=function(){
   gl.activeTexture(gl.TEXTURE0);
   gl.viewport(0,0,gc.width,gc.height);
   gl.useProgram(pr)}
- gl.uniformMatrix4fv(uM,false,mat4(eye,look,gc.width/gc.height,camFov));
- gl.uniformMatrix4fv(uSM,false,sm);
- gl.uniform1f(uShadowOn,(shadowOK&&!_nightNoSun&&_shSize>0)?1:0);if(uShadowTexel)gl.uniform1f(uShadowTexel,1/Math.max(256,_shSize));if(uShadowScale)gl.uniform1f(uShadowScale,Math.min(2048,_shSize)/2048); /* Stage377 reuse _shSize */ // Stage129 lower shadow viewport samples rendered corner, not stale full map
+ /* Stage706 uniform replay for split programs */
+ const _mvp=mat4(eye,look,gc.width/gc.height,camFov);
+ const applyUniforms=()=>{
+ if(uM)gl.uniformMatrix4fv(uM,false,_mvp);
+ if(uSM)gl.uniformMatrix4fv(uSM,false,sm);
+ if(uShadowOn)gl.uniform1f(uShadowOn,(shadowOK&&!_nightNoSun&&_shSize>0)?1:0);if(uShadowTexel)gl.uniform1f(uShadowTexel,1/Math.max(256,_shSize));if(uShadowScale)gl.uniform1f(uShadowScale,Math.min(2048,_shSize)/2048); /* Stage377 reuse _shSize */ // Stage129 lower shadow viewport samples rendered corner, not stale full map
  if(uTexShadow)gl.uniform1i(uTexShadow,2); // Stage306 shadow sampler bind restored (was comment-swallowed)
- gl.uniform3f(uEye,eye[0],eye[1],eye[2]);if(uPlayer)gl.uniform3f(uPlayer,P.x,26,P.y);gl.uniform1f(uTm,time);
+ if(uEye)gl.uniform3f(uEye,eye[0],eye[1],eye[2]);if(uPlayer)gl.uniform3f(uPlayer,P.x,26,P.y);if(uTm)gl.uniform1f(uTm,time);
  if(uFx){const _fx=window.__ownerScreen||[0,0,0,0];gl.uniform4f(uFx,_fx[0],_fx[1],_fx[2],_fx[3])} // Stage86
  if(uGfx){const _g=window.__gfxCur||{refl:1,ao:1,sat:.98,tex:1};gl.uniform4f(uGfx,_g.refl,_g.ao,_g.sat,_g.tex)} if(uRain)gl.uniform1f(uRain,(typeof save!=='undefined'&&save.settings&&save.settings.rain)?1:0); // Stage316
  if(uHead){const _hon=!onFoot&&playing;gl.uniform4f(uHead,P.x,P.y,_hon?Math.cos(P.a):0,_hon?Math.sin(P.a):0)} /* Stage566 */
@@ -10108,28 +10258,70 @@ render=function(){
   if(_nc)gl.uniform4f(uCop,_nc.x,_nc.y,(Math.sin(time*9)>0?1:0),(1-_nd/720)*.85);else gl.uniform4f(uCop,0,0,0,0)} /* Stage574 */
  if(uLamp){const _tp2=window.__todPhase||'day';if(_tp2==='day')gl.uniform4f(uLamp,0,0,0,0);else{let _bx=0,_bz=0,_bd=1e12;const _ci=Math.round(P.x/620),_cj=Math.round(P.y/620);for(let i=_ci-1;i<=_ci+1;i++)for(let j=_cj-1;j<=_cj+1;j++)for(const _o of[[157,-130],[-103,130]]){const hx=i*620+_o[0],hz=j*620+_o[1],dd=(hx-P.x)*(hx-P.x)+(hz-P.y)*(hz-P.y);if(dd<_bd){_bd=dd;_bx=hx;_bz=hz}}gl.uniform4f(uLamp,_bx,_bz,_tp2==='night'?.85:.5,0)}} /* Stage643 nearest lamp head (halo grid) */
  if(uTod){const _tp=window.__todPhase||'day';const _tv=_tp==='night'?[.16,.20,.40,.68]:_tp==='dusk'?[.92,.63,.35,.86]:[.82,.92,1,1]; /* Stage614 fog rgb = sky horizon band (dusk was purple against orange sky) */gl.uniform4f(uTod,_tv[0],_tv[1],_tv[2],_tv[3])} // Stage210
+  if(uModel)gl.uniform4f(uModel,1,0,0,0);if(uWheelOn)gl.uniform1f(uWheelOn,0);if(uCrash)gl.uniform4f(uCrash,0,0,0,0);if(uCrash2)gl.uniform4f(uCrash2,0,0,0,0);if(uCrash3)gl.uniform4f(uCrash3,0,0,0,0);if(uCrashDim)gl.uniform4f(uCrashDim,0,0,0,0);if(uBody)gl.uniform4f(uBody,0,0,0,0)};
+ const _safePr=safeMode?pr:null;
+ const useProg=p=>{bindProgram(_safePr||p);applyUniforms()};
+ const useProgPacked=p=>{bindProgram(safeMode?prSafePacked:(p||prSafePacked));applyUniforms()}; /* Stage708 */
+ useProgPacked(prOpaquePacked); /* Stage706/708 city/ground: no-discard packed */
  gl.enableVertexAttribArray(aP);gl.enableVertexAttribArray(aC);
  gl.enableVertexAttribArray(aMt);gl.enableVertexAttribArray(aN);
  const setAttribs=()=>{gl.vertexAttribPointer(aP,3,gl.FLOAT,false,40,0);
   gl.vertexAttribPointer(aC,3,gl.FLOAT,false,40,12);
   gl.vertexAttribPointer(aMt,1,gl.FLOAT,false,40,24);
   gl.vertexAttribPointer(aN,3,gl.FLOAT,false,40,28)};
- if(uModel)gl.uniform4f(uModel,1,0,0,0);if(uCrash)gl.uniform4f(uCrash,0,0,0,0);if(uCrash2)gl.uniform4f(uCrash2,0,0,0,0);if(uCrash3)gl.uniform4f(uCrash3,0,0,0,0);if(uCrashDim)gl.uniform4f(uCrashDim,0,0,0,0);if(uBody)gl.uniform4f(uBody,0,0,0,0); /* Stage675/689 */
- gl.bindBuffer(gl.ARRAY_BUFFER,sbuf);setAttribs();
+ const setAttribsPacked=()=>{gl.vertexAttribPointer(aP,3,gl.FLOAT,false,20,0); /* Stage708 */
+  gl.vertexAttribPointer(aC,4,gl.UNSIGNED_BYTE,true,20,12);
+  gl.vertexAttribPointer(aN,4,gl.BYTE,true,20,16)};
+ gl.bindBuffer(gl.ARRAY_BUFFER,sbuf);setAttribsPacked();
  {const _fx=look[0]-eye[0],_fz=look[2]-eye[2],_fl=Math.hypot(_fx,_fz)||1; /* Stage312 frustum-cull city chunks behind camera */
+  /* Stage705 FOV-aware cone: threshold from real horizontal FOV + chunk
+     angular radius (was fixed -0.15 = 99deg half-angle, drew side city).
+     Steep top-down pitch disables the cone. Ground chunks cull too. */
+  const _hHalf=Math.atan(Math.tan(camFov/2)*(gc.width/Math.max(gc.height,1)));
+  const _steep=Math.abs(look[1]-eye[1])>0.75*Math.hypot(_fx,look[1]-eye[1],_fz);
+  const _visTest=(cx,cz,r,always)=>{const dx=cx-eye[0],dz=cz-eye[2],d=Math.hypot(dx,dz);
+   if(always||d<650||_steep)return d;
+   if(d>3400+r)return -1;
+   const thr=Math.cos(Math.min(2.7,_hHalf+Math.atan2(r,Math.max(d,1))+0.07));
+   return (dx*_fx+dz*_fz)/(_fl*Math.max(d,1))>thr?d:-1};
+  let _drawn=0,_oldDrawn=staticCache.shadowStart||0; /* Stage705 A/B counter vs old cone+whole ground */
   const _ch=staticCache.shadowChunks||[];
   if(_ch.length){const _vis=window.__visChunks||(window.__visChunks=[]);_vis.length=0; /* Stage687 front-to-back opaque order: early-z rejects occluded fragments */
    for(let i=0;i<_ch.length;i++){const c=_ch[i],dx=c.cx-eye[0],dz=c.cz-eye[2],d=Math.hypot(dx,dz);
-    if(c.always||d<950||(d<3250&&(dx*_fx+dz*_fz)/(_fl*Math.max(d,1))>-0.15))_vis.push([d,c])}
+    if(c.always||d<950||(d<3250&&(dx*_fx+dz*_fz)/(_fl*Math.max(d,1))>-0.15))_oldDrawn+=c.end-c.start;
+    const vd=_visTest(c.cx,c.cz,470,c.always);if(vd>=0)_vis.push([vd,c])}
    _vis.sort((a,b)=>a[0]-b[0]);
-   for(const _vc of _vis)gl.drawArrays(gl.TRIANGLES,_vc[1].start,_vc[1].end-_vc[1].start)}
-  else gl.drawArrays(gl.TRIANGLES,staticCache.shadowStart||0,staticCache.verts-(staticCache.shadowStart||0));
-  gl.drawArrays(gl.TRIANGLES,0,staticCache.shadowStart||0)} // Stage687 ground/roads last: building depth rejects covered fragments
+   for(const _vc of _vis){_drawn+=_vc[1].end-_vc[1].start;
+    gl.drawArrays(gl.TRIANGLES,_vc[1].start,_vc[1].end-_vc[1].start)}}
+  else{_drawn+=staticCache.verts-(staticCache.shadowStart||0);
+   gl.drawArrays(gl.TRIANGLES,staticCache.shadowStart||0,staticCache.verts-(staticCache.shadowStart||0))}
+  const _gch=staticCache.groundChunks||[]; /* Stage705 ground/roads last, chunk-culled */
+  if(_gch.length){const _gvis=window.__visGround||(window.__visGround=[]);_gvis.length=0;
+   for(let i=0;i<_gch.length;i++){const c=_gch[i];
+    const vd=_visTest(c.cx,c.cz,c.r,c.always);if(vd>=0)_gvis.push([vd,c])}
+   _gvis.sort((a,b)=>a[0]-b[0]);
+   for(const _vc of _gvis){_drawn+=_vc[1].end-_vc[1].start;
+    gl.drawArrays(gl.TRIANGLES,_vc[1].start,_vc[1].end-_vc[1].start)}}
+  else{_drawn+=staticCache.shadowStart||0;
+   gl.drawArrays(gl.TRIANGLES,0,staticCache.shadowStart||0)}
+  useProgPacked(prFullPacked); /* Stage706/708 foliage only: discard packed */
+  if(staticCache.leafChunks&&staticCache.leafChunks.length){
+   gl.bindBuffer(gl.ARRAY_BUFFER,lbuf);setAttribsPacked();
+   const _lvis=window.__visLeaf||(window.__visLeaf=[]);_lvis.length=0;
+   for(let i=0;i<staticCache.leafChunks.length;i++){const c=staticCache.leafChunks[i];
+    const vd=_visTest(c.cx,c.cz,470,c.always);if(vd>=0)_lvis.push([vd,c])}
+   _lvis.sort((a,b)=>a[0]-b[0]);
+   for(const _vc of _lvis){_drawn+=_vc[1].end-_vc[1].start;
+    gl.drawArrays(gl.TRIANGLES,_vc[1].start,_vc[1].end-_vc[1].start)}}
+  window.__drawnStaticVerts=_drawn;window.__drawnOldConeVerts=_oldDrawn;
+  window.__groundVerts=staticCache.shadowStart||0}
+ useProg(prFull); /* Stage708 dynamic stays float */
  gl.bindBuffer(gl.ARRAY_BUFFER,buf);setAttribs();
  gl.drawArrays(gl.TRIANGLES,skyVerts,Math.max(0,dynSmokeStart-skyVerts));
+ useProgPacked(prOpaquePacked); /* Stage706/708 cars: no-discard packed */
  if(window.__gpuTpl)window.__gpuTpl.sort((a,b)=>((a[3]-eye[0])*(a[3]-eye[0])+(a[4]-eye[2])*(a[4]-eye[2]))-((b[3]-eye[0])*(b[3]-eye[0])+(b[4]-eye[2])*(b[4]-eye[2]))); /* Stage687 near cars first, early-z */
  for(const _q of (window.__gpuTpl||[])){const _t=_q[0];drawTplBuf(_t);
-  setAttribs();if(uModel)gl.uniform4f(uModel,_q[1],_q[2],_q[3],_q[4]);
+  setAttribsPacked();if(uModel)gl.uniform4f(uModel,_q[1],_q[2],_q[3],_q[4]);
   {const _cv=_q[6],_cd=_q[7],_bv=_q[8],_c2=_q[9],_c3=_q[10]; /* Stage694 */
    if(uCrash)gl.uniform4f(uCrash,_cv?_cv[0]:0,_cv?_cv[1]:0,_cv?_cv[2]:0,_cv?_cv[3]:0);
    if(uCrash2)gl.uniform4f(uCrash2,_c2?_c2[0]:0,_c2?_c2[1]:0,_c2?_c2[2]:0,_c2?_c2[3]:0);
@@ -10140,6 +10332,7 @@ render=function(){
   else if(uWheelOn)gl.uniform1f(uWheelOn,0);
   drawTplVerts(_t)} /* Stage685/688 GPU car+wheel templates, indexed */
  if(uModel)gl.uniform4f(uModel,1,0,0,0);if(uWheelOn)gl.uniform1f(uWheelOn,0);if(uCrash)gl.uniform4f(uCrash,0,0,0,0);if(uCrash2)gl.uniform4f(uCrash2,0,0,0,0);if(uCrash3)gl.uniform4f(uCrash3,0,0,0,0);if(uCrashDim)gl.uniform4f(uCrashDim,0,0,0,0);if(uBody)gl.uniform4f(uBody,0,0,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,buf); /* Stage689 reset */setAttribs();
+ useProg(prAlpha);gl.bindBuffer(gl.ARRAY_BUFFER,buf);setAttribs(); /* Stage706 sky/smoke/fire: alpha program */
  gl.depthMask(false);gl.depthFunc(gl.LEQUAL);
  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA); /* Stage476 sky alpha (sun halo) blends, depth still occludes */
  gl.drawArrays(gl.TRIANGLES,0,skyVerts);
@@ -11166,7 +11359,7 @@ $('adminBtn').addEventListener('click',()=>setTimeout(()=>{refresh();
 <script>
 /* STAGE41 update log + save export/import */
 (function(){const $=id=>document.getElementById(id);
-const ENTRIES=[[703,'Dec 19, 2026','Nitroverse Demo — Stage 703',["🏙️ Facades de-striped: bay towers tinted to the building, trim tones vary, tower signs are dark panels with letter blocks.", "⚡ Shadow pass only draws casters inside the sun frustum.", "🎨 MAX default, Free Roam no score, saves preserved."]],[702,'Dec 19, 2026','Nitroverse Demo — Stage 702',["💥 Crash wheels suffer: hit corner tucks in, toes out and drops; damaged headlights flicker and dim.", "💥 Hood crease folds, rear-window cracks on rear-end hits, medium hits pop panels and steam sooner.", "🎨 MAX default, Free Roam no score, saves preserved."]],[701,'Dec 19, 2026','Nitroverse Demo — Stage 701',["⚡ FPS: horizon skyline cached in the static city (no per-frame rebuild), quad-wing birds, fragment detail fades with distance under fog.", "🎨 MAX sharpness unchanged up close; far detail was subpixel.", "🎨 MAX default, Free Roam no score, saves preserved."]],[700,'Dec 19, 2026','Nitroverse Demo — Stage 700',["🏙️ Building variety: storefront/mid-rise/tower mix by block with sky gaps and roofline rhythm — no more uniform tower canyon, collision unchanged.", "🎨 Ground detail in shader (0 verts): grass mow stripes, concrete joints, asphalt wheel-track polish.", "🅿️ Parking bays on near blocks citywide.", "🎨 MAX default, Free Roam no score, saves preserved."]],[699,'Dec 19, 2026','Nitroverse Demo — Stage 699',["💥 Crash paint damage in the shader: fold-striped normals, dead clearcoat, desaturated primer + bare-metal streaks where panels bent — pristine cars pixel-identical.", "💥 Shattered glass milks white; crumpled panels go matte instead of showroom-shiny.", "🎨 MAX default, Free Roam no score, saves preserved."]],[698,'Dec 19, 2026','Nitroverse Demo — Stage 698',["⚡ FPS: prop/tree/pedestrian ellipsoid tessellation capped (smooth normals, same silhouette) — big static + dynamic vertex cut, hero car templates untouched.", "⚡ Night FPS: lamp glow pools only at nearest intersections, leaner halos.", "🏙️ Street banners are vertical hanging district banners now; unlit traffic lenses stay dark.", "🎨 MAX default, Free Roam no score, saves preserved."]],[697,'Dec 19, 2026','Nitroverse Demo — Stage 697',["✨ Crash overlays (hood/door/bumpers/glass) now follow body deformation, suspension and roll — no floating parts.", "💨 Radiator steam from front-end damage on your car and nearby traffic.", "🎨 MAX default, Free Roam no score, saves preserved."]],[696,'Dec 19, 2026','Nitroverse Demo — Stage 696',["⚡ Pileup-proof crash FX: per-pair cooldown + spawn budget, pool never saturates, FPS stays smooth in multi-car crashes.", "✨ Finer sparks/shards, detached paint-colored body chunks on hard hits, MAX particle cap raised above ULTRA.", "🎨 MAX default, Free Roam no score, saves preserved."]],[695,'Dec 19, 2026','Nitroverse Demo — Stage 695',["🔧 Crash damage stays on the car: exit/re-enter keeps bent panels, equipping another car restores that car's own damage.", "🔧 Only healing or respawning resets damage now (start-run/god/heart/DEV repair paths centralized).", "🎨 MAX default, Free Roam no score, saves preserved."]],[694,'Dec 19, 2026','Nitroverse Demo — Stage 694',["💥 Corner crashes now damage the correct panels — front-left hit crumples that corner + flank, both sides deform independently.", "💥 Medium-speed crashes are visibly noticeable: popped hood, drooping bumper, scrape streaks, cracked glass.", "🎨 MAX default, Free Roam no score, saves preserved."]],[693,'Dec 19, 2026','Nitroverse Demo — Stage 693',["✨ Crash FX polish: finer spark streaks + smaller debris shards (less plank-like, same drama).","🎨 MAX default, Free Roam no score, saves preserved."]],[692,'Dec 19, 2026','Nitroverse Demo — Stage 693',["💥 Crash demo mode (?crash) now starts with clean HUD so impacts/deformation are visible.","🎨 MAX default, Free Roam no score, saves preserved."]],[691,'Dec 19, 2026','Nitroverse Demo — Stage 693',["⚡ FPS: police livery/lettering/lightbar + tier extras are GPU templates now (no per-frame CPU build/upload); mid-detail car loft leaner, hero MAX car unchanged.","🎨 MAX default, Free Roam no score, saves preserved."]],[690,'Dec 19, 2026','Nitroverse Demo — Stage 693',["✨ Crash FX: directional spark streaks, tumbling glass/metal shards, dust burst, ground impact ring, roof-scrape sparks in rollovers — pooled + distance-LOD.","⚡ FPS: far parked/traffic cars skip collision physics entirely.","🎨 MAX default, Free Roam no score, saves preserved."]],[689,'Dec 19, 2026','Nitroverse Demo — Stage 693',["💥 Crash deformation: front/rear/side/roof crumple by impact direction + speed, persistent until repair/respawn. Popped hood/trunk, ajar door, drooping bumpers, scrape streaks, cracked glass.","🛞 Suspension pitch/roll springs (accel/brake/cornering/impact kicks), hard hits crumple-absorb instead of bouncing.","🎨 MAX default, Free Roam no score, saves preserved."]],[688,'Dec 19, 2026','Nitroverse Demo — Stage 693',["⚡ FPS: car + wheel templates are now welded/indexed on the GPU — identical look, far fewer vertex-shader runs per car.","🎨 MAX default, Free Roam no score, saves preserved."]],[687,'Dec 19, 2026','Nitroverse Demo — Stage 693',["⚡ FPS: front-to-back opaque city/car draw order for early-z, far traffic skips obstacle scan. Same look, screenshot-verified.", "🎨 MAX default, Free Roam no score, saves preserved."]],[686,'Dec 19, 2026','Nitroverse Demo — Stage 686',["⚡ FPS: far pedestrian/bird ellipsoid floors lowered + fixed brake calipers (dynamic verts 158,790→134,058 measured). Near detail unchanged.", "🎨 MAX default, Free Roam no score, saves preserved."]],[685,'Dec 19, 2026','Nitroverse Demo — Stage 685',["⚡ FPS: GPU wheel templates — wheels built once, spin/steer in shader, zero per-frame wheel upload (dynamic verts 208,746→158,790 measured). Cars unchanged.", "🎨 MAX default, Free Roam no score, saves preserved. Not claimed fixed until Eason laptop-tests."]],[684,'Dec 19, 2026','Nitroverse Demo — Stage 684',["⚡ FPS: city chunk frustum cone tightened so behind-camera blocks stop drawing; near city unchanged.", "🎨 MAX default, Free Roam no score, saves preserved."]],[683,'Dec 19, 2026','Nitroverse Demo — Stage 683',["⚡ FPS: detail-2 cars are player-only now; traffic/police/peers cap at mid detail, far canopy grids leaner. Hero car unchanged.", "🎨 MAX default, Free Roam no score, saves preserved."]],[682,'Dec 19, 2026','Nitroverse Demo — Stage 682',["🐛 Fixed Stage679 light-pool circle index that black-screened the renderer; FPS pill now updates even if a frame errors.", "🎨 Cars untouched up close. MAX default, Free Roam no score, saves preserved."]],[681,'Dec 19, 2026','Nitroverse Demo — Stage 681',["⚡ FPS: far/mid car loft leaner (hero MAX car unchanged), vehicles culled at 2200u, FPS pill clear of score box.", "🎨 Cars untouched up close. MAX default, Free Roam no score, saves preserved."]],[680,'Dec 19, 2026','Nitroverse Demo — Stage 680',["🗂️ Update log repaired: Stages 667–675 entries restored, titles no longer rewritten by bumps, admin subtitle stage fixed.", "⚡ Deep FPS work from Stages 667–679 packaged for laptop testing — not claimed fixed until Eason tests.", "🎨 Cars untouched up close. MAX default, Free Roam no score, saves preserved."]],[679,'Dec 19, 2026','Nitroverse Demo — Stage 679',["⚡ FPS: leaner contact shadows, light pools, gift bows, Christmas tree and sky discs — same look, fewer dynamic verts uploaded per frame.", "🎨 Cars untouched up close. MAX default, Free Roam no score, saves preserved."]],[678,'Dec 19, 2026','Nitroverse Demo — Stage 678',["☁️ Login hardened for real: long passwords typeable, existing short-password accounts reroute to LOGIN, duplicate names pick the password-matched ID, restore typo can't become your new password. (Stage 677 was an empty bump.)", "🎨 Cars untouched. MAX default, Free Roam no score, saves preserved."]],[677,'Dec 19, 2026','Nitroverse Demo — Stage 677',["☁️ Login hardened: long passwords typeable, existing short-password accounts reroute to LOGIN, duplicate names pick the password-matched ID, restore typo can't become your new password.", "🎨 Cars untouched. MAX default, Free Roam no score, saves preserved."]],[676,'Dec 19, 2026','Nitroverse Demo — Stage 676',["⚡ FPS: leaner mid/far wheels, far cars skip shadow-map pass, tighter shadow chunks, MAX pixel cap trimmed — hero car and near map unchanged.", "📊 FPS pill moved clear of the chase banners.", "🎨 Cars untouched up close. MAX default, Free Roam no score, saves preserved."]],[675,'Dec 19, 2026','Nitroverse Demo — Stage 675',["⚡ FPS: physics substep cap, shadow casters culled to sun frustum.", "🎨 Cars untouched. MAX default, Free Roam no score, saves preserved."]],[674,'Dec 19, 2026','Nitroverse Demo — Stage 674',["⚡ FPS: ped/officer segment caps, ellipsoid allocation removed.", "🎨 Cars untouched. MAX default, Free Roam no score, saves preserved."]],[673,'Dec 19, 2026','Nitroverse Demo — Stage 673',["⚡ FPS: LOD hysteresis fixed, template cache raised.", "🎨 Cars untouched. MAX default, Free Roam no score, saves preserved."]],[672,'Dec 19, 2026','Nitroverse Demo — Stage 672',["⚡ DEEP FPS: GPU-resident car templates + FPS pill.", "🎨 Cars untouched. MAX default, Free Roam no score, saves preserved."]],[671,'Dec 19, 2026','Nitroverse Demo — Stage 671',["☁️ Stage numbers synced client/server/admin.", "🎨 Cars untouched. MAX default, Free Roam no score, saves preserved."]],[670,'Dec 19, 2026','Nitroverse Demo — Stage 670',["⚡ FPS: parked cars capped mid detail. (669 empty bump.)", "🎨 Cars untouched. MAX default, Free Roam no score, saves preserved."]],[668,'Dec 19, 2026','Nitroverse Demo — Stage 668',["⚡ FPS: ellipsoid/limb/cloud geometry diet.", "🎨 Cars untouched. MAX default, Free Roam no score, saves preserved."]],[667,'Dec 19, 2026','Nitroverse Demo — Stage 667',["⚡ FPS: far buildings cheap box path, login card compact.", "🎨 Cars untouched. MAX default, Free Roam no score, saves preserved."]],[666,'Dec 19, 2026','Nitroverse Demo — Stage 666',['⚡ PERFORMANCE: car detail LOD tightened (full detail close, lighter far) — same car look, far less per-frame geometry upload.','🎨 Cars untouched up close. MAX default, Free Roam no score, saves preserved.']],[665,'Dec 19, 2026','Nitroverse Demo — Stage 665',['☁️ Account safety: SIGN UP with your existing username+password now logs you in and keeps progress (never a fresh-start trap after server restart).','🎨 Cars untouched. MAX default, Free Roam no score, saves preserved.']],[664,'Dec 19, 2026','Nitroverse Demo — Stage 664',['🌉 Map: highway sign gantries + tunnel portals, parking-garage signage/edge paint, park ponds + playgrounds.','🎨 Cars untouched. MAX default, Free Roam no score, saves preserved.']],[663,'Dec 19, 2026','Nitroverse Demo — Stage 663',['🌳 Map: lamps/traffic lights face the road with mast arms, sunlit tree canopies, stone tree pits.','🎨 Cars untouched. MAX default, Free Roam no score, saves preserved.']],[662,'Dec 19, 2026','Nitroverse Demo — Stage 662',['🛣️ Map: dark premium asphalt, raised medians, dark intersection aprons, corner islands + tactile pads.','🎨 Cars untouched. MAX default, Free Roam no score, saves preserved.']],[661,'Dec 19, 2026','Nitroverse Demo — Stage 661',['⚡ PERFORMANCE FIX: MAX native resolution + MSAA (removed 1.35x supersampling), 1024 shadows, leaner shader/LOD/minimap. MAX detail kept, far less GPU work.','🎨 Cars untouched. MAX default, Free Roam no score, saves preserved.']],[660,'Dec 19, 2026','Nitroverse Demo — Stage 660',['⚡ PERFORMANCE: MAX now native resolution + MSAA (no 1.35x supersampling tax), leaner shader/shadows/LOD/minimap — same MAX detail, far less GPU work.','🎨 Cars untouched. MAX default, Free Roam no score, saves preserved.']],[659,'Dec 19, 2026','Nitroverse Demo — Stage 659',['☁️ LOGIN BUTTON FIXED: LOGIN — EXISTING ACCOUNT + SIGN UP both clearly visible (LOGIN was white-on-white). Title/menu LOGIN / ACCOUNT buttons kept.','🎨 Cars untouched. MAX default, Free Roam no score, saves preserved.']],[658,'Dec 19, 2026','Nitroverse Demo — Stage 658',['☁️ LOGIN FIX: visible LOGIN / ACCOUNT buttons on the title screen + menu, account panel always on top, cloud pill opens login. Accounts/cloud restore preserved, no game password.','🎨 Cars untouched. MAX default, Free Roam no score, saves preserved.']],[657,'Dec 19, 2026','Nitroverse Demo — Stage 657',['🏙️ Skyline upgrade: taller downtown core + district towers, deeper stone/glass facades, lit crowns/spires, horizon skyline beyond draw distance.','🎨 Cars untouched. MAX default, Free Roam no score, saves preserved.']],[656,'Dec 19, 2026','Nitroverse Demo — Stage 656',["🛣️ Highway finish: edge lines + lane dashes on ring highway, grass-blend shoulders, per-district park tint.", "🔍 Sharp MAX render kept. Cars untouched, Free Roam no score, saves preserved."]],[655,'Dec 19, 2026','Nitroverse Demo — Stage 655',["🔍 Sharpness fix: render scale is now relative to native device pixels — MAX never renders below native resolution (DPR-3 phones were upscaling from 2/3 native = blur). Lighter vignette.", "🏙️ Map upgrade continues. Cars untouched, MAX default, Free Roam no score, saves preserved."]],[654,'Dec 19, 2026','Nitroverse Demo — Stage 654',["🏙️ Map pass: taller downtown skyline core, rectangular towers, open-deck parking garages, darker glass, neutral asphalt/highways, bigger street trees, second traffic light per intersection.", "🎨 Cars untouched. MAX default, Free Roam no score, no game pass, saves preserved."]],[653,'Dec 19, 2026','Nitroverse Demo — Stage 653',["🎨 Premium pass: stone/brick/slate city palette, taller irregular trees, car-scale gifts/props, longer-lower cars, darker glass.", "🧭 Calm chase HUD: one score readout, compact police line, larger readable minimap, wider wrap-safe menu, neutral garage studio.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[652,'Dec 19, 2026','Nitroverse Demo — Stage 652',["🛡️ Kick/ban IP locks now cover state-only multiplayer clients too (no instant rejoin under a new ID).", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[651,'Dec 19, 2026','Nitroverse Demo — Stage 651',["🛡️ Quest resets can't be farmed by clock rollback; future-dated cloud saves can't overwrite newer progress.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[650,'Dec 19, 2026','Nitroverse Demo — Stage 650',["🧭 Menu buttons unified dark-glass (no candy rainbow), readable labels, toast clear of chase banners.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[649,'Dec 19, 2026','Nitroverse Demo — Stage 649',["🌌 Premium dark loader + title screen; demo modes skip loader instantly.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[648,'Dec 19, 2026','Nitroverse Demo — Stage 648',["🗺️ Minimap draws from frame 1 with dark glass backing (never a blank pale disc); compact score panel.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[647,'Dec 19, 2026','Nitroverse Demo — Stage 647',["🧭 Demo drive starts with clean HUD (menu hidden); ?menu shows the organized menu.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[646,'Dec 19, 2026','Nitroverse Demo — Stage 646',["🏎️ Closer/lower hero chase + close camera; premium dark-glass garage, cards and panels.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[645,'Dec 19, 2026','Nitroverse Demo — Stage 645',["🏢 Building trim now sits on the actual facade: floor bands stop covering windows, fins/shelves stop floating on towers.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[644,'Dec 19, 2026','Nitroverse Demo — Stage 644',["🎨 Cleaner car paint (no gradient bands across doors) and seamless building facades.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[643,'Dec 19, 2026','Nitroverse Demo — Stage 643',["💡 Street lamps now really light your car, road and buildings at dusk/night (was glow stickers only).", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[642,'Dec 19, 2026','Nitroverse Demo — Stage 642',["🛣️ Asphalt macro breakup (no tiling repeat), worn lane paint, emissive signs skip shadow cost, cheaper fog sun-glow.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[641,'Dec 19, 2026','Nitroverse Demo — Stage 641',["🎨 Premium UI redesign: grouped dark-glass menu (Drive/Earn/Social/System), decluttered chase HUD, circular minimap + speedometer.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[640,'Dec 19, 2026','Nitroverse Demo — Stage 640',["⚡ Tiny/far round parts (clouds, birds, ornaments, ped details) use leaner meshes — same look, fewer verts.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[639,'Dec 19, 2026','Nitroverse Demo — Stage 639',["🌤️ Your car now casts a real sun shadow like traffic/police (was only a fake contact blob).", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[638,'Dec 19, 2026','Nitroverse Demo — Stage 638',["🛡️ DEV MOD duplicate gift cars count their cash prize against the daily mint cap.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[637,'Dec 19, 2026','Nitroverse Demo — Stage 637',["🛡️ Other websites can't burn your owner lockout counters; created codes warn if they didn't save.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[636,'Dec 19, 2026','Nitroverse Demo — Stage 636',["🛡️ Paid RNG/Wheel rolls roll back if the server disk write fails — retrying can't double-charge.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[635,'Dec 19, 2026','Nitroverse Demo — Stage 635',["🛡️ Kicks/bans stick through reload on every path (DEV MOD, peer command, admin) — guests locked by room+IP too.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[634,'Dec 19, 2026','Nitroverse Demo — Stage 634',["👑 Owner recognized in rooms: DEV MOD can't kick you, and your gift/kick/ban/announce actually deliver (no fake success).", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[633,'Dec 19, 2026','Nitroverse Demo — Stage 633',["🛡️ Admin money/upgrade live updates can't double-count in cash sync anymore.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[632,'Dec 19, 2026','Nitroverse Demo — Stage 632',["🛡️ Replay protection keeps full 200 roll/spin IDs through sync; admin panel never shows stale data after an action; player IDs persist when assigned.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[631,'Dec 19, 2026','Nitroverse Demo — Stage 631',["⚡ Car-part boxes reuse scratch corners on both paths — less GC while driving.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[630,'Dec 19, 2026','Nitroverse Demo — Stage 630',["⚡ Chamfered buildings/props draw with scratch corners — static city rebuilds allocate far less.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[629,'Dec 19, 2026','Nitroverse Demo — Stage 629',["⚡ Limbs/poles/arms reuse scratch rings — less garbage in busy streets.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[628,'Dec 19, 2026','Nitroverse Demo — Stage 628',["⚡ Rounded shapes (people, props, car parts) reuse a scratch grid instead of allocating hundreds of arrays.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[627,'Dec 19, 2026','Nitroverse Demo — Stage 627',["🛡️ Admin money + role actions roll back and warn if the disk write fails.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[626,'Dec 19, 2026','Nitroverse Demo — Stage 626',["🛡️ Role changes report honestly if the server disk write fails (no fake success, change rolled back).", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[625,'Dec 19, 2026','Nitroverse Demo — Stage 625',["⚡ Shadow pass trimmed: birds, gifts and debris no longer cast moving shadow blobs.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[624,'Dec 19, 2026','Nitroverse Demo — Stage 624',["⚡ Far buildings keep glowing windows but skip invisible interior/mullion detail — faster city rebuilds.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[623,'Dec 19, 2026','Nitroverse Demo — Stage 623',["⚡ Smoke puffs + chamfered boxes stop allocating per segment/face — smoother busy scenes.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[622,'Dec 19, 2026','Nitroverse Demo — Stage 622',["⚡ Wheels leaner: invisible tire bands + inner sidewall removed, same silhouette.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[621,'Dec 19, 2026','Nitroverse Demo — Stage 621',["💡 Street lamps glow at night — soft halos around every lamp head near you.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[620,'Dec 19, 2026','Nitroverse Demo — Stage 620',["🌃 Night city glows: lit windows are emissive at dusk/night instead of washed-out glass.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[619,'Dec 19, 2026','Nitroverse Demo — Stage 619',["🎥 FOV kick wired into the chase camera (speed + nitro widen the view slightly).", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[618,'Dec 19, 2026','Nitroverse Demo — Stage 618',["🎥 Speed feels faster: camera FOV widens gently at high speed and on nitro (hood/top views unchanged).", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[617,'Dec 19, 2026','Nitroverse Demo — Stage 617',["⚡ AI scans rewired to persistent car lists (traffic, patrol, police spacing) — same driving, less garbage collection.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[616,'Dec 19, 2026','Nitroverse Demo — Stage 616',["⚡ Traffic + police AI no longer allocates merged car lists every physics step — fewer frame hitches.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[615,'Dec 19, 2026','Nitroverse Demo — Stage 615',["⚡ Cars draw faster: cached car bodies copy natively instead of vertex-by-vertex in JS.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[614,'Dec 19, 2026','Nitroverse Demo — Stage 614',["🌇 Skyline melts into the sky now — fog color matches the horizon at day, dusk and night.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[613,'Dec 19, 2026','Nitroverse Demo — Stage 613',["🚔 Traffic + police brake lights light up when they slow down; drift skidmarks form a proper ribbon that lasts longer.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[612,'Dec 19, 2026','Nitroverse Demo — Stage 612',["🗺️ City map fixed: police dots, your arrow, friends and waypoint pin draw again (a caching bug broke the live layer).", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[611,'Dec 19, 2026','Nitroverse Demo — Stage 611',["⚡ More frame-rate headroom: flat-shaded triangles reuse one scratch normal instead of allocating per face.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[610,'Dec 19, 2026','Nitroverse Demo — Stage 610',["⚡ Smoother frame rate: the busiest drawing helpers no longer allocate memory thousands of times per frame.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[609,'Dec 19, 2026','Nitroverse Demo — Stage 609',["⚡ Busy rooms stay smooth — event broadcasts are capped room-wide so nobody can flood the room.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[608,'Dec 19, 2026','Nitroverse Demo — Stage 608',["🚗 Reverse lights + blinking turn indicators on your car, just like a real one.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[607,'Dec 19, 2026','Nitroverse Demo — Stage 607',["🛡️ DEV MOD kicks are rate-limited and must target a player actually in the room — no kick-spam.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[606,'Dec 19, 2026','Nitroverse Demo — Stage 606',["🔒 Login fairness: one connection spamming passwords can't block everyone else from signing in.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[605,'Dec 19, 2026','Nitroverse Demo — Stage 605',["📍 Waypoint beacon: a glowing pink light pillar + floating diamond now marks your pin in the 3D world.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[604,'Dec 19, 2026','Nitroverse Demo — Stage 604',["🛡️ Relay-room teleport cheats clamped — peers move at real car speed.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[603,'Dec 19, 2026','Nitroverse Demo — Stage 603',["🛡️ Admin panel now warns if a cloud save write failed instead of claiming success.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[602,'Dec 19, 2026','Nitroverse Demo — Stage 602',["⚡ Admin panel refresh is cached — smoother server under load.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[601,'Dec 19, 2026','Nitroverse Demo — Stage 601',["🏙️ Buildings sit into the ground with deeper base shading.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[600,'Dec 19, 2026','Nitroverse Demo — Stage 600',["🔒 Password guessing locks out properly now — slow guessing doesn't dodge it.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[599,'Dec 19, 2026','Nitroverse Demo — Stage 599',["⚡ First load after an update can't stall behind a dead connection anymore.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[598,'Dec 19, 2026','Nitroverse Demo — Stage 598',["🛡️ Fake ADMIN ONLY cars blocked in rooms; relay-mode gifts/kicks report honestly.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[597,'Dec 19, 2026','Nitroverse Demo — Stage 597',["🛡️ Other websites can't fire requests at your game account; one connection can't hog the server.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[596,'Dec 19, 2026','Nitroverse Demo — Stage 596',["🛡️ Banned players can't secretly listen to rooms; gifts to offline players don't burn DEV MOD limits.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[595,'Dec 19, 2026','Nitroverse Demo — Stage 595',["🛡️ Revoking Owner/Unlock can't be dodged with a crafted save anymore.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[594,'Dec 19, 2026','Nitroverse Demo — Stage 594',["🗺️ City map opens instantly — static layer cached, only dots redraw.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[593,'Dec 19, 2026','Nitroverse Demo — Stage 593',["⚡ Leaner MAX shadows: far city blocks outside the shadow camera skip the shadow pass.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[592,'Dec 19, 2026','Nitroverse Demo — Stage 592',["🌳 Tree canopies blend their greens — softer, less checkerboard.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[591,'Dec 19, 2026','Nitroverse Demo — Stage 591',["🏎️ Speedometer arc sweeps smoothly instead of stepping.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[590,'Dec 19, 2026','Nitroverse Demo — Stage 590',["📍 Waypoint pin sits at its real minimap spot with a pulse ring when close.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[589,'Dec 19, 2026','Nitroverse Demo — Stage 589',["⚡ Smoother MAX: full-detail cars + wheels only where you can actually see the detail.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[588,'Dec 19, 2026','Nitroverse Demo — Stage 588',["🏙️ Buildings get wider chamfered corners + deeper roof bevels — less boxy skyline.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[587,'Dec 19, 2026','Nitroverse Demo — Stage 587',["🌆 Horizon fog + sun glow hide the city edge — deeper sunsets, no pop-in.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[586,'Dec 19, 2026','Nitroverse Demo — Stage 586',["🚔 Police direction arrow now points screen-relative — correct in every camera view.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[585,'Dec 19, 2026','Nitroverse Demo — Stage 585',["🏙️ District name toast no longer spams when you drive along a border.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[584,'Dec 19, 2026','Nitroverse Demo — Stage 584',["🗺️ City map district labels + friend names never clip off the edge anymore.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[583,'Dec 19, 2026','Nitroverse Demo — Stage 583',["🛡️ Revoking Owner/Unlock Everything now actually sticks on their devices (no merge resurrection) + admin told honestly if a save fails.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[582,'Dec 19, 2026','Nitroverse Demo — Stage 582',["🛡️ Kicked/banned guests can't just reload and rejoin the same room anymore.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[581,'Dec 19, 2026','Nitroverse Demo — Stage 581',["🎟️ Offline code reports no longer get lost when the server is busy — they retry safely.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[580,'Dec 19, 2026','Nitroverse Demo — Stage 580',["🛡️ Leaderboard hides player IDs (masked) — nobody can copy your ID to steal your spot after a server reset.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[579,'Dec 19, 2026','Nitroverse Demo — Stage 579',["🗺️ City map edge markers stay inside the map frame.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[578,'Dec 19, 2026','Nitroverse Demo — Stage 578',["🗺️ Escape closes the city map fully (refresh timer stops too).", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[577,'Dec 19, 2026','Nitroverse Demo — Stage 577',["🗺️ Map panel shows your waypoint distance + district live.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[576,'Dec 19, 2026','Nitroverse Demo — Stage 576',["🗼 Landmarks now visible from farther away — navigate by skyline across districts.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[575,'Dec 19, 2026','Nitroverse Demo — Stage 575',["⚡ Faster start kept: update-log head trimmed back to 40, older notes stay lazy.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[574,"Dec 19, 2026","Nitroverse Demo — Stage 574",["🚨 Night chases: nearest police lightbar now washes the street red/blue for real.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[573,"Dec 19, 2026","Nitroverse Demo — Stage 573",["🛡️ Imported/old saves: waypoint coordinates clamped to the city — no broken pins.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[572,"Dec 19, 2026","Nitroverse Demo — Stage 572",["💡 Night balance: fake headlight glow toned down now the real beam does the lighting — less wash, more depth.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[571,"Dec 19, 2026","Nitroverse Demo — Stage 571",["⚡ Smoother MAX: distant officers skip vest/helmet detail (rifle + silhouette stay).","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[570,"Dec 19, 2026","Nitroverse Demo — Stage 570",["📍 Help + map panel now explain waypoints (tap map to pin, tap pin to clear).","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[569,"Dec 19, 2026","Nitroverse Demo — Stage 569",["🗼 District landmarks: Summit peak + beacon, Neon sign tower, Harbor crane, giant palms, Void monolith, Aurora arch — spot districts from the skyline.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[568,"Dec 19, 2026","Nitroverse Demo — Stage 568",["📸 Demo/screenshot modes skip the login wall too — straight into gameplay for shots.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[567,"Dec 19, 2026","Nitroverse Demo — Stage 567",["📸 Demo/screenshot modes no longer hide gameplay behind the MAX warning.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[566,"Dec 19, 2026","Nitroverse Demo — Stage 566",["💡 Real headlights: your beam now lights buildings, cars and people at night — not just a glow on the road.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[565,"Dec 19, 2026","Nitroverse Demo — Stage 565",["🔥 Fire looks like fire: flames glow additively over sorted smoke — wrecks read way better at night.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[564,"Dec 19, 2026","Nitroverse Demo — Stage 564",["📍 Waypoints! Tap the big map (N) to drop a pin — pink arrow + distance on the minimap guide you there. Landmarks marked too.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[563,"Dec 19, 2026","Nitroverse Demo — Stage 563",["⚡ Faster start: 510 older update notes load only when you tap Show all — game boots lighter.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[562,"Dec 19, 2026","Nitroverse Demo — Stage 562",["⚡ Smoother MAX: contact shadows only near/in-front, sun glints use cheaper math — same picture.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[561,"Dec 19, 2026","Nitroverse Demo — Stage 561",["⚡ Smoother MAX: far/behind-camera officers + weapon drops skip drawing, distant limbs leaner — near detail identical.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[560,"Dec 19, 2026","Nitroverse Demo — Stage 560",["⚡ Smoother MAX: far wheels skip invisible rim detail — near wheels identical, big chases lighter.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[559,"Dec 19, 2026","Nitroverse Demo — Stage 559",["⚡ Smoother MAX: police lettering/badge/spotlight skip the side facing away from you — same picture, less work.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[558,"Dec 19, 2026","Nitroverse Demo — Stage 558",["🗺️ Full city map! Tap the minimap or press N — every district labeled, police + friends live, secret spots stay secret.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[557,"Dec 19, 2026","Nitroverse Demo — Stage 557",["🎟️ Code redeem balance mirrors the server exactly — never double-counted.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[556,"Dec 19, 2026","Nitroverse Demo — Stage 556",["🎟️ Code rewards now land in your cloud save instantly — closing the game mid-redeem can't burn a code.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[555,"Dec 19, 2026","Nitroverse Demo — Stage 555",["🛡️ Cloud save guard: a sync without its base version can no longer silently overwrite newer progress.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[554,"Dec 19, 2026","Nitroverse Demo — Stage 554",["🛡️ Multiplayer speed-hack clamp fixed: movement limit no longer scales with packet rate.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[553,"Dec 19, 2026","Nitroverse Demo — Stage 553",["⚡ Smoother MAX: distant round props/trees finally use their leaner detail level (a naming bug had disabled it).","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[552,"Dec 19, 2026","Nitroverse Demo — Stage 552",["⚡ Less per-frame garbage: district gate data built once instead of every frame.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[551,"Dec 19, 2026","Nitroverse Demo — Stage 551",["⚡ Leaner MAX shadows: far shadow edges use half the samples — near shadows identical.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[550,"Dec 19, 2026","Nitroverse Demo — Stage 550",["⚡ Leaner MAX shader: flat/matte/far surfaces skip invisible texture + specular math — near look unchanged.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[549,"Dec 19, 2026","Nitroverse Demo — Stage 549",["🚦 Traffic lights fixed: only the active light glows now — red, yellow, green take turns like real ones.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[548,"Dec 19, 2026","Nitroverse Demo — Stage 548",["🌆 Sky fixed: pale horizon fading to deep blue overhead, sunset orange at the horizon — matches the city fog now.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[547,"Dec 19, 2026","Nitroverse Demo — Stage 547",["⚡ Smoother MAX: cars behind the camera no longer build/upload every frame — same picture, less work.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[546,"Dec 19, 2026","Nitroverse Demo — Stage 546",["⚡ Smoother MAX: distant pedestrians use leaner bodies — near detail identical, far ones cost far fewer triangles.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[545,"Dec 19, 2026","Nitroverse Demo — Stage 545",["🏫 RNG/Wheel limits now follow your player ID — a whole class on school Wi-Fi no longer locks each other out.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[544,"Dec 19, 2026","Nitroverse Demo — Stage 544",["🛡️ Admin panel can now revoke Owner / Unlock Everything — no grant is forever by accident.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[543,"Dec 19, 2026","Nitroverse Demo — Stage 543",["⚡ Smoother frames: dynamic geometry double-buffered, no GPU sync stalls.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[542,"Dec 19, 2026","Nitroverse Demo — Stage 542",["⚡ Leaner MAX shader: far detail gates + cheaper vignette/glint math, near look unchanged.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[541,"Dec 19, 2026","Nitroverse Demo — Stage 541",["⚡ Leaner sky: sun/stars/clouds draw with far fewer triangles, same look.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[540,"Dec 19, 2026","Nitroverse Demo — Stage 540",["🚔 Bust warning + drift charge bars now show in 3D, not just the fallback.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[539,"Dec 19, 2026","Nitroverse Demo — Stage 539",["🏎️ Drift skidmarks now show in 3D and linger on the road.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[538,"Dec 19, 2026","Nitroverse Demo — Stage 538",["⚡ Admin account list stays fast at any size — summaries built for the top 200 only.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[537,"Dec 19, 2026","Nitroverse Demo — Stage 537",["🏫 Shared Chromebook safe: cloud token only works for the exact signed-in player ID.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[536,"Dec 19, 2026","Nitroverse Demo — Stage 536",["🛡️ DEV MOD fairness: undelivered gifts refund the daily cap; announce limit follows the player.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[535,"Dec 19, 2026","Nitroverse Demo — Stage 535",["🛡️ Daily + treasure rewards can't be farmed by rolling the device clock back.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]]];const ENTRIES_TAIL_N=522; /* Stage563 older updates lazy-parsed on Show all */
+const ENTRIES=[[708,'Dec 19, 2026','Nitroverse Demo — Stage 708',["⚡ FPS: vertex packing — city, foliage and car templates now 20 bytes/vertex instead of 40 (half the GPU fetch), same look.", "🎨 MAX default, Free Roam no score, saves preserved."]],[707,'Dec 19, 2026','Nitroverse Demo — Stage 707',["💥 Crashes: per-pane broken windows with real holes, bumpers/mirrors/hood tear off and land on the road, fold-wrinkle crumpling, damage stays on your car after reload.", "🎨 MAX default, Free Roam no score, saves preserved."]],[706,'Dec 19, 2026','Nitroverse Demo — Stage 706',["⚡ FPS: split shaders — city/ground/cars use a no-discard program (early-z back), foliage keeps its discard look, sky/smoke use a lean alpha program.", "🎨 MAX default, Free Roam no score, saves preserved."]],[705,'Dec 19, 2026','Nitroverse Demo — Stage 705',["⚡ FPS: ground/roads/horizon now chunk-culled and city culling uses the real camera FOV — side/behind city no longer drawn.", "🎨 MAX default, Free Roam no score, saves preserved."]],[704,'Dec 19, 2026','Nitroverse Demo — Stage 704',["⚡ FPS: static city rebuild is time-sliced across frames into a double buffer — no more rebuild hitch while driving.", "🎨 MAX default, Free Roam no score, saves preserved."]],[703,'Dec 19, 2026','Nitroverse Demo — Stage 703',["🏙️ Facades de-striped: bay towers tinted to the building, trim tones vary, tower signs are dark panels with letter blocks.", "⚡ Shadow pass only draws casters inside the sun frustum.", "🎨 MAX default, Free Roam no score, saves preserved."]],[702,'Dec 19, 2026','Nitroverse Demo — Stage 702',["💥 Crash wheels suffer: hit corner tucks in, toes out and drops; damaged headlights flicker and dim.", "💥 Hood crease folds, rear-window cracks on rear-end hits, medium hits pop panels and steam sooner.", "🎨 MAX default, Free Roam no score, saves preserved."]],[701,'Dec 19, 2026','Nitroverse Demo — Stage 701',["⚡ FPS: horizon skyline cached in the static city (no per-frame rebuild), quad-wing birds, fragment detail fades with distance under fog.", "🎨 MAX sharpness unchanged up close; far detail was subpixel.", "🎨 MAX default, Free Roam no score, saves preserved."]],[700,'Dec 19, 2026','Nitroverse Demo — Stage 700',["🏙️ Building variety: storefront/mid-rise/tower mix by block with sky gaps and roofline rhythm — no more uniform tower canyon, collision unchanged.", "🎨 Ground detail in shader (0 verts): grass mow stripes, concrete joints, asphalt wheel-track polish.", "🅿️ Parking bays on near blocks citywide.", "🎨 MAX default, Free Roam no score, saves preserved."]],[699,'Dec 19, 2026','Nitroverse Demo — Stage 699',["💥 Crash paint damage in the shader: fold-striped normals, dead clearcoat, desaturated primer + bare-metal streaks where panels bent — pristine cars pixel-identical.", "💥 Shattered glass milks white; crumpled panels go matte instead of showroom-shiny.", "🎨 MAX default, Free Roam no score, saves preserved."]],[698,'Dec 19, 2026','Nitroverse Demo — Stage 698',["⚡ FPS: prop/tree/pedestrian ellipsoid tessellation capped (smooth normals, same silhouette) — big static + dynamic vertex cut, hero car templates untouched.", "⚡ Night FPS: lamp glow pools only at nearest intersections, leaner halos.", "🏙️ Street banners are vertical hanging district banners now; unlit traffic lenses stay dark.", "🎨 MAX default, Free Roam no score, saves preserved."]],[697,'Dec 19, 2026','Nitroverse Demo — Stage 697',["✨ Crash overlays (hood/door/bumpers/glass) now follow body deformation, suspension and roll — no floating parts.", "💨 Radiator steam from front-end damage on your car and nearby traffic.", "🎨 MAX default, Free Roam no score, saves preserved."]],[696,'Dec 19, 2026','Nitroverse Demo — Stage 696',["⚡ Pileup-proof crash FX: per-pair cooldown + spawn budget, pool never saturates, FPS stays smooth in multi-car crashes.", "✨ Finer sparks/shards, detached paint-colored body chunks on hard hits, MAX particle cap raised above ULTRA.", "🎨 MAX default, Free Roam no score, saves preserved."]],[695,'Dec 19, 2026','Nitroverse Demo — Stage 695',["🔧 Crash damage stays on the car: exit/re-enter keeps bent panels, equipping another car restores that car's own damage.", "🔧 Only healing or respawning resets damage now (start-run/god/heart/DEV repair paths centralized).", "🎨 MAX default, Free Roam no score, saves preserved."]],[694,'Dec 19, 2026','Nitroverse Demo — Stage 694',["💥 Corner crashes now damage the correct panels — front-left hit crumples that corner + flank, both sides deform independently.", "💥 Medium-speed crashes are visibly noticeable: popped hood, drooping bumper, scrape streaks, cracked glass.", "🎨 MAX default, Free Roam no score, saves preserved."]],[693,'Dec 19, 2026','Nitroverse Demo — Stage 693',["✨ Crash FX polish: finer spark streaks + smaller debris shards (less plank-like, same drama).","🎨 MAX default, Free Roam no score, saves preserved."]],[692,'Dec 19, 2026','Nitroverse Demo — Stage 693',["💥 Crash demo mode (?crash) now starts with clean HUD so impacts/deformation are visible.","🎨 MAX default, Free Roam no score, saves preserved."]],[691,'Dec 19, 2026','Nitroverse Demo — Stage 693',["⚡ FPS: police livery/lettering/lightbar + tier extras are GPU templates now (no per-frame CPU build/upload); mid-detail car loft leaner, hero MAX car unchanged.","🎨 MAX default, Free Roam no score, saves preserved."]],[690,'Dec 19, 2026','Nitroverse Demo — Stage 693',["✨ Crash FX: directional spark streaks, tumbling glass/metal shards, dust burst, ground impact ring, roof-scrape sparks in rollovers — pooled + distance-LOD.","⚡ FPS: far parked/traffic cars skip collision physics entirely.","🎨 MAX default, Free Roam no score, saves preserved."]],[689,'Dec 19, 2026','Nitroverse Demo — Stage 693',["💥 Crash deformation: front/rear/side/roof crumple by impact direction + speed, persistent until repair/respawn. Popped hood/trunk, ajar door, drooping bumpers, scrape streaks, cracked glass.","🛞 Suspension pitch/roll springs (accel/brake/cornering/impact kicks), hard hits crumple-absorb instead of bouncing.","🎨 MAX default, Free Roam no score, saves preserved."]],[688,'Dec 19, 2026','Nitroverse Demo — Stage 693',["⚡ FPS: car + wheel templates are now welded/indexed on the GPU — identical look, far fewer vertex-shader runs per car.","🎨 MAX default, Free Roam no score, saves preserved."]],[687,'Dec 19, 2026','Nitroverse Demo — Stage 693',["⚡ FPS: front-to-back opaque city/car draw order for early-z, far traffic skips obstacle scan. Same look, screenshot-verified.", "🎨 MAX default, Free Roam no score, saves preserved."]],[686,'Dec 19, 2026','Nitroverse Demo — Stage 686',["⚡ FPS: far pedestrian/bird ellipsoid floors lowered + fixed brake calipers (dynamic verts 158,790→134,058 measured). Near detail unchanged.", "🎨 MAX default, Free Roam no score, saves preserved."]],[685,'Dec 19, 2026','Nitroverse Demo — Stage 685',["⚡ FPS: GPU wheel templates — wheels built once, spin/steer in shader, zero per-frame wheel upload (dynamic verts 208,746→158,790 measured). Cars unchanged.", "🎨 MAX default, Free Roam no score, saves preserved. Not claimed fixed until Eason laptop-tests."]],[684,'Dec 19, 2026','Nitroverse Demo — Stage 684',["⚡ FPS: city chunk frustum cone tightened so behind-camera blocks stop drawing; near city unchanged.", "🎨 MAX default, Free Roam no score, saves preserved."]],[683,'Dec 19, 2026','Nitroverse Demo — Stage 683',["⚡ FPS: detail-2 cars are player-only now; traffic/police/peers cap at mid detail, far canopy grids leaner. Hero car unchanged.", "🎨 MAX default, Free Roam no score, saves preserved."]],[682,'Dec 19, 2026','Nitroverse Demo — Stage 682',["🐛 Fixed Stage679 light-pool circle index that black-screened the renderer; FPS pill now updates even if a frame errors.", "🎨 Cars untouched up close. MAX default, Free Roam no score, saves preserved."]],[681,'Dec 19, 2026','Nitroverse Demo — Stage 681',["⚡ FPS: far/mid car loft leaner (hero MAX car unchanged), vehicles culled at 2200u, FPS pill clear of score box.", "🎨 Cars untouched up close. MAX default, Free Roam no score, saves preserved."]],[680,'Dec 19, 2026','Nitroverse Demo — Stage 680',["🗂️ Update log repaired: Stages 667–675 entries restored, titles no longer rewritten by bumps, admin subtitle stage fixed.", "⚡ Deep FPS work from Stages 667–679 packaged for laptop testing — not claimed fixed until Eason tests.", "🎨 Cars untouched up close. MAX default, Free Roam no score, saves preserved."]],[679,'Dec 19, 2026','Nitroverse Demo — Stage 679',["⚡ FPS: leaner contact shadows, light pools, gift bows, Christmas tree and sky discs — same look, fewer dynamic verts uploaded per frame.", "🎨 Cars untouched up close. MAX default, Free Roam no score, saves preserved."]],[678,'Dec 19, 2026','Nitroverse Demo — Stage 678',["☁️ Login hardened for real: long passwords typeable, existing short-password accounts reroute to LOGIN, duplicate names pick the password-matched ID, restore typo can't become your new password. (Stage 677 was an empty bump.)", "🎨 Cars untouched. MAX default, Free Roam no score, saves preserved."]],[677,'Dec 19, 2026','Nitroverse Demo — Stage 677',["☁️ Login hardened: long passwords typeable, existing short-password accounts reroute to LOGIN, duplicate names pick the password-matched ID, restore typo can't become your new password.", "🎨 Cars untouched. MAX default, Free Roam no score, saves preserved."]],[676,'Dec 19, 2026','Nitroverse Demo — Stage 676',["⚡ FPS: leaner mid/far wheels, far cars skip shadow-map pass, tighter shadow chunks, MAX pixel cap trimmed — hero car and near map unchanged.", "📊 FPS pill moved clear of the chase banners.", "🎨 Cars untouched up close. MAX default, Free Roam no score, saves preserved."]],[675,'Dec 19, 2026','Nitroverse Demo — Stage 675',["⚡ FPS: physics substep cap, shadow casters culled to sun frustum.", "🎨 Cars untouched. MAX default, Free Roam no score, saves preserved."]],[674,'Dec 19, 2026','Nitroverse Demo — Stage 674',["⚡ FPS: ped/officer segment caps, ellipsoid allocation removed.", "🎨 Cars untouched. MAX default, Free Roam no score, saves preserved."]],[673,'Dec 19, 2026','Nitroverse Demo — Stage 673',["⚡ FPS: LOD hysteresis fixed, template cache raised.", "🎨 Cars untouched. MAX default, Free Roam no score, saves preserved."]],[672,'Dec 19, 2026','Nitroverse Demo — Stage 672',["⚡ DEEP FPS: GPU-resident car templates + FPS pill.", "🎨 Cars untouched. MAX default, Free Roam no score, saves preserved."]],[671,'Dec 19, 2026','Nitroverse Demo — Stage 671',["☁️ Stage numbers synced client/server/admin.", "🎨 Cars untouched. MAX default, Free Roam no score, saves preserved."]],[670,'Dec 19, 2026','Nitroverse Demo — Stage 670',["⚡ FPS: parked cars capped mid detail. (669 empty bump.)", "🎨 Cars untouched. MAX default, Free Roam no score, saves preserved."]],[668,'Dec 19, 2026','Nitroverse Demo — Stage 668',["⚡ FPS: ellipsoid/limb/cloud geometry diet.", "🎨 Cars untouched. MAX default, Free Roam no score, saves preserved."]],[667,'Dec 19, 2026','Nitroverse Demo — Stage 667',["⚡ FPS: far buildings cheap box path, login card compact.", "🎨 Cars untouched. MAX default, Free Roam no score, saves preserved."]],[666,'Dec 19, 2026','Nitroverse Demo — Stage 666',['⚡ PERFORMANCE: car detail LOD tightened (full detail close, lighter far) — same car look, far less per-frame geometry upload.','🎨 Cars untouched up close. MAX default, Free Roam no score, saves preserved.']],[665,'Dec 19, 2026','Nitroverse Demo — Stage 665',['☁️ Account safety: SIGN UP with your existing username+password now logs you in and keeps progress (never a fresh-start trap after server restart).','🎨 Cars untouched. MAX default, Free Roam no score, saves preserved.']],[664,'Dec 19, 2026','Nitroverse Demo — Stage 664',['🌉 Map: highway sign gantries + tunnel portals, parking-garage signage/edge paint, park ponds + playgrounds.','🎨 Cars untouched. MAX default, Free Roam no score, saves preserved.']],[663,'Dec 19, 2026','Nitroverse Demo — Stage 663',['🌳 Map: lamps/traffic lights face the road with mast arms, sunlit tree canopies, stone tree pits.','🎨 Cars untouched. MAX default, Free Roam no score, saves preserved.']],[662,'Dec 19, 2026','Nitroverse Demo — Stage 662',['🛣️ Map: dark premium asphalt, raised medians, dark intersection aprons, corner islands + tactile pads.','🎨 Cars untouched. MAX default, Free Roam no score, saves preserved.']],[661,'Dec 19, 2026','Nitroverse Demo — Stage 661',['⚡ PERFORMANCE FIX: MAX native resolution + MSAA (removed 1.35x supersampling), 1024 shadows, leaner shader/LOD/minimap. MAX detail kept, far less GPU work.','🎨 Cars untouched. MAX default, Free Roam no score, saves preserved.']],[660,'Dec 19, 2026','Nitroverse Demo — Stage 660',['⚡ PERFORMANCE: MAX now native resolution + MSAA (no 1.35x supersampling tax), leaner shader/shadows/LOD/minimap — same MAX detail, far less GPU work.','🎨 Cars untouched. MAX default, Free Roam no score, saves preserved.']],[659,'Dec 19, 2026','Nitroverse Demo — Stage 659',['☁️ LOGIN BUTTON FIXED: LOGIN — EXISTING ACCOUNT + SIGN UP both clearly visible (LOGIN was white-on-white). Title/menu LOGIN / ACCOUNT buttons kept.','🎨 Cars untouched. MAX default, Free Roam no score, saves preserved.']],[658,'Dec 19, 2026','Nitroverse Demo — Stage 658',['☁️ LOGIN FIX: visible LOGIN / ACCOUNT buttons on the title screen + menu, account panel always on top, cloud pill opens login. Accounts/cloud restore preserved, no game password.','🎨 Cars untouched. MAX default, Free Roam no score, saves preserved.']],[657,'Dec 19, 2026','Nitroverse Demo — Stage 657',['🏙️ Skyline upgrade: taller downtown core + district towers, deeper stone/glass facades, lit crowns/spires, horizon skyline beyond draw distance.','🎨 Cars untouched. MAX default, Free Roam no score, saves preserved.']],[656,'Dec 19, 2026','Nitroverse Demo — Stage 656',["🛣️ Highway finish: edge lines + lane dashes on ring highway, grass-blend shoulders, per-district park tint.", "🔍 Sharp MAX render kept. Cars untouched, Free Roam no score, saves preserved."]],[655,'Dec 19, 2026','Nitroverse Demo — Stage 655',["🔍 Sharpness fix: render scale is now relative to native device pixels — MAX never renders below native resolution (DPR-3 phones were upscaling from 2/3 native = blur). Lighter vignette.", "🏙️ Map upgrade continues. Cars untouched, MAX default, Free Roam no score, saves preserved."]],[654,'Dec 19, 2026','Nitroverse Demo — Stage 654',["🏙️ Map pass: taller downtown skyline core, rectangular towers, open-deck parking garages, darker glass, neutral asphalt/highways, bigger street trees, second traffic light per intersection.", "🎨 Cars untouched. MAX default, Free Roam no score, no game pass, saves preserved."]],[653,'Dec 19, 2026','Nitroverse Demo — Stage 653',["🎨 Premium pass: stone/brick/slate city palette, taller irregular trees, car-scale gifts/props, longer-lower cars, darker glass.", "🧭 Calm chase HUD: one score readout, compact police line, larger readable minimap, wider wrap-safe menu, neutral garage studio.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[652,'Dec 19, 2026','Nitroverse Demo — Stage 652',["🛡️ Kick/ban IP locks now cover state-only multiplayer clients too (no instant rejoin under a new ID).", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[651,'Dec 19, 2026','Nitroverse Demo — Stage 651',["🛡️ Quest resets can't be farmed by clock rollback; future-dated cloud saves can't overwrite newer progress.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[650,'Dec 19, 2026','Nitroverse Demo — Stage 650',["🧭 Menu buttons unified dark-glass (no candy rainbow), readable labels, toast clear of chase banners.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[649,'Dec 19, 2026','Nitroverse Demo — Stage 649',["🌌 Premium dark loader + title screen; demo modes skip loader instantly.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[648,'Dec 19, 2026','Nitroverse Demo — Stage 648',["🗺️ Minimap draws from frame 1 with dark glass backing (never a blank pale disc); compact score panel.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[647,'Dec 19, 2026','Nitroverse Demo — Stage 647',["🧭 Demo drive starts with clean HUD (menu hidden); ?menu shows the organized menu.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[646,'Dec 19, 2026','Nitroverse Demo — Stage 646',["🏎️ Closer/lower hero chase + close camera; premium dark-glass garage, cards and panels.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[645,'Dec 19, 2026','Nitroverse Demo — Stage 645',["🏢 Building trim now sits on the actual facade: floor bands stop covering windows, fins/shelves stop floating on towers.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[644,'Dec 19, 2026','Nitroverse Demo — Stage 644',["🎨 Cleaner car paint (no gradient bands across doors) and seamless building facades.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[643,'Dec 19, 2026','Nitroverse Demo — Stage 643',["💡 Street lamps now really light your car, road and buildings at dusk/night (was glow stickers only).", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[642,'Dec 19, 2026','Nitroverse Demo — Stage 642',["🛣️ Asphalt macro breakup (no tiling repeat), worn lane paint, emissive signs skip shadow cost, cheaper fog sun-glow.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[641,'Dec 19, 2026','Nitroverse Demo — Stage 641',["🎨 Premium UI redesign: grouped dark-glass menu (Drive/Earn/Social/System), decluttered chase HUD, circular minimap + speedometer.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[640,'Dec 19, 2026','Nitroverse Demo — Stage 640',["⚡ Tiny/far round parts (clouds, birds, ornaments, ped details) use leaner meshes — same look, fewer verts.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[639,'Dec 19, 2026','Nitroverse Demo — Stage 639',["🌤️ Your car now casts a real sun shadow like traffic/police (was only a fake contact blob).", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[638,'Dec 19, 2026','Nitroverse Demo — Stage 638',["🛡️ DEV MOD duplicate gift cars count their cash prize against the daily mint cap.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[637,'Dec 19, 2026','Nitroverse Demo — Stage 637',["🛡️ Other websites can't burn your owner lockout counters; created codes warn if they didn't save.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[636,'Dec 19, 2026','Nitroverse Demo — Stage 636',["🛡️ Paid RNG/Wheel rolls roll back if the server disk write fails — retrying can't double-charge.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[635,'Dec 19, 2026','Nitroverse Demo — Stage 635',["🛡️ Kicks/bans stick through reload on every path (DEV MOD, peer command, admin) — guests locked by room+IP too.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[634,'Dec 19, 2026','Nitroverse Demo — Stage 634',["👑 Owner recognized in rooms: DEV MOD can't kick you, and your gift/kick/ban/announce actually deliver (no fake success).", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[633,'Dec 19, 2026','Nitroverse Demo — Stage 633',["🛡️ Admin money/upgrade live updates can't double-count in cash sync anymore.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[632,'Dec 19, 2026','Nitroverse Demo — Stage 632',["🛡️ Replay protection keeps full 200 roll/spin IDs through sync; admin panel never shows stale data after an action; player IDs persist when assigned.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[631,'Dec 19, 2026','Nitroverse Demo — Stage 631',["⚡ Car-part boxes reuse scratch corners on both paths — less GC while driving.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[630,'Dec 19, 2026','Nitroverse Demo — Stage 630',["⚡ Chamfered buildings/props draw with scratch corners — static city rebuilds allocate far less.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[629,'Dec 19, 2026','Nitroverse Demo — Stage 629',["⚡ Limbs/poles/arms reuse scratch rings — less garbage in busy streets.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[628,'Dec 19, 2026','Nitroverse Demo — Stage 628',["⚡ Rounded shapes (people, props, car parts) reuse a scratch grid instead of allocating hundreds of arrays.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[627,'Dec 19, 2026','Nitroverse Demo — Stage 627',["🛡️ Admin money + role actions roll back and warn if the disk write fails.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[626,'Dec 19, 2026','Nitroverse Demo — Stage 626',["🛡️ Role changes report honestly if the server disk write fails (no fake success, change rolled back).", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[625,'Dec 19, 2026','Nitroverse Demo — Stage 625',["⚡ Shadow pass trimmed: birds, gifts and debris no longer cast moving shadow blobs.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[624,'Dec 19, 2026','Nitroverse Demo — Stage 624',["⚡ Far buildings keep glowing windows but skip invisible interior/mullion detail — faster city rebuilds.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[623,'Dec 19, 2026','Nitroverse Demo — Stage 623',["⚡ Smoke puffs + chamfered boxes stop allocating per segment/face — smoother busy scenes.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[622,'Dec 19, 2026','Nitroverse Demo — Stage 622',["⚡ Wheels leaner: invisible tire bands + inner sidewall removed, same silhouette.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[621,'Dec 19, 2026','Nitroverse Demo — Stage 621',["💡 Street lamps glow at night — soft halos around every lamp head near you.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[620,'Dec 19, 2026','Nitroverse Demo — Stage 620',["🌃 Night city glows: lit windows are emissive at dusk/night instead of washed-out glass.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[619,'Dec 19, 2026','Nitroverse Demo — Stage 619',["🎥 FOV kick wired into the chase camera (speed + nitro widen the view slightly).", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[618,'Dec 19, 2026','Nitroverse Demo — Stage 618',["🎥 Speed feels faster: camera FOV widens gently at high speed and on nitro (hood/top views unchanged).", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[617,'Dec 19, 2026','Nitroverse Demo — Stage 617',["⚡ AI scans rewired to persistent car lists (traffic, patrol, police spacing) — same driving, less garbage collection.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[616,'Dec 19, 2026','Nitroverse Demo — Stage 616',["⚡ Traffic + police AI no longer allocates merged car lists every physics step — fewer frame hitches.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[615,'Dec 19, 2026','Nitroverse Demo — Stage 615',["⚡ Cars draw faster: cached car bodies copy natively instead of vertex-by-vertex in JS.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[614,'Dec 19, 2026','Nitroverse Demo — Stage 614',["🌇 Skyline melts into the sky now — fog color matches the horizon at day, dusk and night.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[613,'Dec 19, 2026','Nitroverse Demo — Stage 613',["🚔 Traffic + police brake lights light up when they slow down; drift skidmarks form a proper ribbon that lasts longer.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[612,'Dec 19, 2026','Nitroverse Demo — Stage 612',["🗺️ City map fixed: police dots, your arrow, friends and waypoint pin draw again (a caching bug broke the live layer).", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[611,'Dec 19, 2026','Nitroverse Demo — Stage 611',["⚡ More frame-rate headroom: flat-shaded triangles reuse one scratch normal instead of allocating per face.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[610,'Dec 19, 2026','Nitroverse Demo — Stage 610',["⚡ Smoother frame rate: the busiest drawing helpers no longer allocate memory thousands of times per frame.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[609,'Dec 19, 2026','Nitroverse Demo — Stage 609',["⚡ Busy rooms stay smooth — event broadcasts are capped room-wide so nobody can flood the room.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[608,'Dec 19, 2026','Nitroverse Demo — Stage 608',["🚗 Reverse lights + blinking turn indicators on your car, just like a real one.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[607,'Dec 19, 2026','Nitroverse Demo — Stage 607',["🛡️ DEV MOD kicks are rate-limited and must target a player actually in the room — no kick-spam.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[606,'Dec 19, 2026','Nitroverse Demo — Stage 606',["🔒 Login fairness: one connection spamming passwords can't block everyone else from signing in.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[605,'Dec 19, 2026','Nitroverse Demo — Stage 605',["📍 Waypoint beacon: a glowing pink light pillar + floating diamond now marks your pin in the 3D world.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[604,'Dec 19, 2026','Nitroverse Demo — Stage 604',["🛡️ Relay-room teleport cheats clamped — peers move at real car speed.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[603,'Dec 19, 2026','Nitroverse Demo — Stage 603',["🛡️ Admin panel now warns if a cloud save write failed instead of claiming success.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[602,'Dec 19, 2026','Nitroverse Demo — Stage 602',["⚡ Admin panel refresh is cached — smoother server under load.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[601,'Dec 19, 2026','Nitroverse Demo — Stage 601',["🏙️ Buildings sit into the ground with deeper base shading.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[600,'Dec 19, 2026','Nitroverse Demo — Stage 600',["🔒 Password guessing locks out properly now — slow guessing doesn't dodge it.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[599,'Dec 19, 2026','Nitroverse Demo — Stage 599',["⚡ First load after an update can't stall behind a dead connection anymore.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[598,'Dec 19, 2026','Nitroverse Demo — Stage 598',["🛡️ Fake ADMIN ONLY cars blocked in rooms; relay-mode gifts/kicks report honestly.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[597,'Dec 19, 2026','Nitroverse Demo — Stage 597',["🛡️ Other websites can't fire requests at your game account; one connection can't hog the server.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[596,'Dec 19, 2026','Nitroverse Demo — Stage 596',["🛡️ Banned players can't secretly listen to rooms; gifts to offline players don't burn DEV MOD limits.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[595,'Dec 19, 2026','Nitroverse Demo — Stage 595',["🛡️ Revoking Owner/Unlock can't be dodged with a crafted save anymore.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[594,'Dec 19, 2026','Nitroverse Demo — Stage 594',["🗺️ City map opens instantly — static layer cached, only dots redraw.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[593,'Dec 19, 2026','Nitroverse Demo — Stage 593',["⚡ Leaner MAX shadows: far city blocks outside the shadow camera skip the shadow pass.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[592,'Dec 19, 2026','Nitroverse Demo — Stage 592',["🌳 Tree canopies blend their greens — softer, less checkerboard.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[591,'Dec 19, 2026','Nitroverse Demo — Stage 591',["🏎️ Speedometer arc sweeps smoothly instead of stepping.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[590,'Dec 19, 2026','Nitroverse Demo — Stage 590',["📍 Waypoint pin sits at its real minimap spot with a pulse ring when close.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[589,'Dec 19, 2026','Nitroverse Demo — Stage 589',["⚡ Smoother MAX: full-detail cars + wheels only where you can actually see the detail.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[588,'Dec 19, 2026','Nitroverse Demo — Stage 588',["🏙️ Buildings get wider chamfered corners + deeper roof bevels — less boxy skyline.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[587,'Dec 19, 2026','Nitroverse Demo — Stage 587',["🌆 Horizon fog + sun glow hide the city edge — deeper sunsets, no pop-in.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[586,'Dec 19, 2026','Nitroverse Demo — Stage 586',["🚔 Police direction arrow now points screen-relative — correct in every camera view.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[585,'Dec 19, 2026','Nitroverse Demo — Stage 585',["🏙️ District name toast no longer spams when you drive along a border.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[584,'Dec 19, 2026','Nitroverse Demo — Stage 584',["🗺️ City map district labels + friend names never clip off the edge anymore.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[583,'Dec 19, 2026','Nitroverse Demo — Stage 583',["🛡️ Revoking Owner/Unlock Everything now actually sticks on their devices (no merge resurrection) + admin told honestly if a save fails.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[582,'Dec 19, 2026','Nitroverse Demo — Stage 582',["🛡️ Kicked/banned guests can't just reload and rejoin the same room anymore.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[581,'Dec 19, 2026','Nitroverse Demo — Stage 581',["🎟️ Offline code reports no longer get lost when the server is busy — they retry safely.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[580,'Dec 19, 2026','Nitroverse Demo — Stage 580',["🛡️ Leaderboard hides player IDs (masked) — nobody can copy your ID to steal your spot after a server reset.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[579,'Dec 19, 2026','Nitroverse Demo — Stage 579',["🗺️ City map edge markers stay inside the map frame.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[578,'Dec 19, 2026','Nitroverse Demo — Stage 578',["🗺️ Escape closes the city map fully (refresh timer stops too).", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[577,'Dec 19, 2026','Nitroverse Demo — Stage 577',["🗺️ Map panel shows your waypoint distance + district live.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[576,'Dec 19, 2026','Nitroverse Demo — Stage 576',["🗼 Landmarks now visible from farther away — navigate by skyline across districts.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[575,'Dec 19, 2026','Nitroverse Demo — Stage 575',["⚡ Faster start kept: update-log head trimmed back to 40, older notes stay lazy.", "🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[574,"Dec 19, 2026","Nitroverse Demo — Stage 574",["🚨 Night chases: nearest police lightbar now washes the street red/blue for real.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[573,"Dec 19, 2026","Nitroverse Demo — Stage 573",["🛡️ Imported/old saves: waypoint coordinates clamped to the city — no broken pins.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[572,"Dec 19, 2026","Nitroverse Demo — Stage 572",["💡 Night balance: fake headlight glow toned down now the real beam does the lighting — less wash, more depth.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[571,"Dec 19, 2026","Nitroverse Demo — Stage 571",["⚡ Smoother MAX: distant officers skip vest/helmet detail (rifle + silhouette stay).","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[570,"Dec 19, 2026","Nitroverse Demo — Stage 570",["📍 Help + map panel now explain waypoints (tap map to pin, tap pin to clear).","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[569,"Dec 19, 2026","Nitroverse Demo — Stage 569",["🗼 District landmarks: Summit peak + beacon, Neon sign tower, Harbor crane, giant palms, Void monolith, Aurora arch — spot districts from the skyline.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[568,"Dec 19, 2026","Nitroverse Demo — Stage 568",["📸 Demo/screenshot modes skip the login wall too — straight into gameplay for shots.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[567,"Dec 19, 2026","Nitroverse Demo — Stage 567",["📸 Demo/screenshot modes no longer hide gameplay behind the MAX warning.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[566,"Dec 19, 2026","Nitroverse Demo — Stage 566",["💡 Real headlights: your beam now lights buildings, cars and people at night — not just a glow on the road.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[565,"Dec 19, 2026","Nitroverse Demo — Stage 565",["🔥 Fire looks like fire: flames glow additively over sorted smoke — wrecks read way better at night.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[564,"Dec 19, 2026","Nitroverse Demo — Stage 564",["📍 Waypoints! Tap the big map (N) to drop a pin — pink arrow + distance on the minimap guide you there. Landmarks marked too.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[563,"Dec 19, 2026","Nitroverse Demo — Stage 563",["⚡ Faster start: 510 older update notes load only when you tap Show all — game boots lighter.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[562,"Dec 19, 2026","Nitroverse Demo — Stage 562",["⚡ Smoother MAX: contact shadows only near/in-front, sun glints use cheaper math — same picture.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[561,"Dec 19, 2026","Nitroverse Demo — Stage 561",["⚡ Smoother MAX: far/behind-camera officers + weapon drops skip drawing, distant limbs leaner — near detail identical.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[560,"Dec 19, 2026","Nitroverse Demo — Stage 560",["⚡ Smoother MAX: far wheels skip invisible rim detail — near wheels identical, big chases lighter.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[559,"Dec 19, 2026","Nitroverse Demo — Stage 559",["⚡ Smoother MAX: police lettering/badge/spotlight skip the side facing away from you — same picture, less work.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[558,"Dec 19, 2026","Nitroverse Demo — Stage 558",["🗺️ Full city map! Tap the minimap or press N — every district labeled, police + friends live, secret spots stay secret.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[557,"Dec 19, 2026","Nitroverse Demo — Stage 557",["🎟️ Code redeem balance mirrors the server exactly — never double-counted.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[556,"Dec 19, 2026","Nitroverse Demo — Stage 556",["🎟️ Code rewards now land in your cloud save instantly — closing the game mid-redeem can't burn a code.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[555,"Dec 19, 2026","Nitroverse Demo — Stage 555",["🛡️ Cloud save guard: a sync without its base version can no longer silently overwrite newer progress.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[554,"Dec 19, 2026","Nitroverse Demo — Stage 554",["🛡️ Multiplayer speed-hack clamp fixed: movement limit no longer scales with packet rate.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[553,"Dec 19, 2026","Nitroverse Demo — Stage 553",["⚡ Smoother MAX: distant round props/trees finally use their leaner detail level (a naming bug had disabled it).","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[552,"Dec 19, 2026","Nitroverse Demo — Stage 552",["⚡ Less per-frame garbage: district gate data built once instead of every frame.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[551,"Dec 19, 2026","Nitroverse Demo — Stage 551",["⚡ Leaner MAX shadows: far shadow edges use half the samples — near shadows identical.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[550,"Dec 19, 2026","Nitroverse Demo — Stage 550",["⚡ Leaner MAX shader: flat/matte/far surfaces skip invisible texture + specular math — near look unchanged.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[549,"Dec 19, 2026","Nitroverse Demo — Stage 549",["🚦 Traffic lights fixed: only the active light glows now — red, yellow, green take turns like real ones.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[548,"Dec 19, 2026","Nitroverse Demo — Stage 548",["🌆 Sky fixed: pale horizon fading to deep blue overhead, sunset orange at the horizon — matches the city fog now.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[547,"Dec 19, 2026","Nitroverse Demo — Stage 547",["⚡ Smoother MAX: cars behind the camera no longer build/upload every frame — same picture, less work.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[546,"Dec 19, 2026","Nitroverse Demo — Stage 546",["⚡ Smoother MAX: distant pedestrians use leaner bodies — near detail identical, far ones cost far fewer triangles.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[545,"Dec 19, 2026","Nitroverse Demo — Stage 545",["🏫 RNG/Wheel limits now follow your player ID — a whole class on school Wi-Fi no longer locks each other out.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[544,"Dec 19, 2026","Nitroverse Demo — Stage 544",["🛡️ Admin panel can now revoke Owner / Unlock Everything — no grant is forever by accident.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[543,"Dec 19, 2026","Nitroverse Demo — Stage 543",["⚡ Smoother frames: dynamic geometry double-buffered, no GPU sync stalls.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[542,"Dec 19, 2026","Nitroverse Demo — Stage 542",["⚡ Leaner MAX shader: far detail gates + cheaper vignette/glint math, near look unchanged.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[541,"Dec 19, 2026","Nitroverse Demo — Stage 541",["⚡ Leaner sky: sun/stars/clouds draw with far fewer triangles, same look.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[540,"Dec 19, 2026","Nitroverse Demo — Stage 540",["🚔 Bust warning + drift charge bars now show in 3D, not just the fallback.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[539,"Dec 19, 2026","Nitroverse Demo — Stage 539",["🏎️ Drift skidmarks now show in 3D and linger on the road.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[538,"Dec 19, 2026","Nitroverse Demo — Stage 538",["⚡ Admin account list stays fast at any size — summaries built for the top 200 only.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[537,"Dec 19, 2026","Nitroverse Demo — Stage 537",["🏫 Shared Chromebook safe: cloud token only works for the exact signed-in player ID.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[536,"Dec 19, 2026","Nitroverse Demo — Stage 536",["🛡️ DEV MOD fairness: undelivered gifts refund the daily cap; announce limit follows the player.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]],[535,"Dec 19, 2026","Nitroverse Demo — Stage 535",["🛡️ Daily + treasure rewards can't be farmed by rolling the device clock back.","🎨 MAX default, Free Roam no score, no game pass, saves preserved."]]];const ENTRIES_TAIL_N=522; /* Stage563 older updates lazy-parsed on Show all */
 function renderLog(all){if(all&&!ENTRIES._full){ENTRIES._full=1;try{const _t=JSON.parse(document.getElementById('entriesTail').textContent);for(const e of _t)ENTRIES.push(e)}catch(e){}} /* Stage563 */
  const list=all?ENTRIES:ENTRIES.slice(0,40); /* Stage324 log opens fast */
  $('updList').innerHTML=list.map(([n,date,title,items],i)=>

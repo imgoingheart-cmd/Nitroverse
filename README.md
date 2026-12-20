@@ -1,4 +1,24 @@
-# Nitroverse Demo — Stage 703
+# Nitroverse Demo — Stage 708
+
+## Nitroverse Demo — Stage 708
+- ⚡ FPS: vertex packing — city, foliage and car templates now 20 bytes/vertex instead of 40 (half the GPU fetch), same look.
+- 🎨 MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 707
+- 💥 Crashes: per-pane broken windows with real holes, bumpers/mirrors/hood tear off and land on the road, fold-wrinkle crumpling, damage stays on your car after reload.
+- 🎨 MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 706
+- ⚡ FPS: split shaders — city/ground/cars use a no-discard program (early-z back), foliage keeps its discard look, sky/smoke use a lean alpha program.
+- 🎨 MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 705
+- ⚡ FPS: ground/roads/horizon now chunk-culled and city culling uses the real camera FOV — side/behind city no longer drawn.
+- 🎨 MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 704
+- ⚡ FPS: static city rebuild is time-sliced across frames into a double buffer — no more rebuild hitch while driving.
+- 🎨 MAX default, Free Roam no score, saves preserved.
 
 ## Nitroverse Demo — Stage 703
 - 🏙️ Facades de-striped: bay towers tinted to the building, trim tones vary, tower signs are dark panels with letter blocks.
