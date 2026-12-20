@@ -1,4 +1,36 @@
-# Nitroverse Demo — Stage 697
+# Nitroverse Demo — Stage 703
+
+## Nitroverse Demo — Stage 703
+- 🏙️ Facades de-striped: bay towers tinted to the building, trim tones vary, tower signs are dark panels with letter blocks.
+- ⚡ Shadow pass only draws casters inside the sun frustum.
+- 🎨 MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 702
+- 💥 Crash wheels suffer: hit corner tucks in, toes out and drops; damaged headlights flicker and dim.
+- 💥 Hood crease folds, rear-window cracks on rear-end hits, medium hits pop panels and steam sooner.
+- 🎨 MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 701
+- ⚡ FPS: horizon skyline cached in the static city (no per-frame rebuild), quad-wing birds, fragment detail fades with distance under fog.
+- 🎨 MAX sharpness unchanged up close; far detail was subpixel.
+- 🎨 MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 700
+- 🏙️ Building variety: storefront/mid-rise/tower mix by block with sky gaps and roofline rhythm — no more uniform tower canyon, collision unchanged.
+- 🎨 Ground detail in shader (0 verts): grass mow stripes, concrete joints, asphalt wheel-track polish.
+- 🅿️ Parking bays on near blocks citywide.
+- 🎨 MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 699
+- 💥 Crash paint damage in the shader: fold-striped normals, dead clearcoat, desaturated primer + bare-metal streaks where panels bent — pristine cars pixel-identical.
+- 💥 Shattered glass milks white; crumpled panels go matte instead of showroom-shiny.
+- 🎨 MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 698
+- ⚡ FPS: prop/tree/pedestrian ellipsoid tessellation capped (smooth normals, same silhouette) — big static + dynamic vertex cut, hero car templates untouched.
+- ⚡ Night FPS: lamp glow pools only at nearest intersections, leaner halos.
+- 🏙️ Street banners are vertical hanging district banners now; unlit traffic lenses stay dark.
+- 🎨 MAX default, Free Roam no score, saves preserved.
 
 ## Nitroverse Demo — Stage 697
 - ✨ Crash overlays (hood/door/bumpers/glass) now follow body deformation, suspension and roll — no floating parts.
