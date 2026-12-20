@@ -1,4 +1,20 @@
-# Nitroverse Demo — Stage 714
+# Nitroverse Demo — Stage 718
+
+## Nitroverse Demo — Stage 718
+- 🎨 Material fix: packed city/foliage/car templates were decoding material IDs doubled since Stage 708 (paint/glass/leaves shaded wrong) — correct materials restored, same FPS.
+- 🎨 MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 717
+- ⚡ FPS: shadow PCF unrolled (no per-fragment array/loop on WebGL1), identical 4 taps and shadow look.
+- 🎨 MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 716
+- 👑 EASON DEMON X smoothness: curved multi-station body + teardrop glass canopy lofts, ellipsoid hood/decks/haunches/doors/aero blades/wing, smooth wheel arches, 64-segment hero wheels — less faceting, same identity.
+- 🎨 MAX default, Free Roam no score, saves preserved.
+
+## Nitroverse Demo — Stage 715
+- 👑 Ability fix: Crown Singularity refires the moment its cooldown ends (leftover FX no longer blocks it), unlock/admin paths never switch your equipped ability back to Shockwave.
+- 🎨 MAX default, Free Roam no score, saves preserved.
 
 ## Nitroverse Demo — Stage 714
 - 🔧 Fixed Stage 709 physics-table init order (spawnTraffic ran before the tables) — caught by headless page-error check, 0 errors again.
