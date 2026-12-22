@@ -1,4 +1,9 @@
-# Nitroverse Demo — Stage 766
+# Nitroverse Demo — Stage 767
+
+## Nitroverse Demo — Stage 767
+- ⚡ CPU root-cause fix: city rebuilds while driving were the FPS crater — one rebuild chunk + its weld/pack ran unbounded (measured 208-502ms slices). Now hard-sliced to a 2.5ms/frame budget, weld hash is a typed table (3.5x faster, byte-identical), tower yields mid-build, buffers pre-sized. Rebuild CPU -41%, worst slice -85% headless.
+- ⚡ Per-frame geometry cheaper: ellipsoid/limb emit unrolled, sqrt normals, pooled template/FX lists, contact-shadow scratch, template bind/uniform caching, cached crash-noise buffer. Same MAX visuals, same geometry counts.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
 
 ## Nitroverse Demo — Stage 766
 - ⚡ Aggressive FPS: MAX internal resolution capped ~1.5Mpx (was 2.25M) + MSAA off — MAX label/default and near detail unchanged, edges less smooth.
