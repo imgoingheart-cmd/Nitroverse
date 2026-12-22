@@ -1,4 +1,9 @@
-# Nitroverse Demo — Stage 765
+# Nitroverse Demo — Stage 766
+
+## Nitroverse Demo — Stage 766
+- ⚡ Aggressive FPS: MAX internal resolution capped ~1.5Mpx (was 2.25M) + MSAA off — MAX label/default and near detail unchanged, edges less smooth.
+- ⚡ Shadow map 768 + every 3rd frame; far building/foliage/pedestrian/car LOD sooner (near identical, pedestrian knockdown kept); far chunk culling tighter.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
 
 ## Nitroverse Demo — Stage 765
 - ⚡ Deep FPS: pedestrians were 55k dynamic verts/frame — far/mid ped parts no longer floored to 240 verts each, micro-detail gates tightened (near peds identical, knockdown kept).
