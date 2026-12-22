@@ -1,4 +1,10 @@
-# Nitroverse Demo — Stage 768
+# Nitroverse Demo — Stage 769
+
+## Nitroverse Demo — Stage 769
+- ⚡ Stage768 regression (17→11 FPS on Eason's laptop) root-caused + reverted: (1) ped pose-template cache key space 13 chars × 24 phases × 4 tiers = 1,248 vs LRU 112 — measured 1,794 misses / 1,682 evictions in ~460 headless frames (~3.9 pose rebuilds + GPU buffer uploads/frame, bufferData 109KB/frame vs 59KB in 767); pedestrians back to the 767 dynamic path. (2) Per-vertex material tables added vmt+vrm varyings (+7 interpolants on every vertex/fragment); fragment tables restored to the 767 set. Kept from 768: prSky/prAlphaLean lean-shader fix, fragment distance gates, MAX pixel cap 1.2Mpx (fixed, never auto-lowered; slightly softer than 767's 1.5Mpx on >1.2Mpx screens).
+- ⚡ Vertex LOD: hero body spline 64×27→44×20, glass canopy 66/34→46/24 density, panel patches ×0.72, template ellipsoids 1.5x→1.15x tessellation, hero wheels 56→48 seg (traffic 36/26→30/22), arch flare 36→24, near tree canopy 8×20→6×16 + cluster ellipsoids seg 11/10→8; traffic/police detail1 spline 28×13→24×11. Smooth normals + same stations/profile: spawn silhouette/glass/lights/leaf cards unchanged in screenshot.
+- 🛠️ NV_STAGE corrected 767→769 (768 shipped stuck at 767).
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
 
 ## Nitroverse Demo — Stage 768
 - ⚡ GPU fragment diet: material tex/rough/metal/gloss tables per-vertex (was branch chains per fragment), reflect/half-vector only on env/spec materials, macro/micro noise + skyline reflection + GGX + flake/sparkle hashes distance-faded/gated, shadow PCF 4-tap only within 240, leaf sway trig only within 1200, MAX pixel cap 1.5M→1.2Mpx (fixed, never auto-lowered). Near detail identical.
