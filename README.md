@@ -1,4 +1,10 @@
-# Nitroverse Demo — Stage 767
+# Nitroverse Demo — Stage 768
+
+## Nitroverse Demo — Stage 768
+- ⚡ GPU fragment diet: material tex/rough/metal/gloss tables per-vertex (was branch chains per fragment), reflect/half-vector only on env/spec materials, macro/micro noise + skyline reflection + GGX + flake/sparkle hashes distance-faded/gated, shadow PCF 4-tap only within 240, leaf sway trig only within 1200, MAX pixel cap 1.5M→1.2Mpx (fixed, never auto-lowered). Near detail identical.
+- ⚡ Ped pose-template cache: plain walkers quantized 24 phases × LOD tier × character, GPU templates (LRU 112/380k verts); dynamic verts 30,228→8,706 headless. Knockdown/aim/officer extras stay dynamic-exact.
+- 🛠️ Fixed _leanVS keepModel bug: prSky/prAlphaLean never compiled (Stage765 sky far-plane was dead); shader log clean, sky/alphaLean now true.
+- 🎨 MAX default, Free Roam no score, no game pass, saves preserved.
 
 ## Nitroverse Demo — Stage 767
 - ⚡ CPU root-cause fix: city rebuilds while driving were the FPS crater — one rebuild chunk + its weld/pack ran unbounded (measured 208-502ms slices). Now hard-sliced to a 2.5ms/frame budget, weld hash is a typed table (3.5x faster, byte-identical), tower yields mid-build, buffers pre-sized. Rebuild CPU -41%, worst slice -85% headless.
