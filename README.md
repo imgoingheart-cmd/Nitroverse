@@ -1,4 +1,10 @@
-# Nitroverse Demo — Stage 772
+# Nitroverse Demo — Stage 774
+
+## Nitroverse Demo — Stage 774
+- New Year sparks now show all event long while driving, plus a welcome message.
+
+## Nitroverse Demo — Stage 773
+- Admin panel tidy-up: smaller buttons and stats, clearer sections, swipeable tabs on phones.
 
 ## Nitroverse Demo — Stage 772
 - Delivery jobs: menu button, arrow + distance, $150 per drop-off.
