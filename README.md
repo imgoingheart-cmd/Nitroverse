@@ -1,4 +1,14 @@
-# Nitroverse Demo — Stage 769
+# Nitroverse Demo — Stage 772
+
+## Nitroverse Demo — Stage 772
+- Delivery jobs: menu button, arrow + distance, $150 per drop-off.
+
+## Nitroverse Demo — Stage 771
+- New Year event (Dec 27 - Jan 7): countdown button, one $2,027 gift, fireworks on claim and on Jan 1.
+- Christmas HUD text only updates when it changes.
+
+## Nitroverse Demo — Stage 770
+- FPS readout shows frame / game / draw milliseconds. No visual or save changes.
 
 ## Nitroverse Demo — Stage 769
 - ⚡ Stage768 regression (17→11 FPS on Eason's laptop) root-caused + reverted: (1) ped pose-template cache key space 13 chars × 24 phases × 4 tiers = 1,248 vs LRU 112 — measured 1,794 misses / 1,682 evictions in ~460 headless frames (~3.9 pose rebuilds + GPU buffer uploads/frame, bufferData 109KB/frame vs 59KB in 767); pedestrians back to the 767 dynamic path. (2) Per-vertex material tables added vmt+vrm varyings (+7 interpolants on every vertex/fragment); fragment tables restored to the 767 set. Kept from 768: prSky/prAlphaLean lean-shader fix, fragment distance gates, MAX pixel cap 1.2Mpx (fixed, never auto-lowered; slightly softer than 767's 1.5Mpx on >1.2Mpx screens).
