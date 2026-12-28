@@ -1,4 +1,7 @@
-# Nitroverse Demo — Stage 775
+# Nitroverse Demo — Stage 776
+
+## Nitroverse Demo — Stage 776
+- Profiling only: menu FPS TEST measures normal, half-res, no shadow pass, no HUD. Restores after. No FPS change yet.
 
 ## Nitroverse Demo — Stage 775
 - New Year gifts on roads ($27 each) replace Christmas pickups. Christmas button shows only if a reward is unclaimed. FPS box moved.
